@@ -2,6 +2,16 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.3.0] - 2026-12-11
+### Aggiunto
+- Sezione "Acque nel raggio": laghi (UFAM VEC25) e fiumi (rete idrografica UFAM 1:2 Mio.) entro il raggio, con distanza dal punto più vicino e direzione; per i laghi superficie, quota e profondità quando disponibili.
+- Laghi e fiumi nel raggio evidenziati sulla carta; toccando un nome la carta lo inquadra.
+- I dati si scaricano una sola volta per l'intero Ticino (riquadro fisso, la posizione non viene inviata) e il service worker li conserva per l'uso offline.
+- Messaggi per servizio non raggiungibile (con "Riprova") e assenza di rete.
+- 11 test di regressione nuovi (47 in totale).
+### Modificato
+- Nota sotto "Località e laghi nel raggio" aggiornata: non annuncia più fiumi e laghi come passo futuro.
+
 ## [0.2.1] - 2026-12-11
 ### Aggiunto
 - Suite di regressione automatica (Playwright, 36 test) con rete esterna simulata: avvio, raggio, ricerca, coordinate, GPS, carta e riserva, persistenza, layout, accessibilità, PWA.

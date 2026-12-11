@@ -315,3 +315,114 @@ test.describe("PWA", () => {
     await ctx.close();
   });
 });
+
+test.describe("Acque nel raggio (0.3.0)", () => {
+  const { WATERS, feat, poly } = require("./helpers");
+  const names = sel => sel.locator(".lnk").evaluateAll(b => b.map(x => x.firstChild.textContent));
+
+  test("elenca laghi e fiumi entro il raggio, ordinati per distanza, senza quelli lontani", async ({ page }) => {
+    const { errors } = await open(page);
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    expect(await names(page.locator("#tl"))).toEqual(["Lago di Vogorno", "Lago Maggiore"]);
+    expect(await names(page.locator("#tr"))).toEqual(["Ticino", "Moesa", "Verzasca"]);
+    await expect(page.locator("#nl")).toHaveText("(2)");
+    await expect(page.locator("#tl")).toContainText("1,68 km² · 470 m s.l.m. · profondità 204 m");
+    await expect(page.locator("#tl")).toContainText("212,3 km²");
+    expect(errors).toEqual([]);
+  });
+
+  test("scarica il Ticino a pagine con un riquadro fisso e non invia mai la posizione", async ({ browser }) => {
+    const ctx = await browser.newContext({ geolocation: { latitude: 46.172, longitude: 9.006 }, permissions: ["geolocation"], serviceWorkers: "block" });
+    const page = await ctx.newPage();
+    const { calls } = await open(page);
+    await expect(page.locator("#wst")).toContainText("entro 20 km");
+    expect(calls.identify.length).toBe(3);
+    const rivers = calls.identify.filter(u => u.includes("gewaessernetz"));
+    expect(rivers.map(u => new URL(u).searchParams.get("offset"))).toEqual(["0", "200"]);
+    for (const u of calls.identify) expect(new URL(u).searchParams.get("geometry")).toBe("8.38,45.8,9.17,46.64");
+    await page.locator("#gps").click();
+    await page.locator('#pre button[data-v="50"]').click();
+    await expect(page.locator("#wst")).toContainText("entro 50 km da Vicino a Giubiasco");
+    expect(calls.identify.length).toBe(3);
+    await ctx.close();
+  });
+
+  test("cambiare raggio aggiorna l'elenco", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("#wst")).toContainText("entro 20 km");
+    await page.locator('#pre button[data-v="5"]').click();
+    await expect(page.locator("#wst")).toHaveText("0 laghi e 1 fiumi entro 5 km da Bellinzona.");
+    await expect(page.locator("#tl")).toContainText("Nessun lago entro 5 km.");
+    await page.locator('#pre button[data-v="50"]').click();
+    await expect(page.locator("#tl")).toContainText("Lago Ritom");
+    await expect(page.locator("#tr")).toContainText("Maggia");
+  });
+
+  test("quota e profondità a zero non vengono mostrate", async ({ page }) => {
+    await open(page);
+    await page.locator('#pre button[data-v="50"]').click();
+    const ritom = page.locator("#tl tr", { hasText: "Lago Ritom" });
+    await expect(ritom).toContainText("1,49 km²");
+    await expect(ritom).not.toContainText("s.l.m.");
+    await expect(ritom).not.toContainText("profondità");
+  });
+
+  test("dentro un lago la distanza è 'qui'", async ({ page }) => {
+    await open(page);
+    await page.locator("summary").click();
+    await page.locator("#lat").fill("46.12");
+    await page.locator("#lon").fill("8.80");
+    await page.locator("#setc").click();
+    await expect(page.locator("#tl tr", { hasText: "Lago Maggiore" })).toContainText("qui");
+  });
+
+  test("toccare un nome lo mostra sulla carta e ne dice distanza e direzione", async ({ page }) => {
+    await open(page);
+    await page.locator("#tl .lnk", { hasText: "Lago di Vogorno" }).click();
+    await expect(page.locator("#msg")).toHaveText(/^Lago di Vogorno: \d+,\d km verso (N|NE|E|SE|S|SO|O|NO)\.$/);
+  });
+
+  test("le acque nel raggio sono disegnate sulla carta", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("#wst")).toContainText("entro 20 km");
+    // cerchio del raggio + 2 laghi + 3 fiumi (Ticino in 3 tratti)
+    await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(1 + 2 + 5);
+  });
+
+  test("servizio non raggiungibile: messaggio e Riprova", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", e => errors.push(String(e)));
+    let fail = true;
+    await mockNet(page);
+    await page.route("**/api3.geo.admin.ch/**/identify**", r => fail ? r.fulfill({ status: 500, body: "x" }) : r.fallback());
+    await page.goto("/");
+    await expect(page.locator("#wst")).toHaveText("Dati su laghi e fiumi non raggiungibili in questo momento.");
+    await expect(page.locator("#wretry")).toBeVisible();
+    fail = false;
+    await page.locator("#wretry").click();
+    await expect(page.locator("#wst")).toContainText("2 laghi e 3 fiumi");
+    await expect(page.locator("#wretry")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("offline: messaggio chiaro", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "onLine", { get: () => false }));
+    await open(page);
+    await expect(page.locator("#wst")).toHaveText("Sei offline: i dati su laghi e fiumi servono la connessione.");
+  });
+
+  test("i nomi ricevuti sono trattati come testo", async ({ page }) => {
+    const evil = { "ch.bafu.vec25-seen": [[feat(1, '<img src=x onerror="window.__y=1">Lago', poly(9.02, 46.19, 0.002))]], "ch.bafu.vec25-gewaessernetz_2000": [[]] };
+    await open(page, { waters: evil });
+    await expect(page.locator("#tl .lnk")).toContainText("<img");
+    expect(await page.evaluate(() => window.__y)).toBeUndefined();
+  });
+
+  test("senza Leaflet l'elenco delle acque funziona", async ({ page }) => {
+    const { errors } = await open(page, { leafletOk: false });
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#msg")).toContainText("Moesa:");
+    expect(errors).toEqual([]);
+  });
+});

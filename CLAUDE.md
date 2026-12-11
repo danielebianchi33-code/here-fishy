@@ -90,7 +90,7 @@ Una modifica è completata solo se:
 ## 5. Dati e fonti
 
 - **Carte e ricerca:** geo.admin.ch / swisstopo (WMTS in EPSG:3857, SearchServer). Gratuiti, senza chiave, con attribuzione e fair use.
-- **Dati ambientali:** livelli UFAM su geo.admin.ch (reticolo idrografico, laghi, stazioni idrologiche e di temperatura, ecc.).
+- **Dati ambientali:** livelli UFAM su geo.admin.ch (reticolo idrografico, laghi, stazioni idrologiche e di temperatura, ecc.). In uso: `ch.bafu.vec25-seen` (laghi) e `ch.bafu.vec25-gewaessernetz_2000` (fiumi), scaricati con `identify` sul riquadro fisso del Ticino, a pagine da 200.
 - **Regole di pesca del Ticino:** solo da fonti ufficiali del Cantone (ti.ch/pesca); non sono su geo.admin. Ogni inserimento va concordato con DaDo.
 - Nuove fonti si adottano solo dopo averne verificato licenza, limiti d'uso e affidabilità, e dopo l'approvazione di DaDo.
 
@@ -105,7 +105,7 @@ Formato `MAJOR.MINOR.PATCH`:
 
 Finché l'app è in sviluppo iniziale si resta su `0.x.y`. Ogni rilascio aggiorna `CHANGELOG.md` e, quando possibile, crea un tag git `vX.Y.Z`.
 
-Versione attuale: **0.2.1** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressione = 0.2.1). La versione sta in `package.json`; il nome della cache in `sw.js` deve essere `herefishy-<versione>` (lo verifica un test).
+Versione attuale: **0.3.0** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressione = 0.2.1, acque nel raggio = 0.3.0). La versione sta in `package.json`; il nome della cache in `sw.js` deve essere `herefishy-<versione>` (lo verifica un test).
 
 ---
 
