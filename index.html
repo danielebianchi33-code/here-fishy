@@ -114,6 +114,7 @@ h3 span{color:var(--soft);font-weight:600}
 .zt.si{background:light-dark(#fde3df,#4a1d17);color:light-dark(#a3261a,#ffb4a6)}
 .zt.no{background:light-dark(#e2f1ef,#123a40);color:light-dark(#0d6e74,#9fe3dc)}
 select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.mt{display:block;font-size:14px;color:var(--soft)}
 .tc,.ta{display:block;font-size:14px;font-weight:600;margin-top:2px}
 .tc.no,.tc.att{border-left:4px solid var(--red);padding-left:8px}
 .sp{display:block;font-size:14px;font-weight:600;color:var(--ink)}
@@ -209,6 +210,11 @@ input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <h2>Livello e temperatura</h2>
       <p class="note" id="hsrc" aria-live="polite">Misure delle stazioni dell'Ufficio federale dell'ambiente (UFAM).</p>
       <div id="hlist"><p class="note">Tocca un fiume o un lago con una stazione di misura per vedere gli ultimi dati e il confronto con le medie del mese.</p></div>
+    </div>
+    <div class="box" id="mbox">
+      <h2>Meteo vicino all'acqua</h2>
+      <p class="note" id="msrc" aria-live="polite">Fonte: MeteoSvizzera, stazioni meteorologiche automatiche.</p>
+      <div id="mlist"><p class="note">Tocca un fiume o un lago per vedere le misure della stazione meteo più vicina.</p></div>
     </div>
     <div class="box" id="pbox">
       <h2>Periodi di pesca</h2>
@@ -372,6 +378,7 @@ async function loadWaters(){
     if(SPE.d===undefined){SPE.d=await getSpecie();fillSpecie()}
     if(TS.d===undefined)TS.d=await getTemp();
     if(AT.d===undefined){AT.d=await getAtt();showLuce()}
+    if(MS.d===undefined){MS.d=await getMeteoSt();if(!MS.d)$("msrc").textContent="L'elenco delle stazioni meteo non è disponibile in questo momento."}
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
     if(!WD.rivers)WD.rivers=WD.tlm?tlmFeat("corso"):(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
     WD.busy=false;showWaters();loadHydro();
@@ -779,7 +786,72 @@ function group(fs,kind){
 const dTxt=e=>e.d<0.05?"qui":fmt(e.d,1)+" km";
 const lakeSub=p=>[p.seeflaeche_km2>0?(+p.seeflaeche_km2).toLocaleString("it-IT",{maximumFractionDigits:2})+" km²":"",p.hoehenlage_muem>0?fmt(p.hoehenlage_muem)+" m s.l.m.":"",p.tiefe_see_m>0?"profondità "+fmt(p.tiefe_see_m)+" m":""].filter(Boolean).join(" · ");
 const zpTxt=e=>{const n=zoneFor(e).length;return n?`<span class="zp">Nominato in ${n} ${n==1?"punto":"punti"} del decreto sulle zone di protezione</span>`:""};
-const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${psTxt(e.r)}${spTxt(e)}${hsTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
+/* ---------- Meteo: misure ogni 10 minuti delle stazioni automatiche MeteoSvizzera (data.geo.admin.ch, CC BY 4.0, "Fonte: MeteoSvizzera").
+   Si scaricano solo i file delle stazioni usate (circa 15 KB l'una, al massimo una volta ogni 10 minuti); la posizione non viene inviata. ---------- */
+const MS={d:undefined,c:{},busy:false};
+const MSRC="Fonte: MeteoSvizzera, stazioni meteorologiche automatiche (misure ogni 10 minuti).";
+async function getMeteoSt(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/meteo-stazioni-ti.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&Array.isArray(j.stazioni)&&j.stazioni.length?j:null;
+  }catch(e){return null}
+}
+// Punto dell'acqua più vicino alla partenza, ricavato da distanza e direzione (stessa proiezione locale di gDist).
+const ptOf=e=>{const r=e.b*Math.PI/180;return {lat:st.lat+e.d*Math.cos(r)/110.57,lon:st.lon+e.d*Math.sin(r)/(Math.cos(rad(st.lat))*111.32)}};
+function meteoSt(e){
+  if(!MS.d)return null;const p=ptOf(e);
+  return MS.d.stazioni.map(s=>({s,d:dist(p.lat,p.lon,s.lat,s.lon)})).sort((a,b)=>a.d-b.d)[0];
+}
+function csvMeteo(txt){
+  const rr=txt.trim().split(/\r?\n/),h=rr[0].split(";");
+  return rr.slice(1).map(r=>{const c=r.split(";"),o={};h.forEach((k,i)=>{o[k]=k==="station_abbr"||k==="reference_timestamp"?c[i]:(c[i]===""||c[i]===undefined?null:+c[i])});
+    const m=/^(\d\d)\.(\d\d)\.(\d{4}) (\d\d):(\d\d)$/.exec(o.reference_timestamp||"");o.ts=m?Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5]):NaN;return o}).filter(o=>!isNaN(o.ts));
+}
+async function loadMeteo(ids){
+  const now=Date.now(),todo=ids.filter(id=>{const c=MS.c[id];return !c||(!c.p&&now-c.t>10*6e4)});
+  if(!todo.length)return;
+  if(!navigator.onLine){$("msrc").textContent="Sei offline: il meteo delle stazioni serve la connessione.";return}
+  await Promise.all(todo.map(id=>{const c=MS.c[id]=MS.c[id]||{};c.p=(async()=>{
+    try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+      try{const r=await fetch(`https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/${id.toLowerCase()}/ogd-smn_${id.toLowerCase()}_t_now.csv`,{signal:ac.signal});if(!r.ok)throw new Error("http "+r.status);c.r=csvMeteo(await r.text());c.err=false}
+      finally{clearTimeout(to)}}catch(x){c.err=true}
+    c.t=Date.now();c.p=null})();return c.p}));
+  const ko=todo.filter(id=>MS.c[id].err).length;
+  $("msrc").textContent=ko===todo.length?"Il meteo delle stazioni MeteoSvizzera non è raggiungibile in questo momento.":MSRC;
+  showWaters();if(MS.sel)showMeteo(MS.sel);
+}
+// Ultima misura e valori derivati: pioggia e sole dell'ultima ora, variazione della pressione in 3 ore.
+function meteoOra(id){
+  const c=MS.c[id];if(!c||!c.r||!c.r.length)return null;
+  const R=c.r,u=[...R].reverse().find(o=>o.tre200s0!=null||o.pp0qffs0!=null);if(!u)return null;
+  const h1=R.filter(o=>o.ts>u.ts-36e5&&o.ts<=u.ts),sum=k=>{const v=h1.map(o=>o[k]).filter(x=>x!=null);return v.length===6?v.reduce((a,b)=>a+b,0):null};
+  const p3=R.find(o=>o.ts===u.ts-3*36e5);
+  return {u,pioggia:sum("rre150z0"),sole:sum("sre000z0"),dp:p3&&p3.pp0qffs0!=null&&u.pp0qffs0!=null?u.pp0qffs0-p3.pp0qffs0:null};
+}
+const sgn=(v,d)=>(v>0?"+":v<0?"−":"±")+fmt(Math.abs(v),d);
+function meteoVoci(m,lungo){
+  const u=m.u,v=[];
+  if(u.tre200s0!=null)v.push(`aria ${fmt(u.tre200s0,1)} °C`);
+  if(u.fu3010z0!=null)v.push(`vento ${fmt(u.fu3010z0,0)} km/h${u.dkl010z0!=null&&u.fu3010z0>0?" da "+dir(u.dkl010z0):""}${u.fu3010z1!=null?`, raffiche ${fmt(u.fu3010z1,0)} km/h`:""}`);
+  if(u.pp0qffs0!=null)v.push(`pressione ${fmt(u.pp0qffs0,1)} hPa${m.dp!=null?` (${sgn(m.dp,1)} in 3 ore)`:""}`);
+  if(lungo){if(m.pioggia!=null)v.push(`pioggia nell'ultima ora ${fmt(m.pioggia,1)} mm`);if(m.sole!=null)v.push(`sole nell'ultima ora ${fmt(m.sole,0)} min`);if(u.ure200s0!=null)v.push(`umidità ${fmt(u.ure200s0,0)}%`)}
+  return v;
+}
+function mtTxt(e){
+  const h=meteoSt(e);if(!h)return "";const m=meteoOra(h.s.id);if(!m)return "";const v=meteoVoci(m,false);if(!v.length)return "";
+  return `<span class="mt">Meteo ${esc(h.s.nome)} (${fmt(h.s.quota)} m): <b>${esc(v.join(" · "))}</b> · ore ${esc(hora(m.u.ts))}${vecchio(m.u.ts)?" (dato non recente)":""}</span>`;
+}
+function showMeteo(e){
+  MS.sel=e;const box=$("mlist"),h=meteoSt(e);
+  if(!h){box.innerHTML=`<p class="note">L'elenco delle stazioni meteo non è disponibile in questo momento.</p>`;return}
+  const m=meteoOra(h.s.id),c=MS.c[h.s.id];
+  let x=`<p><b>${esc(e.n)}</b>: stazione MeteoSvizzera <b>${esc(h.s.nome)}</b> (${fmt(h.s.quota)} m s.l.m., a ${fmt(h.d,1)} km dal punto dell'acqua più vicino alla partenza).</p>`;
+  if(m)x+=`<p>Misure delle ore ${esc(hora(m.u.ts))}${vecchio(m.u.ts)?" (dato non recente)":""}: ${esc(meteoVoci(m,true).join(" · "))}.</p><p class="note">La pressione è ridotta al livello del mare (QFF). È mostrata come dato: non la usiamo nei consigli perché non abbiamo trovato studi che la colleghino all'appetito dei pesci. <a href="${esc(h.s.url)}">La stazione sul sito di MeteoSvizzera</a>. ${MSRC}</p>`;
+  else x+=`<p class="note">${c&&c.err?"Misure non disponibili in questo momento.":"Carico le misure…"}</p>`;
+  box.innerHTML=x;
+}
+const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${psTxt(e.r)}${spTxt(e)}${hsTxt(e)}${mtTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
@@ -790,6 +862,7 @@ function showWaters(){
   const ok=e=>(e.r=regola(e),!e.r||e.r.s!=="chiusa"),okS=e=>(e.sp=specieIn(e),!e.sp||e.sp.ok);
   const L0=group(WD.lakes,"lago"),R0=group(WD.rivers,"fiume"),La=L0.filter(ok),Ra=R0.filter(ok),nc=L0.length-La.length+R0.length-Ra.length;
   const L1=La.filter(okS),R1=Ra.filter(okS),ns=La.length-L1.length+Ra.length-R1.length;
+  if(MS.d)loadMeteo([...new Set([...L1,...R1].map(e=>meteoSt(e).s.id))]);
   wGroups={};[...L1,...R1].forEach(e=>wGroups[e.k]=e);
   $("nl").textContent=`(${L1.length})`;$("nr").textContent=`(${R1.length})`;
   $("tl").innerHTML=L1.length?cut(L1,"lago").map(e=>row(e,lakeSub(e.pr),settore(e))).join("")+more(L1,"lago","laghi"):`<tr><td colspan="3">Nessun lago ${L0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
@@ -808,7 +881,7 @@ const pickW=ev=>{const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAl
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14});$("map").scrollIntoView({behavior:"smooth",block:"center"})}
   const se=e.k.startsWith("lago:")?settore(e):"";
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showRegola(e);showZone(e)};
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showMeteo(e);showRegola(e);showZone(e)};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
 
 function render(fit){

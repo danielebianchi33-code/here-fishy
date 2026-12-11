@@ -1256,3 +1256,123 @@ test.describe("Luce e attività della trota (0.12.0)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Meteo MeteoSvizzera vicino all'acqua (0.13.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const MSJ = require("../data/meteo-stazioni-ti.json");
+  const { stazioni } = require("../scripts/build-meteo.js");
+  const H = "station_abbr;reference_timestamp;tre200s0;ure200s0;pp0qffs0;fu3010z0;fu3010z1;dkl010z0;rre150z0;sre000z0";
+  // Righe ogni 10 minuti dalle 12:00 alle 15:00 UTC; ultima misura 15:00 UTC = 16:00 in Ticino d'inverno.
+  const csv = (id, f = {}) => {
+    const r = [H];
+    for (let m = 0; m <= 180; m += 10) {
+      const hh = String(12 + Math.floor(m / 60)).padStart(2, "0"), mm = String(m % 60).padStart(2, "0");
+      const ult = m === 180, ora = m > 120;
+      r.push([id, `11.12.2026 ${hh}:${mm}`, ult ? (f.t ?? "6.4") : "5", "80", m === 0 ? "1015.2" : ult ? (f.p ?? "1012.7") : "1014", ult ? (f.v ?? "12.3") : "5", ult ? "25.9" : "9", ult ? "315" : "200", ora ? (f.r ?? "0.2") : "0", ora ? "10" : "0"].join(";"));
+    }
+    return r.join("\n") + "\n";
+  };
+  const tutte = f => Object.fromEntries(MSJ.stazioni.map(s => [s.id, csv(s.id, f)]));
+  const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-12-11T16:05:00+01:00")); return open(page, { meteo: tutte(), ...opts }); };
+  const mt = (page, n) => page.locator("#tr .lnk", { hasText: n }).locator(".mt");
+
+  test("l'elenco delle stazioni viene dai metadati ufficiali MeteoSvizzera", async () => {
+    const meta = fs.readFileSync(path.join(__dirname, "..", "data", "meteo-stazioni-meta.csv"), "latin1");
+    expect(stazioni(meta)).toEqual(MSJ.stazioni);
+    const ids = MSJ.stazioni.map(s => s.id);
+    for (const id of ["LUG", "MAG", "OTL", "BIA", "CEV", "SBO", "PIO", "GRO"]) expect(ids).toContain(id);
+    expect(MSJ.stazioni.find(s => s.id === "LUG")).toMatchObject({ nome: "Lugano", quota: 273, cantone: "TI" });
+    for (const s of MSJ.stazioni) { expect(s.lat).toBeGreaterThanOrEqual(45.82); expect(s.lat).toBeLessThanOrEqual(46.63); expect(s.lon).toBeGreaterThanOrEqual(8.37); expect(s.lon).toBeLessThanOrEqual(9.18); }
+  });
+
+  test("sotto ogni acqua la stazione più vicina con aria, vento e pressione", async ({ page }) => {
+    const { calls, errors } = await at(page);
+    await expect(mt(page, "Ticino")).toHaveText(/^Meteo .+ \(\d[\d']* m\): aria 6,4 °C · vento 12 km\/h da NO, raffiche 26 km\/h · pressione 1012,7 hPa \(−2,5 in 3 ore\) · ore 16:00$/);
+    await expect(page.locator("#msrc")).toHaveText("Fonte: MeteoSvizzera, stazioni meteorologiche automatiche (misure ogni 10 minuti).");
+    // privacy e fair use: solo i file delle stazioni usate, nessuna coordinata nelle richieste
+    expect(calls.meteo.length).toBeGreaterThan(0);
+    expect(calls.meteo.length).toBeLessThanOrEqual(MSJ.stazioni.length);
+    for (const u of calls.meteo) { expect(u).toMatch(/^https:\/\/data\.geo\.admin\.ch\/ch\.meteoschweiz\.ogd-smn\/[a-z]+\/ogd-smn_[a-z]+_t_now\.csv$/); expect(u).not.toContain("46.19"); }
+    expect(errors).toEqual([]);
+  });
+
+  test("ogni acqua usa la stazione più vicina al proprio punto e il dettaglio lo dice", async ({ page }) => {
+    await at(page);
+    // Ticino a 0,6 km da Bellinzona: la stazione più vicina è Magadino / Cadenazzo (8 km), non Grono o Biasca.
+    await expect(mt(page, "Ticino")).toContainText("Meteo Magadino / Cadenazzo (203 m)");
+    // La Moesa (6,9 km a nord, verso la Mesolcina): stazione di Grono, più vicina all'acqua che alla partenza.
+    await expect(mt(page, "Moesa")).toContainText("Meteo Grono (324 m)");
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(page.locator("#mlist")).toContainText("Verzasca: stazione MeteoSvizzera");
+    await expect(page.locator("#mlist")).toContainText("dal punto dell'acqua più vicino alla partenza");
+  });
+
+  test("dettaglio: pioggia e sole dell'ultima ora, umidità, nota sulla pressione e link", async ({ page }) => {
+    await at(page);
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    const box = page.locator("#mlist");
+    await expect(box).toContainText("pioggia nell'ultima ora 1,2 mm · sole nell'ultima ora 60 min · umidità 80%");
+    await expect(box).toContainText("non la usiamo nei consigli");
+    await expect(box.locator("a")).toHaveAttribute("href", /meteosvizzera\.admin\.ch/);
+  });
+
+  test("calma di vento: niente direzione; valori mancanti: si saltano", async ({ page }) => {
+    await at(page, { meteo: tutte({ v: "0", t: "" }) });
+    await expect(mt(page, "Ticino")).toHaveText(/: vento 0 km\/h, raffiche 26 km\/h · pressione/);
+  });
+
+  test("stazione che non misura tutto (colonne mancanti): si mostra solo quello che c'è, senza errori", async ({ page }) => {
+    const ridotto = "station_abbr;reference_timestamp;tre200s0;pp0qffs0\n" + MSJ.stazioni.map(s => s.id).map(id => id + ";11.12.2026 15:00;6.4;1012.7").join("\n");
+    const meteo = Object.fromEntries(MSJ.stazioni.map(s => [s.id, ridotto.split("\n").filter((r, i) => i === 0 || r.startsWith(s.id + ";")).join("\n")]));
+    const { errors } = await at(page, { meteo });
+    await expect(mt(page, "Ticino")).toHaveText("Meteo Magadino / Cadenazzo (203 m): aria 6,4 °C · pressione 1012,7 hPa · ore 16:00");
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#mlist")).toContainText("Misure delle ore 16:00: aria 6,4 °C · pressione 1012,7 hPa.");
+    expect(errors).toEqual([]);
+  });
+
+  test("dato vecchio di più di 2 ore: segnalato", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-11T19:30:00+01:00"));
+    await open(page, { meteo: tutte() });
+    await expect(mt(page, "Ticino")).toContainText("ore 16:00 (dato non recente)");
+  });
+
+  test("MeteoSvizzera non raggiungibile: avviso, l'elenco resta", async ({ page }) => {
+    const { errors } = await at(page, { meteo: null });
+    await expect(page.locator("#msrc")).toHaveText("Il meteo delle stazioni MeteoSvizzera non è raggiungibile in questo momento.");
+    await expect(page.locator("#tr .lnk").first()).toBeVisible();
+    await expect(page.locator(".mt")).toHaveCount(0);
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#mlist")).toContainText("Misure non disponibili in questo momento.");
+    expect(errors).toEqual([]);
+  });
+
+  test("elenco delle stazioni assente: avviso e nessuna richiesta", async ({ page }) => {
+    await page.route("**/data/meteo-stazioni-ti.json", r => r.fulfill({ status: 404, body: "" }));
+    const { calls, errors } = await at(page);
+    await expect(page.locator("#msrc")).toHaveText("L'elenco delle stazioni meteo non è disponibile in questo momento.");
+    await expect(page.locator("#tr .lnk").first()).toBeVisible();
+    expect(calls.meteo).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("i file non si riscaricano a ogni cambio di filtro", async ({ page }) => {
+    const { calls } = await at(page);
+    await expect(mt(page, "Ticino")).toBeVisible();
+    const n = calls.meteo.length;
+    await page.locator("#specie").selectOption("Luccio");
+    await page.locator("#specie").selectOption("");
+    await expect(mt(page, "Ticino")).toBeVisible();
+    expect(calls.meteo.length).toBe(n);
+  });
+
+  test("i nomi delle stazioni e i valori sono trattati come testo", async ({ page }) => {
+    const evil = { ...MSJ, stazioni: [{ ...MSJ.stazioni[0], nome: '<img src=x onerror="window.__m=1">', url: 'javascript:alert(1)' }] };
+    await page.route("**/data/meteo-stazioni-ti.json", r => r.fulfill({ json: evil }));
+    await at(page, { meteo: { [MSJ.stazioni[0].id]: csv(MSJ.stazioni[0].id).replace("6.4", "<b>x</b>") } });
+    await expect(page.locator(".mt").first()).toContainText("<img");
+    await page.locator("#tr .lnk").first().click();
+    expect(await page.locator("#tr img, #mlist img").count()).toBe(0);
+    expect(await page.evaluate(() => window.__m)).toBeUndefined();
+  });
+});

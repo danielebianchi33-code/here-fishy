@@ -41,7 +41,7 @@ const TI_FEATURE = { feature: { type: "Feature", featureId: 21, id: 21, layerBod
 ]] } } };
 const WATERS = { "ch.bafu.vec25-seen": [LAKES], "ch.bafu.vec25-gewaessernetz_2000": [RIVERS_P1, RIVERS_P2] };
 
-async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale", hydro = null, hd = null, specie = "reale" } = {}) {
+async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale", hydro = null, hd = null, specie = "reale", meteo = null } = {}) {
   const calls = { tiles: [], search: [], identify: [], ti: [] };
   await page.route("**/fonts.googleapis.com/**", r => r.abort());
   await page.route("**/fonts.gstatic.com/**", r => r.abort());
@@ -55,6 +55,9 @@ async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, 
   await page.route("**/data/periodi-pesca.json", r => periodi === "reale" ? r.fallback() : periodi === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: periodi }));
   // Settori della patente (legenda della cartina ufficiale): di norma il file reale; null = non disponibile.
   await page.route("**/data/specie-pesca.json", r => specie === "reale" ? r.fallback() : specie === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: specie }));
+  // Misure MeteoSvizzera (file CSV per stazione): null = servizio non raggiungibile; oggetto { ID: "testo csv" }.
+  calls.meteo = [];
+  await page.route("**/data.geo.admin.ch/ch.meteoschweiz.ogd-smn/**", r => { const u = r.request().url(); calls.meteo.push(u); const id = (u.match(/ogd-smn_([a-z]+)_t_now\.csv/) || [])[1]; const c = meteo && id && meteo[id.toUpperCase()]; return c ? r.fulfill({ body: c, headers: { "access-control-allow-origin": "*", "content-type": "text/csv" } }) : r.fulfill({ status: 404, body: "" }); });
   await page.route("**/data/settori-pesca.json", r => settori === "reale" ? r.fallback() : settori === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: settori }));
   // Misure UFAM (GraphQL): null = servizio non raggiungibile, "vuoto" = nessuna stazione, oppure un oggetto { stazioni, live, ore, mesi }.
   calls.hydro = [];

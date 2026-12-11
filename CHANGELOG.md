@@ -2,6 +2,15 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.13.0] - 2026-12-11
+### Aggiunto
+- Sotto ogni fiume e lago: le ultime misure della stazione meteorologica automatica di MeteoSvizzera più vicina al punto dell'acqua (nome e altitudine della stazione): temperatura dell'aria, vento medio con direzione e raffiche, pressione ridotta al livello del mare con la variazione delle ultime 3 ore, ora della misura (segnalata se ha più di 2 ore). Scelta di DaDo: prima le misure, poi le previsioni.
+- Nuova sezione "Meteo vicino all'acqua": toccando un'acqua si vedono anche pioggia e sole dell'ultima ora, umidità e il link alla stazione sul sito di MeteoSvizzera. La pressione è mostrata come dato ma non entra nei consigli: non ci sono studi che la colleghino all'appetito dei pesci.
+- Fonte: dati aperti MeteoSvizzera (data.geo.admin.ch, CC BY 4.0, "Fonte: MeteoSvizzera"). Si scaricano solo i file del giorno delle stazioni usate (circa 15 KB l'uno), al massimo una volta ogni 10 minuti; la posizione non viene inviata.
+- Elenco delle 13 stazioni nel riquadro del Ticino (compresa Grono) dai metadati ufficiali (`data/meteo-stazioni-meta.csv`), preparato da `scripts/build-meteo.js` in `data/meteo-stazioni-ti.json`.
+- Se MeteoSvizzera non risponde o si è offline: avviso e l'elenco delle acque resta.
+- 11 test nuovi (143 in totale), tra cui quello per le stazioni che non misurano tutti i parametri (errore trovato durante le prove e corretto prima del rilascio).
+
 ## [0.12.0] - 2026-12-11
 ### Aggiunto
 - Nel riquadro "Quando vai a pescare?": alba e tramonto per il giorno scelto e il punto di partenza, calcolati sul telefono (nessuna richiesta in rete, la posizione non esce dal dispositivo). Orari per orizzonte libero, con l'avviso che in valle il sole può arrivare più tardi; scarto massimo 2 minuti rispetto alla libreria astronomica astral, verificato su tutto il 2026.

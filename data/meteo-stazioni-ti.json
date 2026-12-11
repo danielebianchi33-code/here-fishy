@@ -1,0 +1,124 @@
+{
+ "titolo": "Stazioni meteorologiche automatiche di MeteoSvizzera (SwissMetNet) nel riquadro del Ticino",
+ "fonte": "https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/ogd-smn_meta_stations.csv",
+ "licenza": "Fonte: MeteoSvizzera (CC BY 4.0)",
+ "stazioni": [
+  {
+   "id": "COM",
+   "nome": "Acquarossa / Comprovasco",
+   "cantone": "TI",
+   "lat": 46.459517,
+   "lon": 8.935486,
+   "quota": 575,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=COM"
+  },
+  {
+   "id": "BIA",
+   "nome": "Biasca",
+   "cantone": "TI",
+   "lat": 46.336053,
+   "lon": 8.978197,
+   "quota": 278,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=BIA"
+  },
+  {
+   "id": "CEV",
+   "nome": "Cevio",
+   "cantone": "TI",
+   "lat": 46.320486,
+   "lon": 8.603161,
+   "quota": 417,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=CEV"
+  },
+  {
+   "id": "CIM",
+   "nome": "Cimetta",
+   "cantone": "TI",
+   "lat": 46.200467,
+   "lon": 8.79165,
+   "quota": 1661,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=CIM"
+  },
+  {
+   "id": "GRO",
+   "nome": "Grono",
+   "cantone": "GR",
+   "lat": 46.255075,
+   "lon": 9.163758,
+   "quota": 324,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=GRO"
+  },
+  {
+   "id": "OTL",
+   "nome": "Locarno / Monti",
+   "cantone": "TI",
+   "lat": 46.172256,
+   "lon": 8.787494,
+   "quota": 367,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=OTL"
+  },
+  {
+   "id": "LUG",
+   "nome": "Lugano",
+   "cantone": "TI",
+   "lat": 46.004217,
+   "lon": 8.960322,
+   "quota": 273,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=LUG"
+  },
+  {
+   "id": "MAG",
+   "nome": "Magadino / Cadenazzo",
+   "cantone": "TI",
+   "lat": 46.160025,
+   "lon": 8.933672,
+   "quota": 203,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=MAG"
+  },
+  {
+   "id": "MTR",
+   "nome": "Matro",
+   "cantone": "TI",
+   "lat": 46.410103,
+   "lon": 8.924742,
+   "quota": 2171,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=MTR"
+  },
+  {
+   "id": "GEN",
+   "nome": "Monte Generoso",
+   "cantone": "TI",
+   "lat": 45.927592,
+   "lon": 9.017875,
+   "quota": 1600,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=GEN"
+  },
+  {
+   "id": "PIO",
+   "nome": "Piotta",
+   "cantone": "TI",
+   "lat": 46.514811,
+   "lon": 8.688039,
+   "quota": 990,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=PIO"
+  },
+  {
+   "id": "ROE",
+   "nome": "Robièi",
+   "cantone": "TI",
+   "lat": 46.443067,
+   "lon": 8.513389,
+   "quota": 1898,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=ROE"
+  },
+  {
+   "id": "SBO",
+   "nome": "Stabio",
+   "cantone": "TI",
+   "lat": 45.843444,
+   "lon": 8.932364,
+   "quota": 351,
+   "url": "https://www.meteosvizzera.admin.ch/servizi-e-pubblicazioni/applicazioni/valori-attuali-e-reti-di-misura.html#param=messnetz-automatisch&station=SBO"
+  }
+ ]
+}
