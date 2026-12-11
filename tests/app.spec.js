@@ -928,3 +928,116 @@ test.describe("Livello e temperatura dalle stazioni UFAM (0.9.0)", () => {
     expect(await page.evaluate(() => window.__h)).toBeUndefined();
   });
 });
+
+test.describe("Filtro per specie (0.10.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const S = require("../data/specie-pesca.json");
+  const names = sel => sel.locator(".lnk").evaluateAll(b => b.map(x => x.firstChild.textContent));
+  const at = async (page, iso, opts = {}) => { await page.clock.setFixedTime(new Date(iso + "T10:00:00")); return open(page, { periodi: "reale", ...opts }); };
+  const pesce = (page, n) => page.locator("#specie").selectOption(n);
+
+  test("il file delle specie riporta i testi delle Normative ufficiali, senza riscritture", async () => {
+    const src = fs.readFileSync(path.join(__dirname, "..", "data", "normative-pesca-ti.txt"), "utf8").replace(/\s+/g, " ");
+    expect(S.art22).toHaveLength(14);
+    for (const r of S.art22) {
+      expect(src, r.specie).toContain(r.specie);
+      if (r.misura) expect(src, r.specie).toContain(r.specie + " " + r.misura);
+      if (r.nota) expect(src, r.specie).toContain(r.nota);
+    }
+    for (const c of S.catture) expect(src, "cpv " + c.cpv).toContain(c.testo);
+    expect(src).toContain(S.catture_laghi);
+    expect(S.art22.find(r => r.specie === "anguilla")).toMatchObject({ protetta: "ovunque" });
+    expect(S.art22.find(r => r.specie === "trota marmorata")).toMatchObject({ protetta: "corsi" });
+    expect(S.fonte).toMatch(/^https:\/\/www4\.ti\.ch\//);
+  });
+
+  test("campo con etichetta, 'Tutti i pesci' di partenza, niente specie protette ovunque", async ({ page }) => {
+    const { errors } = await at(page, "2026-07-15");
+    await expect(page.getByLabel("Specie")).toBeEnabled();
+    await expect(page.locator("#specie")).toHaveValue("");
+    const opts = await page.locator("#specie option").allTextContents();
+    expect(opts[0]).toBe("Tutti i pesci");
+    expect(opts).toContain("Trota fario");
+    expect(opts).toContain("Luccio");
+    expect(opts).toContain("Trota marmorata");
+    expect(opts.map(o => o.toLowerCase())).not.toContain("anguilla");
+    expect(opts).not.toContain("Gambero indigeno");
+    await expect(page.locator("#spsrc")).toHaveText("Il filtro segue le regole di pesca: dice dove una specie si può pescare, non se è presente in quell'acqua.");
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    expect(errors).toEqual([]);
+  });
+
+  test("trota marmorata: protetta nei corsi d'acqua, i fiumi escono dall'elenco", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await pesce(page, "Trota marmorata");
+    await expect(page.locator("#wst")).toHaveText('2 laghi e 0 fiumi entro 20 km da Bellinzona. Filtro "Trota marmorata": 3 acque tolte perché le regole non la ammettono o è in divieto.');
+    await pesce(page, "");
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+  });
+
+  test("luccio in aprile: il Lago Maggiore è in divieto, il resto mostra la misura minima", async ({ page }) => {
+    await at(page, "2026-04-15");
+    await pesce(page, "Luccio");
+    await expect(page.locator("#wst")).toContainText("1 laghi e 3 fiumi");
+    expect(await names(page.locator("#tl"))).toEqual(["Lago di Vogorno"]);
+    await expect(page.locator("#tl .sp").first()).toHaveText("Luccio: misura minima cm 45");
+    await page.locator("#giorno").fill("2026-07-15");
+    await expect(page.locator("#wst")).toContainText("2 laghi e 3 fiumi");
+    await expect(page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).locator(".sp")).toHaveText("Luccio: misura minima 45 cm");
+  });
+
+  test("ottobre: il temolo resta solo dove è ammesso, la trota fario no", async ({ page }) => {
+    await at(page, "2026-10-07");
+    await pesce(page, "Temolo");
+    expect(await names(page.locator("#tr"))).toEqual(["Ticino", "Moesa"]);
+    await expect(page.locator("#tl .lnk")).toHaveCount(0);
+    await pesce(page, "Trota fario");
+    await expect(page.locator("#tr .lnk")).toHaveCount(0);
+  });
+
+  test("temolo in luglio: nessuna acqua, perché è ammesso solo dal 1° ottobre al 30 novembre", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await pesce(page, "Temolo");
+    await expect(page.locator("#tr .lnk")).toHaveCount(0);
+    await expect(page.locator("#tl .lnk")).toHaveCount(0);
+  });
+
+  test("specie senza misura nell'art. 22: l'acqua resta, con 'da verificare'", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await pesce(page, "Tinca");
+    await expect(page.locator("#wst")).toContainText("2 laghi e 3 fiumi");
+    await expect(page.locator("#tr .sp").first()).toHaveText("Tinca: nessuna misura minima nell'art. 22, da verificare.");
+  });
+
+  test("dettaglio: misure e catture massime dal testo ufficiale", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await pesce(page, "Trota fario");
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".sp")).toHaveText("Trota fario: misura minima cm 30, cm 26 o cm 24 secondo l'acqua (vedi dettaglio)");
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    const zi = page.locator(".zi", { hasText: "lunghezze minime" });
+    await expect(zi).toContainText("trota fario: cm 30 fiume Ticino da Personico");
+    await expect(page.locator(".zi", { hasText: "Catture massime" })).toContainText("Art. 22 cpv. 3:");
+    await expect(page.locator(".zi", { hasText: "Catture massime" })).toContainText("Art. 22 cpv. 4:");
+    await expect(page.locator(".zi", { hasText: "Catture massime" })).not.toContainText("cpv. 5");
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(page.locator(".zi", { hasText: "Catture massime" })).toContainText(S.catture_laghi.slice(0, 40));
+  });
+
+  test("file delle specie assente: campo disattivato con avviso, l'elenco resta", async ({ page }) => {
+    const { errors } = await at(page, "2026-07-15", { specie: null, periodi: null });
+    await expect(page.locator("#specie")).toBeDisabled();
+    await expect(page.locator("#spsrc")).toHaveText("L'elenco delle specie non è disponibile in questo momento.");
+    await expect(page.locator("#wst")).toContainText("2 laghi e 3 fiumi");
+    expect(errors).toEqual([]);
+  });
+
+  test("i nomi delle specie sono trattati come testo", async ({ page }) => {
+    const evil = { ...S, art22: [{ specie: '<img src=x onerror="window.__x=1">', misura: "cm 1", nota: "<b>x</b>" }] };
+    await at(page, "2026-07-15", { specie: evil, periodi: null });
+    await page.locator("#specie").selectOption({ index: 1 });
+    await expect(page.locator("#tr .sp").first()).toContainText("<img");
+    await page.locator("#tr .lnk").first().click();
+    expect(await page.locator("#tl img, #tr img, #plist img, #specie img").count()).toBe(0);
+    expect(await page.evaluate(() => window.__x)).toBeUndefined();
+  });
+});

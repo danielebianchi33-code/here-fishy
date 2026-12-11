@@ -2,6 +2,14 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.10.0] - 2026-12-11
+### Aggiunto
+- Nuovo campo "Che pesce cerchi?": scegliendo una specie restano in elenco solo le acque dove le regole la ammettono e dove non è in divieto nel giorno scelto (scelta di DaDo: "per regole, con avviso"). Avviso visibile: il filtro dice dove una specie si può pescare, non se è presente in quell'acqua.
+- Elenco delle specie dalle Normative di pesca dell'Ufficio della caccia e della pesca (gennaio 2026, Art. 22 RALCSP) e dalle tabelle di Verbano, Ceresio e Tresa del regolamento. L'anguilla (protetta ovunque) non compare; la trota marmorata è tolta solo dai corsi d'acqua; il temolo resta solo nei tratti e nel periodo ammessi (1° ottobre – 30 novembre, patente D3).
+- Sotto ogni acqua la misura minima della specie scelta; nel dettaglio le righe dell'art. 22 e le catture massime, copiate dal testo ufficiale. Specie senza misura nell'art. 22 fuori dai grandi laghi: l'acqua resta con "da verificare".
+- Testo ufficiale estratto con `pdftotext -layout` in `data/normative-pesca-ti.txt` (con impronta SHA-256) e strutturato da `scripts/build-specie.js` in `data/specie-pesca.json`. Se il file manca il campo è disattivato e l'elenco resta com'è.
+- 10 test nuovi (107 in totale).
+
 ## [0.9.0] - 2026-12-11
 ### Aggiunto
 - Sotto ogni fiume e lago con una stazione di misura attiva dell'UFAM sullo stesso corso d'acqua o lago: la stazione più vicina al punto di partenza con le ultime misure (livello, portata, temperatura dell'acqua) e l'ora. Se la misura ha più di 2 ore l'app lo segnala.

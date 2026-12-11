@@ -113,6 +113,8 @@ h3 span{color:var(--soft);font-weight:600}
 .zt{display:inline-block;font-size:14px;font-weight:600;padding:2px 8px;border-radius:6px;margin-top:6px}
 .zt.si{background:light-dark(#fde3df,#4a1d17);color:light-dark(#a3261a,#ffb4a6)}
 .zt.no{background:light-dark(#e2f1ef,#123a40);color:light-dark(#0d6e74,#9fe3dc)}
+select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.sp{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .drow{display:flex;gap:10px;align-items:end}.drow>div{flex:1}.drow .btn{width:auto;flex:none}
 .ps{display:block;font-size:14px;font-weight:600;color:light-dark(#0d6e74,#9fe3dc)}
@@ -167,6 +169,12 @@ input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
         <button class="btn" id="oggi" type="button">Oggi</button>
       </div>
       <p class="note">Nell'elenco restano solo le acque non chiuse in quel giorno secondo il regolamento cantonale sulla pesca.</p>
+    </div>
+    <div class="box">
+      <h2>Che pesce cerchi?</h2>
+      <label for="specie">Specie</label>
+      <select id="specie" disabled><option value="">Tutti i pesci</option></select>
+      <p class="note" id="spsrc">Il filtro segue le regole di pesca: dice dove una specie si può pescare, non se è presente in quell'acqua.</p>
     </div>
   </section>
   <section class="view">
@@ -358,6 +366,7 @@ async function loadWaters(){
     if(DZ.d===undefined){DZ.d=await getDecreto();showZsrc()}
     if(PP.d===undefined){PP.d=await getPeriodi();showPsrc()}
     if(SP.d===undefined){SP.d=await getSettori();showSsrc()}
+    if(SPE.d===undefined){SPE.d=await getSpecie();fillSpecie()}
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
     if(!WD.rivers)WD.rivers=WD.tlm?tlmFeat("corso"):(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
     WD.busy=false;showWaters();loadHydro();
@@ -463,6 +472,53 @@ function showPsrc(){
   if(!PP.d){z.textContent="I periodi di pesca non sono disponibili in questo momento: l'elenco mostra tutte le acque. Prima di pescare verifica le normative ufficiali.";return}
   z.innerHTML=`${esc(PP.d.titolo)}. ${esc(PP.d.avviso)} <a href="${esc(PP.d.fonte)}">Testo ufficiale (PDF)</a>.`;
 }
+/* ---------- Filtro per specie: art. 22 RALCSP dalle Normative dell'Ufficio caccia e pesca (data/specie-pesca.json)
+   e tabelle delle specie di Verbano, Ceresio e Tresa (data/periodi-pesca.json). ---------- */
+const SPE={d:undefined};let spSel="";
+async function getSpecie(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/specie-pesca.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&Array.isArray(j.art22)?j:null;
+  }catch(e){return null}
+}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+// "Trota" (Verbano) vale per ogni "trota …"; "coregone" per "Coregone lavarello"; altrimenti nome uguale.
+const spMatch=(a,b)=>{a=nz(a);b=nz(b);return a===b||b.startsWith(a+" ")||a.startsWith(b+" ")};
+function fillSpecie(){
+  const s=$("specie"),nomi=new Map();
+  const add=n=>{const k=nz(n);if(!nomi.has(k))nomi.set(k,cap(n))};
+  if(SPE.d)SPE.d.art22.filter(r=>r.protetta!=="ovunque").forEach(r=>add(r.specie));
+  if(PP.d)[...Object.values(PP.d.laghi),...Object.values(PP.d.fiumi||{})].forEach(c=>c.specie.filter(x=>!x.protetta).forEach(x=>add(x.specie)));
+  if(!nomi.size){$("spsrc").textContent="L'elenco delle specie non è disponibile in questo momento.";return}
+  s.innerHTML=`<option value="">Tutti i pesci</option>`+[...nomi.values()].sort((a,b)=>a.localeCompare(b,"it")).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  s.disabled=false;s.value=spSel;
+}
+// La specie scelta si può pescare in quest'acqua nel giorno scelto? {ok, t (testo breve), righe (dettaglio)}
+function specieIn(e){
+  if(!spSel)return null;
+  const r=e.r,lago=e.k.startsWith("lago:"),D=selDate();
+  if(r&&r.c){
+    const v=r.c.specie.filter(x=>spMatch(spSel,x.specie)),lib=v.filter(x=>!x.protetta);
+    if(!lib.length)return {ok:false};
+    const aperte=lib.filter(x=>!(x.inizio&&inP(x,D)));
+    if(!aperte.length)return {ok:false};
+    return {ok:true,righe:lib,t:aperte.map(x=>`${x.specie}: misura minima ${x.lunghezza_minima||"nessuna"}`).join(" · ")};
+  }
+  if(!SPE.d)return null;
+  const v0=SPE.d.art22.filter(x=>spMatch(spSel,x.specie)),v=v0.filter(x=>!(x.protetta==="ovunque"||(x.protetta==="corsi"&&!lago)));
+  const tem=nz(spSel)==="temolo";
+  if(r&&r.s==="temolo"&&!tem)return {ok:false};
+  if(tem&&(!r||r.s!=="temolo"))return {ok:false};
+  // Specie senza misura minima nell'art. 22 (es. tinca fuori da Verbano e Ceresio): non vietata, ma da verificare.
+  if(!v0.length)return {ok:true,righe:[],t:`${cap(spSel)}: nessuna misura minima nell'art. 22, da verificare.`};
+  if(!v.length)return {ok:false};
+  const mis=[...new Set(v.map(x=>x.misura).filter(Boolean))];
+  return {ok:true,righe:v,t:`${cap(v[0].specie)}: misura minima ${mis.join(", ").replace(/, ([^,]*)$/," o $1")}${mis.length>1?" secondo l'acqua (vedi dettaglio)":""}`};
+}
+const spTxt=e=>e.sp&&e.sp.ok?`<span class="sp">${esc(e.sp.t)}</span>`:"";
+$("specie").addEventListener("change",()=>{spSel=$("specie").value;showWaters()});
+
 function showRegola(e){
   const box=$("plist"),r=regola(e);
   if(!r){box.innerHTML=`<p class="note">Periodi di pesca non disponibili.</p>`;return}
@@ -470,6 +526,14 @@ function showRegola(e){
   if(r.c)h+=(r.c.testo?`<p>${esc(r.c.fonte)}: ${esc(r.c.testo)}</p>`:"")+`<table class="pt"><thead><tr><th>Specie</th><th>Periodo di divieto</th><th>Misura minima</th></tr></thead><tbody>`+r.c.specie.map(s=>{const on=s.inizio&&inP(s,selDate());return `<tr${on?' class="on"':""}><td>${esc(s.specie)}${on?" (in divieto)":""}</td><td>${esc(s.protetta?"specie protetta":s.periodo)}</td><td>${esc(s.lunghezza_minima||"")}</td></tr>`}).join("")+`</tbody></table><p class="note">${esc(r.c.fonte)}. ${esc(PP.d.ore12)}</p>`;
   if(r.L)h+=r.L.map(L=>`<div class="zi"><b>Art. 24 cpv. 1 lett. ${esc(L.lettera)}</b><p>${esc(L.testo)}.</p></div>`).join("");
   if(r.T)h+=`<div class="zi"><b>Art. 24 cpv. 2</b><p>${esc(r.T.testo)}</p></div>`;
+  const sp=specieIn(e);
+  if(sp&&sp.ok&&SPE.d){
+    const lago=e.k.startsWith("lago:");
+    if(!r.c&&sp.righe.length)h+=`<div class="zi"><b>${esc(cap(spSel))}: lunghezze minime (Art. 22 RALCSP)</b>${sp.righe.map(x=>`<p>${esc(x.specie)}: ${esc(x.misura||"–")}${x.nota?" "+esc(x.nota):""}</p>`).join("")}</div>`;
+    const cat=r.c?(r.c===PP.d.laghi.Verbano||r.c===PP.d.laghi.Ceresio?[SPE.d.catture_laghi]:[]):SPE.d.catture.filter(c=>c.cpv===10?nz(spSel)==="temolo":/^(trota|salmerino)/.test(nz(spSel))&&(lago?c.cpv===5:c.cpv!==5)).map(c=>"Art. 22 cpv. "+c.cpv+": "+c.testo);
+    if(cat.length)h+=`<div class="zi"><b>Catture massime</b>${cat.map(c=>`<p>${esc(c)}</p>`).join("")}</div>`;
+    h+=`<p class="note">${esc(SPE.d.titolo)}. <a href="${esc(SPE.d.fonte)}">Testo (PDF)</a>.</p>`;
+  }
   box.innerHTML=h;
 }
 /* ---------- Misure idrologiche UFAM (data.bafu.admin.ch, GraphQL, licenza OGD "citare la fonte") ----------
@@ -638,20 +702,21 @@ function group(fs,kind){
 const dTxt=e=>e.d<0.05?"qui":fmt(e.d,1)+" km";
 const lakeSub=p=>[p.seeflaeche_km2>0?(+p.seeflaeche_km2).toLocaleString("it-IT",{maximumFractionDigits:2})+" km²":"",p.hoehenlage_muem>0?fmt(p.hoehenlage_muem)+" m s.l.m.":"",p.tiefe_see_m>0?"profondità "+fmt(p.tiefe_see_m)+" m":""].filter(Boolean).join(" · ");
 const zpTxt=e=>{const n=zoneFor(e).length;return n?`<span class="zp">Nominato in ${n} ${n==1?"punto":"punti"} del decreto sulle zone di protezione</span>`:""};
-const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${psTxt(e.r)}${hsTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
+const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${psTxt(e.r)}${spTxt(e)}${hsTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
 const more=(a,k,w)=>a.length>SHOW?`<tr><td colspan="3"><button type="button" class="btn more" data-m="${k}">${wAll[k]?"Mostra solo i "+SHOW+" più vicini":"Mostra tutti i "+a.length+" "+w}</button></td></tr>`:"";
 function showWaters(){
   if(!WD.lakes||!WD.rivers)return;
-  const ok=e=>(e.r=regola(e),!e.r||e.r.s!=="chiusa");
-  const L0=group(WD.lakes,"lago"),R0=group(WD.rivers,"fiume"),L1=L0.filter(ok),R1=R0.filter(ok),nc=L0.length-L1.length+R0.length-R1.length;
+  const ok=e=>(e.r=regola(e),!e.r||e.r.s!=="chiusa"),okS=e=>(e.sp=specieIn(e),!e.sp||e.sp.ok);
+  const L0=group(WD.lakes,"lago"),R0=group(WD.rivers,"fiume"),La=L0.filter(ok),Ra=R0.filter(ok),nc=L0.length-La.length+R0.length-Ra.length;
+  const L1=La.filter(okS),R1=Ra.filter(okS),ns=La.length-L1.length+Ra.length-R1.length;
   wGroups={};[...L1,...R1].forEach(e=>wGroups[e.k]=e);
   $("nl").textContent=`(${L1.length})`;$("nr").textContent=`(${R1.length})`;
   $("tl").innerHTML=L1.length?cut(L1,"lago").map(e=>row(e,lakeSub(e.pr),settore(e))).join("")+more(L1,"lago","laghi"):`<tr><td colspan="3">Nessun lago ${L0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
   $("tr").innerHTML=R1.length?cut(R1,"fiume").map(e=>row(e,"")).join("")+more(R1,"fiume","fiumi"):`<tr><td colspan="3">Nessun fiume ${R0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
-  wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`+(nc?` ${nc} ${nc==1?"acqua chiusa":"acque chiuse"} ${dLbl()} non ${nc==1?"è":"sono"} in elenco.`:""));
+  wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`+(nc?` ${nc} ${nc==1?"acqua chiusa":"acque chiuse"} ${dLbl()} non ${nc==1?"è":"sono"} in elenco.`:"")+(spSel?` Filtro "${spSel}": ${ns} ${ns==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono o è in divieto.`:""));
   $("wsrc").textContent=WD.tlm?`Fonte: swisstopo swissTLM3D (dati del ${WD.tlm.generato||"?"}), UFAM (laghi VEC25), confini swissBOUNDARIES3D.`:"Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.";
   if(map&&useMap){
     if(wLayer)map.removeLayer(wLayer);

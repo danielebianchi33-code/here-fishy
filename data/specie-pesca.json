@@ -1,0 +1,97 @@
+{
+ "titolo": "Normative di pesca del Cantone Ticino (Ufficio della caccia e della pesca, gennaio 2026), Art. 22 RALCSP",
+ "fonte": "https://www4.ti.ch/fileadmin/DT/temi/pesca/documentiApp/Normative_Pesca_TI.pdf",
+ "art22": [
+  {
+   "specie": "trota fario",
+   "misura": "cm 30",
+   "nota": "fiume Ticino da Personico (confluenza canale di scarico centrale AET) alla foce, nonché nel fiume Moesa (asta principale settori BD2, BD3, BN1, BN2)"
+  },
+  {
+   "specie": "trota fario",
+   "misura": "cm 26",
+   "nota": "in tutti i corsi d’acqua, ad eccezione delle zone specificate altrimenti"
+  },
+  {
+   "specie": "trota fario",
+   "misura": "cm 24",
+   "nota": "in tutti i laghi alpini e bacini idroelettrici numerati nella cartina"
+  },
+  {
+   "specie": "trota lacustre",
+   "misura": "cm 40",
+   "nota": "ad eccezione dei corsi d’acqua appartenenti al bacino imbrifero del lago Ceresio, dove vige la misura minima di cm 55 a partire dal 1° settembre"
+  },
+  {
+   "specie": "trota marmorata",
+   "misura": null,
+   "nota": "specie protetta nei corsi d’acqua",
+   "protetta": "corsi"
+  },
+  {
+   "specie": "trota iridea",
+   "misura": "cm 22",
+   "nota": ""
+  },
+  {
+   "specie": "salmerino fontinalis",
+   "misura": "cm 22",
+   "nota": ""
+  },
+  {
+   "specie": "salmerino alpino",
+   "misura": "cm 0",
+   "nota": "ad eccezione dei laghi Cadagno, Gottardo, Gottardo Pompe, Naret Grande, Ritom, Rodont (San Carlo), Tom e Tremorgio, dove vige la misura minima di cm 24"
+  },
+  {
+   "specie": "salmerino namaycush (trota canadese)",
+   "misura": "cm 28",
+   "nota": ""
+  },
+  {
+   "specie": "temolo",
+   "misura": "cm 40",
+   "nota": "(solo per possessori D3)"
+  },
+  {
+   "specie": "coregone",
+   "misura": "cm 30",
+   "nota": ""
+  },
+  {
+   "specie": "pesce persico",
+   "misura": "cm 18",
+   "nota": "ad eccezione del lago di Vogorno, dove vige la misura minima di cm 15"
+  },
+  {
+   "specie": "anguilla",
+   "misura": null,
+   "nota": "specie protetta",
+   "protetta": "ovunque"
+  },
+  {
+   "specie": "luccio",
+   "misura": "cm 45",
+   "nota": ""
+  }
+ ],
+ "catture": [
+  {
+   "cpv": 3,
+   "testo": "Nei corsi d’acqua in cui vige la misura minima di 30 cm per la trota fario (asta principale BD2, BD3, BN1, BN2), è consentita la cattura giornaliera massima complessiva di 3 esemplari tra trote e salmerini. In tutti gli altri corsi d’acqua è consentita la cattura giornaliera massima complessiva di 6 esemplari tra trote e salmerini."
+  },
+  {
+   "cpv": 4,
+   "testo": "Sull’arco dell’intera stagione di pesca, nei corsi d’acqua è consentito il prelievo massimo complessivo di 80 esemplari tra trote e salmerini."
+  },
+  {
+   "cpv": 5,
+   "testo": "Nei bacini e laghi alpini numerati sulla cartina di riferimento, è consentita la cattura giornaliera massima complessiva di 12 esemplari tra trote e salmerini, senza contingente annuo. Nel calcolo non vengono computati i salmerini alpini di lunghezza inferiore ai 24 cm catturati nei laghetti in cui vige la misura minima di 0 cm. Se trattenuti, essi devono comunque essere iscritti nella statistica."
+  },
+  {
+   "cpv": 10,
+   "testo": "Per il temolo è consentita la cattura di un numero massimo di 2 esemplari per giornata, al massimo 10 esemplari durante l’intero periodo di pesca. Alla cattura del secondo temolo giornaliero, il pescatore deve sospendere ogni attività di pesca."
+  }
+ ],
+ "catture_laghi": "Ai titolari di patenti tipo D e T è consentita la cattura giornaliera di un massimo di: – 15 salmonidi (trote, salmerini e coregoni) di cui non più di 5 esemplari tra trote e salmerini; – 50 pesci persici; – 5 lucioperca; – 2 lucci."
+}

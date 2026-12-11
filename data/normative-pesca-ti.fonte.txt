@@ -1,0 +1,5 @@
+Normative di pesca del Cantone Ticino, estratto del regolamento e informazioni per il pescatore (Ufficio della caccia e della pesca), PDF del 08.01.2026
+Fonte: https://www4.ti.ch/fileadmin/DT/temi/pesca/documentiApp/Normative_Pesca_TI.pdf
+Scaricato: 2026-12-11
+SHA-256 del PDF: d90e5ecaeddfcb5a25da8f8a1e0b9fb219bd48055e5fa4c910b7db341a4dd019
+Testo estratto con pdftotext -layout.
