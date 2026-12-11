@@ -83,7 +83,10 @@ svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:#0a2e38;stroke-
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#sweep{animation:none;opacity:0}}
 .hint{font-size:14px;color:#a9cfcb;margin:0 6px 2px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.view{container-type:inline-size}
+@container (min-width:440px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:860px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .stat span{display:block;font-size:14px;color:var(--soft)}
 .stat b{font:700 26px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}

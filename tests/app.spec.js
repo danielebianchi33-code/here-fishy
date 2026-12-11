@@ -426,3 +426,19 @@ test.describe("Acque nel raggio (0.3.0)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Correzioni 0.3.1", () => {
+  for (const w of [390, 720, 1024, 1280, 1600]) {
+    test(`le quattro caselle dei numeri stanno in righe complete a ${w}px (mai 3 + 1)`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await open(page);
+      const tops = await page.locator(".stats .stat").evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().top)));
+      const rows = {};
+      tops.forEach(t => rows[t] = (rows[t] || 0) + 1);
+      const sizes = Object.values(rows);
+      expect(sizes.every(n => n === sizes[0])).toBe(true);
+      const over = await page.locator(".stats .stat").evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).length);
+      expect(over).toBe(0);
+    });
+  }
+});

@@ -105,7 +105,7 @@ Formato `MAJOR.MINOR.PATCH`:
 
 Finché l'app è in sviluppo iniziale si resta su `0.x.y`. Ogni rilascio aggiorna `CHANGELOG.md` e, quando possibile, crea un tag git `vX.Y.Z`.
 
-Versione attuale: **0.3.0** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressione = 0.2.1, acque nel raggio = 0.3.0). La versione sta in `package.json`; il nome della cache in `sw.js` deve essere `herefishy-<versione>` (lo verifica un test).
+Versione attuale: **0.3.1** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressione = 0.2.1, acque nel raggio = 0.3.0, caselle dei numeri = 0.3.1). La versione sta in `package.json`; il nome della cache in `sw.js` deve essere `herefishy-<versione>` (lo verifica un test).
 
 ---
 

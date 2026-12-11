@@ -2,6 +2,10 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.3.1] - 2026-12-11
+### Corretto
+- Le quattro caselle dei numeri non si dispongono più 3 + 1: una colonna sul telefono, due o quattro in base allo spazio, senza testo che esce dalla casella. Test di regressione aggiunto (5 larghezze).
+
 ## [0.3.0] - 2026-12-11
 ### Aggiunto
 - Sezione "Acque nel raggio": laghi (UFAM VEC25) e fiumi (rete idrografica UFAM 1:2 Mio.) entro il raggio, con distanza dal punto più vicino e direzione; per i laghi superficie, quota e profondità quando disponibili.
