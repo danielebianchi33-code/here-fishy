@@ -2,6 +2,16 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.6.0] - 2026-12-11
+### Aggiunto
+- Sezione "Zone di protezione": per i fiumi e laghi nel raggio l'app indica quanti punti del Decreto esecutivo sulle zone di protezione pesca 2025–2030 (RL 923.250) li nominano; toccando il nome si legge il testo ufficiale di ogni punto, il tipo di divieto, il periodo e se è in vigore oggi.
+- Testo del decreto ricavato dal PDF ufficiale (`data/decreto-zone-protezione-2025-2030.txt`, con impronta SHA-256) e strutturato senza riscritture da `scripts/build-decreto.js` in `data/decreto-zone-protezione.json` (57 punti).
+- Avvisi: fanno stato le descrizioni ufficiali (art. 7); dopo il 31.12.2030 l'app segnala che il decreto è scaduto; se il decreto non nomina un'acqua l'app non dice che la pesca è libera.
+- Lago Maggiore e Lago di Lugano collegati ai punti del decreto per "Verbano" e "Ceresio".
+- 8 test nuovi (68 in totale), tra cui il confronto di ogni punto con il testo del PDF.
+### In attesa
+- Strato cantonale "Zone di protezione ittica": serve la richiesta formale a ccgeo@ti.ch.
+
 ## [0.5.0] - 2026-12-11
 ### Aggiunto
 - Dati dettagliati swissTLM3D: lo script `scripts/build-acque.js` e l'automazione GitHub "Dati corsi d'acqua" preparano `data/acque-ti.json` con i corsi d'acqua (codice 4) e i laghi (codice 101) con nome in territorio ticinese, semplificati a 10 m.

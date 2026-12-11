@@ -1,0 +1,4 @@
+fonte: https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/10543
+scaricato: 2026-12-11
+sha256 PDF: 693df64440e3f06bacd601260eebbf8775b9882dc33248a0696590ce9c639aff
+estratto con: pdftotext -enc UTF-8

@@ -106,6 +106,13 @@ h3 span{color:var(--soft);font-weight:600}
 #wretry{margin-top:8px}
 #wretry[hidden]{display:none}
 .more{margin:6px 0}
+.zp{display:block;font-size:14px;font-weight:600;color:light-dark(#a3261a,#ff9a85)}
+.zi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.zi b{display:block;font-size:15px}
+.zi p{margin:4px 0 0}
+.zt{display:inline-block;font-size:14px;font-weight:600;padding:2px 8px;border-radius:6px;margin-top:6px}
+.zt.si{background:light-dark(#fde3df,#4a1d17);color:light-dark(#a3261a,#ffb4a6)}
+.zt.no{background:light-dark(#e2f1ef,#123a40);color:light-dark(#0d6e74,#9fe3dc)}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.view{display:contents}.sonar{order:-1}}
 </style>
 </head>
@@ -169,6 +176,11 @@ h3 span{color:var(--soft);font-weight:600}
       <h3>Fiumi <span id="nr"></span></h3>
       <table><thead><tr><th>Fiume</th><th class="n">Distanza</th><th class="n">Direzione</th></tr></thead><tbody id="tr"></tbody></table>
       <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. <span id="wsrc">Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</span></p>
+    </div>
+    <div class="box" id="zbox">
+      <h2>Zone di protezione</h2>
+      <p class="note" id="zsrc">Decreto esecutivo sulle zone di protezione pesca 2025–2030. Fanno stato le descrizioni ufficiali del decreto; questa app è solo un aiuto.</p>
+      <div id="zlist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i punti del decreto che lo nominano.</p></div>
     </div>
     <div class="box">
       <h2>Località e laghi nel raggio</h2>
@@ -316,6 +328,7 @@ async function loadWaters(){
     if(!navigator.onLine)throw new Error("offline");
     if(!WD.ti){wst("Carico il confine del Ticino…");WD.ti=await getTI()}
     if(WD.tlm===undefined)WD.tlm=await getTLM();
+    if(DZ.d===undefined){DZ.d=await getDecreto();showZsrc()}
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
     if(!WD.rivers)WD.rivers=WD.tlm?tlmFeat("corso"):(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
     WD.busy=false;showWaters();
@@ -332,6 +345,49 @@ async function getTLM(){
     return j&&Array.isArray(j.acque)?j:null;
   }catch(e){return null}
 }
+/* ---------- Zone di protezione: testo del decreto (data/decreto-zone-protezione.json, ricavato dal PDF ufficiale) ---------- */
+const DZ={d:undefined,c:{}};
+async function getDecreto(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/decreto-zone-protezione.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&Array.isArray(j.punti)?j:null;
+  }catch(e){return null}
+}
+function showZsrc(){
+  const z=$("zsrc");
+  if(!DZ.d){z.textContent="Il testo del decreto sulle zone di protezione non è disponibile in questo momento. Prima di pescare verifica le zone di protezione e le normative ufficiali.";return}
+  z.innerHTML=`${esc(DZ.d.titolo)}, valido ${esc(DZ.d.validita)}. ${esc(DZ.d.avviso)} <a href="${esc(DZ.d.fonte)}">Testo ufficiale (PDF)</a>.`+(todayISO()>"2030-12-31"?` <strong>Il decreto è scaduto: verifica quello in vigore.</strong>`:"");
+}
+const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+// Il decreto chiama i laghi con il loro nome storico.
+const ALIAS={"lago maggiore":"Verbano","lago di lugano":"Ceresio"};
+const nz=s=>norm(String(s)).replace(/[’']/g,"'");
+const wordIn=(txt,w)=>w.length>=4&&new RegExp("(^|[^a-z0-9])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])").test(txt);
+function zoneFor(e){
+  if(!DZ.d)return [];
+  if(DZ.c[e.k])return DZ.c[e.k];
+  const lago=e.k.startsWith("lago:"),n=nz(e.n),al=lago?ALIAS[n]:null;
+  return DZ.c[e.k]=DZ.d.punti.filter(p=>(al&&p.lago===al)||wordIn(nz(p.testo),n)||(al&&wordIn(nz(p.testo),nz(al))));
+}
+const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+// "1° aprile - 31 maggio" → in vigore oggi? (null se il periodo non è un intervallo di date)
+function attivo(per){
+  if(/tutto l'anno/.test(per))return true;
+  const m=nz(per).match(/(\d{1,2})\D*\s+([a-z]+)\s*-\s*(\d{1,2})\D*\s+([a-z]+)/);if(!m)return null;
+  const a=MESI.indexOf(m[2])*100+ +m[1],b=MESI.indexOf(m[4])*100+ +m[3];if(a<0||b<0)return null;
+  const d=new Date(),x=d.getMonth()*100+d.getDate();
+  return a<=b?x>=a&&x<=b:x>=a||x<=b;
+}
+const TIPO={divieto:"Pesca vietata",reti:"Pesca con reti professionali vietata"};
+function showZone(e){
+  const z=zoneFor(e),box=$("zlist");
+  if(!DZ.d){box.innerHTML=`<p class="note">Testo del decreto non disponibile.</p>`;return}
+  if(!z.length){box.innerHTML=`<p><b>${esc(e.n)}</b>: il decreto non lo nomina. Questo non vuol dire che la pesca sia libera ovunque: verifica sempre le normative di pesca in vigore.</p>`;return}
+  box.innerHTML=`<p><b>${esc(e.n)}</b>: nominato in ${z.length} ${z.length==1?"punto":"punti"} del decreto.</p>`+z.map(p=>{const on=attivo(p.periodo);
+    return `<div class="zi"><b>${esc(TIPO[p.tipo]||p.tipo)} · ${esc(p.periodo)}</b><p>Art. ${p.art}${p.cpv?" cpv. "+p.cpv:""}, n. ${p.n}${p.lago?" (lago "+esc(p.lago)+")":""}: ${esc(p.testo)}</p>${on===null?"":`<span class="zt ${on?"si":"no"}">${on?"In vigore oggi":"Non in vigore oggi"}</span>`}</div>`}).join("");
+}
+
 // Nomi swissTLM3D plurilingui ("Ticino | Le Tessin | Tessin"): si mostra il primo, il nome locale.
 const nome1=n=>String(n).split(" | ")[0].trim();
 function tlmFeat(tipo,skip){
@@ -367,7 +423,8 @@ function group(fs,kind){
 }
 const dTxt=e=>e.d<0.05?"qui":fmt(e.d,1)+" km";
 const lakeSub=p=>[p.seeflaeche_km2>0?(+p.seeflaeche_km2).toLocaleString("it-IT",{maximumFractionDigits:2})+" km²":"",p.hoehenlage_muem>0?fmt(p.hoehenlage_muem)+" m s.l.m.":"",p.tiefe_see_m>0?"profondità "+fmt(p.tiefe_see_m)+" m":""].filter(Boolean).join(" · ");
-const row=(e,sub)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</button></td><td class="n">${dTxt(e)}</td><td class="n">${e.d<0.05?"":dir(e.b)}</td></tr>`;
+const zpTxt=e=>{const n=zoneFor(e).length;return n?`<span class="zp">Nominato in ${n} ${n==1?"punto":"punti"} del decreto sulle zone di protezione</span>`:""};
+const row=(e,sub)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
@@ -392,7 +449,7 @@ function schedWaters(){clearTimeout(wTmr);wTmr=setTimeout(showWaters,200)}
 const pickW=ev=>{const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAll[m.dataset.m];showWaters();return}
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14});$("map").scrollIntoView({behavior:"smooth",block:"center"})}
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`)};
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`);showZone(e)};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
 
 function render(fit){

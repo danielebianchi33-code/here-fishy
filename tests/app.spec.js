@@ -531,3 +531,83 @@ test.describe("Dati dettagliati swissTLM3D (0.5.0)", () => {
     expect(b.height).toBeGreaterThanOrEqual(44);
   });
 });
+
+test.describe("Zone di protezione dal decreto (0.6.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const D = require("../data/decreto-zone-protezione.json");
+
+  test("il file del decreto riporta i punti testuali del PDF ufficiale, senza riscritture", async () => {
+    const src = fs.readFileSync(path.join(__dirname, "..", "data", "decreto-zone-protezione-2025-2030.txt"), "utf8").replace(/\s+/g, " ");
+    const count = {};
+    for (const p of D.punti) {
+      count[p.id.replace(/-\d+$/, "")] = (count[p.id.replace(/-\d+$/, "")] || 0) + 1;
+      // ogni frase del punto compare identica nel testo estratto (a parte gli a capo dell'impaginazione)
+      for (const pezzo of p.testo.split(/(?<=[:,.;])\s/)) expect(src, p.id).toContain(pezzo.trim());
+    }
+    expect(count).toEqual({ art2: 32, "art3-cpv1": 4, "art3-cpv2": 8, "art4-cpv1": 2, "art4-cpv2": 3, art5: 8 });
+    expect(D.validita).toBe("1° gennaio 2025 – 31 dicembre 2030");
+  });
+
+  test("segna i fiumi e i laghi nominati dal decreto", async ({ page }) => {
+    const { errors } = await open(page);
+    await expect(page.locator("#wst")).toContainText("entro 20 km");
+    await expect(page.locator("#tr tr", { hasText: "Ticino" })).toContainText("Nominato in 5 punti del decreto");
+    await expect(page.locator("#tr tr", { hasText: "Moesa" })).toContainText("Nominato in 1 punto del decreto");
+    await expect(page.locator("#tl tr", { hasText: "Lago Maggiore" })).toContainText("Nominato in 6 punti del decreto");
+    await expect(page.locator("#tl tr", { hasText: "Lago di Vogorno" })).not.toContainText("decreto");
+    await expect(page.locator("#zsrc")).toContainText("fanno stato le descrizioni ufficiali del decreto");
+    await expect(page.locator("#zsrc a")).toHaveAttribute("href", D.fonte);
+    expect(errors).toEqual([]);
+  });
+
+  test("toccando un fiume mostra il testo ufficiale dei punti", async ({ page }) => {
+    await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    const p = D.punti.find(x => x.id === "art2-11");
+    await expect(page.locator("#zlist")).toContainText(p.testo);
+    await expect(page.locator("#zlist")).toContainText("Pesca vietata · tutto l'anno");
+    await expect(page.locator("#zlist")).toContainText("Art. 2, n. 11");
+  });
+
+  test("un lago senza punti nel decreto: nessuna promessa di pesca libera", async ({ page }) => {
+    await open(page);
+    await page.locator("#tl .lnk", { hasText: "Lago di Vogorno" }).click();
+    await expect(page.locator("#zlist")).toContainText("il decreto non lo nomina");
+    await expect(page.locator("#zlist")).toContainText("verifica sempre le normative di pesca in vigore");
+  });
+
+  test("zone temporanee: in vigore dal 1° aprile al 31 maggio", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-04-15T10:00:00"));
+    await open(page);
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    const tmp = page.locator(".zi", { hasText: "Isole di Brissago" });
+    await expect(tmp).toContainText("1° aprile - 31 maggio");
+    await expect(tmp).toContainText("In vigore oggi");
+    await page.clock.setFixedTime(new Date("2026-07-15T10:00:00"));
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(page.locator(".zi", { hasText: "Isole di Brissago" })).toContainText("Non in vigore oggi");
+    await expect(page.locator(".zi", { hasText: "Foce fiume Maggia" })).toContainText("In vigore oggi");
+  });
+
+  test("dopo il 2030 avvisa che il decreto è scaduto", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2031-02-01T10:00:00"));
+    await open(page);
+    await expect(page.locator("#zsrc")).toContainText("Il decreto è scaduto");
+  });
+
+  test("decreto non disponibile: avviso prudente e nessun errore", async ({ page }) => {
+    const { errors } = await open(page, { decreto: null });
+    await expect(page.locator("#wst")).toContainText("entro 20 km");
+    await expect(page.locator("#zsrc")).toContainText("non è disponibile");
+    await expect(page.locator("#tr")).not.toContainText("decreto");
+    expect(errors).toEqual([]);
+  });
+
+  test("i testi del decreto sono trattati come testo", async ({ page }) => {
+    const evil = { ...D, punti: [{ id: "x", art: 2, cpv: null, n: 1, tipo: "divieto", periodo: "tutto l'anno", lago: null, testo: '<img src=x onerror="window.__z=1">Fiume Moesa' }] };
+    await open(page, { decreto: evil });
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#zlist")).toContainText("<img");
+    expect(await page.evaluate(() => window.__z)).toBeUndefined();
+  });
+});
