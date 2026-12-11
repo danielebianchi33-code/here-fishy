@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Here Fishy!</title>
+<meta name="claude:search" content="App per pescatori che fissa il punto di partenza e un raggio d'azione in chilometri. Si usa il GPS o si cerca una città, poi si regola il raggio con uno slider e si vede la zona su un disco in stile ecoscandaglio con i centri vicini. Primo passo di una PWA che consiglierà fiumi, laghi e zone di pesca.">
+<meta name="theme-color" content="#0a2e38">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, tool da tasca per il pescatore
+   IDEA lo schermo di un ecoscandaglio: disco scuro, anelli in km, galleggiante al centro
+   PICTURE il disco sonar con il raggio scelto, anelli graduati e i centri vicini come eco
+   COLOUR acqua profonda #0a2e38, verde sonar #78d6ce, rosso galleggiante #e83e28
+   TYPE Barlow Condensed (strumentazione nautica) + Barlow
+   LAYOUT laptop: comandi a sinistra, sonar grande a destra; telefono: titolo, sonar, comandi */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#071c22);--ink:light-dark(#0b2128,#e4efed);--soft:light-dark(#4a6168,#9db5b3);--card:light-dark(#ffffff,#0c2a32);--line:light-dark(#d3dfdd,#1d434b);--deep:#0a2e38;--sonar:#78d6ce;--red:#e83e28;--acc:light-dark(#0d6e74,#78d6ce)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--deep);color:#e8f4f2;padding:14px max(5vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header svg{width:34px;height:34px;flex:none}
+h1{font:700 32px/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+header p{margin:0;color:#a9cfcb;flex:1 1 220px}
+#inst{display:none;background:var(--red);color:#fff;border:0;border-radius:8px;font:600 15px Barlow,sans-serif;padding:0 16px;min-height:44px;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:clamp(18px,3vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.panel{display:grid;gap:18px;align-content:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+input[type=text],input[type=number]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:10px;background:var(--deep);color:#fff;font:600 16px Barlow,sans-serif;cursor:pointer}
+.btn:hover{background:#114452}
+.btn svg{width:20px;height:20px}
+.or{color:var(--soft);font-size:14px;text-align:center;margin:10px 0}
+.srch{position:relative}
+#sug{list-style:none;margin:4px 0 0;padding:0;position:absolute;left:0;right:0;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgb(0 0 0/.15)}
+#sug:empty{display:none}
+#sug button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;cursor:pointer}
+#sug button:hover,#sug button:focus{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+#sug small{color:var(--soft)}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+#msg{font-size:14px;color:var(--soft);margin:10px 0 0;min-height:1.2em}
+#msg.err{color:var(--red)}
+.km{font:700 clamp(44px,7vw,60px)/1 "Barlow Condensed",sans-serif;color:var(--acc);white-space:nowrap}
+.km small{font-size:24px;color:var(--soft);margin-left:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:6px 0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--p,25%),var(--line) var(--p,25%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--acc)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--red);border:4px solid #fff;margin-top:-10px;box-shadow:0 1px 4px rgb(0 0 0/.3)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--red);border:4px solid #fff}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+.pre button{flex:1 1 0;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
+.pre button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.view{display:grid;gap:18px;align-content:start}
+.sonar{background:radial-gradient(circle at 50% 45%,#11414d,#0a2e38 70%,#06202a);border-radius:18px;padding:14px;color:#cfe9e6}
+.sonar .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;padding:2px 6px 0}
+.sonar .top b{font:700 22px/1.1 "Barlow Condensed",sans-serif;color:#fff}
+.fig{position:relative;aspect-ratio:1;max-height:620px;margin:0 auto;width:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:#0a2e38;stroke-width:4px}
+#sweep{transform-origin:center;transform-box:fill-box;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#sweep{animation:none;opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat span{display:block;font-size:14px;color:var(--soft)}
+.stat b{font:700 26px/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:600;color:var(--soft);font-size:14px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.view{display:contents}.sonar{order:-1}}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#11414d"/><circle cx="32" cy="32" r="22" fill="none" stroke="#78d6ce" stroke-width="2"/><rect x="30" y="10" width="4" height="12" fill="#f0f0e8"/><path d="M18 32a14 14 0 0 1 28 0z" fill="#e83e28"/><path d="M18 33a14 14 0 0 0 28 0z" fill="#f5f5ee"/></svg>
+  <h1>Here Fishy!</h1>
+  <p>Passo 1: da dove parti e quanto lontano sei disposto ad andare.</p>
+  <button id="inst" type="button">Installa l'app</button>
+</header>
+<main>
+  <section class="panel">
+    <div class="box">
+      <h2>Punto di partenza</h2>
+      <button class="btn" id="gps" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Usa la mia posizione</button>
+      <p class="or">oppure cerca una località</p>
+      <div class="srch">
+        <label for="q">Città o paese</label>
+        <input type="text" id="q" autocomplete="off" placeholder="Es. Trento, Lago di Garda…">
+        <ul id="sug" role="listbox"></ul>
+      </div>
+      <details>
+        <summary>Inserisci coordinate</summary>
+        <div class="two">
+          <div><label for="lat">Latitudine</label><input type="number" id="lat" step="0.0001" inputmode="decimal"></div>
+          <div><label for="lon">Longitudine</label><input type="number" id="lon" step="0.0001" inputmode="decimal"></div>
+        </div>
+        <button class="btn" id="setc" type="button">Imposta</button>
+      </details>
+      <p id="msg" aria-live="polite"></p>
+    </div>
+    <div class="box">
+      <h2>Raggio d'azione</h2>
+      <div class="km"><span id="kmv">50</span><small>km</small></div>
+      <label for="r" class="sr" style="position:absolute;left:-9999px">Raggio in km</label>
+      <input type="range" id="r" min="1" max="150" step="1" value="50">
+      <div class="pre" id="pre"></div>
+      <p class="note">In linea d'aria. Più avanti calcoleremo anche i tempi in auto.</p>
+    </div>
+  </section>
+  <section class="view">
+    <div class="sonar">
+      <div class="top"><div><b id="pname">Bologna</b><br><span id="pco"></span></div><div id="ptag"></div></div>
+      <div class="fig" id="fig"><svg id="s" role="img" aria-label="Mappa radar del raggio di pesca"></svg></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Superficie coperta</span><b id="area"></b></div>
+      <div class="stat"><span>Centri nel raggio</span><b id="ncount"></b></div>
+      <div class="stat"><span>Confine nord / sud</span><b id="bns"></b></div>
+      <div class="stat"><span>Confine ovest / est</span><b id="bwe"></b></div>
+    </div>
+    <div class="box">
+      <h2 id="lt">Centri principali raggiungibili</h2>
+      <table><thead><tr><th>Località</th><th class="n">Distanza</th><th class="n">Direzione</th></tr></thead><tbody id="tb"></tbody></table>
+      <p class="note">Per ora mostra solo i capoluoghi: fiumi, laghi e zone arrivano nel prossimo passo.</p>
+    </div>
+  </section>
+</main>
+<script>
+{
+const C=[["Torino",45.070,7.687],["Milano",45.464,9.190],["Genova",44.405,8.946],["Venezia",45.438,12.327],["Verona",45.438,10.992],["Padova",45.406,11.877],["Trento",46.067,11.121],["Bolzano",46.498,11.354],["Trieste",45.650,13.777],["Udine",46.063,13.235],["Brescia",45.541,10.211],["Bergamo",45.698,9.677],["Como",45.808,9.085],["Varese",45.820,8.825],["Aosta",45.737,7.320],["Bologna",44.494,11.343],["Modena",44.647,10.925],["Parma",44.801,10.328],["Ferrara",44.836,11.619],["Ravenna",44.418,12.204],["Rimini",44.060,12.566],["Firenze",43.770,11.255],["Pisa",43.716,10.402],["Livorno",43.548,10.311],["Siena",43.318,11.331],["Perugia",43.111,12.389],["Ancona",43.616,13.519],["Pesaro",43.910,12.913],["Roma",41.903,12.496],["Latina",41.467,12.904],["Viterbo",42.417,12.105],["L'Aquila",42.350,13.399],["Pescara",42.462,14.216],["Campobasso",41.561,14.668],["Napoli",40.852,14.268],["Salerno",40.683,14.768],["Caserta",41.073,14.333],["Bari",41.117,16.872],["Foggia",41.462,15.545],["Lecce",40.352,18.169],["Taranto",40.464,17.247],["Potenza",40.640,15.806],["Matera",40.666,16.604],["Cosenza",39.298,16.254],["Catanzaro",38.905,16.594],["Reggio Calabria",38.111,15.647],["Palermo",38.116,13.361],["Catania",37.502,15.087],["Messina",38.193,15.554],["Siracusa",37.075,15.286],["Cagliari",39.224,9.122],["Sassari",40.727,8.560],["Olbia",40.923,9.498],["Novara",45.446,8.622],["Alessandria",44.913,8.615],["Cuneo",44.384,7.543],["Vicenza",45.548,11.546],["Treviso",45.667,12.243],["Belluno",46.140,12.216],["Mantova",45.156,10.791],["Cremona",45.134,10.024],["Pavia",45.185,9.159],["Lucca",43.843,10.505],["Arezzo",43.463,11.880],["Grosseto",42.760,11.113],["Terni",42.563,12.643],["Lecco",45.856,9.397],["Sondrio",46.170,9.872],["La Spezia",44.102,9.824],["Savona",44.309,8.477],["Piacenza",45.052,9.693],["Reggio Emilia",44.698,10.631],["Frosinone",41.640,13.350],["Benevento",41.130,14.782],["Avellino",40.914,14.790],["Brindisi",40.632,17.936],["Trapani",38.018,12.514],["Agrigento",37.311,13.577],["Nuoro",40.321,9.331],["Oristano",39.904,8.592],["Rieti",42.404,12.862],["Teramo",42.659,13.704],["Chieti",42.351,14.168],["Macerata",43.300,13.453],["Ascoli Piceno",42.854,13.575],["Pordenone",45.956,12.660],["Gorizia",45.941,13.622],["Rovigo",45.070,11.790],["Lodi",45.314,9.503],["Biella",45.566,8.054],["Asti",44.900,8.207],["Vercelli",45.320,8.419],["Imperia",43.889,8.039],["Massa",44.035,10.140],["Pistoia",43.933,10.917],["Prato",43.880,11.097],["Forlì",44.222,12.041],["Crotone",39.081,17.127],["Vibo Valentia",38.676,16.101],["Ragusa",36.926,14.730],["Enna",37.567,14.279],["Caltanissetta",37.490,14.062],["Isernia",41.594,14.233],["Cesena",44.139,12.243],["Imola",44.353,11.714],["Riva del Garda",45.886,10.841],["Desenzano del Garda",45.469,10.537],["Lugano (CH)",46.004,8.951]];
+const $=id=>document.getElementById(id);
+const KEY="herefishy.v1";
+const PRE=[5,10,25,50,100];
+let st={name:"Bologna",lat:44.494,lon:11.343,r:50,src:"esempio"};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&isFinite(s.lat)&&isFinite(s.lon))st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rad=d=>d*Math.PI/180;
+const dist=(a,b,c,d)=>{const x=Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const bear=(a,b,c,d)=>{const y=Math.sin(rad(d-b))*Math.cos(rad(c)),x=Math.cos(rad(a))*Math.sin(rad(c))-Math.sin(rad(a))*Math.cos(rad(c))*Math.cos(rad(d-b));return (Math.atan2(y,x)*180/Math.PI+360)%360};
+const DIRS=["N","NE","E","SE","S","SO","O","NO"];
+const dir=b=>DIRS[Math.round(b/45)%8];
+const fmt=(n,d=0)=>n.toLocaleString("it-IT",{maximumFractionDigits:d,minimumFractionDigits:d});
+const norm=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const msg=(t,err)=>{$("msg").textContent=t;$("msg").className=err?"err":""};
+
+function near(){
+  return C.map(([n,la,lo])=>({n,la,lo,d:dist(st.lat,st.lon,la,lo),b:bear(st.lat,st.lon,la,lo)}))
+    .filter(c=>c.d<=st.r&&c.d>0.8).sort((a,b)=>a.d-b.d);
+}
+function step(r){const t=r/3;return [1,2,5,10,20,25,50].find(v=>v>=t)||50}
+const s=$("s");
+function draw(){
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2-34,k=R/st.r,sm=W<520;
+  const g=step(st.r),rings=[];for(let v=g;v<st.r-g*0.35;v+=g)rings.push(v);
+  const cl=Math.cos(rad(st.lat));
+  const pts=near().map(c=>({...c,x:cx+(c.lo-st.lon)*cl*111.32*k,y:cy-(c.la-st.lat)*110.57*k}));
+  const lab=pts.slice(0,sm?6:10);
+  let o=`<defs><radialGradient id="sw" cx="0" cy="0" r="1"><stop offset="0" stop-color="#78d6ce" stop-opacity=".45"/><stop offset="1" stop-color="#78d6ce" stop-opacity="0"/></radialGradient></defs>`;
+  o+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#0d3742" stroke="#78d6ce" stroke-width="2.5"/>`;
+  o+=`<g id="sweep"><path d="M${cx} ${cy}L${cx} ${cy-R}A${R} ${R} 0 0 1 ${cx+R*Math.sin(rad(40))} ${cy-R*Math.cos(rad(40))}Z" fill="url(#sw)" opacity=".5"/></g>`;
+  o+=rings.map(v=>`<circle cx="${cx}" cy="${cy}" r="${v*k}" fill="none" stroke="#78d6ce" stroke-opacity=".35" stroke-dasharray="3 5"/><text x="${cx+4}" y="${cy-v*k-5}" font-size="13" fill="#9fd9d3">${v} km</text>`).join("");
+  o+=`<line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#78d6ce" stroke-opacity=".2"/><line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" stroke="#78d6ce" stroke-opacity=".2"/>`;
+  [["N",0,-1],["E",1,0],["S",0,1],["O",-1,0]].forEach(([t,dx,dy])=>{o+=`<text x="${cx+dx*(R+18)}" y="${cy+dy*(R+18)+5}" text-anchor="middle" font-size="15" font-weight="600" fill="${t=="N"?"#ff7a63":"#cfe9e6"}">${t}</text>`});
+  o+=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#78d6ce"/><circle cx="${p.x}" cy="${p.y}" r="9" fill="none" stroke="#78d6ce" stroke-opacity=".35"/>`).join("");
+  o+=lab.map(p=>{const left=p.x>cx+R*0.45;return `<text x="${p.x+(left?-12:12)}" y="${p.y+5}" text-anchor="${left?"end":"start"}" font-size="14" fill="#e6f5f3">${esc(p.n)} <tspan fill="#9fd9d3">${fmt(p.d)} km</tspan></text>`}).join("");
+  o+=`<text x="${cx}" y="${cy+R-14}" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">raggio ${st.r} km</text>`;
+  o+=`<g transform="translate(${cx} ${cy})"><ellipse cx="0" cy="12" rx="17" ry="4" fill="#000" opacity=".3"/><rect x="-2" y="-30" width="4" height="16" fill="#f0f0e8"/><path d="M-13 0a13 13 0 0 1 26 0z" fill="#e83e28"/><path d="M-13 0a13 13 0 0 0 26 0z" fill="#f5f5ee"/><path d="M-9-6a10 10 0 0 1 8-6" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
+  s.innerHTML=o;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+function render(){
+  $("kmv").textContent=st.r;$("r").value=Math.min(st.r,150);
+  $("r").style.setProperty("--p",((st.r-1)/149*100)+"%");
+  $("pre").innerHTML=PRE.map(v=>`<button type="button" data-v="${v}" aria-pressed="${v==st.r}">${v} km</button>`).join("");
+  $("pname").textContent=st.name;
+  $("pco").textContent=`${fmt(st.lat,4)}, ${fmt(st.lon,4)}`;
+  $("ptag").textContent=st.src=="gps"?"dal GPS":st.src=="esempio"?"posizione d'esempio":"";
+  const dLa=st.r/110.57,dLo=st.r/(111.32*Math.cos(rad(st.lat)));
+  $("area").textContent=fmt(Math.PI*st.r*st.r)+" km²";
+  $("bns").textContent=`${fmt(st.lat+dLa,2)}° / ${fmt(st.lat-dLa,2)}°`;
+  $("bwe").textContent=`${fmt(st.lon-dLo,2)}° / ${fmt(st.lon+dLo,2)}°`;
+  const n=near();$("ncount").textContent=n.length;
+  $("tb").innerHTML=n.length?n.slice(0,12).map(c=>`<tr><td>${esc(c.n)}</td><td class="n">${fmt(c.d,1)} km</td><td class="n">${dir(c.b)}</td></tr>`).join(""):`<tr><td colspan="3">Nessun capoluogo entro ${st.r} km. Allarga il raggio per vederne.</td></tr>`;
+  $("lat").value=st.lat.toFixed(4);$("lon").value=st.lon.toFixed(4);
+  draw();save();
+}
+function setPos(name,lat,lon,src){st.name=name;st.lat=+lat;st.lon=+lon;st.src=src;render()}
+
+$("r").addEventListener("input",e=>{st.r=+e.target.value;render()});
+$("pre").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.r=+b.dataset.v;render()}});
+
+$("gps").addEventListener("click",()=>{
+  if(!navigator.geolocation){msg("Questo browser non dà accesso al GPS: cerca una località.",1);return}
+  msg("Cerco la tua posizione…");
+  try{navigator.geolocation.getCurrentPosition(p=>{
+    const {latitude:la,longitude:lo,accuracy:a}=p.coords;
+    const c=C.map(x=>({n:x[0],d:dist(la,lo,x[1],x[2])})).sort((x,y)=>x.d-y.d)[0];
+    setPos(c&&c.d<15?"Vicino a "+c.n:"La mia posizione",la,lo,"gps");
+    msg(`Posizione trovata (precisione circa ${fmt(a)} m).`);
+  },e=>msg(e.code==1?"Permesso negato: abilita la posizione o cerca una località.":"Posizione non disponibile qui: cerca una località.",1),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+  catch(e){msg("Posizione non disponibile qui: cerca una località.",1)}
+});
+
+let tmr,ctl;
+function show(list){
+  $("sug").innerHTML=list.slice(0,6).map((c,i)=>`<li><button type="button" data-i="${i}">${esc(c.n)} <small>${esc(c.x||"")}</small></button></li>`).join("");
+  $("sug").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=list[+b.dataset.i];setPos(c.n,c.la,c.lo,"ricerca");$("q").value="";$("sug").innerHTML="";msg("Partenza impostata su "+c.n+".")};
+}
+$("q").addEventListener("input",e=>{
+  const q=norm(e.target.value.trim());clearTimeout(tmr);if(ctl)ctl.abort();
+  if(q.length<2){$("sug").innerHTML="";return}
+  const loc=C.filter(c=>norm(c[0]).includes(q)).sort((a,b)=>norm(a[0]).indexOf(q)-norm(b[0]).indexOf(q)).map(c=>({n:c[0],la:c[1],lo:c[2],x:"capoluogo"}));
+  show(loc);
+  if(q.length<3||!navigator.onLine)return;
+  tmr=setTimeout(async()=>{
+    try{ctl=new AbortController();
+      const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=it&countrycodes=it,ch,fr,si,at,sm,va&q="+encodeURIComponent(e.target.value.trim()),{signal:ctl.signal});
+      const j=await r.json();
+      const web=j.map(x=>({n:String(x.name||x.display_name).slice(0,60),la:+x.lat,lo:+x.lon,x:String(x.display_name).split(",").slice(1,3).join(",").trim()}));
+      const seen=new Set(loc.map(c=>norm(c.n)));
+      show(loc.concat(web.filter(w=>!seen.has(norm(w.n)))));
+    }catch(err){}
+  },400);
+});
+$("q").addEventListener("keydown",e=>{if(e.key=="Enter"){const b=$("sug").querySelector("button");if(b)b.click()}if(e.key=="Escape")$("sug").innerHTML=""});
+
+$("setc").addEventListener("click",()=>{
+  const la=parseFloat($("lat").value),lo=parseFloat($("lon").value);
+  if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){msg("Coordinate non valide.",1);return}
+  setPos("Punto personalizzato",la,lo,"manuale");msg("Coordinate impostate.");
+});
+
+let dp;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").style.display="block"});
+$("inst").addEventListener("click",async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$("inst").style.display="none"});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+
+render();
+}
+</script>
+</body>
+</html>
