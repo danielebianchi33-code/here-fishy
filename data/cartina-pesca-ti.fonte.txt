@@ -1,0 +1,5 @@
+Cartina della pesca del Cantone Ticino ("Pesca cartina interno 23.10.24"), allegato al libretto per la registrazione delle catture
+Fonte: https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/Cartina_pesca_TI.pdf
+Scaricato: 2026-12-11
+SHA-256 del PDF: 0692604bf74d3299cdf7bcf0ce67e70ba1d05b201121e524f076293c86698519
+Testo estratto con pdftotext -layout (legenda; la carta è un'immagine).

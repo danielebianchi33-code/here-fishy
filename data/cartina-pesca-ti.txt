@@ -1,0 +1,104 @@
+                                                                                                                                                                                                        B1G
+   Laghi alpini                                   71 Zota                                                                                              24        L1C
+ 1 Cadagno                                        72 Barone                                                                                                                                     B1L
+ 2 Camoghé (Lago)                                 73 Cimalmotto (Scimarmota)                                                 23
+ 3 Campanitt (Colombe)                            74 Efra
+ 4 Carì                                           75 Porchieirisc (Porcherio)                                                                        21
+ 5 Chiera                                         76 Starlarescio (Sgiof)                                                                   L1
+ 6 Chironico (Piatt)                              77 Carassina                                                                                         20
+ 7 Curnera                                        78 Cava
+ 8 Dentro                                         79 Cava alto                                                                                              22
+ 9 Froda (Barbarera)                              80 Claro (Canee)                                                                                                                                                         MB
+                                                                                                                                                                                19
+10 Gottardo-Pompe (Tremola)                       81 Lago
+11 Isera                                                                                                                                                         L1P                  18
+                                                  82 Luzzone                                                                                                                                                          15                   B2M
+12 Leit                                           83 Retico                                                                       LA1
+13 Lucendro                                       84 Airolo                                                                             3
+14 Morghirolo (Tencia)                            85 Giumaglio (Vasasca)
+                                                                                                                                            Peccia
+15 Orsino                                         86 Malvaglia
+16 Orsirora                                       87 Morobbia (Carmena)
+17 Pecian                                         88 Orbello
+                                                                                                                                                 LA2                                                                              16
+18 Pontino (Löita)                                89 Palagnedra
+19 Prato                                          90 Piano di Peccia
+                                                                                                                                                                                               BD1
+                                                                                                                                                                                                                 17
+20 Ritom                                          91 Rodi
+21 Rodont (S. Carlo)                              92 Val d’Ambra (Rierna)
+22 San Gottardo                                   93 Vogorno
+23 Scuro
+                                                                                                                                                                                                            BD2
+24 —                                                                                                                                                              VZ1
+                                              Laghi
+25 Segna-Nante
+                                                V Verbano
+26 Sella
+                                               CN Ceresio Nord
+27 Stabbio
+                                               CS Ceresio Sud
+28 Stabbiello                                                                                                                                                                                                              BD3
+                                               GA Golfo di Agno
+29 Stivale (Storto)
+                                                 T Fiume Tresa
+30 Tom
+31 Tremorgio
+                                                                                                                                                                                               VZ2
+32 Valletta                                   Settori corsi d’acqua
+33 Alzasca                                    principali
+34 Antabia Grande                               BE Bedretto
+35 Antabia Piccolo                              L1 Leventina Nord
+36 Arnau (Del Pezz)                            L1C Lev. Cadlimo/Piora                                                                                                                                                        BN1
+37 Bianco                                      L1P Lev. Piumogna
+38 Cavagnoli                                    L2 Leventina Sud                                                                                                       Ponte Brolla
+39 Coca                                        B1L Blenio Lucomagno                                                                                                       M3                             BN2
+40 Crosa Grande                               B1G Blenio Greina
+41 Crosa Piccolo                               MB Media Blenio
+42 Formazzolo Inferiore                         BB Bassa Blenio e Pontirone
+                                              B2M Val Malvaglia
+                                                                                                                                                                                                                                                        BNM
+43 Formazzolo Superiore
+44 Fornaa                                     BD1 Biasca e dintorni Nord
+45 Froda                                      BD2 Biasca e dintorni Centro                                                                                                                                                                  VD1
+46 Gelato                                     BD3 Biasca e dintorni Sud
+47 Lago Superiore                             BN1 Bellinzonese Nord                                                                                                                                  Camignolo
+48 Laiozza-Cristallina                        BN2 Bellinzonese Sud
+49 Matorgn                                    BNM Valle Morobbia                                                                                                                                                                 31
+                                                                                                                                                                                                                                       CA1
+                                                                                                                                                                                                                                                  25
+50 Mognola                                    VZ1 Verzasca Nord
+51 Naret Grande                               VZ2 Verzasca Sud                                                                                                                                        VD2
+52 Naret Piccolo (Corbo)                      LA1 Lavizzara Nord                                                                                                                                                       30
+                                                                                                                                                                                                                                  26
+53 Nero                                       LA2 Lavizzara Sud
+54 Orsalia                                      BA Bavona
+55 Oscuro                                       RO Rovana                                                                                                                         Miglieglia             27
+56 Pero (Ussersee)                              M1 Maggia Nord                                                                                                                                                                    CA2
+57 Pianca                                       M2 Maggia Centro                                                                                                                                                                             Lago di Lugano
+                                                                                                                                                                                                                                             Ceresio
+58 Poma (Schwarzsee)                            M3 Maggia Sud
+59 Porcareggio (Cavegna)                        CV Centovalli
+60 Pozoi                                      ON1 Onsernone Nord                                                                                                                                       GA
+                                                                                                                                                                                      T
+61 Robiei                                     ON2 Onsernone Sud
+62 Salei                                        GB Gambarogno
+63 Sambuco                                    VD1 Vedeggio Nord
+                                                                                                                                                                                                              28
+64 Sascola                                    VD2 Vedeggio Sud
+65 Sassolo                                    CA1 Cassarate Nord                         Zone di protezione
+                                              CA2 Cassarate Sud                          temporanee
+66 Sfille
+                                                                                         vedi pag. 57 (patente tipo D)
+67 Spluga                                      MT Magliasina                             risp. pag. 37 (patente tipo T)
+68 Tomeo                                       MA Mara                                                                                                                                                                      29                   ME2
+69 Valsabbia                                  ME1 Mendrisiotto-Laveggio
+70 Zött                                       ME2 Mendrisiotto-Breggia                                                                                                                                             ME1
+                                                                                         Divieti permanenti                   Zone in cui vigono
+                                                                                         vedi pag. 54-57 (patente tipo D)     le limitazioni di pesca
+La cartina ha unicamente carattere indicativo per quanto riguarda i divieti di pesca.
+                                                                                         risp. pag. 34-37 (patente tipo T)    dell’art. 3 RALCSP                                                                                            32
+I confini precisi vanno verificati leggendo le descrizioni sul libretto di statistica.
+Sul sito www.ti.ch/pesca ➔ mappa sono pubblicate le rappresentazioni grafiche                                                 vedi pag. 49 (patente tipo D)                                                                      Balerna
+dei divieti di pesca su carta nazionale.                                                                                      risp. pag. 29 (patente tipo T)
+

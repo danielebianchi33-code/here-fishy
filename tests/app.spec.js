@@ -379,7 +379,7 @@ test.describe("Acque nel raggio (0.3.0)", () => {
   test("toccare un nome lo mostra sulla carta e ne dice distanza e direzione", async ({ page }) => {
     await open(page);
     await page.locator("#tl .lnk", { hasText: "Lago di Vogorno" }).click();
-    await expect(page.locator("#msg")).toHaveText(/^Lago di Vogorno: \d+,\d km verso (N|NE|E|SE|S|SO|O|NO)\.$/);
+    await expect(page.locator("#msg")).toHaveText(/^Lago di Vogorno: \d+,\d km verso (N|NE|E|SE|S|SO|O|NO)\. Settore 93\.$/);
   });
 
   test("le acque nel raggio sono disegnate sulla carta", async ({ page }) => {
@@ -726,5 +726,69 @@ test.describe("Periodi di pesca per data (0.7.0)", () => {
     await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
     await expect(page.locator("#plist")).toContainText('<img src=x onerror="window.__p=1">Trota');
     expect(await page.evaluate(() => window.__p)).toBeUndefined();
+  });
+});
+
+test.describe("Settore della patente per i laghi (0.8.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const S = require("../data/settori-pesca.json");
+  const cell = (page, nome) => page.locator("#tl tr", { hasText: nome }).locator("td").nth(2);
+  const lago = (n, x, y, g) => ({ t: "lago", n, g, p: [[[[x, y], [x + 0.005, y], [x + 0.005, y + 0.005], [x, y + 0.005], [x, y]]]] });
+
+  test("il file dei settori riporta la legenda della cartina ufficiale, senza riscritture", async () => {
+    const src = fs.readFileSync(path.join(__dirname, "..", "data", "cartina-pesca-ti.txt"), "utf8");
+    expect(Object.keys(S.laghi_alpini)).toHaveLength(93);
+    for (const [k, v] of Object.entries(S.laghi_alpini)) expect(src, k).toMatch(new RegExp("(^|\\s)" + k + " " + v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    for (const [k, v] of Object.entries({ ...S.laghi, ...S.settori_corsi_acqua })) expect(src, k).toContain(k + " " + v);
+    expect(S.laghi).toEqual({ V: "Verbano", CN: "Ceresio Nord", CS: "Ceresio Sud", GA: "Golfo di Agno", T: "Fiume Tresa" });
+    expect(Object.keys(S.settori_corsi_acqua)).toHaveLength(37);
+    expect(S.laghi_alpini["20"]).toBe("Ritom");
+    expect(S.laghi_alpini["93"]).toBe("Vogorno");
+  });
+
+  test("la tabella dei laghi mostra il settore al posto della direzione", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("#tl").locator("xpath=..").locator("th").nth(2)).toHaveText("Settore");
+    await expect(cell(page, "Lago Maggiore")).toHaveText("V");
+    await expect(cell(page, "Lago di Vogorno")).toHaveText("93");
+    await expect(page.locator("#tr").locator("xpath=..").locator("th").nth(2)).toHaveText("Direzione");
+    await expect(page.locator("#ssrc a")).toHaveAttribute("href", S.fonte);
+    await expect(page.locator("#ssrc")).toContainText("I confini precisi vanno verificati");
+  });
+
+  test("Ceresio, nomi doppi e laghi non in cartina", async ({ page }) => {
+    const tlm = { generato: "2026-12-11", acque: [lago("Lago di Lugano", 9.03, 46.20, "L1"), lago("Lago di Froda", 9.04, 46.21, "F1"), lago("Laghetto di Prova", 9.05, 46.22, "P1"), lago("Lago Superiore", 9.06, 46.23, "S1"), lago("Lago di Isera", 9.02, 46.21, "I1")] };
+    await open(page, { tlm });
+    await expect(cell(page, "Lago di Lugano")).toHaveText("CN o CS o GA");
+    await expect(cell(page, "Lago di Froda")).toHaveText("9 o 45");
+    await expect(cell(page, "Laghetto di Prova")).toHaveText("–");
+    await expect(cell(page, "Lago Superiore")).toHaveText("47");
+    await expect(cell(page, "Lago di Isera")).toHaveText("11");
+  });
+
+  test("lago alpino con il nome della cartina (Ritom = 20)", async ({ page }) => {
+    await open(page);
+    await page.locator("summary").click();
+    await page.locator("#lat").fill("46.53");
+    await page.locator("#lon").fill("8.69");
+    await page.locator("#setc").click();
+    await expect(cell(page, "Lago Ritom")).toHaveText("20");
+  });
+
+  test("settori non disponibili: trattino e avviso, nessun errore", async ({ page }) => {
+    const { errors } = await open(page, { settori: null });
+    await expect(cell(page, "Lago Maggiore")).toHaveText("–");
+    await expect(page.locator("#ssrc")).toContainText("non sono disponibili");
+    expect(errors).toEqual([]);
+  });
+
+  test("i testi dei settori sono trattati come testo", async ({ page }) => {
+    const evil = JSON.parse(JSON.stringify(S));
+    evil.laghi_alpini["93"] = 'Vogorno';
+    evil.laghi.V = '<img src=x onerror="window.__s=1">';
+    evil.avviso = '<img src=x onerror="window.__s=1">';
+    await open(page, { settori: evil });
+    await expect(page.locator("#ssrc")).toContainText('<img src=x onerror="window.__s=1">');
+    expect(await page.evaluate(() => window.__s)).toBeUndefined();
   });
 });

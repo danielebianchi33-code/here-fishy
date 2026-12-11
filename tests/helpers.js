@@ -41,7 +41,7 @@ const TI_FEATURE = { feature: { type: "Feature", featureId: 21, id: 21, layerBod
 ]] } } };
 const WATERS = { "ch.bafu.vec25-seen": [LAKES], "ch.bafu.vec25-gewaessernetz_2000": [RIVERS_P1, RIVERS_P2] };
 
-async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null } = {}) {
+async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale" } = {}) {
   const calls = { tiles: [], search: [], identify: [], ti: [] };
   await page.route("**/fonts.googleapis.com/**", r => r.abort());
   await page.route("**/fonts.gstatic.com/**", r => r.abort());
@@ -53,6 +53,8 @@ async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, 
   await page.route("**/data/decreto-zone-protezione.json", r => decreto === "reale" ? r.fallback() : decreto === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: decreto }));
   // Periodi di pesca (regolamento): assenti salvo richiesta, così i test delle versioni precedenti non dipendono dalla data di esecuzione.
   await page.route("**/data/periodi-pesca.json", r => periodi === "reale" ? r.fallback() : periodi === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: periodi }));
+  // Settori della patente (legenda della cartina ufficiale): di norma il file reale; null = non disponibile.
+  await page.route("**/data/settori-pesca.json", r => settori === "reale" ? r.fallback() : settori === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: settori }));
   await page.route("**/data/acque-ti.json", r => tlm === null ? r.fulfill({ status: 404, body: "" }) : typeof tlm === "string" ? r.fulfill({ body: tlm, contentType: "application/json" }) : r.fulfill({ json: tlm }));
   await page.route("**/api3.geo.admin.ch/**", r => {
     const u = r.request().url();

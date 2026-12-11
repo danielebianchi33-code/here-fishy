@@ -2,6 +2,17 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.8.0] - 2026-12-11
+### Aggiunto
+- Nella tabella dei laghi la colonna "Direzione" diventa "Settore": il settore da marcare nella patente secondo la cartina ufficiale della pesca del Cantone (ottobre 2024). Verbano = V; Ceresio = CN, CS o GA (dipende dalla parte del lago); laghi alpini e bacini = numero da 1 a 93, quando il nome coincide con quello della cartina. Se il nome non c'è o compare due volte l'app lo dice ("–" oppure "9 o 45"), senza indovinare.
+- Toccando un lago il messaggio dice anche il settore; la direzione resta nel messaggio.
+- Legenda della cartina ricavata dal PDF ufficiale (`data/cartina-pesca-ti.txt`, con impronta SHA-256) e strutturata da `scripts/build-settori.js` in `data/settori-pesca.json` (93 laghi alpini, 5 settori dei laghi, 37 settori dei corsi d'acqua).
+- 6 test nuovi (85 in totale).
+### Modificato
+- Il test "toccare un nome lo mostra sulla carta" ora si aspetta anche "Settore 93." nel messaggio.
+### In attesa
+- Settori dei fiumi: i confini come dati sono solo nello strato cantonale "settori pesca" (richiesta formale a ccgeo@ti.ch); finché non arriva il permesso i fiumi mostrano la direzione.
+
 ## [0.7.0] - 2026-12-11
 ### Aggiunto
 - Campo "Quando vai a pescare?" (di serie oggi, pulsante "Oggi"): l'elenco delle acque toglie solo quelle chiuse di sicuro in quel giorno secondo il Regolamento cantonale sulla pesca (RL 923.110, stato 3 ottobre 2025, art. 24 e allegati 1–3). Lo stato dice quante acque sono state tolte.

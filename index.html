@@ -186,9 +186,10 @@ input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <p class="note" id="wst" aria-live="polite">Carico i dati su laghi e fiumi…</p>
       <button class="btn" id="wretry" type="button" hidden>Riprova</button>
       <h3>Laghi <span id="nl"></span></h3>
-      <table><thead><tr><th>Lago</th><th class="n">Distanza</th><th class="n">Direzione</th></tr></thead><tbody id="tl"></tbody></table>
+      <table><thead><tr><th>Lago</th><th class="n">Distanza</th><th class="n">Settore</th></tr></thead><tbody id="tl"></tbody></table>
       <h3>Fiumi <span id="nr"></span></h3>
       <table><thead><tr><th>Fiume</th><th class="n">Distanza</th><th class="n">Direzione</th></tr></thead><tbody id="tr"></tbody></table>
+      <p class="note" id="ssrc">Settore da marcare nella patente secondo la cartina ufficiale della pesca.</p>
       <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. <span id="wsrc">Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</span></p>
     </div>
     <div class="box" id="pbox">
@@ -349,6 +350,7 @@ async function loadWaters(){
     if(WD.tlm===undefined)WD.tlm=await getTLM();
     if(DZ.d===undefined){DZ.d=await getDecreto();showZsrc()}
     if(PP.d===undefined){PP.d=await getPeriodi();showPsrc()}
+    if(SP.d===undefined){SP.d=await getSettori();showSsrc()}
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
     if(!WD.rivers)WD.rivers=WD.tlm?tlmFeat("corso"):(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
     WD.busy=false;showWaters();
@@ -468,6 +470,37 @@ $("giorno").value=todayISO();
 $("giorno").addEventListener("change",()=>{const v=$("giorno").value;dSel=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;if(!dSel)$("giorno").value=todayISO();showWaters();$("plist").innerHTML=`<p class="note">Tocca un fiume o un lago dell'elenco per leggere i periodi di pesca e i divieti per specie.</p>`});
 $("oggi").addEventListener("click",()=>{dSel=null;$("giorno").value=todayISO();showWaters()});
 
+/* ---------- Settori della patente: legenda della cartina ufficiale della pesca (data/settori-pesca.json) ---------- */
+const SP={d:undefined,c:{}};
+async function getSettori(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/settori-pesca.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&j.laghi_alpini&&j.laghi?j:null;
+  }catch(e){return null}
+}
+function showSsrc(){
+  const z=$("ssrc");
+  if(!SP.d){z.textContent="I settori della patente non sono disponibili in questo momento: controllali sulla cartina della pesca.";return}
+  z.innerHTML=`Settore da marcare nella patente secondo la ${esc(SP.d.titolo.charAt(0).toLowerCase()+SP.d.titolo.slice(1))}. ${esc(SP.d.avviso)} <a href="${esc(SP.d.fonte)}">Cartina (PDF)</a>.`;
+}
+// Settore di un lago: Verbano e Ceresio dalla legenda "Laghi", gli altri dal numero dei laghi alpini (nome uguale a quello della cartina).
+const LSET={Verbano:["V"],Ceresio:["CN","CS","GA"]};
+function settore(e){
+  if(!SP.d)return "";
+  if(SP.c[e.k]!==undefined)return SP.c[e.k];
+  const n=nz(e.n),al=ALIAS[n];let s=[];
+  if(al)s=LSET[al].filter(k=>SP.d.laghi[k]);
+  else{
+    const key=n.replace(/^(lago|laghetto|bacino)\s+(di\s+|del\s+|della\s+|dello\s+|dei\s+|d')?/,"").trim();
+    for(const [num,nome] of Object.entries(SP.d.laghi_alpini)){
+      const m=nz(nome).match(/^(.*?)(?:\s*\((.*)\))?$/),nomi=[m[1].trim(),m[2]&&m[2]!=="lago"?m[2].trim():""].filter(x=>x&&x!=="—");
+      if(nomi.includes(key)||nomi.includes(n))s.push(num);
+    }
+  }
+  return SP.c[e.k]=s.join(" o ");
+}
+
 // Nomi swissTLM3D plurilingui ("Ticino | Le Tessin | Tessin"): si mostra il primo, il nome locale.
 const nome1=n=>String(n).split(" | ")[0].trim();
 function tlmFeat(tipo,skip){
@@ -504,7 +537,7 @@ function group(fs,kind){
 const dTxt=e=>e.d<0.05?"qui":fmt(e.d,1)+" km";
 const lakeSub=p=>[p.seeflaeche_km2>0?(+p.seeflaeche_km2).toLocaleString("it-IT",{maximumFractionDigits:2})+" km²":"",p.hoehenlage_muem>0?fmt(p.hoehenlage_muem)+" m s.l.m.":"",p.tiefe_see_m>0?"profondità "+fmt(p.tiefe_see_m)+" m":""].filter(Boolean).join(" · ");
 const zpTxt=e=>{const n=zoneFor(e).length;return n?`<span class="zp">Nominato in ${n} ${n==1?"punto":"punti"} del decreto sulle zone di protezione</span>`:""};
-const row=(e,sub)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${psTxt(e.r)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${e.d<0.05?"":dir(e.b)}</td></tr>`;
+const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${psTxt(e.r)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
@@ -515,7 +548,7 @@ function showWaters(){
   const L0=group(WD.lakes,"lago"),R0=group(WD.rivers,"fiume"),L1=L0.filter(ok),R1=R0.filter(ok),nc=L0.length-L1.length+R0.length-R1.length;
   wGroups={};[...L1,...R1].forEach(e=>wGroups[e.k]=e);
   $("nl").textContent=`(${L1.length})`;$("nr").textContent=`(${R1.length})`;
-  $("tl").innerHTML=L1.length?cut(L1,"lago").map(e=>row(e,lakeSub(e.pr))).join("")+more(L1,"lago","laghi"):`<tr><td colspan="3">Nessun lago ${L0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
+  $("tl").innerHTML=L1.length?cut(L1,"lago").map(e=>row(e,lakeSub(e.pr),settore(e))).join("")+more(L1,"lago","laghi"):`<tr><td colspan="3">Nessun lago ${L0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
   $("tr").innerHTML=R1.length?cut(R1,"fiume").map(e=>row(e,"")).join("")+more(R1,"fiume","fiumi"):`<tr><td colspan="3">Nessun fiume ${R0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
   wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`+(nc?` ${nc} ${nc==1?"acqua chiusa":"acque chiuse"} ${dLbl()} non ${nc==1?"è":"sono"} in elenco.`:""));
   $("wsrc").textContent=WD.tlm?`Fonte: swisstopo swissTLM3D (dati del ${WD.tlm.generato||"?"}), UFAM (laghi VEC25), confini swissBOUNDARIES3D.`:"Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.";
@@ -530,7 +563,8 @@ function schedWaters(){clearTimeout(wTmr);wTmr=setTimeout(showWaters,200)}
 const pickW=ev=>{const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAll[m.dataset.m];showWaters();return}
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14});$("map").scrollIntoView({behavior:"smooth",block:"center"})}
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`);showRegola(e);showZone(e)};
+  const se=e.k.startsWith("lago:")?settore(e):"";
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showRegola(e);showZone(e)};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
 
 function render(fit){
