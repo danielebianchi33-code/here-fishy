@@ -527,6 +527,7 @@ test.describe("Dati dettagliati swissTLM3D (0.5.0)", () => {
     await expect(page.locator("#tr .more")).toHaveText("Mostra solo i 15 più vicini");
     await page.locator("#tr .more").click();
     await expect(page.locator("#tr .lnk")).toHaveCount(15);
+    await expect(page.locator("#tr .more")).toBeVisible();
     const b = await page.locator("#tr .more").boundingBox();
     expect(b.height).toBeGreaterThanOrEqual(44);
   });
