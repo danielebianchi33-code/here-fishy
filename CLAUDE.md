@@ -68,6 +68,13 @@ Chi lavora al progetto ragiona contemporaneamente come questi quattro profession
 
 ---
 
+## 3b. Suite di regressione
+
+- Installazione: `npm install`, poi `npx playwright install chromium` (oppure `PW_CHANNEL=chrome` per usare Chrome già installato).
+- Esecuzione: `npm test`. Tutti i test devono passare prima di ogni rilascio.
+- La rete esterna (Leaflet, tessere swisstopo, ricerca geo.admin, font) è simulata in `tests/helpers.js`: i test non dipendono da internet. I servizi reali vanno comunque verificati a mano sul sito pubblicato.
+- Ogni funzionalità nuova aggiunge i suoi test; ogni bug corretto aggiunge un test che lo riproduce. I test esistenti si modificano solo se cambia il comportamento richiesto, e va detto nel resoconto.
+
 ## 4. Definizione di "fatto"
 
 Una modifica è completata solo se:
@@ -96,9 +103,9 @@ Formato `MAJOR.MINOR.PATCH`:
 - **MINOR:** nuove funzionalità compatibili all'indietro.
 - **PATCH:** correzioni di bug compatibili all'indietro.
 
-Finché l'app è in sviluppo iniziale si resta su `0.x.y`. Ogni rilascio aggiorna `CHANGELOG.md` e crea un tag git `vX.Y.Z`.
+Finché l'app è in sviluppo iniziale si resta su `0.x.y`. Ogni rilascio aggiorna `CHANGELOG.md` e, quando possibile, crea un tag git `vX.Y.Z`.
 
-Versione attuale: **0.2.0** (passo 1 = 0.1.0, passo 2 = 0.2.0).
+Versione attuale: **0.2.1** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressione = 0.2.1). La versione sta in `package.json`; il nome della cache in `sw.js` deve essere `herefishy-<versione>` (lo verifica un test).
 
 ---
 
@@ -109,4 +116,6 @@ Versione attuale: **0.2.0** (passo 1 = 0.1.0, passo 2 = 0.2.0).
 - `sw.js` — service worker (offline); il nome della cache cambia a ogni rilascio
 - `icon-192.png`, `icon-512.png` — icone
 - `CHANGELOG.md` — storico delle versioni
+- `package.json` — versione e comandi di test
+- `tests/` — suite di regressione Playwright (`app.spec.js`), simulazione della rete (`helpers.js`), server statico (`server.js`)
 - Pubblicazione: GitHub Pages da `main`, https://danielebianchi33-code.github.io/here-fishy/

@@ -1,8 +1,16 @@
 # Here Fishy! (PWA)
 
-Passo 1: scheletro PWA, posizione (GPS / ricerca / coordinate) e raggio in km.
+App per scegliere dove pescare in Ticino: punto di partenza, raggio in km, carta swisstopo.
 
-File: `index.html` (app), `manifest.webmanifest`, `sw.js` (offline), icone PNG.
+- Sito: https://danielebianchi33-code.github.io/here-fishy/
+- Linee guida di sviluppo: [CLAUDE.md](CLAUDE.md) · Storico: [CHANGELOG.md](CHANGELOG.md)
 
-Prova in locale: `python3 -m http.server 8000` in questa cartella, poi apri http://localhost:8000
-(il GPS e l'installazione richiedono localhost o HTTPS).
+## Test di regressione
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
+Prova manuale in locale: `npm run serve`, poi apri http://localhost:4173 (GPS e installazione richiedono localhost o HTTPS).

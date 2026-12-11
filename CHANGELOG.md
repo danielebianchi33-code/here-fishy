@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.2.1] - 2026-12-11
+### Aggiunto
+- Suite di regressione automatica (Playwright, 36 test) con rete esterna simulata: avvio, raggio, ricerca, coordinate, GPS, carta e riserva, persistenza, layout, accessibilità, PWA.
+### Modificato
+- Nome della cache del service worker legato alla versione (`herefishy-0.2.1`).
+
 ## [0.2.0] - 2026-12-11
 ### Aggiunto
 - Carta nazionale swisstopo (Leaflet + WMTS geo.admin.ch) con cerchio del raggio; sfondi Carta, Foto, Grigia.

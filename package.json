@@ -1,0 +1,14 @@
+{
+  "name": "here-fishy",
+  "version": "0.2.1",
+  "private": true,
+  "description": "PWA per scegliere dove pescare in Ticino",
+  "scripts": {
+    "test": "playwright test",
+    "serve": "node tests/server.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "leaflet": "1.9.4"
+  }
+}

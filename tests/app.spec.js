@@ -1,0 +1,317 @@
+// Suite di regressione di Here Fishy! — comportamento della versione 0.2.x
+const { test, expect } = require("@playwright/test");
+const { open, mockNet } = require("./helpers");
+
+const area = r => (Math.PI * r * r).toLocaleString("it-IT", { maximumFractionDigits: 0 }) + " km²";
+const KEY = "herefishy.v1";
+
+test.describe("Avvio", () => {
+  test("si apre senza errori con la partenza d'esempio a Bellinzona e raggio 20 km", async ({ page }) => {
+    const { errors } = await open(page);
+    await expect(page).toHaveTitle("Here Fishy!");
+    await expect(page.locator("#pname")).toHaveText("Bellinzona");
+    await expect(page.locator("#ptag")).toContainText("posizione d'esempio");
+    await expect(page.locator("#kmv")).toHaveText("20");
+    await expect(page.locator("#area")).toHaveText(area(20));
+    await expect(page.locator('#pre button[aria-pressed="true"]')).toHaveText("20 km");
+    expect(errors).toEqual([]);
+  });
+
+  test("mostra la carta swisstopo con attribuzione e non il disco di riserva", async ({ page }) => {
+    const { calls } = await open(page);
+    await expect(page.locator("#map")).toBeVisible();
+    await expect(page.locator("#fig")).toBeHidden();
+    await expect(page.locator(".leaflet-control-attribution")).toContainText("swisstopo");
+    await expect.poll(() => calls.tiles.length).toBeGreaterThan(0);
+    expect(calls.tiles[0]).toContain("ch.swisstopo.pixelkarte-farbe/default/current/3857/");
+  });
+});
+
+test.describe("Raggio", () => {
+  test("lo slider aggiorna km, superficie e confini", async ({ page }) => {
+    await open(page);
+    await page.locator("#r").fill("35");
+    await expect(page.locator("#kmv")).toHaveText("35");
+    await expect(page.locator("#area")).toHaveText(area(35));
+    await expect(page.locator('#pre button[aria-pressed="true"]')).toHaveCount(0);
+  });
+
+  test("i preset impostano il raggio e risultano selezionati", async ({ page }) => {
+    await open(page);
+    for (const v of [5, 10, 20, 30, 50]) {
+      await page.locator(`#pre button[data-v="${v}"]`).click();
+      await expect(page.locator("#kmv")).toHaveText(String(v));
+      await expect(page.locator(`#pre button[data-v="${v}"]`)).toHaveAttribute("aria-pressed", "true");
+    }
+  });
+
+  test("lo slider va da 1 a 60 km", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("#r")).toHaveAttribute("min", "1");
+    await expect(page.locator("#r")).toHaveAttribute("max", "60");
+  });
+
+  test("con 5 km da Bellinzona elenca le località vicine ordinate per distanza", async ({ page }) => {
+    await open(page);
+    await page.locator('#pre button[data-v="5"]').click();
+    const names = await page.locator("#tb tr td:first-child").allTextContents();
+    expect(names).toEqual(["Giubiasco", "Sementina", "Arbedo"]);
+    await expect(page.locator("#ncount")).toHaveText("3");
+  });
+
+  test("con raggio minimo senza località mostra il messaggio vuoto", async ({ page }) => {
+    await open(page);
+    await page.locator("#r").fill("1");
+    await expect(page.locator("#tb")).toContainText("Niente entro 1 km");
+  });
+});
+
+test.describe("Ricerca", () => {
+  test("trova le località dall'elenco locale e imposta la partenza", async ({ page }) => {
+    await open(page);
+    await page.locator("#q").fill("bias");
+    await page.locator("#sug button", { hasText: "Biasca" }).click();
+    await expect(page.locator("#pname")).toHaveText("Biasca");
+    await expect(page.locator("#pco")).toHaveText("46,3590, 8,9700");
+    await expect(page.locator("#msg")).toHaveText("Partenza impostata su Biasca.");
+    await expect(page.locator("#sug button")).toHaveCount(0);
+  });
+
+  test("ignora gli accenti", async ({ page }) => {
+    await open(page);
+    await page.locator("#q").fill("ambri");
+    await expect(page.locator("#sug button").first()).toContainText("Ambrì");
+  });
+
+  test("aggiunge i risultati swisstopo solo in Ticino e senza doppioni", async ({ page }) => {
+    const { calls } = await open(page);
+    await page.locator("#q").fill("ritom");
+    await expect(page.locator("#sug button", { hasText: "Piora" })).toBeVisible();
+    const items = await page.locator("#sug button").allTextContents();
+    expect(items.filter(t => t.includes("Ritom")).length).toBe(1);
+    expect(items.some(t => t.includes("Zürich"))).toBe(false);
+    expect(calls.search[0]).toContain("SearchServer");
+    expect(calls.search[0]).toContain("sr=4326");
+  });
+
+  test("le etichette swisstopo sono trattate come testo", async ({ page }) => {
+    await open(page, { search: { results: [{ attrs: { label: '<img src=x onerror="window.__x=1">Evil', lat: 46.2, lon: 9.0 } }] } });
+    await page.locator("#q").fill("evil");
+    await expect(page.locator("#sug button", { hasText: "Evil" })).toBeVisible();
+    expect(await page.evaluate(() => window.__x)).toBeUndefined();
+    await expect(page.locator("#sug img")).toHaveCount(0);
+  });
+
+  test("Invio sceglie il primo suggerimento, Esc chiude la lista", async ({ page }) => {
+    await open(page);
+    await page.locator("#q").fill("lugano");
+    await page.locator("#q").press("Enter");
+    await expect(page.locator("#pname")).toHaveText("Lugano");
+    await page.locator("#q").fill("loca");
+    await expect(page.locator("#sug button")).not.toHaveCount(0);
+    await page.locator("#q").press("Escape");
+    await expect(page.locator("#sug button")).toHaveCount(0);
+  });
+});
+
+test.describe("Coordinate manuali", () => {
+  test("accetta coordinate in Ticino", async ({ page }) => {
+    await open(page);
+    await page.locator("summary").click();
+    await page.locator("#lat").fill("46.17");
+    await page.locator("#lon").fill("8.8");
+    await page.locator("#setc").click();
+    await expect(page.locator("#pname")).toHaveText("Punto personalizzato");
+    await expect(page.locator("#msg")).toHaveText("Coordinate impostate.");
+  });
+
+  test("rifiuta coordinate fuori dal Ticino o non valide", async ({ page }) => {
+    await open(page);
+    await page.locator("summary").click();
+    await page.locator("#lat").fill("47.37");
+    await page.locator("#lon").fill("8.54");
+    await page.locator("#setc").click();
+    await expect(page.locator("#msg")).toHaveText("Queste coordinate sono fuori dal Ticino.");
+    await expect(page.locator("#pname")).toHaveText("Bellinzona");
+    await page.locator("#lat").fill("");
+    await page.locator("#setc").click();
+    await expect(page.locator("#msg")).toHaveText("Coordinate non valide.");
+  });
+});
+
+test.describe("GPS", () => {
+  test("posizione in Ticino: nome della località vicina e marcatura GPS", async ({ browser }) => {
+    const ctx = await browser.newContext({ geolocation: { latitude: 46.172, longitude: 9.006, accuracy: 25 }, permissions: ["geolocation"], serviceWorkers: "block" });
+    const page = await ctx.newPage();
+    await open(page);
+    await page.locator("#gps").click();
+    await expect(page.locator("#pname")).toHaveText("Vicino a Giubiasco");
+    await expect(page.locator("#ptag")).toContainText("dal GPS");
+    await expect(page.locator("#msg")).toContainText("precisione circa 25 m");
+    await ctx.close();
+  });
+
+  test("posizione fuori dal Ticino: messaggio e partenza invariata", async ({ browser }) => {
+    const ctx = await browser.newContext({ geolocation: { latitude: 47.37, longitude: 8.54 }, permissions: ["geolocation"], serviceWorkers: "block" });
+    const page = await ctx.newPage();
+    await open(page);
+    await page.locator("#gps").click();
+    await expect(page.locator("#msg")).toContainText("Sei fuori dal Ticino");
+    await expect(page.locator("#pname")).toHaveText("Bellinzona");
+    await ctx.close();
+  });
+
+  test("permesso negato: messaggio chiaro", async ({ browser }) => {
+    const ctx = await browser.newContext({ permissions: [], serviceWorkers: "block" });
+    const page = await ctx.newPage();
+    await open(page);
+    await page.locator("#gps").click();
+    await expect(page.locator("#msg")).toHaveClass(/err/);
+    await expect(page.locator("#msg")).toContainText(/Permesso negato|non disponibile/);
+    await ctx.close();
+  });
+});
+
+test.describe("Carta", () => {
+  test("toccare la carta in Ticino sposta la partenza", async ({ page }) => {
+    await open(page);
+    const box = await page.locator("#map").boundingBox();
+    await page.mouse.click(box.x + box.width / 2 - 40, box.y + box.height / 2 + 30);
+    await expect(page.locator("#pname")).toHaveText(/Vicino a|Punto sulla carta/);
+    await expect(page.locator("#msg")).toHaveText("Partenza spostata sulla carta.");
+  });
+
+  test("toccare la carta fuori dal Ticino non sposta la partenza", async ({ page }) => {
+    await open(page);
+    const box = await page.locator("#map").boundingBox();
+    await page.mouse.click(box.x + box.width - 30, box.y + box.height / 2);
+    await expect(page.locator("#msg")).toHaveText("Per ora l'app copre solo il Ticino.");
+    await expect(page.locator("#pname")).toHaveText("Bellinzona");
+  });
+
+  test("il cambio di sfondo carica le tessere giuste e viene ricordato", async ({ page }) => {
+    const { calls } = await open(page);
+    await page.locator('#base button[data-b="foto"]').click();
+    await expect(page.locator('#base button[data-b="foto"]')).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => calls.tiles.some(u => u.includes("ch.swisstopo.swissimage"))).toBe(true);
+    await page.locator('#base button[data-b="grigia"]').click();
+    await expect.poll(() => calls.tiles.some(u => u.includes("ch.swisstopo.pixelkarte-grau"))).toBe(true);
+    await page.reload();
+    await expect(page.locator('#base button[data-b="grigia"]')).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("senza tessere swisstopo mostra il disco radar di riserva", async ({ page }) => {
+    const { errors } = await open(page, { tiles: false });
+    await expect(page.locator("#fig")).toBeVisible({ timeout: 12000 });
+    await expect(page.locator("#map")).toBeHidden();
+    await expect(page.locator("#hint")).toContainText("non raggiungibile");
+    await expect(page.locator("#s circle").first()).toBeAttached();
+    expect(errors).toEqual([]);
+  });
+
+  test("senza Leaflet mostra subito il disco radar e l'app funziona", async ({ page }) => {
+    const { errors } = await open(page, { leafletOk: false });
+    await expect(page.locator("#fig")).toBeVisible();
+    await page.locator('#pre button[data-v="10"]').click();
+    await expect(page.locator("#s")).toContainText("raggio 10 km");
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Persistenza", () => {
+  test("ricorda partenza e raggio dopo il ricaricamento", async ({ page }) => {
+    await open(page);
+    await page.locator("#q").fill("locarno");
+    await page.locator("#sug button", { hasText: "Locarno" }).click();
+    await page.locator('#pre button[data-v="30"]').click();
+    await page.reload();
+    await expect(page.locator("#pname")).toHaveText("Locarno");
+    await expect(page.locator("#kmv")).toHaveText("30");
+  });
+
+  test("una posizione salvata fuori dal Ticino torna a Bellinzona", async ({ page }) => {
+    await mockNet(page);
+    await page.addInitScript(k => localStorage.setItem(k, JSON.stringify({ name: "Bologna", lat: 44.494, lon: 11.343, r: 100, src: "ricerca" })), KEY);
+    await page.goto("/");
+    await expect(page.locator("#pname")).toHaveText("Bellinzona");
+    await expect(page.locator("#kmv")).toHaveText("60");
+  });
+
+  test("dati salvati corrotti non bloccano l'app", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", e => errors.push(String(e)));
+    await mockNet(page);
+    await page.addInitScript(k => localStorage.setItem(k, "{non json"), KEY);
+    await page.goto("/");
+    await expect(page.locator("#pname")).toHaveText("Bellinzona");
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Layout e accessibilità", () => {
+  for (const w of [360, 400, 720, 1280]) {
+    test(`nessuno scorrimento orizzontale a ${w}px`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await open(page);
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(sw).toBeLessThanOrEqual(w);
+    });
+  }
+
+  test("sul telefono la carta viene prima dei comandi", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page);
+    const map = await page.locator(".sonar").boundingBox();
+    const gps = await page.locator("#gps").boundingBox();
+    expect(map.y).toBeLessThan(gps.y);
+  });
+
+  test("i comandi principali hanno aree di tocco di almeno 44 px", async ({ page }) => {
+    await open(page);
+    for (const sel of ["#gps", "#q", "#pre button", "#setc"]) {
+      if (sel === "#setc") await page.locator("summary").click();
+      const b = await page.locator(sel).first().boundingBox();
+      expect(b.height, sel).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test("i campi hanno etichette e il testo dei campi è almeno 16 px", async ({ page }) => {
+    await open(page);
+    for (const id of ["q", "lat", "lon", "r"]) await expect(page.locator(`label[for="${id}"]`)).toHaveCount(1);
+    const fs = await page.locator("#q").evaluate(e => parseFloat(getComputedStyle(e).fontSize));
+    expect(fs).toBeGreaterThanOrEqual(16);
+  });
+
+  test("funziona in tema scuro", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    const { errors } = await open(page);
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bg).toBe("rgb(7, 28, 34)");
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("PWA", () => {
+  test("il manifest è valido e le icone esistono", async ({ request }) => {
+    const m = await (await request.get("/manifest.webmanifest")).json();
+    expect(m.name).toBe("Here Fishy!");
+    expect(m.display).toBe("standalone");
+    for (const i of m.icons) expect((await request.get("/" + i.src)).status()).toBe(200);
+  });
+
+  test("il nome della cache del service worker corrisponde alla versione", async ({ request }) => {
+    const sw = await (await request.get("/sw.js")).text();
+    const pkg = require("../package.json");
+    expect(sw).toContain(`"herefishy-${pkg.version}"`);
+  });
+
+  test("il service worker si registra", async ({ browser }) => {
+    const ctx = await browser.newContext({ serviceWorkers: "allow" });
+    const page = await ctx.newPage();
+    await mockNet(page);
+    await page.goto("/");
+    const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
+    expect(scope).toContain("localhost");
+    await ctx.close();
+  });
+});
