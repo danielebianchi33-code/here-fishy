@@ -2,6 +2,14 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.9.0] - 2026-12-11
+### Aggiunto
+- Sotto ogni fiume e lago con una stazione di misura attiva dell'UFAM sullo stesso corso d'acqua o lago: la stazione più vicina al punto di partenza con le ultime misure (livello, portata, temperatura dell'acqua) e l'ora. Se la misura ha più di 2 ore l'app lo segnala.
+- Nuova sezione "Livello e temperatura": toccando un'acqua si vedono la stazione, l'ultima misura, l'intervallo delle ultime 24 ore (medie orarie) e la media dello stesso mese negli anni disponibili, calcolata dalle medie mensili UFAM.
+- Da hydrodaten.admin.ch (scelta di DaDo): torbidità e ossigeno dove misurati, livello di pericolo piena (1–5) calcolato dal valore attuale e dalle soglie della stazione, previsioni di portata o livello per i prossimi giorni. Lo script `scripts/build-hydrodaten.js` le prepara ogni ora con l'automazione GitHub "Dati hydrodaten" nel ramo `dati-hydrodaten`; se il file manca restano le misure UFAM.
+- Fonti: servizio dati UFAM `data.bafu.admin.ch/api` (licenza "Open use. Must provide the source") e hydrodaten.admin.ch. Alle richieste vanno solo il riquadro fisso del Ticino e i numeri delle stazioni, mai la posizione dell'utente.
+- 10 test nuovi dell'app e 2 dello script (97 in totale).
+
 ## [0.8.0] - 2026-12-11
 ### Aggiunto
 - Nella tabella dei laghi la colonna "Direzione" diventa "Settore": il settore da marcare nella patente secondo la cartina ufficiale della pesca del Cantone (ottobre 2024). Verbano = V; Ceresio = CN, CS o GA (dipende dalla parte del lago); laghi alpini e bacini = numero da 1 a 93, quando il nome coincide con quello della cartina. Se il nome non c'è o compare due volte l'app lo dice ("–" oppure "9 o 45"), senza indovinare.

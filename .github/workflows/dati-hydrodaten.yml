@@ -1,0 +1,36 @@
+name: Dati hydrodaten (ogni ora)
+
+# Legge da hydrodaten.admin.ch (UFAM) previsioni, torbidità, ossigeno e livelli di pericolo delle stazioni del Ticino
+# e li pubblica nel ramo "dati-hydrodaten" (un solo commit, sostituito a ogni esecuzione), letto dall'app.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dati-hydrodaten
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Scarica i dati
+        run: OUT=out/hydrodaten-ti.json node scripts/build-hydrodaten.js
+      - name: Pubblica nel ramo dati-hydrodaten
+        run: |
+          cd out
+          git init -q -b dati-hydrodaten
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hydrodaten-ti.json
+          git commit -q -m "Dati hydrodaten $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" dati-hydrodaten

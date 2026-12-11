@@ -118,6 +118,8 @@ input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .ps{display:block;font-size:14px;font-weight:600;color:light-dark(#0d6e74,#9fe3dc)}
 .ps.dub{color:light-dark(#7a4b00,#ffd27a)}
 .pt{width:100%;border-collapse:collapse;margin-top:6px}.pt td,.pt th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.hs{display:block;font-size:14px;color:var(--soft)}
+.hs b{color:var(--ink)}
 .pt tr.on td{font-weight:700;color:light-dark(#a3261a,#ffb4a6)}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.view{display:contents}.sonar{order:-1}}
 </style>
@@ -191,6 +193,11 @@ input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <table><thead><tr><th>Fiume</th><th class="n">Distanza</th><th class="n">Direzione</th></tr></thead><tbody id="tr"></tbody></table>
       <p class="note" id="ssrc">Settore da marcare nella patente secondo la cartina ufficiale della pesca.</p>
       <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. <span id="wsrc">Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</span></p>
+    </div>
+    <div class="box" id="hbox">
+      <h2>Livello e temperatura</h2>
+      <p class="note" id="hsrc" aria-live="polite">Misure delle stazioni dell'Ufficio federale dell'ambiente (UFAM).</p>
+      <div id="hlist"><p class="note">Tocca un fiume o un lago con una stazione di misura per vedere gli ultimi dati e il confronto con le medie del mese.</p></div>
     </div>
     <div class="box" id="pbox">
       <h2>Periodi di pesca</h2>
@@ -353,7 +360,7 @@ async function loadWaters(){
     if(SP.d===undefined){SP.d=await getSettori();showSsrc()}
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
     if(!WD.rivers)WD.rivers=WD.tlm?tlmFeat("corso"):(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
-    WD.busy=false;showWaters();
+    WD.busy=false;showWaters();loadHydro();
   }catch(e){
     WD.busy=false;
     wst(navigator.onLine?"Dati su laghi e fiumi non raggiungibili in questo momento.":"Sei offline: i dati su laghi e fiumi servono la connessione.",1);
@@ -465,6 +472,100 @@ function showRegola(e){
   if(r.T)h+=`<div class="zi"><b>Art. 24 cpv. 2</b><p>${esc(r.T.testo)}</p></div>`;
   box.innerHTML=h;
 }
+/* ---------- Misure idrologiche UFAM (data.bafu.admin.ch, GraphQL, licenza OGD "citare la fonte") ----------
+   Si chiedono solo le stazioni del riquadro fisso del Ticino e i loro numeri: la posizione dell'utente non viene inviata. */
+const HY={st:null,live:null,busy:false,err:false,c:{},hd:undefined},HAPI="https://data.bafu.admin.ch/api";
+// Dati di hydrodaten.admin.ch (previsioni, torbidità, ossigeno, livelli di pericolo) preparati ogni ora su GitHub (scripts/build-hydrodaten.js).
+const HDURL="https://raw.githubusercontent.com/danielebianchi33-code/here-fishy/dati-hydrodaten/hydrodaten-ti.json";
+async function getHD(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch(HDURL,{signal:ac.signal,cache:"no-cache"});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&j.stazioni?j:null;
+  }catch(e){return null}
+}
+const HSRC='Fonte: UFAM, dati idrologici (<a href="https://www.hydrodaten.admin.ch/">hydrodaten.admin.ch</a>), licenza "Open use. Must provide the source".';
+async function gql(q){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+  try{const r=await fetch(HAPI,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({query:q}),signal:ac.signal});
+    if(!r.ok)throw new Error("http "+r.status);const j=await r.json();if(j.errors||!j.data)throw new Error("gql");return j.data.water.observations}
+  finally{clearTimeout(to)}
+}
+async function loadHydro(){
+  if(HY.busy||HY.live)return;HY.busy=true;
+  const hdp=HY.hd===undefined?getHD():Promise.resolve(HY.hd);
+  try{
+    if(!navigator.onLine)throw new Error("offline");
+    if(!HY.st)HY.st=(await gql(`{ water { observations { stations(where:{ latitude:{_gte:${TI.s},_lte:${TI.n}}, longitude:{_gte:${TI.w},_lte:${TI.e}}, status:{_eq:"Aufgebaut"} }, limit:500) { no name riverName latitude longitude } } } }`)).stations||[];
+    const da=new Date(Date.now()-3*3600e3).toISOString().slice(0,19)+"Z";
+    const rows=HY.st.length?(await gql(`{ water { observations { data_live(where:{ stationNo:{_in:${JSON.stringify(HY.st.map(s=>s.no))}}, timestamp:{_gte:"${da}"} }, limit:10000) { stationNo parameterName timestamp value } } } }`)).data_live||[]:[];
+    const L={};for(const x of rows){const k=x.stationNo,o=L[k]||(L[k]={});if(!o[x.parameterName]||x.timestamp>o[x.parameterName].t)o[x.parameterName]={v:x.value,t:x.timestamp}}
+    HY.live=L;HY.err=false;HY.hd=await hdp;$("hsrc").innerHTML=HSRC+(HY.hd?` Previsioni, torbidità e livelli di pericolo: ${esc(HY.hd.fonte)}, dati del ${esc(new Date(HY.hd.generato).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Zurich"}))}. ${esc(HY.hd.avviso)}`:"");
+  }catch(e){HY.err=true;$("hsrc").textContent=navigator.onLine?"Le misure delle stazioni UFAM non sono raggiungibili in questo momento.":"Sei offline: le misure delle stazioni servono la connessione."}
+  HY.busy=false;showWaters();
+}
+// Stazione attiva sullo stesso corso d'acqua o lago (stesso nome), la più vicina al punto di partenza.
+function stazione(e){
+  if(!HY.st||!HY.live)return null;
+  const n=nz(e.n),c=HY.st.filter(s=>nz(s.riverName||"")===n&&HY.live[s.no]&&Object.keys(HY.live[s.no]).length);
+  if(!c.length)return null;
+  return c.map(s=>({s,d:dist(st.lat,st.lon,s.latitude,s.longitude)})).sort((a,b)=>a.d-b.d)[0];
+}
+const PAR={W:["livello","m s.l.m.",2],Q:["portata","m³/s",1],WT:["acqua","°C",1],NTU:["torbidità","NTU",0],O2:["ossigeno","mg/l",1]};
+// Livello di pericolo piena (1–5) dal valore attuale e dalle soglie pubblicate su hydrodaten.
+function pericolo(d){
+  const g=d&&d.pericolo;if(!g)return null;const pv=(d.parametri||[]).find(x=>x.p===g.p);if(!pv||typeof pv.ultimo!=="number")return null;const v=pv.ultimo;
+  for(const s of g.soglie){const t=String(s.testo).replace(/'/g,"");let m;
+    if((m=t.match(/^>\s*([\d.]+)$/))&&v>+m[1])return s.livello;
+    if((m=t.match(/^<\s*([\d.]+)$/))&&v<+m[1])return s.livello;
+    if((m=t.match(/^([\d.]+)\s*-\s*([\d.]+)$/))&&v>=+m[1]&&v<+m[2])return s.livello}
+  return null;
+}
+const hdOf=s=>HY.hd&&HY.hd.stazioni&&HY.hd.stazioni[s.no]||null;
+const hora=ts=>new Date(ts).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Zurich"});
+const vecchio=ts=>Date.now()-new Date(ts).getTime()>2*3600e3;
+function misure(o){return ["W","Q","WT"].filter(p=>o[p]).map(p=>`${PAR[p][0]} ${fmt(o[p].v,PAR[p][2])} ${PAR[p][1]}`).join(" · ")}
+function hsTxt(e){
+  const h=stazione(e);if(!h)return "";const o=HY.live[h.s.no],ts=Object.values(o).map(x=>x.t).sort().pop();
+  const d=hdOf(h.s),ex=[];
+  if(d){const n=(d.parametri||[]).find(x=>x.p==="NTU");if(n&&typeof n.ultimo==="number")ex.push(`torbidità ${fmt(n.ultimo,0)} NTU`);const g=pericolo(d);if(g>=2)ex.push(`pericolo piena ${g} su 5`)}
+  return `<span class="hs">Stazione UFAM ${esc(h.s.name)}: <b>${esc(misure(o))}</b> · ore ${esc(hora(ts))}${vecchio(ts)?" (dato non recente)":""}${ex.length?` · <b>${esc(ex.join(" · "))}</b>`:""}</span>`;
+}
+async function showHydro(e){
+  const box=$("hlist"),h=stazione(e);
+  if(HY.err){box.innerHTML=`<p class="note">Misure non disponibili in questo momento.</p>`;return}
+  if(!h){box.innerHTML=`<p><b>${esc(e.n)}</b>: nessuna stazione di misura UFAM attiva su questo ${e.k.startsWith("lago:")?"lago":"corso d'acqua"} in Ticino.</p>`;return}
+  const s=h.s,o=HY.live[s.no];
+  box.innerHTML=`<p><b>${esc(e.n)}</b>, stazione UFAM <b>${esc(s.name)}</b> (n. ${esc(s.no)}, a ${fmt(h.d,1)} km dal punto di partenza).</p><p>Ultima misura: ${esc(misure(o))}, ore ${esc(hora(Object.values(o).map(x=>x.t).sort().pop()))}.</p><p class="note" id="hmore">Carico le ultime 24 ore e le medie del mese…</p>`;
+  try{
+    const m=new Date().getMonth()+1,da=new Date(Date.now()-26*3600e3).toISOString().slice(0,19)+"Z";
+    const k=s.no;if(!HY.c[k]){
+      const [hr,mo]=await Promise.all([
+        gql(`{ water { observations { data_1hour_mean(where:{ station:{ no:{_eq:"${k}"} }, timestamp:{_gte:"${da}"} }, limit:500) { parameterName timestamp value } } } }`),
+        gql(`{ water { observations { data_1month_mean(where:{ station:{ no:{_eq:"${k}"} } }, limit:5000) { parameterName timestamp value } } } }`)]);
+      HY.c[k]={h:hr.data_1hour_mean||[],m:mo.data_1month_mean||[]};
+    }
+    if(stazione(e)?.s.no!==k)return;
+    const {h:H,m:M}=HY.c[k],righe=[];
+    for(const p of ["W","Q","WT"]){
+      if(!o[p])continue;
+      const hv=H.filter(x=>x.parameterName===p).map(x=>x.value),mv=M.filter(x=>x.parameterName===p&&+x.timestamp.slice(5,7)===m);
+      const anni=mv.map(x=>+x.timestamp.slice(0,4)).sort((a,b)=>a-b),med=mv.length?mv.reduce((a,x)=>a+x.value,0)/mv.length:null;
+      righe.push(`<tr><td>${PAR[p][0]} (${PAR[p][1]})</td><td>${fmt(o[p].v,PAR[p][2])}</td><td>${hv.length?fmt(Math.min(...hv),PAR[p][2])+" – "+fmt(Math.max(...hv),PAR[p][2]):"–"}</td><td>${med===null?"–":fmt(med,PAR[p][2])+` <small>(${anni[0]}–${anni[anni.length-1]})</small>`}</td></tr>`);
+    }
+    const d=hdOf(s);let hx="";
+    if(d){
+      const al=(d.parametri||[]).filter(x=>!o[x.p]&&PAR[x.p]);
+      if(al.length)hx+=`<p>Altre misure (hydrodaten, ${esc(d.ora)}): ${al.map(x=>`${PAR[x.p][0]} ${fmt(x.ultimo,PAR[x.p][2])} ${PAR[x.p][1]} (media 24 ore ${x.media24==null?"–":fmt(x.media24,PAR[x.p][2])})`).map(esc).join(" · ")}.</p>`;
+      const g=pericolo(d);
+      if(d.pericolo)hx+=`<p><b>Pericolo piena: ${g?`livello ${g} su 5`:"non determinabile"}</b> (soglie per ${esc(PAR[d.pericolo.p]?PAR[d.pericolo.p][0]:d.pericolo.nome)} in ${esc(d.pericolo.unita.replace("m ü.M.","m s.l.m."))}: ${d.pericolo.soglie.slice().reverse().map(x=>`${x.livello}: ${esc(x.testo)}`).join(" · ")}).</p>`;
+      const pp=d.previsioni&&(d.previsioni[e.k.startsWith("lago:")?"W":"Q"]||d.previsioni.Q||d.previsioni.W);
+      if(pp)hx+=`<table class="pt"><thead><tr><th>Previsione ${esc(PAR[pp.p][0])} (${esc(PAR[pp.p][1])})</th><th>Mediana</th><th>Minimo – massimo</th></tr></thead><tbody>${pp.giorni.map(gg=>`<tr><td>${esc(new Date(gg.data+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"}))}</td><td>${fmt(gg.mediana_min,PAR[pp.p][2])} – ${fmt(gg.mediana_max,PAR[pp.p][2])}</td><td>${gg.min==null?"–":fmt(gg.min,PAR[pp.p][2])+" – "+fmt(gg.max,PAR[pp.p][2])}</td></tr>`).join("")}</tbody></table>`;
+      hx+=`<p class="note">${esc(HY.hd.avviso)}</p>`;
+    }
+    $("hmore").outerHTML=hx+`<table class="pt"><thead><tr><th>Misura</th><th>Ultima</th><th>Ultime 24 ore (medie orarie)</th><th>Media di ${MESI[m-1]}</th></tr></thead><tbody>${righe.join("")}</tbody></table><p class="note">La media del mese è calcolata dalle medie mensili UFAM degli anni indicati. ${HSRC}</p>`;
+  }catch(x){const hm=$("hmore");if(hm)hm.textContent="Ultime 24 ore e medie del mese non disponibili in questo momento."}
+}
 const psTxt=r=>!r||r.s==="chiusa"?"":`<span class="ps${r.s==="aperta"?"":" dub"}">${esc(r.t)}</span>`;
 $("giorno").value=todayISO();
 $("giorno").addEventListener("change",()=>{const v=$("giorno").value;dSel=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;if(!dSel)$("giorno").value=todayISO();showWaters();$("plist").innerHTML=`<p class="note">Tocca un fiume o un lago dell'elenco per leggere i periodi di pesca e i divieti per specie.</p>`});
@@ -537,7 +638,7 @@ function group(fs,kind){
 const dTxt=e=>e.d<0.05?"qui":fmt(e.d,1)+" km";
 const lakeSub=p=>[p.seeflaeche_km2>0?(+p.seeflaeche_km2).toLocaleString("it-IT",{maximumFractionDigits:2})+" km²":"",p.hoehenlage_muem>0?fmt(p.hoehenlage_muem)+" m s.l.m.":"",p.tiefe_see_m>0?"profondità "+fmt(p.tiefe_see_m)+" m":""].filter(Boolean).join(" · ");
 const zpTxt=e=>{const n=zoneFor(e).length;return n?`<span class="zp">Nominato in ${n} ${n==1?"punto":"punti"} del decreto sulle zone di protezione</span>`:""};
-const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${psTxt(e.r)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
+const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${psTxt(e.r)}${hsTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
@@ -564,7 +665,7 @@ const pickW=ev=>{const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAl
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14});$("map").scrollIntoView({behavior:"smooth",block:"center"})}
   const se=e.k.startsWith("lago:")?settore(e):"";
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showRegola(e);showZone(e)};
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showRegola(e);showZone(e)};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
 
 function render(fit){

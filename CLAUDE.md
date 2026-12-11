@@ -95,6 +95,9 @@ Una modifica è completata solo se:
 - **Regole di pesca del Ticino:** solo da fonti ufficiali del Cantone (ti.ch/pesca); non sono su geo.admin. Ogni inserimento va concordato con DaDo.
 - **Periodi di pesca:** Regolamento di applicazione della legge cantonale sulla pesca (RL 923.110, stato 3 ottobre 2025) da m3.ti.ch, estratto con `pdftotext -layout` in `data/regolamento-pesca-923.110.txt` (con SHA-256 del PDF) e convertito da `scripts/build-periodi.js` in `data/periodi-pesca.json`. Per scelta di DaDo si tolgono dall'elenco solo le acque chiuse di sicuro nel giorno scelto; i casi che dipendono da dati assenti (cartina numerata dei laghi, affluenti dei laghi alpini, patente T1) restano con "Da verificare". A ogni modifica del regolamento (di solito in vigore dal 1° gennaio) va riscaricato il PDF.
 - **Settori della patente:** legenda della cartina ufficiale della pesca (www4.ti.ch, `Cartina_pesca_TI.pdf`, ottobre 2024), estratta con `pdftotext -layout` in `data/cartina-pesca-ti.txt` (con SHA-256) e convertita da `scripts/build-settori.js` in `data/settori-pesca.json`. Per i laghi il settore si ricava dal nome (solo corrispondenze esatte); i settori dei fiumi richiedono i confini dello strato cantonale `ti_035_1_v1_0_settori_pesca` (wms.geo.ti.ch, stessa richiesta formale a ccgeo@ti.ch).
+- **Misure idrologiche:** servizio dati UFAM `https://data.bafu.admin.ch/api` (GraphQL, senza chiave, CORS aperto, licenza OGD "Open use. Must provide the source"): stazioni attive nel riquadro del Ticino, valori in tempo reale (`data_live`, ultime 12 ore), medie orarie e mensili. Si inviano solo il riquadro fisso e i numeri delle stazioni. Le temperature dell'acqua sono misurate solo in poche stazioni.
+- **hydrodaten.admin.ch (UFAM):** per scelta di DaDo si usano anche torbidità, ossigeno, soglie dei livelli di pericolo e previsioni, letti dalle pagine e dai file dei grafici del sito (non è un servizio dichiarato: le condizioni restano da chiarire con abfragezentrale@bafu.admin.ch). `scripts/build-hydrodaten.js`, eseguito ogni ora da `.github/workflows/dati-hydrodaten.yml`, pubblica `hydrodaten-ti.json` nel ramo `dati-hydrodaten` (un solo commit sostituito); l'app lo legge da raw.githubusercontent.com. Pausa tra le richieste e User-Agent del progetto.
+- **Temperatura dei laghi (non ancora in uso):** Eawag Alplakes (`alplakes-api.eawag.ch`, CC BY 4.0, modello Simstrat per Verbano e Ceresio nord/sud); l'API non accetta richieste dal sito dell'app, va preparata su GitHub.
 - **Zone di protezione:** testo del Decreto esecutivo 2025–2030 (RL 923.250) da m3.ti.ch, estratto con `pdftotext` in `data/decreto-zone-protezione-2025-2030.txt` (con SHA-256 del PDF) e convertito da `scripts/build-decreto.js`. I testi non si riscrivono mai: un test li confronta con il PDF. L'app dice "nominato nel decreto", mai "pesca libera". Lo strato cantonale `ac_064_1_v1_0_zone_protezione_ittica_` (wms.geo.ti.ch) richiede una richiesta formale a ccgeo@ti.ch: non usarlo prima del permesso.
 - Nuove fonti si adottano solo dopo averne verificato licenza, limiti d'uso e affidabilità, e dopo l'approvazione di DaDo.
 
@@ -109,7 +112,7 @@ Formato `MAJOR.MINOR.PATCH`:
 
 Finché l'app è in sviluppo iniziale si resta su `0.x.y`. Ogni rilascio aggiorna `CHANGELOG.md` e, quando possibile, crea un tag git `vX.Y.Z`.
 
-Versione attuale: **0.8.0** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressione = 0.2.1, acque nel raggio = 0.3.0, caselle dei numeri = 0.3.1, solo acque ticinesi = 0.4.0, dati swissTLM3D = 0.5.0, zone di protezione dal decreto = 0.6.0, periodi di pesca per data = 0.7.0, settore dei laghi = 0.8.0). La versione sta in `package.json`; il nome della cache in `sw.js` deve essere `herefishy-<versione>` (lo verifica un test).
+Versione attuale: **0.9.0** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressione = 0.2.1, acque nel raggio = 0.3.0, caselle dei numeri = 0.3.1, solo acque ticinesi = 0.4.0, dati swissTLM3D = 0.5.0, zone di protezione dal decreto = 0.6.0, periodi di pesca per data = 0.7.0, settore dei laghi = 0.8.0, livello e temperatura dalle stazioni = 0.9.0). La versione sta in `package.json`; il nome della cache in `sw.js` deve essere `herefishy-<versione>` (lo verifica un test).
 
 ---
 
@@ -125,6 +128,7 @@ Versione attuale: **0.8.0** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressi
 - `scripts/build-decreto.js`, `data/decreto-zone-protezione*.{txt,json}` — testo del decreto sulle zone di protezione
 - `scripts/build-periodi.js`, `data/regolamento-pesca-923.110*.txt`, `data/periodi-pesca.json` — periodi di pesca dal regolamento cantonale
 - `scripts/build-settori.js`, `data/cartina-pesca-ti*.txt`, `data/settori-pesca.json` — settori della patente dalla cartina ufficiale
+- `scripts/build-hydrodaten.js` e `.github/workflows/dati-hydrodaten.yml` — dati orari di hydrodaten (ramo `dati-hydrodaten`)
 - `data/acque-ti.json` — corsi d'acqua e laghi swissTLM3D del Ticino (generato, non modificare a mano)
 - `tests/` — suite di regressione Playwright (`app.spec.js`), simulazione della rete (`helpers.js`), server statico (`server.js`)
 - Pubblicazione: GitHub Pages da `main`, https://danielebianchi33-code.github.io/here-fishy/

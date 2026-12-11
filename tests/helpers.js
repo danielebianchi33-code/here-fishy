@@ -41,7 +41,7 @@ const TI_FEATURE = { feature: { type: "Feature", featureId: 21, id: 21, layerBod
 ]] } } };
 const WATERS = { "ch.bafu.vec25-seen": [LAKES], "ch.bafu.vec25-gewaessernetz_2000": [RIVERS_P1, RIVERS_P2] };
 
-async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale" } = {}) {
+async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale", hydro = null, hd = null } = {}) {
   const calls = { tiles: [], search: [], identify: [], ti: [] };
   await page.route("**/fonts.googleapis.com/**", r => r.abort());
   await page.route("**/fonts.gstatic.com/**", r => r.abort());
@@ -55,6 +55,17 @@ async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, 
   await page.route("**/data/periodi-pesca.json", r => periodi === "reale" ? r.fallback() : periodi === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: periodi }));
   // Settori della patente (legenda della cartina ufficiale): di norma il file reale; null = non disponibile.
   await page.route("**/data/settori-pesca.json", r => settori === "reale" ? r.fallback() : settori === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: settori }));
+  // Misure UFAM (GraphQL): null = servizio non raggiungibile, "vuoto" = nessuna stazione, oppure un oggetto { stazioni, live, ore, mesi }.
+  calls.hydro = [];
+  await page.route("**/data.bafu.admin.ch/api", r => {
+    const q = JSON.parse(r.request().postData() || "{}").query || ""; calls.hydro.push(q);
+    if (hydro === null) return r.fulfill({ status: 500, body: "errore" });
+    const h = hydro === "vuoto" ? { stazioni: [], live: [], ore: [], mesi: [] } : hydro;
+    const key = q.includes("stations(") ? ["stations", h.stazioni] : q.includes("data_live") ? ["data_live", h.live] : q.includes("data_1hour_mean") ? ["data_1hour_mean", h.ore] : ["data_1month_mean", h.mesi];
+    return r.fulfill({ json: { data: { water: { observations: { [key[0]]: key[1] } } } } });
+  });
+  // Dati hydrodaten preparati su GitHub (ramo dati-hydrodaten): null = file assente.
+  await page.route("**/raw.githubusercontent.com/**/hydrodaten-ti.json", r => hd === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: hd, headers: { "access-control-allow-origin": "*" } }));
   await page.route("**/data/acque-ti.json", r => tlm === null ? r.fulfill({ status: 404, body: "" }) : typeof tlm === "string" ? r.fulfill({ body: tlm, contentType: "application/json" }) : r.fulfill({ json: tlm }));
   await page.route("**/api3.geo.admin.ch/**", r => {
     const u = r.request().url();

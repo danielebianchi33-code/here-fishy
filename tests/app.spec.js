@@ -792,3 +792,139 @@ test.describe("Settore della patente per i laghi (0.8.0)", () => {
     expect(await page.evaluate(() => window.__s)).toBeUndefined();
   });
 });
+
+test.describe("Livello e temperatura dalle stazioni UFAM (0.9.0)", () => {
+  const ora = new Date("2026-12-11T16:00:00Z");
+  const H = {
+    stazioni: [
+      { no: "2020", name: "Bellinzona", riverName: "Ticino", latitude: 46.194, longitude: 9.009 },
+      { no: "2068", name: "Riazzino", riverName: "Ticino", latitude: 46.163, longitude: 8.91 },
+      { no: "2022", name: "Locarno", riverName: "Lago Maggiore", latitude: 46.164, longitude: 8.804 },
+      { no: "2605", name: "Lavertezzo, Campiòi", riverName: "Verzasca", latitude: 46.249, longitude: 8.845 },
+    ],
+    live: [
+      { stationNo: "2020", parameterName: "Q", timestamp: "2026-12-11T15:40:00Z", value: 16.5 },
+      { stationNo: "2020", parameterName: "Q", timestamp: "2026-12-11T15:50:00Z", value: 17.064 },
+      { stationNo: "2020", parameterName: "W", timestamp: "2026-12-11T15:50:00Z", value: 226.796 },
+      { stationNo: "2068", parameterName: "WT", timestamp: "2026-12-11T15:50:00Z", value: 7.44 },
+      { stationNo: "2022", parameterName: "W", timestamp: "2026-12-11T15:50:00Z", value: 192.557 },
+    ],
+    ore: [
+      { parameterName: "Q", timestamp: "2026-12-11T10:00:00Z", value: 15.2 },
+      { parameterName: "Q", timestamp: "2026-12-11T14:00:00Z", value: 21.4 },
+      { parameterName: "W", timestamp: "2026-12-11T14:00:00Z", value: 226.8 },
+    ],
+    mesi: [
+      { parameterName: "Q", timestamp: "2024-12-31T23:00:00Z", value: 30 },
+      { parameterName: "Q", timestamp: "2025-12-31T23:00:00Z", value: 40 },
+      { parameterName: "Q", timestamp: "2025-11-30T23:00:00Z", value: 99 },
+    ],
+  };
+  const at = async (page, opts = {}) => { await page.clock.setFixedTime(ora); return open(page, { hydro: H, ...opts }); };
+
+  test("mostra la stazione più vicina sullo stesso corso d'acqua con le ultime misure", async ({ page }) => {
+    const { calls, errors } = await at(page);
+    const ticino = page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".hs");
+    await expect(ticino).toHaveText("Stazione UFAM Bellinzona: livello 226,80 m s.l.m. · portata 17,1 m³/s · ore 16:50");
+    await expect(page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).locator(".hs")).toContainText("Stazione UFAM Locarno: livello 192,56 m s.l.m.");
+    await expect(page.locator("#tl .lnk", { hasText: "Vogorno" }).locator(".hs")).toHaveCount(0);
+    await expect(page.locator("#tr .lnk", { hasText: "Verzasca" }).locator(".hs")).toHaveCount(0);
+    await expect(page.locator("#hsrc")).toContainText("Fonte: UFAM");
+    // privacy: alle richieste vanno solo il riquadro fisso del Ticino e i numeri delle stazioni
+    for (const q of calls.hydro) { expect(q).not.toContain("46.192"); expect(q).not.toContain("9.017"); }
+    expect(calls.hydro[0]).toContain("latitude:{_gte:45.82,_lte:46.63}");
+    expect(errors).toEqual([]);
+  });
+
+  test("spostando la partenza cambia la stazione più vicina", async ({ page }) => {
+    await at(page);
+    await page.locator("summary").click();
+    await page.locator("#lat").fill("46.17");
+    await page.locator("#lon").fill("8.92");
+    await page.locator("#setc").click();
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".hs")).toHaveText("Stazione UFAM Riazzino: acqua 7,4 °C · ore 16:50");
+  });
+
+  test("toccando un'acqua mostra ultime 24 ore e media del mese", async ({ page }) => {
+    await at(page);
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#hlist")).toContainText("stazione UFAM Bellinzona (n. 2020");
+    const q = page.locator("#hlist tr", { hasText: "portata" });
+    await expect(q).toContainText("17,1");
+    await expect(q).toContainText("15,2 – 21,4");
+    await expect(q).toContainText("35,0 (2024–2025)");
+    await expect(page.locator("#hlist th").nth(3)).toHaveText("Media di dicembre");
+  });
+
+  test("acqua senza stazione: lo dice chiaramente", async ({ page }) => {
+    await at(page);
+    await page.locator("#tl .lnk", { hasText: "Vogorno" }).click();
+    await expect(page.locator("#hlist")).toContainText("nessuna stazione di misura UFAM attiva su questo lago");
+  });
+
+  test("misura vecchia: viene segnalata", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-11T19:30:00Z"));
+    await open(page, { hydro: { ...H, live: H.live.map(x => ({ ...x })) } });
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".hs")).toContainText("(dato non recente)");
+  });
+
+  test("servizio UFAM non raggiungibile: avviso e l'elenco resta", async ({ page }) => {
+    const { errors } = await at(page, { hydro: null });
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    await expect(page.locator("#hsrc")).toHaveText("Le misure delle stazioni UFAM non sono raggiungibili in questo momento.");
+    await expect(page.locator(".hs")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  const HD = {
+    fonte: "UFAM, Dati idrologici e previsioni (hydrodaten.admin.ch)", url: "https://www.hydrodaten.admin.ch/",
+    avviso: "In caso di allerta fanno stato le indicazioni del bollettino dei pericoli naturali (www.naturgefahren.ch). Le previsioni sono risultati diretti dei modelli.",
+    generato: "2026-12-11T16:20:00Z",
+    stazioni: {
+      "2020": { nome: "Bellinzona", acqua: "Ticino", ora: "11.12.2026 17:00",
+        parametri: [{ p: "Q", nome: "Abfluss", unita: "m³/s", ultimo: 16, media24: 21, max24: 36, min24: 10 }, { p: "W", nome: "Wasserstand", unita: "m ü.M.", ultimo: 226.78, media24: 226.86, max24: 227.1, min24: 226.64 }, { p: "NTU", nome: "Trübung", unita: "NTU", ultimo: 1, media24: 1, max24: 2, min24: 1 }],
+        pericolo: { p: "Q", nome: "Abfluss", unita: "m³/s", soglie: [{ livello: 5, testo: "> 1800" }, { livello: 4, testo: "1450 - 1800" }, { livello: 3, testo: "1100 - 1450" }, { livello: 2, testo: "700 - 1100" }, { livello: 1, testo: "< 700" }] },
+        previsioni: { Q: { p: "Q", giorni: [{ data: "2026-12-12", mediana_min: 14.6, mediana_max: 20.8, min: 14.4, max: 21 }] }, W: { p: "W", giorni: [{ data: "2026-12-12", mediana_min: 226.74, mediana_max: 226.87, min: 226.74, max: 226.87 }] } } },
+    },
+  };
+
+  test("hydrodaten: torbidità nell'elenco, pericolo e previsione nel dettaglio", async ({ page }) => {
+    const { errors } = await at(page, { hd: HD });
+    const ticino = page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".hs");
+    await expect(ticino).toContainText("· torbidità 1 NTU");
+    await expect(ticino).not.toContainText("pericolo");
+    await expect(page.locator("#hsrc")).toContainText("dati del 11/12/26, 17:20");
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#hlist")).toContainText("Altre misure (hydrodaten, 11.12.2026 17:00): torbidità 1 NTU (media 24 ore 1)");
+    await expect(page.locator("#hlist")).toContainText("Pericolo piena: livello 1 su 5");
+    await expect(page.locator("#hlist")).toContainText("1: < 700");
+    const pr = page.locator("#hlist tr", { hasText: "dic" }).first();
+    await expect(page.locator("#hlist th", { hasText: "Previsione portata" })).toHaveCount(1);
+    await expect(pr).toContainText("14,6 – 20,8");
+    await expect(page.locator("#hlist")).toContainText("naturgefahren.ch");
+    expect(errors).toEqual([]);
+  });
+
+  test("hydrodaten: livello di pericolo 2 o più compare già nell'elenco", async ({ page }) => {
+    const hd = JSON.parse(JSON.stringify(HD));
+    hd.stazioni["2020"].parametri[0].ultimo = 750;
+    await at(page, { hd });
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".hs")).toContainText("pericolo piena 2 su 5");
+  });
+
+  test("hydrodaten assente: restano le misure UFAM", async ({ page }) => {
+    const { errors } = await at(page, { hd: null });
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".hs")).toHaveText("Stazione UFAM Bellinzona: livello 226,80 m s.l.m. · portata 17,1 m³/s · ore 16:50");
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#hlist tr", { hasText: "portata" })).toContainText("35,0 (2024–2025)");
+    await expect(page.locator("#hlist")).not.toContainText("Pericolo piena");
+    expect(errors).toEqual([]);
+  });
+
+  test("i nomi delle stazioni sono trattati come testo", async ({ page }) => {
+    const evil = { ...H, stazioni: [{ ...H.stazioni[0], name: '<img src=x onerror="window.__h=1">' }] };
+    await at(page, { hydro: evil });
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".hs")).toContainText('<img src=x onerror="window.__h=1">');
+    expect(await page.evaluate(() => window.__h)).toBeUndefined();
+  });
+});
