@@ -34,4 +34,5 @@ jobs:
           grep -io '<AccessConstraints>[^<]*' cap.xml | head -3; grep -io '<Fees>[^<]*' cap.xml | head -3
           grep -i -B2 -A3 'pesc' cap.xml | head -80
       - name: CORS del proxy GeoMapFish
-        run: curl -sSI -H "Origin: https://danielebianchi33-code.github.io" "https://map.geo.ti.ch/mapserv_proxy?SERVICE=WMS&REQUEST=GetCapabilities" | head -20
+        run: |
+          curl -sSI -H "Origin: https://danielebianchi33-code.github.io" "https://map.geo.ti.ch/mapserv_proxy?SERVICE=WMS&REQUEST=GetCapabilities" | head -20
