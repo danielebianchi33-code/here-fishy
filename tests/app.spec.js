@@ -979,7 +979,7 @@ test.describe("Filtro per specie (0.10.0)", () => {
     await at(page, "2026-04-15");
     await pesce(page, "Luccio");
     await expect(page.locator("#wst")).toContainText("1 laghi e 3 fiumi");
-    expect(await names(page.locator("#tl"))).toEqual(["Lago di Vogorno"]);
+    await expect.poll(() => names(page.locator("#tl"))).toEqual(["Lago di Vogorno"]);
     await expect(page.locator("#tl .sp").first()).toHaveText("Luccio: misura minima cm 45");
     await page.locator("#giorno").fill("2026-07-15");
     await expect(page.locator("#wst")).toContainText("2 laghi e 3 fiumi");
@@ -989,7 +989,7 @@ test.describe("Filtro per specie (0.10.0)", () => {
   test("ottobre: il temolo resta solo dove è ammesso, la trota fario no", async ({ page }) => {
     await at(page, "2026-10-07");
     await pesce(page, "Temolo");
-    expect(await names(page.locator("#tr"))).toEqual(["Ticino", "Moesa"]);
+    await expect.poll(() => names(page.locator("#tr"))).toEqual(["Ticino", "Moesa"]);
     await expect(page.locator("#tl .lnk")).toHaveCount(0);
     await pesce(page, "Trota fario");
     await expect(page.locator("#tr .lnk")).toHaveCount(0);
@@ -1039,5 +1039,117 @@ test.describe("Filtro per specie (0.10.0)", () => {
     await page.locator("#tr .lnk").first().click();
     expect(await page.locator("#tl img, #tr img, #plist img, #specie img").count()).toBe(0);
     expect(await page.evaluate(() => window.__x)).toBeUndefined();
+  });
+});
+
+test.describe("Temperatura dell'acqua per specie (0.11.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const T = require("../data/temperature-specie.json");
+  const H = wt => ({
+    stazioni: [{ no: "2020", name: "Bellinzona", riverName: "Ticino", latitude: 46.194, longitude: 9.009 }],
+    live: wt === null ? [{ stationNo: "2020", parameterName: "Q", timestamp: "2026-07-15T07:50:00Z", value: 17 }]
+      : [{ stationNo: "2020", parameterName: "WT", timestamp: "2026-07-15T07:50:00Z", value: wt }],
+    ore: [], mesi: [],
+  });
+  const at = async (page, wt, opts = {}) => { await page.clock.setFixedTime(new Date("2026-07-15T10:00:00")); return open(page, { periodi: "reale", hydro: H(wt), ...opts }); };
+  const pesce = (page, n) => page.locator("#specie").selectOption(n);
+  const tc = page => page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".tc");
+
+  test("le citazioni e le soglie corrispondono ai testi delle fonti", async () => {
+    const src = fs.readFileSync(path.join(__dirname, "..", "data", "temperature-fonti.txt"), "utf8").replace(/[-­]\s*\n\s*/g, "").replace(/\s+/g, " ");
+    expect(src).toContain(T.fonti.bafu.citazione);
+    expect(src).toContain(T.fonti.ucp.citazione);
+    expect(src).toMatch(/SHA-256 del PDF: [0-9a-f]{64}/);
+    const g = T.gruppi.find(x => x.fonte === "bafu");
+    expect(T.fonti.bafu.citazione).toContain(`ab ca. ${g.stress} °C`);
+    expect(T.fonti.bafu.citazione).toContain(`über ${g.letale} °C`);
+    expect(T.gruppi.filter(x => x.fonte === "st").map(x => [x.nomi[0], ...x.ottimo, x.max])).toEqual([
+      ["luccio", 10, 24, 31], ["pesce persico", 16, 27, 33], ["lucioperca", 27, 30, 35], ["barbo", 10, 24, 32]]);
+  });
+
+  test("trota fario: oltre 25 °C sconsigliato", async ({ page }) => {
+    const { errors } = await at(page, 26);
+    await pesce(page, "Trota fario");
+    await expect(tc(page)).toHaveText("Sconsigliato: acqua a 26,0 °C, sopra i 25 °C può essere mortale per trota fario.");
+    await expect(tc(page)).toHaveClass(/\bno\b/);
+    expect(errors).toEqual([]);
+  });
+
+  test("trota fario: da 18 a 25 °C 'meglio evitare', sotto 18 °C nessun allarme", async ({ page }) => {
+    await at(page, 18);
+    await pesce(page, "Trota fario");
+    await expect(tc(page)).toHaveText("Meglio evitare: acqua a 18,0 °C, da circa 18 °C il pesce mostra segni di stress.");
+  });
+
+  test("trota fario a 25 °C esatti: ancora 'meglio evitare'", async ({ page }) => {
+    await at(page, 25);
+    await pesce(page, "Trota fario");
+    await expect(tc(page)).toContainText("Meglio evitare");
+  });
+
+  test("trota fario sotto 18 °C", async ({ page }) => {
+    await at(page, 12.34);
+    await pesce(page, "Trota fario");
+    await expect(tc(page)).toHaveText("Acqua a 12,3 °C: sotto la soglia di stress (18 °C).");
+  });
+
+  test("luccio: freddo, ottimale, caldo e oltre il limite", async ({ page }) => {
+    for (const [v, txt] of [
+      [8, "Acqua a 8,0 °C, più fredda dell'intervallo ottimale (10–24 °C): il pesce può essere poco attivo."],
+      [15, "Acqua a 15,0 °C: nell'intervallo ottimale (10–24 °C)."],
+      [30, "Meglio evitare: acqua a 30,0 °C, più calda dell'intervallo ottimale (10–24 °C)."],
+      [32, "Sconsigliato: acqua a 32,0 °C, sopra il limite di resistenza (31 °C)."],
+    ]) {
+      await at(page, v);
+      await pesce(page, "Luccio");
+      await expect(tc(page)).toHaveText(txt);
+    }
+  });
+
+  test("dettaglio: citazione della fonte con traduzione e link", async ({ page }) => {
+    await at(page, 20);
+    await pesce(page, "Trota fario");
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    const zi = page.locator(".zi", { hasText: "Temperatura dell'acqua" });
+    await expect(zi).toContainText(T.fonti.bafu.citazione);
+    await expect(zi).toContainText(T.fonti.bafu.traduzione);
+    await expect(zi.locator("a")).toHaveAttribute("href", T.fonti.bafu.url);
+    await expect(zi).not.toContainText("a proposito della trota");
+  });
+
+  test("dettaglio del caso freddo: cita l'Ufficio caccia e pesca", async ({ page }) => {
+    await at(page, 8);
+    await pesce(page, "Luccio");
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    const zi = page.locator(".zi", { hasText: "Temperatura dell'acqua" });
+    await expect(zi).toContainText(T.fonti.ucp.citazione);
+    await expect(zi).toContainText(T.fonti.st.nota);
+    await expect(zi.locator("a")).toHaveAttribute("href", T.fonti.st.url);
+  });
+
+  test("nessun consiglio senza specie, per specie senza soglie, senza temperatura o per un altro giorno", async ({ page }) => {
+    await at(page, 26);
+    await expect(page.locator(".tc")).toHaveCount(0);
+    await pesce(page, "Tinca");
+    await expect(page.locator("#tr .sp").first()).toBeVisible();
+    await expect(page.locator(".tc")).toHaveCount(0);
+    await pesce(page, "Trota fario");
+    await expect(tc(page)).toHaveCount(1);
+    await page.locator("#giorno").fill("2026-07-16");
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+    await expect(page.locator(".tc")).toHaveCount(0);
+    await at(page, null);
+    await pesce(page, "Trota fario");
+    await expect(page.locator("#tr .sp").first()).toBeVisible();
+    await expect(page.locator(".tc")).toHaveCount(0);
+  });
+
+  test("file delle temperature assente: nessun consiglio e nessun errore", async ({ page }) => {
+    await page.route("**/data/temperature-specie.json", r => r.fulfill({ status: 404, body: "" }));
+    const { errors } = await at(page, 26);
+    await pesce(page, "Trota fario");
+    await expect(page.locator("#tr .sp").first()).toBeVisible();
+    await expect(page.locator(".tc")).toHaveCount(0);
+    expect(errors).toEqual([]);
   });
 });

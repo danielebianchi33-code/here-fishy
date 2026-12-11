@@ -1,0 +1,97 @@
+Estratti testuali delle fonti sulle temperature dei pesci (scaricati il 2026-12-11).
+
+=== FONTE bafu ===
+Jakob A. et al., Temperaturen in Schweizer Fliessgewässern – Langzeitbeobachtung, gwa 3/2010, pubblicato dall'UFAM
+URL: https://www.bafu.admin.ch/dam/fr/sd-web/MTjVICnAkFHk/temperaturen_in_schweizerfliessgewaessern.pdf
+SHA-256 del PDF: 260228c66abb0d5d0b59eb8670dbeb3ecdb5c39b77c012b965c1b336691a8bb5
+Testo estratto con pdftotext (pagina 223), senza modifiche:
+
+Lebenszyklus verändern kann [20].
+Die Lebensfähigkeit und -aktivität
+aquatischer Organismen hängt zudem von optimalen Temperaturbereichen und Temperaturextremwerten ab. Die optimalen und letalen Temperaturbereiche sind je
+nach Organismen unterschiedlich.
+So können beispielsweise bei Forellen, Felchen oder Äschen ab ca.
+18 °C Stresssymptome auftreten
+und Temperaturen über 25 °C bereits tödlich sein. Karpfen, Barsche
+und Hechte hingegen ertragen
+hohe Temperaturen besser [19]. Der
+Edelkrebs bevorzugt die wärmeren
+Gewässer mit Temperaturen bis
+maximal 24 °C im Gegensatz zum
+Steinkrebs, der eher kühlere Gewässer mit Temperaturen bis maximal 20 °C favorisiert [21]. Bei den
+Wirbellosen bevorzugen Eintagsfliegenlarven und Steinfliegenlarven grundsätzlich niedrigere Temperaturen als z. B. Köcherfliegenlarven und Libellenlarven [22].
+Stark temperaturabhängig ist auch
+der Ausbruch von Krankheiten bei
+Fischen wie beispielsweise der proliferativen Nierenkrankheit (PKD).
+Bachforellen können bei Temperaturen unter etwa 15 °C zwar eine
+pathologische Reaktion des Nierengewebes entwickeln, sterben aber
+223
+
+A K T U E L L
+
+|
+
+A C T U E L
+
+H A U P TA R T I K E L
+
+nicht daran. Ein Ausbruch der
+Krankheit mit hoher Mortalitätsrate erfolgt hingegen dann, wenn
+Erreger vorhanden sind und
+gleichzeitig die Wassertemperaturen während zweier Wochen oder
+länger einen Tagesmittelwert von
+15 °C überschreiten [23].
+
+=== FONTE ucp ===
+Ufficio della caccia e della pesca del Cantone Ticino, Monitoraggio temperature corsi d'acqua 2020
+URL: https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/Monitoraggio_temperature_corsi_acqua_2020.pdf
+SHA-256 del PDF: b96c62ed9a543f473c1ba5f82e9a038ba308540ca9730f29ae151de8cb69d3e5
+Testo estratto con pdftotext -layout (pagine 4-5), senza modifiche:
+
+
+                   I limiti di tolleranza noti per la trota di ruscello Salmo trutta si situano indi-
+                   cativamente tra 0°C e 25°C [3, Figura 1]. Questi valori delimitano la paletta
+                   più ampia e rappresentativa per questa specie e non contemplano l’effetto
+                   dei processi di acclimatazione e selezione naturale sopracitati, i quali tuttavia
+                   influiscono nella misura di qualche grado e non stravolgono il quadro generale
+                   della tolleranza termica della trota sul breve periodo.
+
+
+
+
+                   Figura 1
+                   Limiti di tolleranza per la trota di ruscello, modificato da Elliott [3]. I colori indicano
+                   la tolleranza relativa della trota alle differenti temperature, da verde = ottimale a
+                   rosso = insostenibile.
+
+
+
+
+> 2020   > Dipartimento del territorio
+                                         5
+
+
+
+
+                   È bene sottolineare che i valori di temperatura identificati da Elliott (1994)
+                   [3] non sono da intendere come frontiere al di là delle quali la percezione
+                   delle condizioni termiche da parte del pesce immediatamente cambia, vanno
+                   piuttosto interpretati come valori di riferimento in un continuo progressivo
+                   di avvicinamento e scostamento alle temperature ottimali per la crescita e lo
+                   sviluppo. Al di fuori della finestra di temperature ottimali (indicata in verde in
+                   Figura 1), il pesce comincia a entrare in uno stato di stress nel quale smette
+                   progressivamente di alimentarsi e riduce gli spostamenti al minimo indispen-
+                   sabile.
+
+                   Se le condizioni termiche subottimali perdurano nel tempo, la condizione
+                   fisica del pesce può deteriorarsi in risposta alla mancata alimentazione, allo
+                   stress metabolico o all’insorgere di patologie come la malattia renale prolife-
+                   rativa. Maggiore è lo scostamento dalla finestra termica ottimale, minore sarà
+                   il lasso di tempo in cui la trota è in grado di sopravvivere alle condizioni alle
+                   quali è esposta: alle alte temperature, la morte può sopraggiungere molto ra-
+                   pidamente al di sopra dei 25°C, ma questa può anche avvenire a temperature
+                   di poco superiori a 20°C, se le stesse si presentano con troppa frequenza o
+                   troppo a lungo nel corso del tempo. Per richiamare un metro di paragone
+                   concreto, Elliott & Elliott (2010) hanno identificato le condizioni termiche alle
+                   quali le giovani trote possono resistere per un massimo di 7 giorni, situandole
+                   tra 22 e 25°C [4].

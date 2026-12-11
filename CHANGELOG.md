@@ -2,6 +2,16 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.11.0] - 2026-12-11
+### Aggiunto
+- Con una specie scelta, sotto ogni acqua con la temperatura misurata dalla stazione UFAM compare un consiglio: "Sconsigliato", "Meglio evitare", temperatura nella norma oppure acqua troppo fredda con il pesce che può essere poco attivo. Il consiglio vale solo per oggi, perché usa l'ultima misura.
+- Soglie per trote, coregoni e temolo: da circa 18 °C sintomi di stress, sopra 25 °C può essere mortale (UFAM, "Temperaturen in Schweizer Fliessgewässern", gwa 3/2010). Per luccio, pesce persico, lucioperca e barbo: intervallo ottimale degli adulti e limite di resistenza dallo studio Souchon e Tissot 2012 (scelta di DaDo). Per le altre specie nessun consiglio: non c'è una fonte verificata.
+- Nel dettaglio: la frase originale della fonte con la traduzione, il link e, per l'acqua fredda, il passo del rapporto dell'Ufficio della caccia e della pesca (2020) sul pesce che smette di alimentarsi fuori dalla finestra ottimale.
+- Estratti testuali delle fonti con impronta SHA-256 in `data/temperature-fonti.txt`; soglie in `data/temperature-specie.json`. Se il file manca, nessun consiglio e nessun errore.
+- 10 test nuovi (117 in totale).
+### Corretto
+- Due test del filtro per specie (0.10.0) leggevano l'elenco prima che fosse aggiornato e a volte fallivano: ora aspettano l'elenco aggiornato. Il comportamento verificato non cambia.
+
 ## [0.10.0] - 2026-12-11
 ### Aggiunto
 - Nuovo campo "Che pesce cerchi?": scegliendo una specie restano in elenco solo le acque dove le regole la ammettono e dove non è in divieto nel giorno scelto (scelta di DaDo: "per regole, con avviso"). Avviso visibile: il filtro dice dove una specie si può pescare, non se è presente in quell'acqua.

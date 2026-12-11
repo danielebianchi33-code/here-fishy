@@ -114,6 +114,8 @@ h3 span{color:var(--soft);font-weight:600}
 .zt.si{background:light-dark(#fde3df,#4a1d17);color:light-dark(#a3261a,#ffb4a6)}
 .zt.no{background:light-dark(#e2f1ef,#123a40);color:light-dark(#0d6e74,#9fe3dc)}
 select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.tc{display:block;font-size:14px;font-weight:600;margin-top:2px}
+.tc.no,.tc.att{border-left:4px solid var(--red);padding-left:8px}
 .sp{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .drow{display:flex;gap:10px;align-items:end}.drow>div{flex:1}.drow .btn{width:auto;flex:none}
@@ -367,6 +369,7 @@ async function loadWaters(){
     if(PP.d===undefined){PP.d=await getPeriodi();showPsrc()}
     if(SP.d===undefined){SP.d=await getSettori();showSsrc()}
     if(SPE.d===undefined){SPE.d=await getSpecie();fillSpecie()}
+    if(TS.d===undefined)TS.d=await getTemp();
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
     if(!WD.rivers)WD.rivers=WD.tlm?tlmFeat("corso"):(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
     WD.busy=false;showWaters();loadHydro();
@@ -516,7 +519,38 @@ function specieIn(e){
   const mis=[...new Set(v.map(x=>x.misura).filter(Boolean))];
   return {ok:true,righe:v,t:`${cap(v[0].specie)}: misura minima ${mis.join(", ").replace(/, ([^,]*)$/," o $1")}${mis.length>1?" secondo l'acqua (vedi dettaglio)":""}`};
 }
-const spTxt=e=>e.sp&&e.sp.ok?`<span class="sp">${esc(e.sp.t)}</span>`:"";
+/* ---------- Temperatura dell'acqua per la specie scelta (data/temperature-specie.json):
+   UFAM per trote, coregoni e temolo; Souchon e Tissot 2012 per luccio, persico, lucioperca e barbo. ---------- */
+const TS={d:undefined};
+async function getTemp(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/temperature-specie.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&Array.isArray(j.gruppi)&&j.fonti?j:null;
+  }catch(e){return null}
+}
+// Consiglio per la specie scelta dall'ultima temperatura misurata: {liv:"no"|"att"|"ok"|"freddo", t, g, v} o null.
+function tempCons(e){
+  if(!spSel||!TS.d||(dSel&&dSel!==todayISO()))return null;
+  const g=TS.d.gruppi.find(x=>x.nomi.includes(nz(spSel)));if(!g)return null;
+  const h=stazione(e);if(!h||!HY.live[h.s.no].WT)return null;
+  const v=HY.live[h.s.no].WT.v;if(typeof v!=="number")return null;
+  const T=`acqua a ${fmt(v,1)} °C`,S=cap(spSel);
+  let liv,t;
+  if(g.fonte==="bafu"){
+    if(v>g.letale){liv="no";t=`Sconsigliato: ${T}, sopra i ${g.letale} °C può essere mortale per ${S.toLowerCase()}.`}
+    else if(v>=g.stress){liv="att";t=`Meglio evitare: ${T}, da circa ${g.stress} °C il pesce mostra segni di stress.`}
+    else{liv="ok";t=`${cap(T)}: sotto la soglia di stress (${g.stress} °C).`}
+  }else{
+    const [a,b]=g.ottimo;
+    if(v>g.max){liv="no";t=`Sconsigliato: ${T}, sopra il limite di resistenza (${g.max} °C).`}
+    else if(v>b){liv="att";t=`Meglio evitare: ${T}, più calda dell'intervallo ottimale (${a}–${b} °C).`}
+    else if(v<a){liv="freddo";t=`${cap(T)}, più fredda dell'intervallo ottimale (${a}–${b} °C): il pesce può essere poco attivo.`}
+    else{liv="ok";t=`${cap(T)}: nell'intervallo ottimale (${a}–${b} °C).`}
+  }
+  return {liv,t,g,v};
+}
+const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e);return `<span class="sp">${esc(e.sp.t)}</span>${c?`<span class="tc ${c.liv}">${esc(c.t)}</span>`:""}`};
 $("specie").addEventListener("change",()=>{spSel=$("specie").value;showWaters()});
 
 function showRegola(e){
@@ -533,6 +567,9 @@ function showRegola(e){
     const cat=r.c?(r.c===PP.d.laghi.Verbano||r.c===PP.d.laghi.Ceresio?[SPE.d.catture_laghi]:[]):SPE.d.catture.filter(c=>c.cpv===10?nz(spSel)==="temolo":/^(trota|salmerino)/.test(nz(spSel))&&(lago?c.cpv===5:c.cpv!==5)).map(c=>"Art. 22 cpv. "+c.cpv+": "+c.testo);
     if(cat.length)h+=`<div class="zi"><b>Catture massime</b>${cat.map(c=>`<p>${esc(c)}</p>`).join("")}</div>`;
     h+=`<p class="note">${esc(SPE.d.titolo)}. <a href="${esc(SPE.d.fonte)}">Testo (PDF)</a>.</p>`;
+    const tc=tempCons(e);
+    if(tc){const f=TS.d.fonti[tc.g.fonte];
+      h+=`<div class="zi"><b>Temperatura dell'acqua</b><p class="tc ${tc.liv}">${esc(tc.t)}</p>`+(f.citazione&&tc.g.fonte==="bafu"?`<p>«${esc(f.citazione)}» (${esc(f.traduzione)})</p>`:"")+(f.nota?`<p>${esc(f.nota)}</p>`:"")+(tc.liv==="freddo"?`<p>«${esc(TS.d.fonti.ucp.citazione)}» <small>(${esc(TS.d.fonti.ucp.titolo)}, a proposito della trota)</small></p>`:"")+`<p class="note">${esc(TS.d.avviso)} Fonte: <a href="${esc(f.url)}">${esc(f.titolo)}</a>.</p></div>`}
   }
   box.innerHTML=h;
 }
