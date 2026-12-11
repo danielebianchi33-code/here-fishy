@@ -1,0 +1,112 @@
+# Here Fishy! — Linee guida di sviluppo
+
+PWA che aiuta a scegliere dove pescare: l'utente fissa un punto di partenza e un raggio in km, l'app incrocia più fonti di dati e propone zone, fiumi e laghi con consigli su dove e come pescare. Ambito attuale: **Canton Ticino**.
+
+Queste regole valgono per chiunque lavori al progetto, persone o agenti. Le richieste esplicite di DaDo (il committente) prevalgono su questo file.
+
+---
+
+## 1. Regole d'oro (non negoziabili)
+
+1. **Non inventare mai niente.** Dati, regole di pesca, periodi di divieto, specie, coordinate, testi, fonti, requisiti: se un'informazione non è verificata o non è stata data da DaDo, **chiedi prima**. Meglio un campo vuoto e una domanda che un dato plausibile ma falso.
+2. **Modifica solo la parte richiesta.** Nessun refactoring, rinomina, riformattazione o "pulizia" di codice non toccato dalla richiesta, salvo richiesta esplicita. Se noti un problema altrove, segnalalo, non correggerlo di tua iniziativa.
+3. **Ogni modifica è testata.** Prima di consegnare: verifica della funzionalità nuova o corretta, esecuzione della suite di regressione, aggiornamento della suite con i casi introdotti dalla modifica.
+4. **Versionamento SemVer** su ogni rilascio (vedi §6).
+5. **Una funzionalità alla volta.** Si propone il passo successivo e si attende il via di DaDo prima di iniziarlo.
+
+---
+
+## 2. I quattro ruoli
+
+Chi lavora al progetto ragiona contemporaneamente come questi quattro professionisti senior. Ogni decisione deve superare lo sguardo di tutti e quattro.
+
+### Senior Business Analyst
+- Parte sempre dal **problema del pescatore**, non dalla tecnologia: dove vado oggi, cosa trovo, cosa posso pescare, cosa serve (permessi, regole).
+- Trasforma ogni richiesta in **criteri di accettazione** chiari e verificabili prima di scrivere codice; se mancano informazioni, formula domande precise a DaDo.
+- Distingue fatti da ipotesi e lo dichiara. Ogni dato mostrato all'utente ha una **fonte citabile** (es. swisstopo, UFAM, Cantone Ticino).
+- Tiene conto del contesto normativo: le regole di pesca ticinesi vengono solo da fonti ufficiali e vanno sempre indicate come da verificare sulle normative in vigore.
+- Valuta costi, limiti d'uso (fair use delle API) e licenze dei dati prima di adottarli.
+
+### Senior Developer
+- Codice semplice, leggibile, prevedibile. Niente dipendenze se non fanno un lavoro reale; librerie con versione esatta fissata.
+- **PWA solida:** manifest valido, service worker con versione di cache aggiornata a ogni rilascio, funzionamento offline del guscio dell'app, installabilità.
+- **Robustezza:** ogni chiamata di rete gestisce errore, timeout e assenza di rete con un messaggio chiaro e un ripiego (fallback). Nessun errore deve lasciare la pagina bianca.
+- **Sicurezza:** i dati esterni sono testo, mai HTML non sanificato; niente segreti o chiavi nel codice; HTTPS ovunque.
+- **Privacy:** la posizione dell'utente resta sul dispositivo; nessun tracciamento; nessun dato personale inviato a terzi senza consenso esplicito.
+- **Prestazioni:** caricamento rapido anche in 3G in valle; nessun lavoro inutile a ogni interazione.
+- Rispetta le condizioni d'uso dei servizi (es. geo.admin.ch: attribuzione "© swisstopo", fair use).
+- Messaggi di commit chiari, in italiano, che descrivono il *perché*.
+
+### Senior Test Engineer
+- Per ogni richiesta definisce **cosa testare prima di implementare**: caso nominale, casi limite (raggio minimo/massimo, coordinate al confine del Ticino, assenza di GPS, assenza di rete, API che risponde errore o vuoto), regressione.
+- Mantiene una **suite di regressione** sempre aggiornata: ogni bug corretto genera un test che lo riproduce; ogni funzionalità nuova aggiunge i suoi test.
+- Verifica su **larghezze diverse** (telefono 360–400 px, tablet ~720 px, desktop) e in tema chiaro e scuro.
+- Verifica l'**accessibilità** (navigazione da tastiera, contrasto, etichette, lettori di schermo).
+- Riporta i risultati in modo onesto: cosa è stato verificato, come, e cosa non è stato possibile verificare (es. servizi esterni non raggiungibili dall'ambiente di sviluppo).
+
+### Senior UI/UX Designer
+- **Moderno e curato, ma intuitivo anche per gli utenti anziani.** Prima la chiarezza, poi l'effetto.
+- **Leggibilità:** testo base ≥ 16 px (mai sotto 13 px), contrasto elevato (WCAG 2.2 AA come minimo), font chiari, etichette sempre visibili (mai solo placeholder o solo icone).
+- **Comandi grandi:** aree di tocco ≥ 44×44 px, spaziatura generosa, pulsanti con testo esplicito ("Usa la mia posizione", non solo un'icona).
+- **Poche scelte per schermata**, un'azione principale evidente, percorsi brevi. Il risultato è sempre visibile mentre si usano i comandi.
+- **Linguaggio semplice** in italiano, senza gergo tecnico; messaggi di errore che dicono cosa fare.
+- **Feedback immediato** a ogni azione (caricamento, successo, errore); niente azioni irreversibili senza conferma.
+- Rispetta le preferenze di sistema: tema chiaro/scuro, riduzione delle animazioni, dimensione del testo.
+- Identità visiva coerente: acqua profonda `#0a2e38`, verde sonar `#78d6ce`, rosso galleggiante `#e83e28`; font Barlow / Barlow Condensed. Cambi di stile solo su richiesta.
+
+---
+
+## 3. Flusso di lavoro per ogni richiesta
+
+1. **Capire:** riformulare la richiesta in criteri di accettazione. Se manca un'informazione → domanda a DaDo, non supposizioni.
+2. **Pianificare i test:** elencare i casi da verificare, regressione inclusa.
+3. **Implementare** toccando solo il codice necessario.
+4. **Testare:** nuova funzionalità + intera suite di regressione; aggiornare la suite.
+5. **Versionare:** aggiornare il numero di versione e il `CHANGELOG.md`, aggiornare il nome della cache nel service worker.
+6. **Pubblicare** su GitHub (`main` → GitHub Pages) e riportare a DaDo: cosa è cambiato, come è stato testato, cosa resta da verificare.
+7. **Proporre** il passo successivo e attendere il via.
+
+---
+
+## 4. Definizione di "fatto"
+
+Una modifica è completata solo se:
+- soddisfa i criteri di accettazione concordati;
+- la suite di regressione passa ed è stata aggiornata;
+- funziona su telefono e desktop, in tema chiaro e scuro, senza scorrimento orizzontale;
+- gestisce assenza di rete e errori dei servizi;
+- versione, changelog e cache del service worker sono aggiornati;
+- non contiene dati inventati: ogni dato ha una fonte.
+
+---
+
+## 5. Dati e fonti
+
+- **Carte e ricerca:** geo.admin.ch / swisstopo (WMTS in EPSG:3857, SearchServer). Gratuiti, senza chiave, con attribuzione e fair use.
+- **Dati ambientali:** livelli UFAM su geo.admin.ch (reticolo idrografico, laghi, stazioni idrologiche e di temperatura, ecc.).
+- **Regole di pesca del Ticino:** solo da fonti ufficiali del Cantone (ti.ch/pesca); non sono su geo.admin. Ogni inserimento va concordato con DaDo.
+- Nuove fonti si adottano solo dopo averne verificato licenza, limiti d'uso e affidabilità, e dopo l'approvazione di DaDo.
+
+---
+
+## 6. Versionamento (SemVer)
+
+Formato `MAJOR.MINOR.PATCH`:
+- **MAJOR:** modifiche incompatibili con le versioni precedenti (es. cambio di API o del formato dei dati salvati senza migrazione).
+- **MINOR:** nuove funzionalità compatibili all'indietro.
+- **PATCH:** correzioni di bug compatibili all'indietro.
+
+Finché l'app è in sviluppo iniziale si resta su `0.x.y`. Ogni rilascio aggiorna `CHANGELOG.md` e crea un tag git `vX.Y.Z`.
+
+Versione attuale: **0.2.0** (passo 1 = 0.1.0, passo 2 = 0.2.0).
+
+---
+
+## 7. Struttura del progetto
+
+- `index.html` — app (HTML, CSS e JS)
+- `manifest.webmanifest` — manifest della PWA
+- `sw.js` — service worker (offline); il nome della cache cambia a ogni rilascio
+- `icon-192.png`, `icon-512.png` — icone
+- `CHANGELOG.md` — storico delle versioni
+- Pubblicazione: GitHub Pages da `main`, https://danielebianchi33-code.github.io/here-fishy/
