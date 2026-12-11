@@ -1,0 +1,40 @@
+Estratti testuali della fonte sull'attività della trota fario (scaricato il 2026-12-11).
+
+Ovidio M., Baras E., Goffaux D., Giroux F., Philippart J.C. (2002), Seasonal variations of activity pattern of brown trout (Salmo trutta) in a small stream, as determined by radio-telemetry, Hydrobiologia 470: 195-202
+URL: https://orbi.uliege.be/bitstream/2268/5837/1/Hydrobiologia2002-activity.pdf
+SHA-256 del PDF: 6f520f75d089ef7ce50f3c112cd291161489b57d076667d77b76a15eb23b0680
+Testo estratto con pdftotext, senza modifiche (riassunto, metodi e risultati):
+
+Abstract
+Nine brown trout (27.9–42.8 cm FL, 234–995 g) from the Aisne stream (Belgian Ardenne) were tagged with
+surgically implanted radio transmitters, and their activity patterns were studied at 10-min intervals during twentysix 24-h cycles from October 1995 to May 1997. The duration and intensity of activity were mainly proportional
+to water temperature and day length but some differences appeared between individuals. The daily home range in
+summer was also 3.2 times longer than in winter, and was exploited 2.5 times more intensively. At all seasons,
+trout were most active at dusk, and seasonal variations in diel patterns consisted mainly in a progressive shift
+from more crepuscular activity in autumn and winter to more homogenous and intensive activity during spring and
+summer, but still with a predominance of activity at dusk. This relative consistency of activity rhythm throughout
+
+1 was monitored for 10 cycles and trout no 2 for six.
+Trout activity was analysed over the entire 24h cycle, and separately during dawn, day, dusk and
+night. In order to compare between cycles at different seasons, dawn and dusk periods were fixed at
+two hours each (±1 h v. the times of sunrise and
+sunset, respectively). For each period of the 24-h
+
+The activity budget of trout varied substantially with
+water temperature (Fig. 2). At temperatures <4 ◦ C,
+during autumn and winter, the activity budget of trout
+averaged less than 10%, and on some occasions, trout
+showed no activity at all. Activity took place mainly at
+dusk, and was lowest at dawn. At temperatures from
+4 to 8 ◦ C, activity still predominantly took place at
+dusk. Trout were also active at night, dawn and during
+
+temperatures from 8 to 12 ◦ C, the activity budget rose
+to 28%, and trout adopted a bimodal dusk and dawn
+rhythm pattern. At temperatures optimal for growth
+(≥12 ◦ C), the activity budget of trout exceeded 40%,
+activity was at least twice as high as at lower temperatures, and it took place essentially at dusk and during
+the night.
+
+Figure 2. Variation of activity budget of brown trout in the Aisne
+Stream, depending on water temperature (1.6–17.2 ◦ C). Values are

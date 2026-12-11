@@ -114,7 +114,7 @@ h3 span{color:var(--soft);font-weight:600}
 .zt.si{background:light-dark(#fde3df,#4a1d17);color:light-dark(#a3261a,#ffb4a6)}
 .zt.no{background:light-dark(#e2f1ef,#123a40);color:light-dark(#0d6e74,#9fe3dc)}
 select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.tc{display:block;font-size:14px;font-weight:600;margin-top:2px}
+.tc,.ta{display:block;font-size:14px;font-weight:600;margin-top:2px}
 .tc.no,.tc.att{border-left:4px solid var(--red);padding-left:8px}
 .sp{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -170,6 +170,7 @@ input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
         <div><label for="giorno">Giorno</label><input type="date" id="giorno"></div>
         <button class="btn" id="oggi" type="button">Oggi</button>
       </div>
+      <p id="luce" aria-live="polite"></p>
       <p class="note">Nell'elenco restano solo le acque non chiuse in quel giorno secondo il regolamento cantonale sulla pesca.</p>
     </div>
     <div class="box">
@@ -370,6 +371,7 @@ async function loadWaters(){
     if(SP.d===undefined){SP.d=await getSettori();showSsrc()}
     if(SPE.d===undefined){SPE.d=await getSpecie();fillSpecie()}
     if(TS.d===undefined)TS.d=await getTemp();
+    if(AT.d===undefined){AT.d=await getAtt();showLuce()}
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
     if(!WD.rivers)WD.rivers=WD.tlm?tlmFeat("corso"):(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
     WD.busy=false;showWaters();loadHydro();
@@ -550,7 +552,43 @@ function tempCons(e){
   }
   return {liv,t,g,v};
 }
-const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e);return `<span class="sp">${esc(e.sp.t)}</span>${c?`<span class="tc ${c.liv}">${esc(c.t)}</span>`:""}`};
+/* ---------- Luce: alba e tramonto calcolati sul dispositivo (equazione dell'alba, orizzonte libero; scarto massimo 2 minuti rispetto alla libreria astral, verificato su tutto il 2026).
+   Attività della trota fario: Ovidio e altri 2002 (data/attivita-specie.json). ---------- */
+const AT={d:undefined};
+async function getAtt(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/attivita-specie.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&Array.isArray(j.fasce)&&j.fonte?j:null;
+  }catch(e){return null}
+}
+function sole(D,lat,lon){
+  const rad=Math.PI/180,n=Math.round(Date.UTC(D.getFullYear(),D.getMonth(),D.getDate(),12)/864e5+2440587.5-2451545+0.0008),Js=n-lon/360;
+  const M=(357.5291+0.98560028*Js)%360,C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad);
+  const l=(M+C+180+102.9372)%360,Jt=2451545+Js+0.0053*Math.sin(M*rad)-0.0069*Math.sin(2*l*rad);
+  const dec=Math.asin(Math.sin(l*rad)*Math.sin(23.4397*rad));
+  const cw=(Math.sin(-0.833*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec));
+  if(!(cw>=-1&&cw<=1))return null;const w=Math.acos(cw)/rad/360,ms=j=>Math.round((j-2440587.5)*1440)*6e4;
+  return {alba:ms(Jt-w),tramonto:ms(Jt+w)};
+}
+const hm=t=>new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Zurich"});
+const isTrota=()=>!!(spSel&&AT.d&&AT.d.nomi.includes(nz(spSel)));
+function showLuce(){
+  const z=$("luce");if(!z)return;const s=sole(selDate(),st.lat,st.lon);
+  if(!s){z.textContent="";return}
+  let h=`<b>Alba ${hm(s.alba)} · tramonto ${hm(s.tramonto)}</b> a ${esc(st.name)}, ${esc(dLbl())}. <span class="note">Orari per orizzonte libero: in valle il sole può arrivare più tardi e sparire prima.</span>`;
+  if(isTrota()){const o=AT.d.crepuscolo_ore*36e5;
+    h+=`<span class="ta">Trota fario: più attiva al crepuscolo in tutte le stagioni, cioè circa dalle ${hm(s.tramonto-o)} alle ${hm(s.tramonto+o)}; all'alba dalle ${hm(s.alba-o)} alle ${hm(s.alba+o)}. <small>(${esc(AT.d.fonte.breve)})</small></span>`}
+  z.innerHTML=h;
+}
+// Attività della trota fario dalla temperatura misurata oggi (solo nell'intervallo studiato).
+function attTrota(e){
+  if(!isTrota()||(dSel&&dSel!==todayISO()))return null;
+  const h=stazione(e);if(!h||!HY.live[h.s.no].WT)return null;const v=HY.live[h.s.no].WT.v;if(typeof v!=="number")return null;
+  const F=AT.d.fasce,f=F.find((x,i)=>(x.da===undefined||v>=x.da)&&(v<x.fino_a||(i===F.length-1&&v===x.fino_a)));
+  return f?{f,v}:null;
+}
+const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `<span class="sp">${esc(e.sp.t)}</span>${c?`<span class="tc ${c.liv}">${esc(c.t)}</span>`:""}${a?`<span class="ta">Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)} (${esc(AT.d.fonte.breve)}).</span>`:""}`};
 $("specie").addEventListener("change",()=>{spSel=$("specie").value;showWaters()});
 
 function showRegola(e){
@@ -571,6 +609,8 @@ function showRegola(e){
     if(tc){const f=TS.d.fonti[tc.g.fonte];
       h+=`<div class="zi"><b>Temperatura dell'acqua</b><p class="tc ${tc.liv}">${esc(tc.t)}</p>`+(f.citazione&&tc.g.fonte==="bafu"?`<p>«${esc(f.citazione)}» (${esc(f.traduzione)})</p>`:"")+(f.nota?`<p>${esc(f.nota)}</p>`:"")+(tc.liv==="freddo"?`<p>«${esc(TS.d.fonti.ucp.citazione)}» <small>(${esc(TS.d.fonti.ucp.titolo)}, a proposito della trota)</small></p>`:"")+`<p class="note">${esc(TS.d.avviso)} Fonte: <a href="${esc(f.url)}">${esc(f.titolo)}</a>.</p></div>`}
   }
+  const at=AT.d&&sp&&sp.ok?attTrota(e):null;
+  if(at)h+=`<div class="zi"><b>Attività della trota fario</b><p>Con l'acqua a ${fmt(at.v,1)} °C: ${esc(at.f.testo)}.</p><p>«${esc(at.f.citazione)}»</p><p class="note">${esc(AT.d.fonte.nota)} Fonte: <a href="${esc(AT.d.fonte.url)}">${esc(AT.d.fonte.titolo)}</a>.</p></div>`;
   box.innerHTML=h;
 }
 /* ---------- Misure idrologiche UFAM (data.bafu.admin.ch, GraphQL, licenza OGD "citare la fonte") ----------
@@ -745,6 +785,7 @@ const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
 const more=(a,k,w)=>a.length>SHOW?`<tr><td colspan="3"><button type="button" class="btn more" data-m="${k}">${wAll[k]?"Mostra solo i "+SHOW+" più vicini":"Mostra tutti i "+a.length+" "+w}</button></td></tr>`:"";
 function showWaters(){
+  showLuce();
   if(!WD.lakes||!WD.rivers)return;
   const ok=e=>(e.r=regola(e),!e.r||e.r.s!=="chiusa"),okS=e=>(e.sp=specieIn(e),!e.sp||e.sp.ok);
   const L0=group(WD.lakes,"lago"),R0=group(WD.rivers,"fiume"),La=L0.filter(ok),Ra=R0.filter(ok),nc=L0.length-La.length+R0.length-Ra.length;

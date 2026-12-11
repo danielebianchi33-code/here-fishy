@@ -2,6 +2,13 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.12.0] - 2026-12-11
+### Aggiunto
+- Nel riquadro "Quando vai a pescare?": alba e tramonto per il giorno scelto e il punto di partenza, calcolati sul telefono (nessuna richiesta in rete, la posizione non esce dal dispositivo). Orari per orizzonte libero, con l'avviso che in valle il sole può arrivare più tardi; scarto massimo 2 minuti rispetto alla libreria astronomica astral, verificato su tutto il 2026.
+- Con la trota fario scelta: le finestre di maggiore attività, crepuscolo e alba (un'ora prima e dopo tramonto e alba, come nello studio), e sotto le acque con la temperatura misurata oggi quanto la trota è attiva: meno del 10% del tempo sotto 4 °C, circa 28% tra 8 e 12 °C, oltre 40% da 12 °C. Fonte: Ovidio e altri (2002), Hydrobiologia 470, scelta di DaDo ("solo fattori con studi"). Oltre 17,2 °C (fuori dall'intervallo studiato) e per le altre specie nessuna frase.
+- Estratti dello studio con impronta SHA-256 in `data/attivita-fonti.txt`; dati in `data/attivita-specie.json`. Se il file manca restano alba e tramonto.
+- 15 test nuovi (132 in totale).
+
 ## [0.11.0] - 2026-12-11
 ### Aggiunto
 - Con una specie scelta, sotto ogni acqua con la temperatura misurata dalla stazione UFAM compare un consiglio: "Sconsigliato", "Meglio evitare", temperatura nella norma oppure acqua troppo fredda con il pesce che può essere poco attivo. Il consiglio vale solo per oggi, perché usa l'ultima misura.

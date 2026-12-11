@@ -1153,3 +1153,106 @@ test.describe("Temperatura dell'acqua per specie (0.11.0)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Luce e attività della trota (0.12.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const A = require("../data/attivita-specie.json");
+  const H = wt => ({
+    stazioni: [{ no: "2020", name: "Bellinzona", riverName: "Ticino", latitude: 46.194, longitude: 9.009 }],
+    live: [{ stationNo: "2020", parameterName: "WT", timestamp: "2026-07-15T07:50:00Z", value: wt }], ore: [], mesi: [],
+  });
+  const at = async (page, iso, opts = {}) => { await page.clock.setFixedTime(new Date(iso + "T10:00:00")); return open(page, { periodi: "reale", ...opts }); };
+  const pesce = (page, n) => page.locator("#specie").selectOption(n);
+  const ta = page => page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".ta");
+
+  test("le citazioni corrispondono al testo dello studio", async () => {
+    const src = fs.readFileSync(path.join(__dirname, "..", "data", "attivita-fonti.txt"), "utf8").replace(/\s+/g, " ");
+    expect(src).toMatch(/SHA-256 del PDF: [0-9a-f]{64}/);
+    expect(src).toContain(A.citazione_crepuscolo);
+    expect(src).toContain("±1 h v. the times of sunrise and sunset");
+    expect(src).toContain("(1.6–17.2 ◦ C)");
+    for (const f of A.fasce) expect(src, f.testo).toContain(f.citazione.replace(/\s+/g, " "));
+    expect(A.fasce.map(f => [f.da, f.fino_a])).toEqual([[undefined, 4], [4, 8], [8, 12], [12, 17.2]]);
+  });
+
+  // Valori di riferimento: libreria astral (Python), Bellinzona 46.192 N 9.017 E, arrotondati al minuto.
+  for (const [iso, alba, tram] of [["2026-12-11", "07:57", "16:38"], ["2026-06-21", "05:33", "21:19"], ["2026-03-29", "07:10", "19:48"], ["2026-10-25", "06:55", "17:20"]]) {
+    test(`alba e tramonto a Bellinzona il ${iso} (±2 minuti, anche col cambio d'ora)`, async ({ page }) => {
+      await at(page, iso);
+      const t = await page.locator("#luce b").textContent();
+      const m = t.match(/^Alba (\d\d):(\d\d) · tramonto (\d\d):(\d\d)$/);
+      expect(m, t).not.toBeNull();
+      const min = (h, mm) => +h * 60 + +mm, ref = s => min(...s.split(":"));
+      expect(Math.abs(min(m[1], m[2]) - ref(alba))).toBeLessThanOrEqual(2);
+      expect(Math.abs(min(m[3], m[4]) - ref(tram))).toBeLessThanOrEqual(2);
+    });
+  }
+
+  test("la luce segue il giorno scelto e il punto di partenza", async ({ page }) => {
+    const { errors } = await at(page, "2026-12-11");
+    await expect(page.locator("#luce")).toContainText("a Bellinzona, oggi.");
+    const prima = await page.locator("#luce b").textContent();
+    await page.locator("#giorno").fill("2026-06-21");
+    await expect(page.locator("#luce")).toContainText("il 21 giugno 2026");
+    expect(await page.locator("#luce b").textContent()).not.toBe(prima);
+    await expect(page.locator("#luce")).toContainText("Orari per orizzonte libero");
+    expect(errors).toEqual([]);
+  });
+
+  test("trota fario: finestre di alba e crepuscolo (±1 ora) con la fonte", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await expect(page.locator("#luce .ta")).toHaveCount(0);
+    await pesce(page, "Trota fario");
+    await expect(page.locator("#luce .ta")).toContainText("Trota fario: più attiva al crepuscolo in tutte le stagioni");
+    const t = await page.locator("#luce b").textContent(), m = t.match(/tramonto (\d\d):(\d\d)/);
+    const prima = `${String(+m[1] - 1).padStart(2, "0")}:${m[2]}`, dopo = `${String(+m[1] + 1).padStart(2, "0")}:${m[2]}`;
+    await expect(page.locator("#luce .ta")).toContainText(`circa dalle ${prima} alle ${dopo}`);
+    await expect(page.locator("#luce .ta")).toContainText("(studio Ovidio e altri, 2002)");
+    await pesce(page, "Luccio");
+    await expect(page.locator("#luce .ta")).toHaveCount(0);
+  });
+
+  for (const [v, txt] of [[3, "attiva meno del 10% del tempo, soprattutto al crepuscolo"], [4, "attiva soprattutto al crepuscolo"], [10, "attiva circa il 28% del tempo, all'alba e al crepuscolo"], [12, "attiva oltre il 40% del tempo, soprattutto al crepuscolo e di notte"], [17.2, "attiva oltre il 40% del tempo"]]) {
+    test(`trota fario con l'acqua a ${v} °C`, async ({ page }) => {
+      await at(page, "2026-07-15", { hydro: H(v) });
+      await pesce(page, "Trota fario");
+      await expect(ta(page)).toContainText(txt);
+    });
+  }
+
+  test("fuori dall'intervallo studiato, per altre specie o altri giorni: nessuna frase sull'attività", async ({ page }) => {
+    await at(page, "2026-07-15", { hydro: H(17.3) });
+    await pesce(page, "Trota fario");
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".tc")).toBeVisible();
+    await expect(ta(page)).toHaveCount(0);
+    await at(page, "2026-07-15", { hydro: H(10) });
+    await pesce(page, "Trota lacustre");
+    await expect(page.locator("#tr .sp").first()).toBeVisible();
+    await expect(ta(page)).toHaveCount(0);
+    await pesce(page, "Trota fario");
+    await expect(ta(page)).toHaveCount(1);
+    await page.locator("#giorno").fill("2026-07-16");
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+    await expect(ta(page)).toHaveCount(0);
+  });
+
+  test("dettaglio: citazione dello studio e avvertenza", async ({ page }) => {
+    await at(page, "2026-07-15", { hydro: H(10) });
+    await pesce(page, "Trota fario");
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    const zi = page.locator(".zi", { hasText: "Attività della trota fario" });
+    await expect(zi).toContainText("Con l'acqua a 10,0 °C: attiva circa il 28% del tempo");
+    await expect(zi).toContainText(A.fasce[2].citazione);
+    await expect(zi).toContainText("non quante catture si fanno");
+    await expect(zi.locator("a")).toHaveAttribute("href", A.fonte.url);
+  });
+
+  test("file dell'attività assente: restano alba e tramonto, nessun errore", async ({ page }) => {
+    await page.route("**/data/attivita-specie.json", r => r.fulfill({ status: 404, body: "" }));
+    const { errors } = await at(page, "2026-07-15", { hydro: H(10) });
+    await pesce(page, "Trota fario");
+    await expect(page.locator("#luce b")).toContainText("Alba");
+    await expect(page.locator(".ta")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+});

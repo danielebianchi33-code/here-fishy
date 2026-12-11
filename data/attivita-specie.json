@@ -1,0 +1,39 @@
+{
+  "titolo": "Attività della trota fario secondo luce e temperatura",
+  "fonte": {
+    "breve": "studio Ovidio e altri, 2002",
+    "titolo": "Ovidio e altri (2002), Seasonal variations of activity pattern of brown trout (Salmo trutta) in a small stream, as determined by radio-telemetry, Hydrobiologia 470: 195-202",
+    "url": "https://orbi.uliege.be/bitstream/2268/5837/1/Hydrobiologia2002-activity.pdf",
+    "nota": "Studio con radiotrasmettitori su 9 trote fario di un piccolo fiume delle Ardenne belghe, con acqua da 1,6 a 17,2 °C. Misura quanto il pesce è attivo, non quante catture si fanno."
+  },
+  "nomi": [
+    "trota fario"
+  ],
+  "crepuscolo_ore": 1,
+  "citazione_crepuscolo": "At all seasons, trout were most active at dusk",
+  "fasce": [
+    {
+      "fino_a": 4,
+      "testo": "attiva meno del 10% del tempo, soprattutto al crepuscolo",
+      "citazione": "At temperatures <4 ◦ C, during autumn and winter, the activity budget of trout averaged less than 10%"
+    },
+    {
+      "da": 4,
+      "fino_a": 8,
+      "testo": "attiva soprattutto al crepuscolo",
+      "citazione": "At temperatures from 4 to 8 ◦ C, activity still predominantly took place at dusk."
+    },
+    {
+      "da": 8,
+      "fino_a": 12,
+      "testo": "attiva circa il 28% del tempo, all'alba e al crepuscolo",
+      "citazione": "temperatures from 8 to 12 ◦ C, the activity budget rose to 28%, and trout adopted a bimodal dusk and dawn rhythm pattern."
+    },
+    {
+      "da": 12,
+      "fino_a": 17.2,
+      "testo": "attiva oltre il 40% del tempo, soprattutto al crepuscolo e di notte",
+      "citazione": "the activity budget of trout exceeded 40%, activity was at least twice as high as at lower temperatures, and it took place essentially at dusk and during the night."
+    }
+  ]
+}
