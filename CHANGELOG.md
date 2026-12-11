@@ -2,6 +2,16 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.7.0] - 2026-12-11
+### Aggiunto
+- Campo "Quando vai a pescare?" (di serie oggi, pulsante "Oggi"): l'elenco delle acque toglie solo quelle chiuse di sicuro in quel giorno secondo il Regolamento cantonale sulla pesca (RL 923.110, stato 3 ottobre 2025, art. 24 e allegati 1–3). Lo stato dice quante acque sono state tolte.
+- Sotto ogni lago e fiume: "Pesca aperta", "Da verificare" (quando la regola dipende dalla quota del lago o dagli affluenti dei laghi alpini sopra i 1200 m, dati che la carta non contiene) oppure, per Verbano, Ceresio e Tresa, le specie in divieto nel giorno scelto.
+- Ottobre–novembre: Ticino e Moesa restano in elenco per la pesca del temolo (patente D3), con il testo dell'art. 24 cpv. 2.
+- Sezione "Periodi di pesca": toccando un'acqua si leggono il testo del regolamento e, per i laghi principali e la Tresa, la tabella delle specie con periodo di divieto e misura minima.
+- Le zone di protezione del decreto indicano se sono in vigore nel giorno scelto.
+- Testo del regolamento ricavato dal PDF ufficiale (`data/regolamento-pesca-923.110.txt`, con impronta SHA-256) e strutturato senza riscritture da `scripts/build-periodi.js` in `data/periodi-pesca.json`.
+- 11 test nuovi (79 in totale). Nei test delle versioni precedenti il file dei periodi è assente, così il loro esito non dipende dalla data di esecuzione.
+
 ## [0.6.0] - 2026-12-11
 ### Aggiunto
 - Sezione "Zone di protezione": per i fiumi e laghi nel raggio l'app indica quanti punti del Decreto esecutivo sulle zone di protezione pesca 2025–2030 (RL 923.250) li nominano; toccando il nome si legge il testo ufficiale di ogni punto, il tipo di divieto, il periodo e se è in vigore oggi.

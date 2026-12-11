@@ -93,6 +93,7 @@ Una modifica è completata solo se:
 - **Dati ambientali:** livelli UFAM su geo.admin.ch (reticolo idrografico, laghi, stazioni idrologiche e di temperatura, ecc.). In uso: `ch.bafu.vec25-seen` (laghi) e `ch.bafu.vec25-gewaessernetz_2000` (fiumi), scaricati con `identify` sul riquadro fisso del Ticino, a pagine da 200, e filtrati con il confine cantonale `ch.swisstopo.swissboundaries3d-kanton-flaeche.fill` (elemento 21 = Ticino). Per decisione di DaDo si mostrano solo acque in territorio ticinese.
 - **Dati dettagliati swissTLM3D:** `ch.swisstopo.swisstlm3d-gewaessernetz`, preparati in `data/acque-ti.json` dall'automazione GitHub "Dati corsi d'acqua" (`scripts/build-acque.js`, avvio manuale, ~20 richieste/minuto). Codici: etichette dal servizio geo.admin (htmlPopup, it) e definizioni dal catalogo ufficiale swissTLM3D 2.4 (scelta di DaDo); in uso 4 = corso d'acqua e 101 = lago, escluso 7 = canale asciutto. L'elenco completo con le fonti è nel campo `codici` del file. Se il file manca, l'app usa i dati VEC25.
 - **Regole di pesca del Ticino:** solo da fonti ufficiali del Cantone (ti.ch/pesca); non sono su geo.admin. Ogni inserimento va concordato con DaDo.
+- **Periodi di pesca:** Regolamento di applicazione della legge cantonale sulla pesca (RL 923.110, stato 3 ottobre 2025) da m3.ti.ch, estratto con `pdftotext -layout` in `data/regolamento-pesca-923.110.txt` (con SHA-256 del PDF) e convertito da `scripts/build-periodi.js` in `data/periodi-pesca.json`. Per scelta di DaDo si tolgono dall'elenco solo le acque chiuse di sicuro nel giorno scelto; i casi che dipendono da dati assenti (cartina numerata dei laghi, affluenti dei laghi alpini, patente T1) restano con "Da verificare". A ogni modifica del regolamento (di solito in vigore dal 1° gennaio) va riscaricato il PDF.
 - **Zone di protezione:** testo del Decreto esecutivo 2025–2030 (RL 923.250) da m3.ti.ch, estratto con `pdftotext` in `data/decreto-zone-protezione-2025-2030.txt` (con SHA-256 del PDF) e convertito da `scripts/build-decreto.js`. I testi non si riscrivono mai: un test li confronta con il PDF. L'app dice "nominato nel decreto", mai "pesca libera". Lo strato cantonale `ac_064_1_v1_0_zone_protezione_ittica_` (wms.geo.ti.ch) richiede una richiesta formale a ccgeo@ti.ch: non usarlo prima del permesso.
 - Nuove fonti si adottano solo dopo averne verificato licenza, limiti d'uso e affidabilità, e dopo l'approvazione di DaDo.
 
@@ -107,7 +108,7 @@ Formato `MAJOR.MINOR.PATCH`:
 
 Finché l'app è in sviluppo iniziale si resta su `0.x.y`. Ogni rilascio aggiorna `CHANGELOG.md` e, quando possibile, crea un tag git `vX.Y.Z`.
 
-Versione attuale: **0.6.0** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressione = 0.2.1, acque nel raggio = 0.3.0, caselle dei numeri = 0.3.1, solo acque ticinesi = 0.4.0, dati swissTLM3D = 0.5.0, zone di protezione dal decreto = 0.6.0). La versione sta in `package.json`; il nome della cache in `sw.js` deve essere `herefishy-<versione>` (lo verifica un test).
+Versione attuale: **0.7.0** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressione = 0.2.1, acque nel raggio = 0.3.0, caselle dei numeri = 0.3.1, solo acque ticinesi = 0.4.0, dati swissTLM3D = 0.5.0, zone di protezione dal decreto = 0.6.0, periodi di pesca per data = 0.7.0). La versione sta in `package.json`; il nome della cache in `sw.js` deve essere `herefishy-<versione>` (lo verifica un test).
 
 ---
 
@@ -121,6 +122,7 @@ Versione attuale: **0.6.0** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressi
 - `package.json` — versione e comandi di test
 - `scripts/build-acque.js` e `.github/workflows/dati-acque.yml` — preparazione dei dati swissTLM3D
 - `scripts/build-decreto.js`, `data/decreto-zone-protezione*.{txt,json}` — testo del decreto sulle zone di protezione
+- `scripts/build-periodi.js`, `data/regolamento-pesca-923.110*.txt`, `data/periodi-pesca.json` — periodi di pesca dal regolamento cantonale
 - `data/acque-ti.json` — corsi d'acqua e laghi swissTLM3D del Ticino (generato, non modificare a mano)
 - `tests/` — suite di regressione Playwright (`app.spec.js`), simulazione della rete (`helpers.js`), server statico (`server.js`)
 - Pubblicazione: GitHub Pages da `main`, https://danielebianchi33-code.github.io/here-fishy/

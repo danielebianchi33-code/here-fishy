@@ -1,0 +1,612 @@
+{
+ "titolo": "Regolamento di applicazione della legge cantonale sulla pesca (RL 923.110), stato 3 ottobre 2025",
+ "fonte": "https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11581",
+ "avviso": "Riassunto per orientarsi: fanno stato il regolamento e le normative di pesca in vigore. Valgono anche le zone di protezione e le regole delle patenti (per es. T1).",
+ "ore12": "I periodi di divieto iniziano e terminano alle ore 12.00 dei giorni indicati.",
+ "art24": {
+  "a": {
+   "lettera": "a",
+   "zona": "Nei laghi Verbano, Ceresio e nel fiume Tresa: secondo quanto indicato negli allegati 1, 2 e 3 al presente regolamento",
+   "testo": "Nei laghi Verbano, Ceresio e nel fiume Tresa: secondo quanto indicato negli allegati 1, 2 e 3 al presente regolamento"
+  },
+  "b": {
+   "lettera": "b",
+   "zona": "In tutti i laghi alpini e bacini idroelettrici sotto i 1200 metri di altitudine (numerazione da 84 a 93 nella cartina di riferimento)",
+   "testo": "In tutti i laghi alpini e bacini idroelettrici sotto i 1200 metri di altitudine (numerazione da 84 a 93 nella cartina di riferimento): dal 15 marzo all’ultima domenica di settembre. Per i detentori di patenti di categoria T1 solo dal 1° aprile",
+   "periodo": "dal 15 marzo all’ultima domenica di settembre",
+   "inizio": {
+    "g": 15,
+    "m": 3
+   },
+   "fine": {
+    "domenica": -1,
+    "m": 9
+   }
+  },
+  "c": {
+   "lettera": "c",
+   "zona": "In tutti i laghi alpini e bacini idroelettrici sopra i 1200 metri di altitudine (numerazione da 1 a 83 nella cartina di riferimento)",
+   "testo": "In tutti i laghi alpini e bacini idroelettrici sopra i 1200 metri di altitudine (numerazione da 1 a 83 nella cartina di riferimento): dalla prima domenica di giugno alla seconda domenica di ottobre. Per i detentori di patenti di categoria T1 solo dal sabato antecedente la terza domenica di giugno. La cattura di pesci da esca, con la bottiglia o l’apposito bertovello, è autorizzata dalle ore 12.00 del giorno precedente alla prima domenica di giugno",
+   "periodo": "dalla prima domenica di giugno alla seconda domenica di ottobre",
+   "inizio": {
+    "domenica": 1,
+    "m": 6
+   },
+   "fine": {
+    "domenica": 2,
+    "m": 10
+   }
+  },
+  "d": {
+   "lettera": "d",
+   "zona": "In tutti i corsi d’acqua, ad eccezione degli affluenti dei laghi alpini e bacini idroelettrici situati sopra i 1200 metri di altitudine",
+   "testo": "In tutti i corsi d’acqua, ad eccezione degli affluenti dei laghi alpini e bacini idroelettrici situati sopra i 1200 metri di altitudine: dal 15 marzo all’ultima domenica di settembre. Per i detentori di patenti di categoria T1 solo dal 1° aprile",
+   "periodo": "dal 15 marzo all’ultima domenica di settembre",
+   "inizio": {
+    "g": 15,
+    "m": 3
+   },
+   "fine": {
+    "domenica": -1,
+    "m": 9
+   }
+  },
+  "e": {
+   "lettera": "e",
+   "zona": "In tutti gli affluenti dei laghi alpini e bacini idroelettrici situati sopra i 1200 metri di altitudine",
+   "testo": "In tutti gli affluenti dei laghi alpini e bacini idroelettrici situati sopra i 1200 metri di altitudine: dalla prima domenica di giugno all’ultima domenica di settembre. Per i detentori di patenti di categoria T1 solo dal sabato antecedente la terza domenica di giugno",
+   "periodo": "dalla prima domenica di giugno all’ultima domenica di settembre",
+   "inizio": {
+    "domenica": 1,
+    "m": 6
+   },
+   "fine": {
+    "domenica": -1,
+    "m": 9
+   }
+  }
+ },
+ "temolo": {
+  "testo": "La pesca del temolo (Thymallus thymallus) è consentita unicamente ai detentori della patente di categoria D3, dal 1° ottobre al 30 novembre, nei giorni di mercoledì, sabato e domenica, limitatamente alle seguenti zone, escluse le zone di protezione: – Ticino: dal ponte di Quartino fino alla confluenza del canale di scarico della centrale OFIBLE di Biasca (zona Giustizia); – Moesa: dalla confluenza con il fiume Ticino fino al confine con il Cantone dei Grigioni.",
+  "inizio": {
+   "g": 1,
+   "m": 10
+  },
+  "fine": {
+   "g": 30,
+   "m": 11
+  },
+  "giorni": [
+   3,
+   6,
+   0
+  ],
+  "fiumi": [
+   "Ticino",
+   "Moesa"
+  ]
+ },
+ "laghi": {
+  "Verbano": {
+   "nomi": [
+    "lago maggiore"
+   ],
+   "fonte": "Allegato 1, art. 1",
+   "specie": [
+    {
+     "specie": "Trota",
+     "periodo": "dal 26 settembre al 20 dicembre",
+     "inizio": {
+      "g": 26,
+      "m": 9
+     },
+     "fine": {
+      "g": 20,
+      "m": 12
+     },
+     "lunghezza_minima": "40 cm",
+     "nota": "(2)"
+    },
+    {
+     "specie": "Salmerino",
+     "periodo": "dal 15 novembre al 24 gennaio",
+     "inizio": {
+      "g": 15,
+      "m": 11
+     },
+     "fine": {
+      "g": 24,
+      "m": 1
+     },
+     "lunghezza_minima": "25 cm",
+     "nota": "(2)"
+    },
+    {
+     "specie": "Coregone lavarello",
+     "periodo": "dal 1° novembre al 31 gennaio",
+     "inizio": {
+      "g": 1,
+      "m": 11
+     },
+     "fine": {
+      "g": 31,
+      "m": 1
+     },
+     "lunghezza_minima": "30 cm",
+     "nota": "(2)"
+    },
+    {
+     "specie": "Coregone bondella",
+     "periodo": "dal 1° novembre al 31 gennaio",
+     "inizio": {
+      "g": 1,
+      "m": 11
+     },
+     "fine": {
+      "g": 31,
+      "m": 1
+     },
+     "lunghezza_minima": "25 cm",
+     "nota": "(2)"
+    },
+    {
+     "specie": "Temolo",
+     "protetta": true
+    },
+    {
+     "specie": "Luccio",
+     "periodo": "dal 15 marzo al 30 aprile",
+     "inizio": {
+      "g": 15,
+      "m": 3
+     },
+     "fine": {
+      "g": 30,
+      "m": 4
+     },
+     "lunghezza_minima": "45 cm",
+     "nota": "(2)"
+    },
+    {
+     "specie": "Pesce persico",
+     "periodo": "dal 1° aprile al 31 maggio",
+     "inizio": {
+      "g": 1,
+      "m": 4
+     },
+     "fine": {
+      "g": 31,
+      "m": 5
+     },
+     "lunghezza_minima": "18 cm",
+     "nota": "(2)"
+    },
+    {
+     "specie": "Siluro e altre specie esotiche",
+     "periodo": "nessuno",
+     "lunghezza_minima": "nessuna",
+     "nota": "(3)"
+    },
+    {
+     "specie": "Lucioperca",
+     "periodo": "dal 1° aprile al 31 maggio",
+     "inizio": {
+      "g": 1,
+      "m": 4
+     },
+     "fine": {
+      "g": 31,
+      "m": 5
+     },
+     "lunghezza_minima": "40 cm",
+     "nota": "(2)"
+    },
+    {
+     "specie": "Carpa indigena",
+     "periodo": "dal 1° giugno al 30 giugno",
+     "inizio": {
+      "g": 1,
+      "m": 6
+     },
+     "fine": {
+      "g": 30,
+      "m": 6
+     },
+     "lunghezza_minima": "30 cm"
+    },
+    {
+     "specie": "Agone",
+     "periodo": "dal 15 maggio al 15 giugno",
+     "inizio": {
+      "g": 15,
+      "m": 5
+     },
+     "fine": {
+      "g": 15,
+      "m": 6
+     },
+     "lunghezza_minima": "20 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Tinca",
+     "periodo": "dal 1° giugno al 30 giugno",
+     "inizio": {
+      "g": 1,
+      "m": 6
+     },
+     "fine": {
+      "g": 30,
+      "m": 6
+     },
+     "lunghezza_minima": "25 cm"
+    },
+    {
+     "specie": "Anguilla",
+     "protetta": true
+    },
+    {
+     "specie": "Alborella",
+     "protetta": true
+    },
+    {
+     "specie": "Pigo",
+     "protetta": true
+    },
+    {
+     "specie": "Barbo",
+     "periodo": "dal 15 maggio al 15 giugno",
+     "inizio": {
+      "g": 15,
+      "m": 5
+     },
+     "fine": {
+      "g": 15,
+      "m": 6
+     },
+     "lunghezza_minima": "nessuna"
+    },
+    {
+     "specie": "Gambero indigeno",
+     "protetta": true
+    }
+   ]
+  },
+  "Ceresio": {
+   "nomi": [
+    "lago di lugano"
+   ],
+   "fonte": "Allegato 2, art. 1",
+   "specie": [
+    {
+     "specie": "Trota",
+     "periodo": "dal 26 settembre al 20 dicembre",
+     "inizio": {
+      "g": 26,
+      "m": 9
+     },
+     "fine": {
+      "g": 20,
+      "m": 12
+     },
+     "lunghezza_minima": "40 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Salmerino",
+     "periodo": "dal 15 novembre al 24 gennaio",
+     "inizio": {
+      "g": 15,
+      "m": 11
+     },
+     "fine": {
+      "g": 24,
+      "m": 1
+     },
+     "lunghezza_minima": "25 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Coregone",
+     "periodo": "dal 15 novembre al 24 gennaio",
+     "inizio": {
+      "g": 15,
+      "m": 11
+     },
+     "fine": {
+      "g": 24,
+      "m": 1
+     },
+     "lunghezza_minima": "30 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Luccio",
+     "periodo": "dal 15 marzo al 30 aprile",
+     "inizio": {
+      "g": 15,
+      "m": 3
+     },
+     "fine": {
+      "g": 30,
+      "m": 4
+     },
+     "lunghezza_minima": "45 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Pesce persico",
+     "periodo": "dal 1° aprile al 31 maggio",
+     "inizio": {
+      "g": 1,
+      "m": 4
+     },
+     "fine": {
+      "g": 31,
+      "m": 5
+     },
+     "lunghezza_minima": "18 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Siluro e altre specie esotiche",
+     "periodo": "nessuno",
+     "lunghezza_minima": "nessuna",
+     "nota": "(2)"
+    },
+    {
+     "specie": "Lucioperca",
+     "periodo": "dal 1° aprile al 31 maggio",
+     "inizio": {
+      "g": 1,
+      "m": 4
+     },
+     "fine": {
+      "g": 31,
+      "m": 5
+     },
+     "lunghezza_minima": "40 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Carpa indigena",
+     "periodo": "dal 1° giugno al 30 giugno",
+     "inizio": {
+      "g": 1,
+      "m": 6
+     },
+     "fine": {
+      "g": 30,
+      "m": 6
+     },
+     "lunghezza_minima": "30 cm"
+    },
+    {
+     "specie": "Agone",
+     "periodo": "dal 15 maggio al 15 giugno",
+     "inizio": {
+      "g": 15,
+      "m": 5
+     },
+     "fine": {
+      "g": 15,
+      "m": 6
+     },
+     "lunghezza_minima": "20 cm"
+    },
+    {
+     "specie": "Tinca",
+     "periodo": "dal 1° giugno al 30 giugno",
+     "inizio": {
+      "g": 1,
+      "m": 6
+     },
+     "fine": {
+      "g": 30,
+      "m": 6
+     },
+     "lunghezza_minima": "25 cm"
+    },
+    {
+     "specie": "Anguilla",
+     "protetta": true
+    },
+    {
+     "specie": "Alborella",
+     "protetta": true
+    },
+    {
+     "specie": "Pigo",
+     "protetta": true
+    },
+    {
+     "specie": "Barbo",
+     "periodo": "dal 15 maggio al 15 giugno",
+     "inizio": {
+      "g": 15,
+      "m": 5
+     },
+     "fine": {
+      "g": 15,
+      "m": 6
+     },
+     "lunghezza_minima": "nessuna"
+    },
+    {
+     "specie": "Gambero indigeno",
+     "protetta": true
+    }
+   ]
+  }
+ },
+ "fiumi": {
+  "Tresa": {
+   "nomi": [
+    "tresa"
+   ],
+   "fonte": "Allegato 3, art. 2",
+   "testo": "La pesca è consentita tutto l’anno. Per le singole specie ittiche valgono i periodi di divieto stabiliti per il lago di Lugano, fatta eccezione per le trote, per le quali la pesca è vietata dal 30 settembre al 15 marzo. I periodi di divieto hanno inizio alle ore 12.00 del primo giorno di divieto e cessano alle ore 12.00 dell’ultimo giorno di divieto.",
+   "tutto_anno": true,
+   "specie": [
+    {
+     "specie": "Trota",
+     "periodo": "dal 30 settembre al 15 marzo",
+     "inizio": {
+      "g": 30,
+      "m": 9
+     },
+     "fine": {
+      "g": 15,
+      "m": 3
+     },
+     "lunghezza_minima": "40 cm",
+     "nota_tresa": "Allegato 3 art. 2 cpv. 2"
+    },
+    {
+     "specie": "Salmerino",
+     "periodo": "dal 15 novembre al 24 gennaio",
+     "inizio": {
+      "g": 15,
+      "m": 11
+     },
+     "fine": {
+      "g": 24,
+      "m": 1
+     },
+     "lunghezza_minima": "25 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Coregone",
+     "periodo": "dal 15 novembre al 24 gennaio",
+     "inizio": {
+      "g": 15,
+      "m": 11
+     },
+     "fine": {
+      "g": 24,
+      "m": 1
+     },
+     "lunghezza_minima": "30 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Luccio",
+     "periodo": "dal 15 marzo al 30 aprile",
+     "inizio": {
+      "g": 15,
+      "m": 3
+     },
+     "fine": {
+      "g": 30,
+      "m": 4
+     },
+     "lunghezza_minima": "45 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Pesce persico",
+     "periodo": "dal 1° aprile al 31 maggio",
+     "inizio": {
+      "g": 1,
+      "m": 4
+     },
+     "fine": {
+      "g": 31,
+      "m": 5
+     },
+     "lunghezza_minima": "18 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Siluro e altre specie esotiche",
+     "periodo": "nessuno",
+     "lunghezza_minima": "nessuna",
+     "nota": "(2)"
+    },
+    {
+     "specie": "Lucioperca",
+     "periodo": "dal 1° aprile al 31 maggio",
+     "inizio": {
+      "g": 1,
+      "m": 4
+     },
+     "fine": {
+      "g": 31,
+      "m": 5
+     },
+     "lunghezza_minima": "40 cm",
+     "nota": "(1)"
+    },
+    {
+     "specie": "Carpa indigena",
+     "periodo": "dal 1° giugno al 30 giugno",
+     "inizio": {
+      "g": 1,
+      "m": 6
+     },
+     "fine": {
+      "g": 30,
+      "m": 6
+     },
+     "lunghezza_minima": "30 cm"
+    },
+    {
+     "specie": "Agone",
+     "periodo": "dal 15 maggio al 15 giugno",
+     "inizio": {
+      "g": 15,
+      "m": 5
+     },
+     "fine": {
+      "g": 15,
+      "m": 6
+     },
+     "lunghezza_minima": "20 cm"
+    },
+    {
+     "specie": "Tinca",
+     "periodo": "dal 1° giugno al 30 giugno",
+     "inizio": {
+      "g": 1,
+      "m": 6
+     },
+     "fine": {
+      "g": 30,
+      "m": 6
+     },
+     "lunghezza_minima": "25 cm"
+    },
+    {
+     "specie": "Anguilla",
+     "protetta": true
+    },
+    {
+     "specie": "Alborella",
+     "protetta": true
+    },
+    {
+     "specie": "Pigo",
+     "protetta": true
+    },
+    {
+     "specie": "Barbo",
+     "periodo": "dal 15 maggio al 15 giugno",
+     "inizio": {
+      "g": 15,
+      "m": 5
+     },
+     "fine": {
+      "g": 15,
+      "m": 6
+     },
+     "lunghezza_minima": "nessuna"
+    },
+    {
+     "specie": "Gambero indigeno",
+     "protetta": true
+    }
+   ]
+  }
+ }
+}

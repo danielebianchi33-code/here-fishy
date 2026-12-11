@@ -612,3 +612,119 @@ test.describe("Zone di protezione dal decreto (0.6.0)", () => {
     expect(await page.evaluate(() => window.__z)).toBeUndefined();
   });
 });
+
+test.describe("Periodi di pesca per data (0.7.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const P = require("../data/periodi-pesca.json");
+  const names = sel => sel.locator(".lnk").evaluateAll(b => b.map(x => x.firstChild.textContent));
+  const at = async (page, iso, opts = {}) => { await page.clock.setFixedTime(new Date(iso + "T10:00:00")); return open(page, { periodi: "reale", ...opts }); };
+
+  test("il file dei periodi riporta i testi del regolamento ufficiale, senza riscritture", async () => {
+    const src = fs.readFileSync(path.join(__dirname, "..", "data", "regolamento-pesca-923.110.txt"), "utf8").replace(/\s+/g, " ");
+    for (const l of Object.values(P.art24)) for (const pezzo of l.testo.split(/(?<=[:.;])\s/)) expect(src, "lett. " + l.lettera).toContain(pezzo.trim());
+    for (const pezzo of P.temolo.testo.split(/(?<=[:,;])\s/)) expect(src).toContain(pezzo.trim());
+    for (const lago of Object.values(P.laghi)) for (const s of lago.specie) {
+      expect(src).toContain(s.specie.split(" ")[0]);
+      if (s.periodo && s.periodo !== "nessuno") expect(src, s.specie).toContain(s.periodo.replace(/ al /, " al "));
+    }
+    expect(P.laghi.Verbano.specie).toHaveLength(17);
+    expect(P.laghi.Ceresio.specie).toHaveLength(15);
+    expect(P.laghi.Verbano.specie.find(s => s.specie === "Luccio")).toMatchObject({ periodo: "dal 15 marzo al 30 aprile", lunghezza_minima: "45 cm", inizio: { g: 15, m: 3 }, fine: { g: 30, m: 4 } });
+    expect(P.art24.d).toMatchObject({ periodo: "dal 15 marzo all’ultima domenica di settembre", inizio: { g: 15, m: 3 }, fine: { domenica: -1, m: 9 } });
+    expect(P.art24.c).toMatchObject({ inizio: { domenica: 1, m: 6 }, fine: { domenica: 2, m: 10 } });
+    expect(P.fiumi.Tresa.specie.find(s => s.specie === "Trota")).toMatchObject({ periodo: "dal 30 settembre al 15 marzo" });
+    expect(P.fiumi.Tresa.testo).toContain("La pesca è consentita tutto l’anno.");
+  });
+
+  test("a dicembre restano solo le acque aperte tutto l'anno, con le specie in divieto", async ({ page }) => {
+    const { errors } = await at(page, "2026-12-11");
+    await expect(page.locator("#wst")).toHaveText("1 laghi e 0 fiumi entro 20 km da Bellinzona. 4 acque chiuse oggi non sono in elenco.");
+    expect(await names(page.locator("#tl"))).toEqual(["Lago Maggiore"]);
+    await expect(page.locator("#tr")).toHaveText("Nessun fiume aperto oggi entro 20 km.");
+    await expect(page.locator("#tl .ps")).toHaveText("Aperto tutto l'anno. Specie in divieto oggi: Trota, Salmerino, Coregone lavarello, Coregone bondella; alcune specie sono sempre protette.");
+    expect(errors).toEqual([]);
+  });
+
+  test("a luglio sono aperti fiumi e laghi", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    await expect(page.locator("#tr .ps").first()).toHaveText("Pesca aperta: dal 15 marzo all’ultima domenica di settembre.");
+    await expect(page.locator("#tl .lnk", { hasText: "Vogorno" }).locator(".ps")).toHaveText("Pesca aperta: dal 15 marzo all’ultima domenica di settembre.");
+  });
+
+  test("in aprile i fiumi restano con 'da verificare' e il lago mostra i divieti per specie", async ({ page }) => {
+    await at(page, "2026-04-15");
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    await expect(page.locator("#tr .ps.dub").first()).toContainText("Da verificare");
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(page.locator("#plist tr.on")).toHaveCount(3);
+    await expect(page.locator("#plist tr.on").first()).toContainText("Luccio (in divieto)");
+    await expect(page.locator("#plist")).toContainText("I periodi di divieto iniziano e terminano alle ore 12.00");
+    await expect(page.locator("#psrc a")).toHaveAttribute("href", P.fonte);
+  });
+
+  test("ultima domenica di settembre: aperto la domenica, chiuso il lunedì", async ({ page }) => {
+    await at(page, "2026-09-27");
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    await page.clock.setFixedTime(new Date("2026-09-28T10:00:00"));
+    await page.locator("#oggi").click();
+    await expect(page.locator("#wst")).toHaveText("1 laghi e 0 fiumi entro 20 km da Bellinzona. 4 acque chiuse oggi non sono in elenco.");
+  });
+
+  test("ottobre: Ticino e Moesa restano per la pesca del temolo, la Verzasca no", async ({ page }) => {
+    await at(page, "2026-10-07");
+    await expect(page.locator("#wst")).toContainText("2 acque chiuse oggi");
+    expect(await names(page.locator("#tr"))).toEqual(["Ticino", "Moesa"]);
+    await expect(page.locator("#tr .ps").first()).toContainText("tranne la pesca del temolo con patente D3");
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#plist")).toContainText("Art. 24 cpv. 2");
+  });
+
+  test("scegliere un altro giorno aggiorna l'elenco; Oggi torna alla data odierna", async ({ page }) => {
+    await at(page, "2026-12-11");
+    await expect(page.locator("#giorno")).toHaveValue("2026-12-11");
+    await page.locator("#giorno").fill("2026-04-15");
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(page.locator(".zi", { hasText: "Isole di Brissago" })).toContainText("In vigore il 15 aprile 2026");
+    await page.locator("#oggi").click();
+    await expect(page.locator("#giorno")).toHaveValue("2026-12-11");
+    await expect(page.locator("#wst")).toContainText("4 acque chiuse oggi");
+  });
+
+  test("lago senza quota nota: tolto solo se chiuso a ogni quota", async ({ page }) => {
+    await at(page, "2026-04-15");
+    await page.locator("summary").click();
+    await page.locator("#lat").fill("46.53");
+    await page.locator("#lon").fill("8.69");
+    await page.locator("#setc").click();
+    await expect(page.locator("#tl .lnk", { hasText: "Lago Ritom" }).locator(".ps")).toHaveText("Da verificare: aperto se sotto i 1200 m di altitudine.");
+    await page.locator("#giorno").fill("2026-11-15");
+    await expect(page.locator("#tl")).not.toContainText("Lago Ritom");
+  });
+
+  test("fiume Tresa: aperto tutto l'anno con i suoi divieti per la trota", async ({ page }) => {
+    const tlm = { generato: "2026-12-11", acque: [{ t: "corso", n: "Tresa", g: "T1", l: [[[9.02, 46.19], [9.03, 46.19]]] }, { t: "corso", n: "Morobbia", g: "M1", l: [[[9.02, 46.17], [9.06, 46.16]]] }] };
+    await at(page, "2026-12-11", { tlm });
+    await expect(page.locator("#wst")).toContainText("acque chiuse oggi");
+    expect(await names(page.locator("#tr"))).toEqual(["Tresa"]);
+    await expect(page.locator("#tr .ps")).toContainText("Specie in divieto oggi: Trota");
+  });
+
+  test("periodi non disponibili: elenco completo e avviso prudente", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-11T10:00:00"));
+    const { errors } = await open(page, { periodi: null });
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    await expect(page.locator("#psrc")).toContainText("non sono disponibili");
+    expect(errors).toEqual([]);
+  });
+
+  test("i testi dei periodi sono trattati come testo", async ({ page }) => {
+    const evil = JSON.parse(JSON.stringify(P));
+    evil.laghi.Verbano.specie[0].specie = '<img src=x onerror="window.__p=1">Trota';
+    await at(page, "2026-12-11", { periodi: evil });
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(page.locator("#plist")).toContainText('<img src=x onerror="window.__p=1">Trota');
+    expect(await page.evaluate(() => window.__p)).toBeUndefined();
+  });
+});

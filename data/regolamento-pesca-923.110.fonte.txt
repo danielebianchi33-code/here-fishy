@@ -1,0 +1,5 @@
+Regolamento di applicazione della legge cantonale sulla pesca (RALCSP), RL 923.110, stato 3 ottobre 2025
+Fonte: https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11581
+Scaricato: 2026-12-11
+SHA-256 del PDF: 1df58eda0228df98c8b735923d001dacc71ffbd1beb7625b39fcec32ad6d3f16
+Testo estratto con pdftotext -layout.
