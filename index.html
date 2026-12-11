@@ -167,7 +167,7 @@ h3 span{color:var(--soft);font-weight:600}
       <table><thead><tr><th>Lago</th><th class="n">Distanza</th><th class="n">Direzione</th></tr></thead><tbody id="tl"></tbody></table>
       <h3>Fiumi <span id="nr"></span></h3>
       <table><thead><tr><th>Fiume</th><th class="n">Distanza</th><th class="n">Direzione</th></tr></thead><tbody id="tr"></tbody></table>
-      <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio.); mancano i laghetti più piccoli e i torrenti minori.</p>
+      <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</p>
     </div>
     <div class="box">
       <h2>Località e laghi nel raggio</h2>
@@ -181,7 +181,7 @@ h3 span{color:var(--soft);font-weight:600}
 {
 // Località di riferimento in Ticino (coordinate WGS84 approssimate): ricerca offline, nomi dal GPS, elenco nel raggio.
 const C=[["Bellinzona",46.192,9.017],["Lugano",46.004,8.951],["Locarno",46.170,8.795],["Mendrisio",45.870,8.981],["Chiasso",45.832,9.031],["Biasca",46.359,8.970],["Airolo",46.529,8.610],["Faido",46.477,8.797],["Giubiasco",46.173,9.007],["Ascona",46.157,8.773],["Tenero",46.180,8.851],["Gordola",46.180,8.866],["Minusio",46.177,8.815],["Brissago",46.120,8.711],["Cevio",46.317,8.603],["Bignasco",46.338,8.608],["Maggia",46.250,8.708],["Fusio",46.445,8.662],["Sonogno",46.350,8.788],["Lavertezzo",46.259,8.837],["Olivone",46.530,8.944],["Acquarossa",46.455,8.937],["Malvaglia",46.405,8.980],["Bodio",46.379,8.909],["Giornico",46.401,8.874],["Ambrì",46.512,8.687],["Bedretto",46.507,8.512],["Agno",45.999,8.902],["Ponte Tresa",45.968,8.858],["Caslano",45.973,8.878],["Morcote",45.923,8.917],["Melide",45.955,8.948],["Capolago",45.902,8.979],["Riva San Vitale",45.906,8.971],["Tesserete",46.068,8.966],["Rivera",46.126,8.923],["Gandria",46.006,9.000],["Intragna",46.177,8.700],["Russo",46.204,8.620],["Camedo",46.155,8.613],["Magadino",46.149,8.855],["Vira Gambarogno",46.143,8.839],["Sementina",46.180,8.990],["Arbedo",46.212,9.039],["Claro",46.257,9.022],["Osogna",46.311,9.010],["Lago Ritom",46.540,8.690,"lago"],["Lago di Cadagno",46.549,8.712,"lago"],["Lago del Sambuco",46.463,8.640,"lago"],["Lago di Vogorno",46.230,8.856,"lago"],["Lago Tremorgio",46.471,8.758,"lago"],["Lago del Narèt",46.483,8.608,"lago"],["Lago di Luzzone",46.565,8.965,"lago"],["Lago di Muzzano",45.999,8.928,"lago"],["Lago di Origlio",46.057,8.944,"lago"],["Foce della Maggia",46.155,8.790,"fiume"],["Bolle di Magadino",46.162,8.857,"riserva"]];
-const TI={s:45.80,n:46.64,w:8.38,e:9.17};
+const TI={s:45.82,n:46.63,w:8.37,e:9.18}; // riquadro del confine cantonale swissBOUNDARIES3D (8.3713–9.1743, 45.8252–46.6293), arrotondato verso l'esterno
 const inTI=(la,lo)=>la>=TI.s&&la<=TI.n&&lo>=TI.w&&lo<=TI.e;
 const $=id=>document.getElementById(id);
 const KEY="herefishy.v1";
@@ -273,7 +273,28 @@ if(!useMap)fallback();
 const TIBOX=[TI.w,TI.s,TI.e,TI.n].join(",");
 const PAGE=200,MAXP=25;
 const idUrl=(layer,off)=>`https://api3.geo.admin.ch/rest/services/api/MapServer/identify?geometryType=esriGeometryEnvelope&geometry=${TIBOX}&geometryFormat=geojson&layers=all:${layer}&sr=4326&tolerance=0&returnGeometry=true&limit=${PAGE}&offset=${off}&lang=it`;
-const WD={lakes:null,rivers:null,busy:false};
+const WD={lakes:null,rivers:null,ti:null,busy:false};
+// Confine ufficiale del Canton Ticino (swissBOUNDARIES3D, elemento 21): serve a escludere le acque fuori cantone.
+const TIURL="https://api3.geo.admin.ch/rest/services/api/MapServer/ch.swisstopo.swissboundaries3d-kanton-flaeche.fill/21?geometryFormat=geojson&sr=4326&returnGeometry=true";
+async function getTI(){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+  let j;try{const r=await fetch(TIURL,{signal:ac.signal});if(!r.ok)throw new Error("HTTP "+r.status);j=await r.json()}finally{clearTimeout(to)}
+  const g=j&&j.feature&&j.feature.geometry;if(!g)throw new Error("confine mancante");
+  const ps=g.type=="Polygon"?[g.coordinates]:g.type=="MultiPolygon"?g.coordinates:[];
+  if(!ps.length)throw new Error("confine non valido");
+  return ps.map(rs=>{let w=180,e=-180,s=90,n=-90;rs[0].forEach(([x,y])=>{w=Math.min(w,x);e=Math.max(e,x);s=Math.min(s,y);n=Math.max(n,y)});return {rs,w,e,s,n}});
+}
+// Punto dentro il Ticino: pari/dispari su tutti gli anelli (gestisce anche le enclavi, es. Campione d'Italia).
+function inTIpoly(x,y){
+  for(const p of WD.ti){if(x<p.w||x>p.e||y<p.s||y>p.n)continue;let c=false;
+    for(const r of p.rs)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}
+    if(c)return true}
+  return false;
+}
+const lines=g=>!g?[]:g.type=="LineString"?[g.coordinates]:g.type=="MultiLineString"?g.coordinates:g.type=="Polygon"?g.coordinates:g.type=="MultiPolygon"?g.coordinates.flat():[];
+// Lago: almeno un punto della riva in Ticino. Tratto di fiume: il suo punto centrale in Ticino.
+const lakeInTI=f=>lines(f.geometry).some(l=>l.some(c=>inTIpoly(c[0],c[1])));
+const riverInTI=f=>lines(f.geometry).some(l=>{const c=l[Math.floor(l.length/2)];return c&&inTIpoly(c[0],c[1])});
 let wLayer=null,wTmr,wGroups={};
 const wst=(t,err)=>{$("wst").textContent=t;$("wst").className="note"+(err?" err":"");$("wretry").hidden=!err};
 async function getLayer(layer,label){
@@ -292,8 +313,9 @@ async function loadWaters(){
   if(WD.busy)return;WD.busy=true;
   try{
     if(!navigator.onLine)throw new Error("offline");
-    if(!WD.lakes)WD.lakes=await getLayer("ch.bafu.vec25-seen","i laghi");
-    if(!WD.rivers)WD.rivers=await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi");
+    if(!WD.ti){wst("Carico il confine del Ticino…");WD.ti=await getTI()}
+    if(!WD.lakes)WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);
+    if(!WD.rivers)WD.rivers=(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
     WD.busy=false;showWaters();
   }catch(e){
     WD.busy=false;

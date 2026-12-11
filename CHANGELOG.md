@@ -2,6 +2,14 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.4.0] - 2026-12-11
+### Modificato
+- "Acque nel raggio" mostra solo laghi e fiumi in territorio ticinese: si esclude ciò che sta nei Grigioni, in Italia o nell'enclave di Campione, usando il confine ufficiale swissBOUNDARIES3D (scaricato una volta e conservato offline).
+### Corretto
+- Il riquadro del Ticino usato per validare la partenza tagliava circa 700 m a ovest e 300 m a est: ora segue il confine ufficiale (8,37°–9,18° E, 45,82°–46,63° N).
+### Test
+- 3 test nuovi (55 in totale); aggiornato il test del riquadro di download con i nuovi limiti.
+
 ## [0.3.1] - 2026-12-11
 ### Corretto
 - Le quattro caselle dei numeri non si dispongono più 3 + 1: una colonna sul telefono, due o quattro in base allo spazio, senza testo che esce dalla casella. Test di regressione aggiunto (5 larghezze).

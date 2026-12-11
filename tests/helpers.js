@@ -19,21 +19,30 @@ const LAKES = [
   feat(18, "Lago Maggiore", poly(8.80, 46.12, 0.03), { seeflaeche_km2: 212.3, hoehenlage_muem: 193, tiefe_see_m: 372 }),
   feat(6, "Lago di Vogorno", poly(8.856, 46.23, 0.005), { seeflaeche_km2: 1.68, hoehenlage_muem: 470, tiefe_see_m: 204 }),
   feat(12, "Lago Ritom", poly(8.69, 46.54, 0.005), { seeflaeche_km2: 1.49, hoehenlage_muem: 0, tiefe_see_m: 0 }),
+  feat(30, "Zervreilasee", poly(9.13, 46.40, 0.005), { seeflaeche_km2: 1.61 }),
 ];
 // Fiumi: prima pagina piena (200 elementi) per verificare la paginazione.
-const filler = Array.from({ length: 196 }, (_, i) => feat(1000 + i, "", { type: "LineString", coordinates: [[8.5, 46.5], [8.51, 46.51]] }));
+const filler = Array.from({ length: 194 }, (_, i) => feat(1000 + i, "", { type: "LineString", coordinates: [[8.5, 46.5], [8.51, 46.51]] }));
 const RIVERS_P1 = [
   feat(1, "Ticino", { type: "LineString", coordinates: [[9.00, 46.15], [9.01, 46.19]] }),
   feat(2, "Ticino", { type: "LineString", coordinates: [[9.01, 46.19], [9.00, 46.25]] }),
-  feat(3, "Moesa", { type: "MultiLineString", coordinates: [[[9.05, 46.25], [9.12, 46.33]]] }),
+  feat(3, "Moesa", { type: "MultiLineString", coordinates: [[[9.05, 46.25], [9.085, 46.29], [9.12, 46.33]]] }),
+  // fuori dal Ticino (Grigioni) e nell'enclave: devono essere esclusi
+  feat(7, "Calancasca", { type: "LineString", coordinates: [[9.13, 46.28], [9.14, 46.30], [9.15, 46.32]] }),
+  feat(8, "Fiume enclave", { type: "LineString", coordinates: [[8.96, 45.95], [8.97, 45.96], [8.98, 45.97]] }),
   feat(4, "Maggia", { type: "LineString", coordinates: [[8.60, 46.32], [8.61, 46.36]] }),
   ...filler,
 ];
 const RIVERS_P2 = [feat(5, "Verzasca", { type: "LineString", coordinates: [[8.84, 46.20], [8.85, 46.26]] }), feat(6, "Ticino", { type: "LineString", coordinates: [[8.98, 46.12], [9.00, 46.15]] })];
+// Confine del Ticino simulato: rettangolo con un'enclave (come Campione d'Italia).
+const TI_FEATURE = { feature: { type: "Feature", featureId: 21, id: 21, layerBodId: "ch.swisstopo.swissboundaries3d-kanton-flaeche.fill", geometry: { type: "MultiPolygon", coordinates: [[
+  [[8.37, 45.85], [9.10, 45.85], [9.10, 46.60], [8.37, 46.60], [8.37, 45.85]],
+  [[8.95, 45.94], [8.99, 45.94], [8.99, 45.98], [8.95, 45.98], [8.95, 45.94]],
+]] } } };
 const WATERS = { "ch.bafu.vec25-seen": [LAKES], "ch.bafu.vec25-gewaessernetz_2000": [RIVERS_P1, RIVERS_P2] };
 
-async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null } = {}) {
-  const calls = { tiles: [], search: [], identify: [] };
+async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null } = {}) {
+  const calls = { tiles: [], search: [], identify: [], ti: [] };
   await page.route("**/fonts.googleapis.com/**", r => r.abort());
   await page.route("**/fonts.gstatic.com/**", r => r.abort());
   await page.route("**/leaflet.min.js", r => leafletOk ? r.fulfill({ path: path.join(leaflet, "leaflet.js"), contentType: "application/javascript" }) : r.abort());
@@ -41,6 +50,11 @@ async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, 
   await page.route("**/wmts.geo.admin.ch/**", r => { calls.tiles.push(r.request().url()); return tiles ? r.fulfill({ body: TILE, contentType: "image/jpeg" }) : r.abort(); });
   await page.route("**/api3.geo.admin.ch/**", r => {
     const u = r.request().url();
+    if (u.includes("/MapServer/ch.swisstopo.swissboundaries3d-kanton-flaeche.fill/21")) {
+      calls.ti.push(u);
+      if (boundary === "error") return r.fulfill({ status: 500, body: "errore" });
+      return r.fulfill({ json: TI_FEATURE });
+    }
     if (u.includes("/identify")) {
       calls.identify.push(u);
       if (waters === "error") return r.fulfill({ status: 500, body: "errore" });

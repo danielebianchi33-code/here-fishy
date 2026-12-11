@@ -339,7 +339,7 @@ test.describe("Acque nel raggio (0.3.0)", () => {
     expect(calls.identify.length).toBe(3);
     const rivers = calls.identify.filter(u => u.includes("gewaessernetz"));
     expect(rivers.map(u => new URL(u).searchParams.get("offset"))).toEqual(["0", "200"]);
-    for (const u of calls.identify) expect(new URL(u).searchParams.get("geometry")).toBe("8.38,45.8,9.17,46.64");
+    for (const u of calls.identify) expect(new URL(u).searchParams.get("geometry")).toBe("8.37,45.82,9.18,46.63");
     await page.locator("#gps").click();
     await page.locator('#pre button[data-v="50"]').click();
     await expect(page.locator("#wst")).toContainText("entro 50 km da Vicino a Giubiasco");
@@ -441,4 +441,42 @@ test.describe("Correzioni 0.3.1", () => {
       expect(over).toBe(0);
     });
   }
+});
+
+test.describe("Solo acque ticinesi (0.4.0)", () => {
+  const names = sel => sel.locator(".lnk").evaluateAll(b => b.map(x => x.firstChild.textContent));
+
+  test("esclude laghi e fiumi fuori dal Ticino e nelle enclavi", async ({ page }) => {
+    const { calls } = await open(page);
+    await page.locator('#pre button[data-v="50"]').click();
+    await expect(page.locator("#wst")).toContainText("entro 50 km");
+    const all = [...await names(page.locator("#tl")), ...await names(page.locator("#tr"))];
+    expect(all).toEqual(expect.arrayContaining(["Lago Maggiore", "Lago Ritom", "Ticino", "Moesa", "Maggia"]));
+    for (const n of ["Zervreilasee", "Calancasca", "Fiume enclave"]) expect(all).not.toContain(n);
+    expect(calls.ti.length).toBe(1);
+    await expect(page.locator("#wbox")).toContainText("Solo acque in territorio ticinese");
+  });
+
+  test("confine non raggiungibile: messaggio e Riprova", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", e => errors.push(String(e)));
+    let fail = true;
+    await mockNet(page);
+    await page.route("**/MapServer/ch.swisstopo.swissboundaries3d-kanton-flaeche.fill/**", r => fail ? r.fulfill({ status: 500, body: "x" }) : r.fallback());
+    await page.goto("/");
+    await expect(page.locator("#wst")).toHaveText("Dati su laghi e fiumi non raggiungibili in questo momento.");
+    fail = false;
+    await page.locator("#wretry").click();
+    await expect(page.locator("#wst")).toContainText("2 laghi e 3 fiumi");
+    expect(errors).toEqual([]);
+  });
+
+  test("accetta partenze nel Ticino occidentale (oltre il vecchio limite 8,38°)", async ({ page }) => {
+    await open(page);
+    await page.locator("summary").click();
+    await page.locator("#lat").fill("46.45");
+    await page.locator("#lon").fill("8.375");
+    await page.locator("#setc").click();
+    await expect(page.locator("#pname")).toHaveText("Punto personalizzato");
+  });
 });
