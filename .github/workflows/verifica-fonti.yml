@@ -1,0 +1,37 @@
+# Temporaneo (approvato da DaDo): verifica lo strato "zone protezione pesca" del geoportale cantonale.
+name: Verifica fonti geo.ti.ch
+on:
+  push:
+    branches: [verifica-fonti]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Temi GeoMapFish e strati pesca
+        run: |
+          curl -sSL -A "HereFishy-verifica" -o themes.json "https://map.geo.ti.ch/themes?version=2&background=background&interface=desktop" ; ls -l themes.json
+          python3 - <<'PY'
+          import json,re
+          d=json.load(open('themes.json'))
+          hits=[]
+          def walk(n,path):
+              if isinstance(n,dict):
+                  name=str(n.get('name',''))
+                  p=path+'/'+name if name else path
+                  blob=json.dumps({k:v for k,v in n.items() if k!='children'},ensure_ascii=False)
+                  if re.search(r'pesc|fisch|ittic',blob,re.I) and 'children' not in n:
+                      hits.append((p,{k:n.get(k) for k in('id','name','type','ogcServer','layers','childLayers','metadata','url','style')}))
+                  for v in n.values(): walk(v,p)
+              elif isinstance(n,list):
+                  for v in n: walk(v,path)
+          walk(d.get('themes',[]),'')
+          for p,h in hits[:40]: print('LAYER',p,json.dumps(h,ensure_ascii=False)[:1500])
+          for s in set(h.get('ogcServer') for _,h in hits if h.get('ogcServer')): print('SERVER',s,json.dumps(d.get('ogcServers',{}).get(s),ensure_ascii=False)[:800])
+          PY
+      - name: WMS cantonale GetCapabilities
+        run: |
+          curl -sSL -A "HereFishy-verifica" -o cap.xml "https://wms.geo.ti.ch/service?REQUEST=GetCapabilities&SERVICE=WMS" ; ls -l cap.xml; head -c 300 cap.xml; echo
+          grep -io '<AccessConstraints>[^<]*' cap.xml | head -3; grep -io '<Fees>[^<]*' cap.xml | head -3
+          grep -i -B2 -A3 'pesc' cap.xml | head -80
+      - name: CORS del proxy GeoMapFish
+        run: curl -sSI -H "Origin: https://danielebianchi33-code.github.io" "https://map.geo.ti.ch/mapserv_proxy?SERVICE=WMS&REQUEST=GetCapabilities" | head -20
