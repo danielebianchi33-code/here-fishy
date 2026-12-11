@@ -2,6 +2,14 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.5.0] - 2026-12-11
+### Aggiunto
+- Dati dettagliati swissTLM3D: lo script `scripts/build-acque.js` e l'automazione GitHub "Dati corsi d'acqua" preparano `data/acque-ti.json` con i corsi d'acqua (codice 4) e i laghi (codice 101) con nome in territorio ticinese, semplificati a 10 m.
+- Codici documentati come scelto da DaDo: etichette dal servizio geo.admin, definizioni dal catalogo swissTLM3D 2.4.
+- L'app usa il file se presente: fiumi swissTLM3D al posto della rete 1:2 Mio., laghi piccoli aggiunti a quelli VEC25 senza doppioni; senza file restano i dati VEC25.
+- Elenchi lunghi: si vedono i 15 più vicini, con un pulsante per mostrarli tutti.
+- Test: 5 nuovi (60 in totale), compreso il test dello script con geo.admin simulato.
+
 ## [0.4.0] - 2026-12-11
 ### Modificato
 - "Acque nel raggio" mostra solo laghi e fiumi in territorio ticinese: si esclude ciò che sta nei Grigioni, in Italia o nell'enclave di Campione, usando il confine ufficiale swissBOUNDARIES3D (scaricato una volta e conservato offline).

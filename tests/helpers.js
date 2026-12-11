@@ -41,13 +41,15 @@ const TI_FEATURE = { feature: { type: "Feature", featureId: 21, id: 21, layerBod
 ]] } } };
 const WATERS = { "ch.bafu.vec25-seen": [LAKES], "ch.bafu.vec25-gewaessernetz_2000": [RIVERS_P1, RIVERS_P2] };
 
-async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null } = {}) {
+async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null } = {}) {
   const calls = { tiles: [], search: [], identify: [], ti: [] };
   await page.route("**/fonts.googleapis.com/**", r => r.abort());
   await page.route("**/fonts.gstatic.com/**", r => r.abort());
   await page.route("**/leaflet.min.js", r => leafletOk ? r.fulfill({ path: path.join(leaflet, "leaflet.js"), contentType: "application/javascript" }) : r.abort());
   await page.route("**/leaflet.min.css", r => r.fulfill({ path: path.join(leaflet, "leaflet.css"), contentType: "text/css" }));
   await page.route("**/wmts.geo.admin.ch/**", r => { calls.tiles.push(r.request().url()); return tiles ? r.fulfill({ body: TILE, contentType: "image/jpeg" }) : r.abort(); });
+  // File swissTLM3D preparato: assente salvo richiesta del test (così i test non dipendono dai dati del repository).
+  await page.route("**/data/acque-ti.json", r => tlm === null ? r.fulfill({ status: 404, body: "" }) : typeof tlm === "string" ? r.fulfill({ body: tlm, contentType: "application/json" }) : r.fulfill({ json: tlm }));
   await page.route("**/api3.geo.admin.ch/**", r => {
     const u = r.request().url();
     if (u.includes("/MapServer/ch.swisstopo.swissboundaries3d-kanton-flaeche.fill/21")) {

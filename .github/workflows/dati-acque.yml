@@ -1,0 +1,24 @@
+# Genera data/acque-ti.json dai dati swissTLM3D di geo.admin.ch e lo pubblica nel repository.
+# Si avvia a mano: Actions → "Dati corsi d'acqua" → Run workflow. Dura circa 20–40 minuti (fair use: ~20 richieste al minuto).
+name: Dati corsi d'acqua
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Scarica e prepara i corsi d'acqua del Ticino
+        run: node scripts/build-acque.js
+      - name: Pubblica il file aggiornato
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/acque-ti.json
+          git diff --cached --quiet && echo "Nessuna modifica" || (git commit -m "Dati: corsi d'acqua swissTLM3D del Ticino aggiornati" && git push)

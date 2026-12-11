@@ -91,6 +91,7 @@ Una modifica è completata solo se:
 
 - **Carte e ricerca:** geo.admin.ch / swisstopo (WMTS in EPSG:3857, SearchServer). Gratuiti, senza chiave, con attribuzione e fair use.
 - **Dati ambientali:** livelli UFAM su geo.admin.ch (reticolo idrografico, laghi, stazioni idrologiche e di temperatura, ecc.). In uso: `ch.bafu.vec25-seen` (laghi) e `ch.bafu.vec25-gewaessernetz_2000` (fiumi), scaricati con `identify` sul riquadro fisso del Ticino, a pagine da 200, e filtrati con il confine cantonale `ch.swisstopo.swissboundaries3d-kanton-flaeche.fill` (elemento 21 = Ticino). Per decisione di DaDo si mostrano solo acque in territorio ticinese.
+- **Dati dettagliati swissTLM3D:** `ch.swisstopo.swisstlm3d-gewaessernetz`, preparati in `data/acque-ti.json` dall'automazione GitHub "Dati corsi d'acqua" (`scripts/build-acque.js`, avvio manuale, ~20 richieste/minuto). Codici: etichette dal servizio geo.admin (htmlPopup, it) e definizioni dal catalogo ufficiale swissTLM3D 2.4 (scelta di DaDo); in uso 4 = corso d'acqua e 101 = lago, escluso 7 = canale asciutto. L'elenco completo con le fonti è nel campo `codici` del file. Se il file manca, l'app usa i dati VEC25.
 - **Regole di pesca del Ticino:** solo da fonti ufficiali del Cantone (ti.ch/pesca); non sono su geo.admin. Ogni inserimento va concordato con DaDo.
 - Nuove fonti si adottano solo dopo averne verificato licenza, limiti d'uso e affidabilità, e dopo l'approvazione di DaDo.
 
@@ -105,7 +106,7 @@ Formato `MAJOR.MINOR.PATCH`:
 
 Finché l'app è in sviluppo iniziale si resta su `0.x.y`. Ogni rilascio aggiorna `CHANGELOG.md` e, quando possibile, crea un tag git `vX.Y.Z`.
 
-Versione attuale: **0.4.0** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressione = 0.2.1, acque nel raggio = 0.3.0, caselle dei numeri = 0.3.1, solo acque ticinesi = 0.4.0). La versione sta in `package.json`; il nome della cache in `sw.js` deve essere `herefishy-<versione>` (lo verifica un test).
+Versione attuale: **0.5.0** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressione = 0.2.1, acque nel raggio = 0.3.0, caselle dei numeri = 0.3.1, solo acque ticinesi = 0.4.0, dati swissTLM3D = 0.5.0). La versione sta in `package.json`; il nome della cache in `sw.js` deve essere `herefishy-<versione>` (lo verifica un test).
 
 ---
 
@@ -117,5 +118,7 @@ Versione attuale: **0.4.0** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regressi
 - `icon-192.png`, `icon-512.png` — icone
 - `CHANGELOG.md` — storico delle versioni
 - `package.json` — versione e comandi di test
+- `scripts/build-acque.js` e `.github/workflows/dati-acque.yml` — preparazione dei dati swissTLM3D
+- `data/acque-ti.json` — corsi d'acqua e laghi swissTLM3D del Ticino (generato, non modificare a mano)
 - `tests/` — suite di regressione Playwright (`app.spec.js`), simulazione della rete (`helpers.js`), server statico (`server.js`)
 - Pubblicazione: GitHub Pages da `main`, https://danielebianchi33-code.github.io/here-fishy/

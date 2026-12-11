@@ -105,6 +105,7 @@ h3 span{color:var(--soft);font-weight:600}
 #wst.err{color:var(--red)}
 #wretry{margin-top:8px}
 #wretry[hidden]{display:none}
+.more{margin:6px 0}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.view{display:contents}.sonar{order:-1}}
 </style>
 </head>
@@ -167,7 +168,7 @@ h3 span{color:var(--soft);font-weight:600}
       <table><thead><tr><th>Lago</th><th class="n">Distanza</th><th class="n">Direzione</th></tr></thead><tbody id="tl"></tbody></table>
       <h3>Fiumi <span id="nr"></span></h3>
       <table><thead><tr><th>Fiume</th><th class="n">Distanza</th><th class="n">Direzione</th></tr></thead><tbody id="tr"></tbody></table>
-      <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</p>
+      <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. <span id="wsrc">Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</span></p>
     </div>
     <div class="box">
       <h2>Località e laghi nel raggio</h2>
@@ -314,13 +315,31 @@ async function loadWaters(){
   try{
     if(!navigator.onLine)throw new Error("offline");
     if(!WD.ti){wst("Carico il confine del Ticino…");WD.ti=await getTI()}
-    if(!WD.lakes)WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);
-    if(!WD.rivers)WD.rivers=(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
+    if(WD.tlm===undefined)WD.tlm=await getTLM();
+    if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
+    if(!WD.rivers)WD.rivers=WD.tlm?tlmFeat("corso"):(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
     WD.busy=false;showWaters();
   }catch(e){
     WD.busy=false;
     wst(navigator.onLine?"Dati su laghi e fiumi non raggiungibili in questo momento.":"Sei offline: i dati su laghi e fiumi servono la connessione.",1);
   }
+}
+// Dati dettagliati swissTLM3D preparati su GitHub (data/acque-ti.json, stessa origine dell'app). Se mancano: dati VEC25.
+async function getTLM(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+    let j;try{const r=await fetch("data/acque-ti.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&Array.isArray(j.acque)?j:null;
+  }catch(e){return null}
+}
+// Nomi swissTLM3D plurilingui ("Ticino | Le Tessin | Tessin"): si mostra il primo, il nome locale.
+const nome1=n=>String(n).split(" | ")[0].trim();
+function tlmFeat(tipo,skip){
+  return WD.tlm.acque.filter(a=>a&&a.t===tipo&&a.n&&!(skip&&skip.has(norm(nome1(a.n))))).flatMap(a=>{
+    const pr={name:nome1(a.n),_gid:a.g||a.n,_tlm:1},out=[];
+    if(Array.isArray(a.p)&&a.p.length)out.push({type:"Feature",properties:pr,geometry:{type:"MultiPolygon",coordinates:a.p}});
+    if(Array.isArray(a.l)&&a.l.length)out.push({type:"Feature",properties:pr,geometry:{type:"MultiLineString",coordinates:a.l}});
+    return out});
 }
 $("wretry").addEventListener("click",()=>{wst("Carico i dati su laghi e fiumi…");loadWaters()});
 // Distanza in km dal punto di partenza alla geometria, e direzione verso il punto più vicino.
@@ -342,21 +361,26 @@ function group(fs,kind){
   const m=new Map();
   for(const f of fs){const pr=f.properties||{},n=String(pr.name||"").trim();if(!n)continue;
     const r=gDist(f.geometry);if(!(r.d<=st.r))continue;
-    const k=kind+":"+n;let e=m.get(k);if(!e){e={k,n,pr,d:r.d,b:r.b,fs:[]};m.set(k,e)}
+    const k=kind+":"+n+(pr._gid?":"+pr._gid:"");let e=m.get(k);if(!e){e={k,n,pr,d:r.d,b:r.b,fs:[]};m.set(k,e)}
     e.fs.push(f);if(r.d<e.d){e.d=r.d;e.b=r.b}}
   return [...m.values()].sort((a,b)=>a.d-b.d);
 }
 const dTxt=e=>e.d<0.05?"qui":fmt(e.d,1)+" km";
 const lakeSub=p=>[p.seeflaeche_km2>0?(+p.seeflaeche_km2).toLocaleString("it-IT",{maximumFractionDigits:2})+" km²":"",p.hoehenlage_muem>0?fmt(p.hoehenlage_muem)+" m s.l.m.":"",p.tiefe_see_m>0?"profondità "+fmt(p.tiefe_see_m)+" m":""].filter(Boolean).join(" · ");
 const row=(e,sub)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}</button></td><td class="n">${dTxt(e)}</td><td class="n">${e.d<0.05?"":dir(e.b)}</td></tr>`;
+// Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
+const SHOW=15,wAll={lago:false,fiume:false};
+const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
+const more=(a,k,w)=>a.length>SHOW?`<tr><td colspan="3"><button type="button" class="btn more" data-m="${k}">${wAll[k]?"Mostra solo i "+SHOW+" più vicini":"Mostra tutti i "+a.length+" "+w}</button></td></tr>`:"";
 function showWaters(){
   if(!WD.lakes||!WD.rivers)return;
   const L1=group(WD.lakes,"lago"),R1=group(WD.rivers,"fiume");
   wGroups={};[...L1,...R1].forEach(e=>wGroups[e.k]=e);
   $("nl").textContent=`(${L1.length})`;$("nr").textContent=`(${R1.length})`;
-  $("tl").innerHTML=L1.length?L1.map(e=>row(e,lakeSub(e.pr))).join(""):`<tr><td colspan="3">Nessun lago entro ${st.r} km.</td></tr>`;
-  $("tr").innerHTML=R1.length?R1.map(e=>row(e,"")).join(""):`<tr><td colspan="3">Nessun fiume entro ${st.r} km.</td></tr>`;
+  $("tl").innerHTML=L1.length?cut(L1,"lago").map(e=>row(e,lakeSub(e.pr))).join("")+more(L1,"lago","laghi"):`<tr><td colspan="3">Nessun lago entro ${st.r} km.</td></tr>`;
+  $("tr").innerHTML=R1.length?cut(R1,"fiume").map(e=>row(e,"")).join("")+more(R1,"fiume","fiumi"):`<tr><td colspan="3">Nessun fiume entro ${st.r} km.</td></tr>`;
   wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`);
+  $("wsrc").textContent=WD.tlm?`Fonte: swisstopo swissTLM3D (dati del ${WD.tlm.generato||"?"}), UFAM (laghi VEC25), confini swissBOUNDARIES3D.`:"Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.";
   if(map&&useMap){
     if(wLayer)map.removeLayer(wLayer);
     const fs=[...L1,...R1].flatMap(e=>e.fs);
@@ -365,7 +389,8 @@ function showWaters(){
   }
 }
 function schedWaters(){clearTimeout(wTmr);wTmr=setTimeout(showWaters,200)}
-const pickW=ev=>{const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
+const pickW=ev=>{const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAll[m.dataset.m];showWaters();return}
+  const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14});$("map").scrollIntoView({behavior:"smooth",block:"center"})}
   msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`)};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);

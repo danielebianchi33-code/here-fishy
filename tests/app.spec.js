@@ -480,3 +480,54 @@ test.describe("Solo acque ticinesi (0.4.0)", () => {
     await expect(page.locator("#pname")).toHaveText("Punto personalizzato");
   });
 });
+
+test.describe("Dati dettagliati swissTLM3D (0.5.0)", () => {
+  const names = sel => sel.locator(".lnk").evaluateAll(b => b.map(x => x.firstChild.textContent));
+  const ln = (a, b) => [[a, b]];
+  const TLM = {
+    generato: "2026-12-11",
+    acque: [
+      { t: "corso", n: "Ticino | Le Tessin | Tessin", g: "CH0000560000", l: [[[9.00, 46.15], [9.01, 46.19]], [[9.01, 46.19], [9.00, 46.25]]] },
+      { t: "corso", n: "Morobbia", g: "CH0000760000", l: ln([9.02, 46.17], [9.06, 46.16]) },
+      { t: "corso", n: "Riale", g: "CH1", l: ln([9.03, 46.20], [9.035, 46.205]) },
+      { t: "corso", n: "Riale", g: "CH2", l: ln([8.98, 46.21], [8.985, 46.215]) },
+      { t: "lago", n: "Lago di Vogorno", g: "CH9668", l: ln([8.85, 46.23], [8.86, 46.23]) },
+      { t: "lago", n: "Laghetto di Prova", g: "CH77", p: [[[[9.03, 46.25], [9.04, 46.25], [9.04, 46.26], [9.03, 46.26], [9.03, 46.25]]]] },
+    ],
+  };
+
+  test("usa i corsi d'acqua swissTLM3D e aggiunge i laghi piccoli senza doppioni", async ({ page }) => {
+    const { calls, errors } = await open(page, { tlm: TLM });
+    await expect(page.locator("#wst")).toContainText("entro 20 km");
+    const rivers = await names(page.locator("#tr"));
+    expect(rivers).toContain("Ticino");
+    expect(rivers).toContain("Morobbia");
+    expect(rivers).not.toContain("Moesa");                    // dati VEC25 non usati per i fiumi
+    expect(rivers.filter(n => n === "Riale").length).toBe(2);  // due torrenti omonimi restano distinti
+    expect(calls.identify.some(u => u.includes("gewaessernetz"))).toBe(false);
+    const lakes = await names(page.locator("#tl"));
+    expect(lakes).toEqual(expect.arrayContaining(["Lago di Vogorno", "Lago Maggiore", "Laghetto di Prova"]));
+    expect(lakes.filter(n => n === "Lago di Vogorno").length).toBe(1);
+    await expect(page.locator("#wsrc")).toHaveText(/swissTLM3D \(dati del 2026-12-11\)/);
+    expect(errors).toEqual([]);
+  });
+
+  test("file assente o non valido: restano i dati UFAM VEC25", async ({ page }) => {
+    await open(page, { tlm: "{rotto" });
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    await expect(page.locator("#wsrc")).toContainText("rete idrografica 1:2 Mio.");
+  });
+
+  test("elenchi lunghi: i 15 più vicini e un pulsante per vederli tutti", async ({ page }) => {
+    const many = { generato: "2026-12-11", acque: Array.from({ length: 22 }, (_, i) => ({ t: "corso", n: `Riale ${String(i + 1).padStart(2, "0")}`, g: "G" + i, l: ln([9.017 + i * 0.002, 46.20], [9.017 + i * 0.002, 46.201]) })) };
+    await open(page, { tlm: many });
+    await expect(page.locator("#tr .lnk")).toHaveCount(15);
+    await page.locator("#tr .more").click();
+    await expect(page.locator("#tr .lnk")).toHaveCount(22);
+    await expect(page.locator("#tr .more")).toHaveText("Mostra solo i 15 più vicini");
+    await page.locator("#tr .more").click();
+    await expect(page.locator("#tr .lnk")).toHaveCount(15);
+    const b = await page.locator("#tr .more").boundingBox();
+    expect(b.height).toBeGreaterThanOrEqual(44);
+  });
+});
