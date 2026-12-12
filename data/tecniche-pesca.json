@@ -26,7 +26,7 @@
     { "id": "fondo", "nome": "Pesca a fondo con esca naturale", "descrizione": "Canna con l'esca appoggiata sul fondo, senza galleggiante.", "cit": ["canna", "fondo", "pastura"] },
     { "id": "spinning", "nome": "Spinning (esche artificiali)", "descrizione": "Canna con mulinello ed esche artificiali come cucchiaino o pesciolino artificiale, lanciate e recuperate.", "cit": ["canna", "ancoretta"] },
     { "id": "pesciolino", "nome": "Pesciolino da esca", "descrizione": "Canna con un pesciolino naturale come esca.", "cit": ["canna", "vivo", "vivo_fiumi"] },
-    { "id": "mosca", "nome": "Pesca a mosca (moschette, ninfe, streamer)", "descrizione": "Canna con mosche artificiali, ninfe o streamer.", "cit": ["canna", "fondo", "temolo", "affondanti"] },
+    { "id": "mosca", "nome": "Pesca a mosca (secca, ninfe, streamer)", "descrizione": "Canna con mosche artificiali, ninfe o streamer.", "cit": ["canna", "fondo", "temolo", "affondanti"] },
     { "id": "traina", "nome": "Traina dalla barca", "descrizione": "Esche trainate dalla barca: canna con o senza downrigger, molagna, tirlindana, cavedanera.", "cit": ["canna", "traina", "traina_trota", "cane"] },
     { "id": "notte", "nome": "Pesca notturna dalla riva", "descrizione": "Pesca con la canna dalla riva dopo il tramonto.", "cit": ["notte_laghi", "notte_tresa", "orari"] }
   ]

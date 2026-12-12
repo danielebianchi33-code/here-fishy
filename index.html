@@ -1190,7 +1190,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.22.2",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.22.3",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
 const dSpecie=()=>[...$("specie").options].map(o=>o.value).filter(Boolean);

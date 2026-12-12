@@ -2,6 +2,10 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.22.3] - 2026-12-12
+### Modificato
+- Nell'elenco delle tecniche la pesca a mosca si chiama ora "Pesca a mosca (secca, ninfe, streamer)" invece di "(moschette, ninfe, streamer)" (richiesta di DaDo). Le regole citate restano con le parole ufficiali delle Normative ("moschette"). Il test che leggeva il vecchio nome è stato aggiornato (211 test).
+
 ## [0.22.2] - 2026-12-12
 ### Corretto
 - Toccando il nome di un fiume o di un lago nell'elenco la pagina non salta più alla carta (segnalazione di DaDo): resti dove sei, la carta si centra comunque sull'acqua scelta e i riquadri di dettaglio sotto l'elenco si aggiornano. 1 test nuovo che riproduce il problema a 360 px (211 in totale).

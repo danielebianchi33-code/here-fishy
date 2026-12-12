@@ -2017,7 +2017,7 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
   test("ottobre, tratti del temolo: la mosca resta con le sue regole, il galleggiante con esca naturale no", async ({ page }) => {
     await at(page, "2026-10-07");
     await tec(page, "mosca");
-    await expect(page.locator("#wst")).toContainText('Tecnica "Pesca a mosca (moschette, ninfe, streamer)": 0 acque tolte');
+    await expect(page.locator("#wst")).toContainText('Tecnica "Pesca a mosca (secca, ninfe, streamer)": 0 acque tolte');
     expect(await names(page.locator("#tr"))).toEqual(["Ticino", "Moesa"]);
     await expect((await rg(page, "#tr", "Ticino")).locator(".rdo .tq")).toHaveText("Solo pesca di superficie, al massimo tre moschette, niente mosche e ninfe affondanti."); await chiudi(page);
     await tec(page, "galleggiante");
