@@ -28,6 +28,14 @@ async function get(url) {
     } catch (e) { if (t >= 4) throw e; await sleep(DELAY * 5 * t); }
   }
 }
+function righe(t, nuovo) {
+  const m = new Map();
+  for (const r of t) {
+    const x = [r.o, r.s, r.f, r.la, r.lo, r.u, r.a, r.m, r.st, nuovo.get(r.d)], k = JSON.stringify(x);
+    if (m.has(k)) m.get(k)[10]++; else m.set(k, [...x, 1]);
+  }
+  return [...m.values()];
+}
 const r5 = v => Math.round(v * 1e5) / 1e5;
 const stadio = s => { const x = String(s || "").toLowerCase(); return /adult|imago/.test(x) ? "a" : /juvenile|larva|nymph/.test(x) ? "l" : /pupa/.test(x) ? "p" : null; };
 async function main() {
@@ -65,11 +73,12 @@ async function main() {
     stadi: { a: "adulto", l: "larva", p: "pupa" },
     dataset: usati.map(d => dataset[d]),
     scartati_licenza: rec.length - tenuti.length,
-    campi: ["ordine", "specie", "famiglia", "lat", "lon", "precisione_m", "anno", "mese", "stadio", "dataset"],
-    r: tenuti.map(r => [r.o, r.s, r.f, r.la, r.lo, r.u, r.a, r.m, r.st, nuovo.get(r.d)]),
+    // Ritrovamenti uguali in tutto (stessa specie, punto, precisione, data, stadio e dataset) diventano una riga con il numero.
+    campi: ["ordine", "specie", "famiglia", "lat", "lon", "precisione_m", "anno", "mese", "stadio", "dataset", "numero"],
+    r: righe(tenuti, nuovo),
   };
   fs.writeFileSync(OUT, JSON.stringify(out) + "\n");
-  const n = k => out.r.filter(x => x[0] === k).length;
-  console.log(`Scritto ${OUT}: ${out.r.length} ritrovamenti (E ${n("E")}, P ${n("P")}, T ${n("T")}), ${out.dataset.length} dataset, ${out.scartati_licenza} scartati per licenza.`);
+  const n = k => out.r.filter(x => x[0] === k).reduce((s, x) => s + x[10], 0);
+  console.log(`Scritto ${OUT}: ${out.r.length} righe, ${n("E") + n("P") + n("T")} ritrovamenti (E ${n("E")}, P ${n("P")}, T ${n("T")}), ${out.dataset.length} dataset, ${out.scartati_licenza} scartati per licenza.`);
 }
 main().catch(e => { console.error(e); process.exit(1); });
