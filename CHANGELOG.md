@@ -2,6 +2,10 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.26.1] - 2026-12-12
+### Modificato
+- Il riquadro "Insetti d'acqua" compare solo se la tecnica scelta è la pesca a mosca (richiesta di DaDo); con le altre tecniche il file degli insetti non si scarica nemmeno. I test degli insetti ora scelgono prima la mosca; 1 test nuovo (243 in totale).
+
 ## [0.26.0] - 2026-12-12
 ### Aggiunto
 - Riquadro "Insetti d'acqua" (richiesta di DaDo, per la pesca a mosca): toccando un fiume o un lago mostra le effimere, i plecotteri e i tricotteri ritrovati nei dintorni (le 5 più trovate per gruppo, con un pulsante per vederle tutte), con numero di ritrovamenti, anni, mesi divisi per stadio (larva, adulto) quando il dato lo dice, distanza e precisione del punto. Fonte: GBIF.org, soprattutto le banche dati nazionali di info fauna (CC BY 4.0); ogni raccolta è citata con licenza e link. Un ritrovamento vale per un'acqua solo se l'acqua passa entro la precisione del dato. L'app avverte che i dati non dicono se l'insetto c'è oggi né prevedono schiuse.

@@ -295,7 +295,7 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
       <p class="note" id="zsrc">Decreto esecutivo sulle zone di protezione pesca 2025–2030. Fanno stato le descrizioni ufficiali del decreto; questa app è solo un aiuto.</p>
       <div id="zlist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i punti del decreto che lo nominano.</p></div>
     </div>
-    <div class="box" id="ibox">
+    <div class="box" id="ibox" hidden>
       <h2>Insetti d'acqua</h2>
       <p class="note">Effimere, plecotteri e tricotteri ritrovati vicino all'acqua scelta, utili per la pesca a mosca.</p>
       <div id="ilist"><p class="note">Tocca un fiume o un lago dell'elenco per vedere quali insetti d'acqua sono stati trovati nei dintorni.</p></div>
@@ -771,7 +771,7 @@ function tecIn(e,r=e.r){
   return null;
 }
 const tqTxt=e=>e.tq&&e.tq.ok&&e.tq.t?`<span class="tq${e.tq.dub?" dub":""}">${esc(e.tq.t)}</span>`:"";
-$("tecnica").addEventListener("change",()=>{tqSel=$("tecnica").value;const t=tqDef();$("tqdes").textContent=t?t.descrizione:"";showWaters()});
+$("tecnica").addEventListener("change",()=>{tqSel=$("tecnica").value;const t=tqDef();$("tqdes").textContent=t?t.descrizione:"";showWaters();insVis()});
 
 function showRegola(e){
   const box=$("plist"),r=regola(e);
@@ -1233,7 +1233,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.26.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.26.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1403,8 +1403,11 @@ function insettiDi(e,D){
 }
 $("ilist").addEventListener("click",ev=>{const b=ev.target.closest(".itog");if(!b||!INS.e)return;const k=b.dataset.o;
   INS.aperti.has(k)?INS.aperti.delete(k):INS.aperti.add(k);showInsetti(INS.e).then(()=>{const n=$("ilist").querySelector(`.itog[data-o="${k}"]`);if(n)n.focus()})});
+// Il riquadro degli insetti compare solo con la pesca a mosca (richiesta di DaDo, 0.26.1).
+function insVis(){const on=tqSel==="mosca";$("ibox").hidden=!on;if(on&&INS.e)showInsetti(INS.e)}
 const mesiTxt=S=>{const a=[...S].sort((x,y)=>x-y);return a.map(m=>MESI[m-1]).join(", ")};
 async function showInsetti(e){
+  if(tqSel!=="mosca"){if(INS.e!==e)INS.aperti.clear();INS.e=e;return}
   const box=$("ilist"),nome=esc(e.n.split(" | ")[0]);if(INS.e!==e)INS.aperti.clear();INS.e=e;
   if(INS.d===undefined)box.innerHTML=`<p class="note">Carico i ritrovamenti degli insetti…</p>`;
   const D=await getIns();if(MS.sel&&MS.sel.k!==e.k)return;

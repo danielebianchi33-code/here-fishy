@@ -2555,10 +2555,12 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
       ["T", "<img src=x onerror=alert(1)>", null, 46.25, 8.848, 200, 2015, 9, null, 0],
     ],
   };
+  // Dalla 0.26.1 il riquadro compare solo con la pesca a mosca.
+  const mosca = async page => { await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca"); };
   const tocca = async (page, sel, nome) => { await page.locator(sel + " .lnk", { hasText: nome }).click(); };
 
   test("toccando un fiume mostra le specie trovate entro la precisione del dato, con mesi, stadi e fonte", async ({ page }) => {
-    const { errors } = await open(page, { insetti: INS });
+    const { errors } = await open(page, { insetti: INS }); await mosca(page);
     await tocca(page, "#tr", "Verzasca");
     const b = page.locator("#ilist");
     await expect(b).toContainText("Verzasca: 2 specie trovate nei dintorni.");
@@ -2573,7 +2575,7 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
   });
 
   test("i nomi ricevuti sono trattati come testo", async ({ page }) => {
-    const { errors } = await open(page, { insetti: INS });
+    const { errors } = await open(page, { insetti: INS }); await mosca(page);
     await tocca(page, "#tr", "Verzasca");
     await expect(page.locator("#ilist")).toContainText("<img src=x onerror=alert(1)>");
     await expect(page.locator("#ilist img")).toHaveCount(0);
@@ -2581,19 +2583,19 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
   });
 
   test("lago: un ritrovamento dentro il lago è a meno di 100 m", async ({ page }) => {
-    await open(page, { insetti: INS });
+    await open(page, { insetti: INS }); await mosca(page);
     await tocca(page, "#tl", "Lago di Vogorno");
     await expect(page.locator("#ilist li", { hasText: "Baetis rhodani" })).toContainText("Punto a meno di 100 m dall'acqua, preciso entro 3,5 km.");
   });
 
   test("acqua senza ritrovamenti vicini: lo dice senza concludere che non ci sono insetti", async ({ page }) => {
-    await open(page, { insetti: INS });
+    await open(page, { insetti: INS }); await mosca(page);
     await tocca(page, "#tr", "Moesa");
     await expect(page.locator("#ilist")).toContainText("Moesa: nei dati GBIF non ci sono ritrovamenti vicini a quest'acqua. Non vuol dire che non ci siano insetti");
   });
 
   test("file assente: messaggio chiaro, nessun errore, il resto della scheda funziona", async ({ page }) => {
-    const { errors } = await open(page);
+    const { errors } = await open(page); await mosca(page);
     await tocca(page, "#tr", "Verzasca");
     await expect(page.locator("#ilist")).toContainText("I dati sugli insetti d'acqua non sono disponibili in questo momento.");
     await expect(page.locator("#msg")).toContainText("Verzasca");
@@ -2602,7 +2604,7 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
 
   test("telefono 360 px: niente scorrimento orizzontale con la lista degli insetti", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
-    await open(page, { insetti: INS });
+    await open(page, { insetti: INS }); await mosca(page);
     await tocca(page, "#tr", "Verzasca");
     await expect(page.locator("#ilist li").first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -2628,7 +2630,7 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
 
   test("più di 5 specie: si vedono le più trovate e un pulsante mostra tutte, anche da tastiera", async ({ page }) => {
     const molti = { ...INS, r: Array.from({ length: 7 }, (_, i) => ["T", "Specie " + String.fromCharCode(65 + i), null, 46.24, 8.846, 500, 2020, 6, null, 0, 10 - i]) };
-    const { errors } = await open(page, { insetti: molti });
+    const { errors } = await open(page, { insetti: molti }); await mosca(page);
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
     const b = page.locator("#ilist");
     await expect(b.locator("h3")).toHaveText("Tricotteri (7)");
@@ -2658,5 +2660,28 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
     // Controllo in JavaScript semplice: decine di migliaia di righe, un expect per riga sarebbe troppo lento.
     const male = D.r.filter(r => !["E", "P", "T"].includes(r[0]) || typeof r[1] !== "string" || !(r[3] > 45.7 && r[3] < 46.7 && r[4] > 8.3 && r[4] < 9.3) || !D.dataset[r[9]] || !(r[10] >= 1));
     expect(male.slice(0, 5)).toEqual([]);
+  });
+});
+
+test.describe("Insetti solo con la pesca a mosca (0.26.1)", () => {
+  const INS1 = { fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-12T17:00:00Z", filtro: { ordini: [{ k: "E", it: "Effimere" }] }, stadi: {},
+    dataset: [{ titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/d" }], r: [["E", "Baetis rhodani", null, 46.24, 8.846, 500, 2001, 5, null, 0, 1]] };
+  test("senza tecnica o con un'altra tecnica il riquadro non c'è e il file non si scarica; con la mosca compare", async ({ page }) => {
+    let scaricato = 0;
+    page.on("request", r => { if (r.url().includes("insetti-ti.json")) scaricato++; });
+    const { errors } = await open(page, { insetti: INS1 });
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(page.locator("#msg")).toContainText("Verzasca");
+    await expect(page.locator("#ibox")).toBeHidden();
+    await expect(page.locator("#tecnica")).toBeEnabled();
+    await page.locator("#tecnica").selectOption("spinning");
+    await expect(page.locator("#ibox")).toBeHidden();
+    expect(scaricato).toBe(0);
+    await page.locator("#tecnica").selectOption("mosca");
+    await expect(page.locator("#ibox")).toBeVisible();
+    await expect(page.locator("#ilist")).toContainText("Verzasca: 1 specie trovata nei dintorni.");
+    await page.locator("#tecnica").selectOption("");
+    await expect(page.locator("#ibox")).toBeHidden();
+    expect(errors).toEqual([]);
   });
 });
