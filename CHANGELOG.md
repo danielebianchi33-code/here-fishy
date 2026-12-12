@@ -2,6 +2,13 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.24.0] - 2026-12-12
+### Aggiunto
+- Pulsante "Andiamo a pesca!" sotto i filtri (richiesta di DaDo). All'apertura si vedono solo i filtri, le fonti e il piè di pagina; carta, acque nel raggio, riquadri di dettaglio e diario compaiono dopo il pulsante. I filtri si riducono a un riepilogo ("I tuoi filtri": giorno, partenza, raggio, specie, tecnica) con il pulsante "Cambia i filtri", che li riapre lasciando visibili i risultati, aggiornati a ogni cambio; "Andiamo a pesca!" li richiude. Su computer, prima del pulsante, i filtri stanno in una colonna centrale. La carta viene ridimensionata quando compare.
+- 8 test nuovi (avvio, riepilogo, Cambia i filtri, tastiera, 360 px chiaro e scuro, 1200 px, senza carta): 223 in totale.
+### Modificato (test)
+- Il comando `open` dei test preme "Andiamo a pesca!" e poi "Cambia i filtri", così i test esistenti trovano filtri e risultati visibili come prima; tre test che aprivano la pagina da soli (due "Riprova" e il diario dopo il ricaricamento) fanno lo stesso.
+
 ## [0.23.1] - 2026-12-12
 ### Modificato
 - Nel piè di pagina c'è l'anno corrente accanto al ©, preso dalla data del telefono, così cambia da solo ogni anno (richiesta di DaDo). Aggiornato il test del piè di pagina e aggiunto un test con la data spostata al 2027 (215 in totale).

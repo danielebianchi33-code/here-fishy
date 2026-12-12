@@ -1,6 +1,6 @@
 // Suite di regressione di Here Fishy! — comportamento della versione 0.2.x
 const { test, expect } = require("@playwright/test");
-const { open, mockNet } = require("./helpers");
+const { open, mockNet, avvia } = require("./helpers");
 
 // Pulsante "Regole" di una riga dell'elenco (0.21.1): apre la finestra con le regole; chiudi() la richiude.
 const rg = async (page, box, nome) => { const b = nome ? page.locator(box + " tr", { hasText: nome }).locator(".rbtn") : page.locator(box + " .rbtn").first(); await b.click(); const d = page.locator("#rdlg"); await expect(d).toBeVisible(); return d; };
@@ -395,6 +395,7 @@ test.describe("Acque nel raggio (0.3.0)", () => {
     await mockNet(page);
     await page.route("**/api3.geo.admin.ch/**/identify**", r => fail ? r.fulfill({ status: 500, body: "x" }) : r.fallback());
     await page.goto("/");
+    await avvia(page);
     await expect(page.locator("#wst")).toHaveText("Dati su laghi e fiumi non raggiungibili in questo momento.");
     await expect(page.locator("#wretry")).toBeVisible();
     fail = false;
@@ -447,6 +448,7 @@ test.describe("Solo acque ticinesi (0.4.0)", () => {
     await mockNet(page);
     await page.route("**/MapServer/ch.swisstopo.swissboundaries3d-kanton-flaeche.fill/**", r => fail ? r.fulfill({ status: 500, body: "x" }) : r.fallback());
     await page.goto("/");
+    await avvia(page);
     await expect(page.locator("#wst")).toHaveText("Dati su laghi e fiumi non raggiungibili in questo momento.");
     fail = false;
     await page.locator("#wretry").click();
@@ -1851,7 +1853,7 @@ test.describe("Diario delle uscite (0.19.0)", () => {
       catture: [{ specie: "Trota fario", numero: 2, misure_cm: [32, 28.5] }], esca: "Cucchiaino argentato", note: "Acqua limpida", acqua: { nome: "Ticino", tipo: "fiume" } });
     expect(d[0].dati).not.toBeNull();
     expect(d[0].dati.luce.alba).toMatch(/^2026-12-11T/);
-    await page.reload(); await page.locator("#pname").waitFor();
+    await page.reload(); await avvia(page); await page.locator("#pname").waitFor();
     const e = page.locator("#dlist .dent");
     await expect(e).toHaveCount(1);
     await expect(e).toContainText("11.12.2026, 07:00–10:30 · Ticino");
@@ -2336,6 +2338,84 @@ test.describe("Anno nel piè di pagina (0.23.1)", () => {
     await page.clock.setFixedTime(new Date("2027-01-02T10:00:00+01:00"));
     const { errors } = await open(page);
     await expect(page.locator("footer.pie")).toContainText("© 2027 Diritti riservati");
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Andiamo a pesca! (0.24.0)", () => {
+  const RIS = ["#map", "#wbox", "#dbox"];
+  test("all'avvio si vedono solo i filtri, il pulsante e le fonti", async ({ page }) => {
+    const { errors } = await open(page, { soloFiltri: true });
+    for (const h of ["Quando vai a pescare?", "Punto di partenza", "Raggio d'azione", "Che pesce cerchi?", "Come vuoi pescare?"])
+      await expect(page.locator("h2", { hasText: h })).toBeVisible();
+    await expect(page.locator("#vai")).toHaveText("Andiamo a pesca!");
+    for (const x of RIS) await expect(page.locator(x)).toBeHidden();
+    await expect(page.locator("#riep")).toBeHidden();
+    await expect(page.locator("#fbtn")).toBeVisible();
+    await expect(page.locator("footer.pie")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("il pulsante mostra carta, elenco e diario e riduce i filtri a un riepilogo", async ({ page }) => {
+    const { errors } = await open(page, { soloFiltri: true });
+    await page.locator("#r").fill("30");
+    await page.locator("#vai").click();
+    for (const x of RIS) await expect(page.locator(x)).toBeVisible();
+    await expect(page.locator("#riep")).toBeVisible();
+    await expect(page.locator("#riept")).toHaveText("Oggi · da Bellinzona · entro 30 km · Tutti i pesci · Qualsiasi tecnica");
+    for (const id of ["#giorno", "#q", "#r", "#specie", "#tecnica", "#vai"]) await expect(page.locator(id)).toBeHidden();
+    await expect(page.locator("#riep")).toBeFocused();
+    await expect(page.locator("#wst")).toContainText("entro 30 km");
+    // la carta, creata quando era nascosta, ha la sua misura vera e le tessere
+    const b = await page.locator("#map").boundingBox();
+    expect(b.width).toBeGreaterThan(200);
+    await expect(page.locator(".leaflet-tile-loaded").first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("Cambia i filtri li riapre, i risultati restano e si aggiornano; il pulsante li richiude", async ({ page }) => {
+    const { errors } = await open(page, { soloFiltri: true });
+    await page.locator("#vai").click();
+    await page.locator("#cambia").click();
+    await expect(page.locator("#riep")).toBeHidden();
+    await expect(page.locator("#giorno")).toBeFocused();
+    for (const x of RIS) await expect(page.locator(x)).toBeVisible();
+    await page.locator("#r").fill("12");
+    await expect(page.locator("#wst")).toContainText("entro 12 km");
+    await page.locator("#vai").click();
+    await expect(page.locator("#riept")).toContainText("entro 12 km");
+    await expect(page.locator("#r")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("da tastiera: Invio sul pulsante e su Cambia i filtri", async ({ page }) => {
+    await open(page, { soloFiltri: true });
+    await page.locator("#vai").focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#riep")).toBeFocused();
+    await page.locator("#cambia").focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#giorno")).toBeFocused();
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [1200, "light"]]) {
+    test(`a ${w}px (${cs}) prima e dopo il pulsante: niente scorrimento orizzontale, pulsante grande`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs });
+      await page.setViewportSize({ width: w, height: 900 });
+      await open(page, { soloFiltri: true });
+      const v = await page.locator("#vai").boundingBox();
+      expect(v.height).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.locator("#vai").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const r = await page.locator("#riep").boundingBox(), m = await page.locator("#map").boundingBox();
+      if (w === 360) expect(m.y).toBeGreaterThan(r.y);
+    });
+  }
+
+  test("senza carta swisstopo il disco radar compare dopo il pulsante", async ({ page }) => {
+    const { errors } = await open(page, { soloFiltri: true, leafletOk: false });
+    await page.locator("#vai").click();
+    await expect(page.locator("#fig")).toBeVisible();
+    expect(await page.locator("#s circle").count()).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
 });

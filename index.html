@@ -156,11 +156,17 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .hs{display:block;font-size:14px;color:var(--soft)}
 .hs b{color:var(--ink)}
 .pt tr.on td{font-weight:700;color:light-dark(#a3261a,#ffb4a6)}
+/* Prima i filtri, poi i risultati con "Andiamo a pesca!" (0.24.0) */
+body[data-fase=filtri] .view>:not(#fonti){display:none}
+body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{display:none}
+.btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
+#riept{font-size:17px;line-height:1.5;margin:0 0 12px}
+@media(min-width:821px){body[data-fase=filtri] main{grid-template-columns:minmax(0,1fr);max-width:640px}}
 .pie{max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 28px;border-top:1px solid var(--line);color:var(--soft);font-size:15px;text-align:center}.pie p{margin:4px 0}.pie strong{color:var(--ink)}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.view{display:contents}}
 </style>
 </head>
-<body>
+<body data-fase="filtri">
 <header>
   <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#11414d"/><circle cx="32" cy="32" r="22" fill="none" stroke="#78d6ce" stroke-width="2"/><rect x="30" y="10" width="4" height="12" fill="#f0f0e8"/><path d="M18 32a14 14 0 0 1 28 0z" fill="#e83e28"/><path d="M18 33a14 14 0 0 0 28 0z" fill="#f5f5ee"/></svg>
   <h1>Here Fishy!</h1>
@@ -169,6 +175,11 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 </header>
 <main>
   <section class="panel">
+    <div class="box" id="riep" tabindex="-1" hidden>
+      <h2>I tuoi filtri</h2>
+      <p id="riept"></p>
+      <button class="btn alt" id="cambia" type="button">Cambia i filtri</button>
+    </div>
     <div class="box">
       <h2>Quando vai a pescare?</h2>
       <div class="drow">
@@ -218,6 +229,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <p id="tqdes" aria-live="polite"></p>
       <p class="note" id="tqsrc">Il filtro toglie solo le acque dove la tecnica è vietata di sicuro.</p>
     </div>
+    <button class="btn vai" id="vai" type="button">Andiamo a pesca!</button>
   </section>
   <section class="view">
     <div class="sonar">
@@ -1192,7 +1204,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.23.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.24.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1285,6 +1297,16 @@ $("dlist").addEventListener("click",ev=>{const b=ev.target.closest(".ddel");if(!
   const A=dLeggi();if(A&&dScrivi(A.filter(u=>u.id!==b.dataset.id))){DI.del=null;$("dmsg").textContent="Uscita eliminata.";dMostra()}});
 dMostra();
 function schedWaters(){clearTimeout(wTmr);wTmr=setTimeout(showWaters,200)}
+/* ---------- Fasi della pagina (scelta di DaDo, 0.24.0): prima i filtri; "Andiamo a pesca!" mostra carta, elenco e diario
+   e riduce i filtri a un riepilogo; "Cambia i filtri" li riapre lasciando visibili i risultati. ---------- */
+
+const riepTxt=()=>{const o=id=>{const x=$(id);return x.selectedIndex>=0?x.options[x.selectedIndex].text:""};
+  const g=dLbl();return [g.charAt(0).toUpperCase()+g.slice(1),"da "+st.name,"entro "+st.r+" km",o("specie"),o("tecnica")].filter(Boolean).join(" · ")};
+const mostraRisultati=()=>{document.body.dataset.fase="risultati";$("riept").textContent=riepTxt();$("riep").hidden=false;
+  if(map&&useMap){map.invalidateSize();syncMap(true)}else draw();
+  const r=$("riep");r.focus({preventScroll:true});r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
+$("vai").addEventListener("click",mostraRisultati);
+$("cambia").addEventListener("click",()=>{document.body.dataset.fase="modifica";$("riep").hidden=true;if(map&&useMap)map.invalidateSize();$("giorno").focus()});
 $("fbtn").addEventListener("click",()=>{const b=$("fbtn"),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));$("fcorpo").hidden=!o});
 const chiudiRegole=()=>{const d=$("rdlg");if(d.hidden)return;d.hidden=true;const b=document.querySelector(`.rbtn[data-r="${CSS.escape(d.dataset.k||"")}"]`);if(b)b.focus()};
 $("rdx").addEventListener("click",chiudiRegole);

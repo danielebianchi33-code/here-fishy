@@ -102,8 +102,16 @@ async function open(page, opts) {
   page.on("pageerror", e => errors.push(String(e)));
   const calls = await mockNet(page, opts);
   await page.goto("/");
-  await page.locator("#pname").waitFor();
+  if (!(opts && opts.soloFiltri)) await avvia(page);
+  await page.locator(opts && opts.soloFiltri ? "#vai" : "#pname").waitFor();
   return { errors, calls };
 }
 
-module.exports = { mockNet, open, SEARCH, WATERS, feat, poly };
+// Dalla 0.24.0 carta, elenco e diario compaiono dopo "Andiamo a pesca!". Per i test che usano sia i filtri sia i
+// risultati si preme il pulsante e poi "Cambia i filtri": tutto resta visibile, come quando l'utente cambia un filtro.
+async function avvia(page) {
+  await page.locator("#vai").click();
+  await page.locator("#cambia").click();
+}
+
+module.exports = { mockNet, open, avvia, SEARCH, WATERS, feat, poly };
