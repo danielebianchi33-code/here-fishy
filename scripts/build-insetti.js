@@ -22,10 +22,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(url) {
   for (let t = 1; ; t++) {
     try {
-      const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" } });
+      const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" }, signal: AbortSignal.timeout(60000) });
       if (!r.ok) throw new Error(`${r.status} ${url}`);
       return await r.json();
-    } catch (e) { if (t >= 4) throw e; await sleep(DELAY * 5 * t); }
+    } catch (e) { console.warn(`Tentativo ${t}: ${e.message}`); if (t >= 4) throw e; await sleep(DELAY * 5 * t); }
   }
 }
 function righe(t, nuovo) {
@@ -50,6 +50,7 @@ async function main() {
           u: typeof r.coordinateUncertaintyInMeters === "number" && isFinite(r.coordinateUncertaintyInMeters) ? Math.round(r.coordinateUncertaintyInMeters) : null,
           a: r.year || null, m: r.month || null, st: stadio(r.lifeStage), d, lic: r.license || "" });
       }
+      console.log(`${O.nome}: ${Math.min(off + 300, j.count || 0)} di ${j.count}`);
       await sleep(DELAY);
       if (j.endOfRecords || !(j.results || []).length) break;
     }
