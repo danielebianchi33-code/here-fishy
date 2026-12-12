@@ -1,0 +1,42 @@
+name: Archivio giornaliero dei dati
+
+# Ogni sera salva nel ramo "storico" una copia compressa dei file di hydrodaten, delle previsioni MeteoSvizzera
+# e della temperatura dei laghi, che altrimenti si perdono a ogni aggiornamento (scelta di DaDo).
+# Il ramo cresce di circa 40 KB al giorno; i commit si aggiungono, non si sostituiscono.
+on:
+  schedule:
+    - cron: "50 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archivio
+  cancel-in-progress: false
+
+jobs:
+  archivia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prepara il ramo storico
+        run: |
+          URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          if ! git clone -q --depth 1 --branch storico "$URL" arch; then
+            mkdir arch && cd arch && git init -q -b storico && git remote add origin "$URL"
+          fi
+      - name: Salva i dati del giorno
+        run: OUT_DIR=arch node scripts/archivia.js
+      - name: Pubblica nel ramo storico
+        run: |
+          cd arch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add storico
+          git commit -q -m "Archivio $(TZ=Europe/Zurich date +%F)" || { echo "niente di nuovo"; exit 0; }
+          git push -q origin storico

@@ -1789,3 +1789,34 @@ test.describe("Giudizio per acqua: pericolo di piena, torbidità, temperatura (0
     await expect(page.locator(".gv")).toHaveCount(0);
   });
 });
+
+test.describe("Archivio giornaliero dei dati (0.18.0)", () => {
+  const fs = require("fs"), path = require("path"), zlib = require("zlib");
+  const { unisci, percorso, giorno, FILE } = require("../scripts/archivia.js");
+
+  test("unisce i tre file con la data svizzera e il percorso per anno", async () => {
+    const a = unisci(new Date("2026-12-12T21:50:00Z"), { hydrodaten: { stazioni: {} }, previsioni: { punti: [1] }, laghi: { laghi: [2] } });
+    expect(a).toMatchObject({ formato: 1, data: "2026-12-12", archiviato: "2026-12-12T21:50:00.000Z", mancanti: [] });
+    expect(Object.keys(a.file)).toEqual(["hydrodaten", "previsioni", "laghi"]);
+    expect(percorso(a.data)).toBe(path.join("storico", "2026", "2026-12-12.json.gz"));
+    // ora svizzera: 23:30 UTC del 31 dicembre è già il 1° gennaio; d'estate UTC+2
+    expect(giorno(new Date("2026-12-31T23:30:00Z"))).toBe("2027-01-01");
+    expect(giorno(new Date("2026-07-15T22:30:00Z"))).toBe("2026-07-16");
+    expect(giorno(new Date("2026-07-15T21:50:00Z"))).toBe("2026-07-15");
+  });
+
+  test("un file mancante resta null ed è elencato; il compresso si rilegge identico", async () => {
+    const a = unisci(new Date("2026-12-12T21:50:00Z"), { hydrodaten: { x: 1 } });
+    expect(a.mancanti).toEqual(["previsioni", "laghi"]);
+    expect(a.file.previsioni).toBeNull();
+    expect(JSON.parse(zlib.gunzipSync(zlib.gzipSync(JSON.stringify(a))))).toEqual(a);
+    expect(Object.values(FILE).every(f => /^dati-[a-z]+\/[a-z]+-ti\.json$/.test(f))).toBe(true);
+  });
+
+  test("l'automazione aggiunge i commit al ramo storico senza sovrascriverlo", async () => {
+    const y = fs.readFileSync(path.join(__dirname, "..", ".github", "workflows", "archivio.yml"), "utf8");
+    expect(y).toContain("node scripts/archivia.js");
+    expect(y).toContain("git push -q origin storico");
+    expect(y).not.toMatch(/push\s+-q\s+-f|--force/);
+  });
+});

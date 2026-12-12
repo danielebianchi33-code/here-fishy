@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.18.0] - 2026-12-12
+### Aggiunto
+- Archivio giornaliero dei dati che a ogni aggiornamento si perdono (hydrodaten, previsioni MeteoSvizzera, temperatura dei laghi Alplakes), per poter in futuro stimare il peso di ogni parametro (scelta di DaDo). Ogni sera alle 22:50 (ora invernale) `.github/workflows/archivio.yml` esegue `scripts/archivia.js` e aggiunge `storico/AAAA/AAAA-MM-GG.json.gz` (circa 35 KB) al ramo `storico`, senza sovrascrivere i giorni precedenti. Nessun dato degli utenti. Le misure UFAM e MeteoSvizzera hanno già un archivio ufficiale e non si copiano.
+- L'app non cambia.
+- 3 test nuovi (178 in totale).
+
 ## [0.17.0] - 2026-12-12
 ### Aggiunto
 - Sotto ogni acqua un giudizio: "nessun limite nei dati disponibili", "attenzione" o "sconsigliato", con i motivi. L'ordine dell'elenco resta per distanza.
