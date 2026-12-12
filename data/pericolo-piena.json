@@ -1,0 +1,27 @@
+{
+ "titolo": "I 5 gradi di pericolo di piena e raccomandazioni di comportamento",
+ "fonte": "UFAM, Dati idrologici e previsioni (hydrodaten.admin.ch)",
+ "url": "https://www.hydrodaten.admin.ch/it/die-5-gefahrenstufen-fuer-hochwasser",
+ "gradi": {
+  "1": {
+   "nome": "pericolo nullo o debole",
+   "consiglio": "Sostare in prossimità di corsi d’acqua e laghi non è pericoloso. La vigilanza è tuttavia sempre d’obbligo!"
+  },
+  "2": {
+   "nome": "pericolo moderato",
+   "consiglio": "Sostare in prossimità di fiumi e torrenti può rivelarsi pericoloso. Tenersi a debita distanza."
+  },
+  "3": {
+   "nome": "pericolo marcato",
+   "consiglio": "Sostare in prossimità di fiumi e torrenti può rivelarsi pericoloso. Tenersi a debita distanza."
+  },
+  "4": {
+   "nome": "pericolo forte",
+   "consiglio": "Sostare in prossimità di fiumi e torrenti è pericoloso. Tenersi a distanza."
+  },
+  "5": {
+   "nome": "pericolo molto forte",
+   "consiglio": "Sostare in prossimità di fiumi e torrenti è estremamente pericoloso. Tenersi a distanza."
+  }
+ }
+}

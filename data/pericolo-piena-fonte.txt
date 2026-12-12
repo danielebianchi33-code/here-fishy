@@ -1,0 +1,74 @@
+Fonte: UFAM, Dati idrologici e previsioni, «I 5 gradi di pericolo di piena e raccomandazioni di comportamento»
+URL: https://www.hydrodaten.admin.ch/it/die-5-gefahrenstufen-fuer-hochwasser
+Scaricato: 2026-12-12
+SHA-256 della pagina HTML: 643363da8caebf3d66d0716d6195d6afa1f5986c80fcb5b07a6c85cd0289eed4
+Testo della pagina (una riga per elemento, senza modifiche):
+
+I 5 gradi di pericolo di piena e raccomandazioni di comportamento
+L'UFAM ha il mandato legale di segnalare le piene utilizzando una scala di pericolo a cinque gradi. I gradi di pericolo informano sull'intensità dell'evento, sulle possibili conseguenze e sulle raccomandazioni comportamentali.
+I gradi di pericolo 4 e 5 sono soggetti all'obbligo di diffusione e devono essere diramati dalle emittenti concessionarie di programmi radiofonici e televisivi.
+L'importanza dei gradi di pericolo nell'ambito delle piene:
+Grado di pericolo 1: pericolo nullo o debole
+Conseguenze
+Di solito non sono previsti impedimenti al traffico né danni.
+Consigli di comportamento
+Sostare in prossimità di corsi d’acqua e laghi non è pericoloso. La vigilanza è tuttavia sempre d’obbligo!
+Informazioni supplementari
+Fiumi e torrenti: l’evento di piena presenta un tempo di ritorno medio di 2 anni.
+Laghi: il livello delle acque del lago è nella norma.
+Grado di pericolo 2: pericolo moderato
+Conseguenze
+È improbabile, ma non da escludere, che si verifichino straripamenti a livello locale.
+Consigli di comportamento
+Sostare in prossimità di fiumi e torrenti può rivelarsi pericoloso. Tenersi a debita distanza.
+Seguire l’evoluzione della situazione e adottare le prime misure di protezione.
+Maggiori informazioni su
+www.pericoli-naturali.ch
+su «
+Consigli di comportamento in caso di piena
+».
+Informazioni supplementari
+Fiumi e torrenti: l’evento di piena presenta un tempo di ritorno medio di 2–10 anni.
+Laghi: il livello del lago risulta superiore alla norma, ma si situa ancora al di sotto del limite di piena.
+Grado di pericolo 3: pericolo marcato
+Conseguenze
+È possibile che si verifichino straripamenti a livello locale in punti esposti.
+Consigli di comportamento
+Sostare in prossimità di fiumi e torrenti può rivelarsi pericoloso. Tenersi a debita distanza.
+Seguire l’evoluzione della situazione e adottare le prime misure di protezione.
+Maggiori informazioni su
+www.pericoli-naturali.ch
+su «
+Consigli di comportamento in caso di piena
+».
+Informazioni supplementari
+Fiumi e torrenti: l’evento di piena presenta un tempo di ritorno medio di 10–30 anni.
+Laghi: il livello del lago risulta notevolmente superiore alla norma, ma si situa al di sotto del limite di piena.
+Grado di pericolo 4: pericolo forte
+Conseguenze
+È possibile che si verifichino straripamenti e che questi interessino edifici e infrastrutture (p. es. strade), provocando impedimenti al traffico e danni.
+Consigli di comportamento
+Sostare in prossimità di fiumi e torrenti è pericoloso. Tenersi a distanza.
+Seguire l’evoluzione della situazione e adottare le misure di protezione necessarie.
+Maggiori informazioni su
+www.pericoli-naturali.ch
+su «
+Consigli di comportamento in caso di piena
+».
+Informazioni supplementari
+Fiumi e torrenti: l’evento di piena presenta un tempo di ritorno medio di 30–100 anni.
+Laghi: il livello del lago si situa al di sopra del limite di piena (meno di 25 cm al di sopra del limite).
+Grado di pericolo 5: pericolo molto forte
+Conseguenze
+Sono previsti straripamenti in molte località; questi possono interessare in misura significativa strade, linee ferroviarie, insediamenti e impianti industriali. Sono da attendersi notevoli impedimenti al traffico e danni ingenti.
+Consigli di comportamento
+Sostare in prossimità di fiumi e torrenti è estremamente pericoloso. Tenersi a distanza.
+Seguire l’evoluzione della situazione e adottare le misure di protezione necessarie.
+Maggiori informazioni su
+www.pericoli-naturali.ch
+su «
+Consigli di comportamento in caso di piena
+».
+Informazioni supplementari
+Fiumi e torrenti: l’evento di piena raggiunge un valore che si presenta una volta ogni 100 anni o ancora meno frequentemente.
+Laghi: il livello del lago si situa nettamente al di sopra del limite di piena (più di 25 cm al di sopra del limite).

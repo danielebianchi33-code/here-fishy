@@ -117,6 +117,8 @@ select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;
 .mt{display:block;font-size:14px;color:var(--soft)}
 .pv{display:block;font-size:14px;color:var(--soft)}
 .lk{display:block;font-size:14px;color:var(--soft)}
+.gv{display:block;font-size:15px;font-weight:700;margin-top:2px}
+.gv.l1,.gv.l2{border-left:4px solid var(--red);padding-left:8px}
 .tc,.ta{display:block;font-size:14px;font-weight:600;margin-top:2px}
 .tc.no,.tc.att{border-left:4px solid var(--red);padding-left:8px}
 .sp{display:block;font-size:14px;font-weight:600;color:var(--ink)}
@@ -385,6 +387,8 @@ async function loadWaters(){
     if(SPE.d===undefined){SPE.d=await getSpecie();fillSpecie()}
     if(TS.d===undefined)TS.d=await getTemp();
     if(AT.d===undefined){AT.d=await getAtt();showLuce()}
+    if(PG.d===undefined)PG.d=await getPG();
+    if(TB.d===undefined)TB.d=await getTB();
     if(MS.d===undefined){MS.d=await getMeteoSt();if(!MS.d)$("msrc").textContent="L'elenco delle stazioni meteo non è disponibile in questo momento."}
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
     if(!WD.rivers)WD.rivers=WD.tlm?tlmFeat("corso"):(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
@@ -716,6 +720,9 @@ async function showHydro(e){
       const al=(d.parametri||[]).filter(x=>!o[x.p]&&PAR[x.p]);
       if(al.length)hx+=`<p>Altre misure (hydrodaten, ${esc(d.ora)}): ${al.map(x=>`${PAR[x.p][0]} ${fmt(x.ultimo,PAR[x.p][2])} ${PAR[x.p][1]} (media 24 ore ${x.media24==null?"–":fmt(x.media24,PAR[x.p][2])})`).map(esc).join(" · ")}.</p>`;
       const g=pericolo(d);
+      if(d.pericolo&&g&&PG.d&&PG.d.gradi[g])hx+=`<p class="tc${g>=2?" att":""}">Grado di pericolo ${g}: ${esc(PG.d.gradi[g].nome)}. «${esc(PG.d.gradi[g].consiglio)}» <small>(<a href="${esc(PG.d.url)}">${esc(PG.d.fonte)}</a>)</small></p>`;
+      const nt=TB.d?ntuOf(d):null;
+      if(nt!=null&&nt>=TB.d.soglia_ntu)hx+=`<p class="tc att">Acqua torbida (${fmt(nt,0)} NTU, soglia ${TB.d.soglia_ntu} NTU): «${esc(TB.d.citazioni[0].testo)}» (${esc(TB.d.citazioni[0].traduzione)}). Effetti su crescita e alimentazione intorno a 20–25 NTU per esposizioni di 2–3 settimane. <small>(<a href="${esc(TB.d.url)}">${esc(TB.d.autore)}, ${esc(TB.d.data)}</a>)</small></p>`;
       if(d.pericolo)hx+=`<p><b>Pericolo piena: ${g?`livello ${g} su 5`:"non determinabile"}</b> (soglie per ${esc(PAR[d.pericolo.p]?PAR[d.pericolo.p][0]:d.pericolo.nome)} in ${esc(d.pericolo.unita.replace("m ü.M.","m s.l.m."))}: ${d.pericolo.soglie.slice().reverse().map(x=>`${x.livello}: ${esc(x.testo)}`).join(" · ")}).</p>`;
       const pp=d.previsioni&&(d.previsioni[e.k.startsWith("lago:")?"W":"Q"]||d.previsioni.Q||d.previsioni.W);
       if(pp)hx+=`<table class="pt"><thead><tr><th>Previsione ${esc(PAR[pp.p][0])} (${esc(PAR[pp.p][1])})</th><th>Mediana</th><th>Minimo – massimo</th></tr></thead><tbody>${pp.giorni.map(gg=>`<tr><td>${esc(new Date(gg.data+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"}))}</td><td>${fmt(gg.mediana_min,PAR[pp.p][2])} – ${fmt(gg.mediana_max,PAR[pp.p][2])}</td><td>${gg.min==null?"–":fmt(gg.min,PAR[pp.p][2])+" – "+fmt(gg.max,PAR[pp.p][2])}</td></tr>`).join("")}</tbody></table>`;
@@ -996,7 +1003,39 @@ function showLago(e){
   }
   box.innerHTML=h+`<p class="note">Il modello arriva fino al ${esc(dataIt(r.b[0].l.fine))}.</p>`+fonte;
 }
-const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${psTxt(e.r)}${spTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
+/* ---------- Giudizio per acqua (scelta di DaDo): solo criteri con fonte diretta.
+   Grado di pericolo di piena attuale (UFAM, testi ufficiali in data/pericolo-piena.json) e temperatura dell'acqua per la specie scelta.
+   Torbidità e livello rispetto alla media restano dati senza giudizio: non esistono soglie verificate. ---------- */
+const PG={d:undefined},TB={d:undefined};
+// Torbidità (scelta di DaDo): soglia di 20 NTU dal riassunto Oregon DEQ 2014 (data/torbidita-fonte.json).
+async function getTB(){
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/torbidita-fonte.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&typeof j.soglia_ntu==="number"?j:null}catch(e){return null}
+}
+const ntuOf=d=>{const n=d&&(d.parametri||[]).find(x=>x.p==="NTU");return n&&typeof n.ultimo==="number"?n.ultimo:null};
+async function getPG(){
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/pericolo-piena.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&j.gradi&&j.gradi["5"]?j:null}catch(e){return null}
+}
+function giudizio(e){
+  let liv=0,noto=false;const mot=[];
+  if(!dSel||dSel===todayISO()){
+    const h=stazione(e),d=h&&hdOf(h.s),g=d?pericolo(d):null;
+    if(g){noto=true;if(g>=4)liv=2;else if(g>=2)liv=Math.max(liv,1);
+      if(g>=2)mot.push(`grado di pericolo di piena ${g} su 5${PG.d?", "+PG.d.gradi[g].nome:""}`)}
+    const n=TB.d?ntuOf(d):null;
+    if(n!=null){noto=true;if(n>=TB.d.soglia_ntu){liv=Math.max(liv,1);mot.push(`acqua torbida, ${fmt(n,0)} NTU: il pesce vede peggio la preda`)}}
+  }
+  const c=spSel?(tempCons(e)||tempLago(e)):null;
+  if(c){noto=true;const L=c.righe?c.righe.map(x=>x.liv):[c.liv];
+    if(L.includes("no")){liv=2;mot.push(`acqua troppo calda per ${spSel.toLowerCase()}`)}
+    else if(L.includes("att")){liv=Math.max(liv,1);mot.push(`acqua calda per ${spSel.toLowerCase()}`)}}
+  return noto?{liv,mot}:null;
+}
+const gvTxt=e=>{const g=giudizio(e);if(!g)return "";return `<span class="gv l${g.liv}">Giudizio: ${esc(["nessun limite nei dati disponibili","attenzione","sconsigliato"][g.liv])}${g.mot.length?" ("+esc(g.mot.join("; "))+")":""}</span>`};
+const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${gvTxt(e)}${psTxt(e.r)}${spTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);

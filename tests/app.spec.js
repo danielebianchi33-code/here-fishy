@@ -1717,3 +1717,75 @@ test.describe("Consiglio per specie con la temperatura dei laghi (0.16.0)", () =
     await expect(page.locator("#tl .tc")).toHaveCount(0);
   });
 });
+
+test.describe("Giudizio per acqua: pericolo di piena, torbidità, temperatura (0.17.0)", () => {
+  const fs = require("fs"), path = require("path"), crypto = require("crypto");
+  const PG = require("../data/pericolo-piena.json"), TB = require("../data/torbidita-fonte.json");
+  const H = (wt) => ({ stazioni: [{ no: "2020", name: "Bellinzona", riverName: "Ticino", latitude: 46.194, longitude: 9.009 }],
+    live: [{ stationNo: "2020", parameterName: "Q", timestamp: "2026-12-11T15:50:00Z", value: 17 }, ...(wt != null ? [{ stationNo: "2020", parameterName: "WT", timestamp: "2026-12-11T15:50:00Z", value: wt }] : [])], ore: [], mesi: [] });
+  const HD = (q, ntu) => ({ fonte: "UFAM, Dati idrologici e previsioni (hydrodaten.admin.ch)", url: "https://www.hydrodaten.admin.ch/", avviso: "x", generato: "2026-12-11T16:20:00Z",
+    stazioni: { "2020": { nome: "Bellinzona", acqua: "Ticino", ora: "11.12.2026 17:00",
+      parametri: [{ p: "Q", nome: "Abfluss", unita: "m³/s", ultimo: q }, ...(ntu != null ? [{ p: "NTU", nome: "Trübung", unita: "NTU", ultimo: ntu }] : [])],
+      pericolo: { p: "Q", nome: "Abfluss", unita: "m³/s", soglie: [{ livello: 5, testo: "> 1800" }, { livello: 4, testo: "1450 - 1800" }, { livello: 3, testo: "1100 - 1450" }, { livello: 2, testo: "700 - 1100" }, { livello: 1, testo: "< 700" }] } } } });
+  const at = async (page, q, ntu, opts = {}) => { await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00")); return open(page, { hydro: H(opts.wt), hd: HD(q, ntu), ...opts }); };
+  const gv = page => page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".gv");
+
+  test("i testi dei gradi di pericolo sono quelli ufficiali UFAM, senza modifiche", async () => {
+    const src = fs.readFileSync(path.join(__dirname, "..", "data", "pericolo-piena-fonte.txt"), "utf8");
+    expect(src).toMatch(/SHA-256 della pagina HTML: [0-9a-f]{64}/);
+    for (const [n, g] of Object.entries(PG.gradi)) { expect(src).toContain(`Grado di pericolo ${n}: ${g.nome}`); expect(src).toContain(g.consiglio); }
+    expect(PG.gradi["4"].consiglio).toBe("Sostare in prossimità di fiumi e torrenti è pericoloso. Tenersi a distanza.");
+    expect(TB.soglia_ntu).toBe(20);
+    expect(TB.citazioni[1].testo).toContain("20-25 NTU");
+  });
+
+  test("pericolo 1 e acqua limpida: nessun limite nei dati", async ({ page }) => {
+    const { errors } = await at(page, 300, 3);
+    await expect(gv(page)).toHaveText("Giudizio: nessun limite nei dati disponibili");
+    await expect(gv(page)).toHaveClass(/l0/);
+    expect(errors).toEqual([]);
+  });
+
+  test("pericolo 2: attenzione, con il testo ufficiale nel dettaglio", async ({ page }) => {
+    await at(page, 750, 3);
+    await expect(gv(page)).toHaveText("Giudizio: attenzione (grado di pericolo di piena 2 su 5, pericolo moderato)");
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#hlist")).toContainText("Grado di pericolo 2: pericolo moderato. «Sostare in prossimità di fiumi e torrenti può rivelarsi pericoloso. Tenersi a debita distanza.»");
+  });
+
+  test("pericolo 4: sconsigliato", async ({ page }) => {
+    await at(page, 1500, null);
+    await expect(gv(page)).toHaveText("Giudizio: sconsigliato (grado di pericolo di piena 4 su 5, pericolo forte)");
+    await expect(gv(page)).toHaveClass(/l2/);
+  });
+
+  test("torbidità da 20 NTU: attenzione, con la citazione della fonte nel dettaglio", async ({ page }) => {
+    await at(page, 300, 19);
+    await expect(gv(page)).toHaveText("Giudizio: nessun limite nei dati disponibili");
+    await at(page, 300, 20);
+    await expect(gv(page)).toHaveText("Giudizio: attenzione (acqua torbida, 20 NTU: il pesce vede peggio la preda)");
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#hlist")).toContainText("Acqua torbida (20 NTU, soglia 20 NTU): «Turbidity decreases reactive distance");
+    await expect(page.locator("#hlist")).toContainText("per esposizioni di 2–3 settimane");
+  });
+
+  test("più motivi insieme e temperatura per la specie scelta", async ({ page }) => {
+    await at(page, 750, 45, { wt: 19, periodi: null });
+    await page.locator("#specie").selectOption("Trota fario");
+    await expect(gv(page)).toHaveText("Giudizio: attenzione (grado di pericolo di piena 2 su 5, pericolo moderato; acqua torbida, 45 NTU: il pesce vede peggio la preda; acqua calda per trota fario)");
+    await at(page, 300, 3, { wt: 26 });
+    await page.locator("#specie").selectOption("Trota fario");
+    await expect(gv(page)).toHaveText("Giudizio: sconsigliato (acqua troppo calda per trota fario)");
+  });
+
+  test("giorno diverso da oggi o nessun dato: niente giudizio dalle misure", async ({ page }) => {
+    await at(page, 1500, 50);
+    await page.locator("#giorno").fill("2026-12-13"); await page.locator("#giorno").dispatchEvent("change");
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+    await expect(page.locator("#tr .gv")).toHaveCount(0);
+    await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00"));
+    await open(page, { hydro: null, hd: null });
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+    await expect(page.locator(".gv")).toHaveCount(0);
+  });
+});

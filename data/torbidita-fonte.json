@@ -1,0 +1,21 @@
+{
+ "titolo": "Turbidity Technical Review: Summary of Sources, Effects, and Issues Related to Revising the Statewide Water Quality Standard for Turbidity",
+ "autore": "Aron Borok, Oregon Department of Environmental Quality (DEQ)",
+ "data": "aggiornato il 24.04.2014",
+ "url": "https://www.oregon.gov/deq/FilterDocs/TurbidityTechRev.pdf",
+ "soglia_ntu": 20,
+ "citazioni": [
+  {
+   "pagina": 2,
+   "testo": "Turbidity decreases reactive distance, the distance at which fish detect and orient themselves toward prey.",
+   "traduzione": "La torbidità riduce la distanza di reazione, cioè la distanza a cui il pesce individua la preda e si orienta verso di essa."
+  },
+  {
+   "pagina": 3,
+   "testo": "consequential effects on fish growth and feeding generally are reported around 20-25 NTU",
+   "traduzione": "effetti rilevanti su crescita e alimentazione dei pesci sono riportati in genere intorno a 20–25 NTU",
+   "seguito": "for exposures lasting two or three weeks"
+  }
+ ],
+ "nota": "Scelta di DaDo (12.12.2026). Soglia indiretta: gli effetti sono misurati in esposizioni di 2–3 settimane, non nella singola giornata. Il PDF non è raggiungibile dall'ambiente di sviluppo: testi letti due volte dal PDF online, senza impronta SHA-256."
+}

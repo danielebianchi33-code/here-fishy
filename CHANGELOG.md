@@ -2,6 +2,14 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.17.0] - 2026-12-12
+### Aggiunto
+- Sotto ogni acqua un giudizio: "nessun limite nei dati disponibili", "attenzione" o "sconsigliato", con i motivi. L'ordine dell'elenco resta per distanza.
+- Criteri scelti da DaDo, tutti con fonte: grado di pericolo di piena attuale dalla stazione hydrodaten (2–3: attenzione, 4–5: sconsigliato; testi ufficiali UFAM dei 5 gradi in `data/pericolo-piena.json`, estratti con SHA-256 in `data/pericolo-piena-fonte.txt`); torbidità da 20 NTU: attenzione (riassunto Oregon DEQ 2014, citazioni in `data/torbidita-fonte.json`; soglia indiretta, riferita a esposizioni di 2–3 settimane); temperatura dell'acqua per la specie scelta, misurata o dal modello dei laghi ("Meglio evitare": attenzione, "Sconsigliato": sconsigliato).
+- Nel dettaglio "Livello e temperatura": il consiglio di comportamento ufficiale del grado di pericolo e, con acqua torbida, la citazione della fonte con la traduzione.
+- Pericolo e torbidità sono misure attuali: il giudizio li usa solo per oggi.
+- 7 test nuovi (175 in totale).
+
 ## [0.16.0] - 2026-12-12
 ### Aggiunto
 - Con una specie scelta, sul Lago Maggiore e sul Lago di Lugano il consiglio sulla temperatura ("Sconsigliato", "Meglio evitare", nella norma, troppo fredda) usa anche la temperatura del modello Alplakes a 1 m, per il giorno scelto fino a dove arriva il modello. Quando a 1 m l'acqua non va bene, si dice a quali profondità (5–50 m) è adatta, oppure che non lo è a nessuna. Per il Ceresio un consiglio per bacino.
