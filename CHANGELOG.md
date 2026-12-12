@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.21.1] - 2026-12-12
+### Modificato
+- Su richiesta di DaDo le regole non compaiono più nelle righe dell'elenco: ogni acqua ha un pulsante "Regole" che apre una finestra con lo stato del giorno scelto (periodo di pesca, regola della specie, nota della tecnica, zone di protezione nominate nel decreto), le regole principali e speciali (titolo breve e testo ufficiale da aprire) e i link al regolamento e alle Normative. Si chiude con "Chiudi" (sempre visibile) o con Esc. Toccare il nome porta ancora sulla carta e ai dettagli, senza popup sulla carta.
+- Nelle righe restano i dati sulle condizioni dell'acqua (giudizio, temperatura per specie, misure, meteo, previsione).
+- I test che leggevano periodo, specie, tecnica e zone nella riga ora aprono il pulsante "Regole" e leggono la finestra; i test del popup sulla carta (0.21.0) sono sostituiti da quelli della finestra. 1 test in più (208 in totale).
+
 ## [0.21.0] - 2026-12-12
 ### Aggiunto
 - Popup con le regole quando si tocca un'acqua dell'elenco (richiesta di DaDo): titolo breve di ogni regola e testo ufficiale da aprire con un tocco (scelta di DaDo), articolo e link al regolamento RL 923.110 e alle Normative 2026. Regole principali secondo il tipo d'acqua (corsi d'acqua, laghi numerati nella cartina, Verbano e Ceresio, Tresa) e regole speciali solo di quell'acqua; le regole che valgono per tratti lo dicono. I laghi non numerati nella cartina hanno solo le regole di tutte le acque e un avviso.

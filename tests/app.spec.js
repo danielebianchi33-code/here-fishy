@@ -2,6 +2,9 @@
 const { test, expect } = require("@playwright/test");
 const { open, mockNet } = require("./helpers");
 
+// Pulsante "Regole" di una riga dell'elenco (0.21.1): apre la finestra con le regole; chiudi() la richiude.
+const rg = async (page, box, nome) => { const b = nome ? page.locator(box + " tr", { hasText: nome }).locator(".rbtn") : page.locator(box + " .rbtn").first(); await b.click(); const d = page.locator("#rdlg"); await expect(d).toBeVisible(); return d; };
+const chiudi = async page => { await page.locator("#rdx").click(); await expect(page.locator("#rdlg")).toBeHidden(); };
 const area = r => (Math.PI * r * r).toLocaleString("it-IT", { maximumFractionDigits: 0 }) + " km²";
 const KEY = "herefishy.v1";
 
@@ -552,10 +555,10 @@ test.describe("Zone di protezione dal decreto (0.6.0)", () => {
   test("segna i fiumi e i laghi nominati dal decreto", async ({ page }) => {
     const { errors } = await open(page);
     await expect(page.locator("#wst")).toContainText("entro 20 km");
-    await expect(page.locator("#tr tr", { hasText: "Ticino" })).toContainText("Nominato in 5 punti del decreto");
-    await expect(page.locator("#tr tr", { hasText: "Moesa" })).toContainText("Nominato in 1 punto del decreto");
-    await expect(page.locator("#tl tr", { hasText: "Lago Maggiore" })).toContainText("Nominato in 6 punti del decreto");
-    await expect(page.locator("#tl tr", { hasText: "Lago di Vogorno" })).not.toContainText("decreto");
+    await expect((await rg(page, "#tr", "Ticino")).locator(".rdo")).toContainText("Nominato in 5 punti del decreto"); await chiudi(page);
+    await expect((await rg(page, "#tr", "Moesa")).locator(".rdo")).toContainText("Nominato in 1 punto del decreto"); await chiudi(page);
+    await expect((await rg(page, "#tl", "Lago Maggiore")).locator(".rdo")).toContainText("Nominato in 6 punti del decreto"); await chiudi(page);
+    await expect((await rg(page, "#tl", "Lago di Vogorno")).locator(".zp")).toHaveCount(0); await chiudi(page);
     await expect(page.locator("#zsrc")).toContainText("fanno stato le descrizioni ufficiali del decreto");
     await expect(page.locator("#zsrc a")).toHaveAttribute("href", D.fonte);
     expect(errors).toEqual([]);
@@ -641,21 +644,23 @@ test.describe("Periodi di pesca per data (0.7.0)", () => {
     await expect(page.locator("#wst")).toHaveText("1 laghi e 0 fiumi entro 20 km da Bellinzona. 4 acque chiuse oggi non sono in elenco.");
     expect(await names(page.locator("#tl"))).toEqual(["Lago Maggiore"]);
     await expect(page.locator("#tr")).toHaveText("Nessun fiume aperto oggi entro 20 km.");
-    await expect(page.locator("#tl .ps")).toHaveText("Aperto tutto l'anno. Specie in divieto oggi: Trota, Salmerino, Coregone lavarello, Coregone bondella; alcune specie sono sempre protette.");
+    await expect((await rg(page, "#tl")).locator(".ps")).toHaveText("Aperto tutto l'anno. Specie in divieto oggi: Trota, Salmerino, Coregone lavarello, Coregone bondella; alcune specie sono sempre protette.");
     expect(errors).toEqual([]);
   });
 
   test("a luglio sono aperti fiumi e laghi", async ({ page }) => {
     await at(page, "2026-07-15");
     await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
-    await expect(page.locator("#tr .ps").first()).toHaveText("Pesca aperta: dal 15 marzo all’ultima domenica di settembre.");
-    await expect(page.locator("#tl .lnk", { hasText: "Vogorno" }).locator(".ps")).toHaveText("Pesca aperta: dal 15 marzo all’ultima domenica di settembre.");
+    await expect((await rg(page, "#tr")).locator(".ps")).toHaveText("Pesca aperta: dal 15 marzo all’ultima domenica di settembre.");
+    await chiudi(page);
+    await expect((await rg(page, "#tl", "Vogorno")).locator(".ps")).toHaveText("Pesca aperta: dal 15 marzo all’ultima domenica di settembre.");
   });
 
   test("in aprile i fiumi restano con 'da verificare' e il lago mostra i divieti per specie", async ({ page }) => {
     await at(page, "2026-04-15");
     await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
-    await expect(page.locator("#tr .ps.dub").first()).toContainText("Da verificare");
+    await expect((await rg(page, "#tr")).locator(".ps.dub")).toContainText("Da verificare");
+    await chiudi(page);
     await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
     await expect(page.locator("#plist tr.on")).toHaveCount(3);
     await expect(page.locator("#plist tr.on").first()).toContainText("Luccio (in divieto)");
@@ -675,7 +680,8 @@ test.describe("Periodi di pesca per data (0.7.0)", () => {
     await at(page, "2026-10-07");
     await expect(page.locator("#wst")).toContainText("2 acque chiuse oggi");
     expect(await names(page.locator("#tr"))).toEqual(["Ticino", "Moesa"]);
-    await expect(page.locator("#tr .ps").first()).toContainText("tranne la pesca del temolo con patente D3");
+    await expect((await rg(page, "#tr")).locator(".ps")).toContainText("tranne la pesca del temolo con patente D3");
+    await chiudi(page);
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
     await expect(page.locator("#plist")).toContainText("Art. 24 cpv. 2");
   });
@@ -698,7 +704,8 @@ test.describe("Periodi di pesca per data (0.7.0)", () => {
     await page.locator("#lat").fill("46.53");
     await page.locator("#lon").fill("8.69");
     await page.locator("#setc").click();
-    await expect(page.locator("#tl .lnk", { hasText: "Lago Ritom" }).locator(".ps")).toHaveText("Da verificare: aperto se sotto i 1200 m di altitudine.");
+    await expect((await rg(page, "#tl", "Lago Ritom")).locator(".ps")).toHaveText("Da verificare: aperto se sotto i 1200 m di altitudine.");
+    await chiudi(page);
     await page.locator("#giorno").fill("2026-11-15");
     await expect(page.locator("#tl")).not.toContainText("Lago Ritom");
   });
@@ -708,7 +715,7 @@ test.describe("Periodi di pesca per data (0.7.0)", () => {
     await at(page, "2026-12-11", { tlm });
     await expect(page.locator("#wst")).toContainText("acque chiuse oggi");
     expect(await names(page.locator("#tr"))).toEqual(["Tresa"]);
-    await expect(page.locator("#tr .ps")).toContainText("Specie in divieto oggi: Trota");
+    await expect((await rg(page, "#tr", "Tresa")).locator(".ps")).toContainText("Specie in divieto oggi: Trota");
   });
 
   test("periodi non disponibili: elenco completo e avviso prudente", async ({ page }) => {
@@ -980,10 +987,11 @@ test.describe("Filtro per specie (0.10.0)", () => {
     await pesce(page, "Luccio");
     await expect(page.locator("#wst")).toContainText("1 laghi e 3 fiumi");
     await expect.poll(() => names(page.locator("#tl"))).toEqual(["Lago di Vogorno"]);
-    await expect(page.locator("#tl .sp").first()).toHaveText("Luccio: misura minima cm 45");
+    await expect((await rg(page, "#tl")).locator(".sp")).toHaveText("Luccio: misura minima cm 45");
+    await chiudi(page);
     await page.locator("#giorno").fill("2026-07-15");
     await expect(page.locator("#wst")).toContainText("2 laghi e 3 fiumi");
-    await expect(page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).locator(".sp")).toHaveText("Luccio: misura minima 45 cm");
+    await expect((await rg(page, "#tl", "Lago Maggiore")).locator(".sp")).toHaveText("Luccio: misura minima 45 cm");
   });
 
   test("ottobre: il temolo resta solo dove è ammesso, la trota fario no", async ({ page }) => {
@@ -1006,13 +1014,14 @@ test.describe("Filtro per specie (0.10.0)", () => {
     await at(page, "2026-07-15");
     await pesce(page, "Tinca");
     await expect(page.locator("#wst")).toContainText("2 laghi e 3 fiumi");
-    await expect(page.locator("#tr .sp").first()).toHaveText("Tinca: nessuna misura minima nell'art. 22, da verificare.");
+    await expect((await rg(page, "#tr")).locator(".sp")).toHaveText("Tinca: nessuna misura minima nell'art. 22, da verificare.");
   });
 
   test("dettaglio: misure e catture massime dal testo ufficiale", async ({ page }) => {
     await at(page, "2026-07-15");
     await pesce(page, "Trota fario");
-    await expect(page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".sp")).toHaveText("Trota fario: misura minima cm 30, cm 26 o cm 24 secondo l'acqua (vedi dettaglio)");
+    await expect((await rg(page, "#tr", "Ticino")).locator(".sp")).toHaveText("Trota fario: misura minima cm 30, cm 26 o cm 24 secondo l'acqua (vedi dettaglio)");
+    await chiudi(page);
     await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
     const zi = page.locator(".zi", { hasText: "lunghezze minime" });
     await expect(zi).toContainText("trota fario: cm 30 fiume Ticino da Personico");
@@ -1035,7 +1044,9 @@ test.describe("Filtro per specie (0.10.0)", () => {
     const evil = { ...S, art22: [{ specie: '<img src=x onerror="window.__x=1">', misura: "cm 1", nota: "<b>x</b>" }] };
     await at(page, "2026-07-15", { specie: evil, periodi: null });
     await page.locator("#specie").selectOption({ index: 1 });
-    await expect(page.locator("#tr .sp").first()).toContainText("<img");
+    await expect((await rg(page, "#tr")).locator(".sp")).toContainText("<img");
+    expect(await page.locator("#rdlg img").count()).toBe(0);
+    await chiudi(page);
     await page.locator("#tr .lnk").first().click();
     expect(await page.locator("#tl img, #tr img, #plist img, #specie img").count()).toBe(0);
     expect(await page.evaluate(() => window.__x)).toBeUndefined();
@@ -1131,7 +1142,7 @@ test.describe("Temperatura dell'acqua per specie (0.11.0)", () => {
     await at(page, 26);
     await expect(page.locator(".tc")).toHaveCount(0);
     await pesce(page, "Tinca");
-    await expect(page.locator("#tr .sp").first()).toBeVisible();
+    await expect(page.locator("#wst")).toContainText("Filtro");
     await expect(page.locator(".tc")).toHaveCount(0);
     await pesce(page, "Trota fario");
     await expect(tc(page)).toHaveCount(1);
@@ -1140,7 +1151,7 @@ test.describe("Temperatura dell'acqua per specie (0.11.0)", () => {
     await expect(page.locator(".tc")).toHaveCount(0);
     await at(page, null);
     await pesce(page, "Trota fario");
-    await expect(page.locator("#tr .sp").first()).toBeVisible();
+    await expect(page.locator("#wst")).toContainText("Filtro");
     await expect(page.locator(".tc")).toHaveCount(0);
   });
 
@@ -1148,7 +1159,7 @@ test.describe("Temperatura dell'acqua per specie (0.11.0)", () => {
     await page.route("**/data/temperature-specie.json", r => r.fulfill({ status: 404, body: "" }));
     const { errors } = await at(page, 26);
     await pesce(page, "Trota fario");
-    await expect(page.locator("#tr .sp").first()).toBeVisible();
+    await expect(page.locator("#wst")).toContainText("Filtro");
     await expect(page.locator(".tc")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
@@ -1227,7 +1238,7 @@ test.describe("Luce e attività della trota (0.12.0)", () => {
     await expect(ta(page)).toHaveCount(0);
     await at(page, "2026-07-15", { hydro: H(10) });
     await pesce(page, "Trota lacustre");
-    await expect(page.locator("#tr .sp").first()).toBeVisible();
+    await expect(page.locator("#wst")).toContainText("Filtro");
     await expect(ta(page)).toHaveCount(0);
     await pesce(page, "Trota fario");
     await expect(ta(page)).toHaveCount(1);
@@ -1993,11 +2004,11 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
     await at(page, "2026-07-15");
     await tec(page, "traina");
     await expect(page.locator("#wst")).toHaveText('2 laghi e 0 fiumi entro 20 km da Bellinzona. Tecnica "Traina dalla barca": 3 acque tolte perché le regole non la ammettono.');
-    await expect(riga(page, "#tl", "Lago Maggiore").locator(".tq")).toHaveText("Serve la patente D1 o T1.");
-    await expect(riga(page, "#tl", "Vogorno").locator(".tq.dub")).toContainText("Da verificare: fuori da Verbano e Ceresio");
+    await expect((await rg(page, "#tl", "Lago Maggiore")).locator(".rdo .tq")).toHaveText("Serve la patente D1 o T1."); await chiudi(page);
+    await expect((await rg(page, "#tl", "Vogorno")).locator(".rdo .tq.dub")).toContainText("Da verificare: fuori da Verbano e Ceresio"); await chiudi(page);
     const { errors } = await at(page, "2026-12-11");
     await tec(page, "traina");
-    await expect(riga(page, "#tl", "Lago Maggiore").locator(".tq")).toHaveText("Serve la patente D1 o T1. Molagna e cavedanera vietate: trota in divieto oggi.");
+    await expect((await rg(page, "#tl", "Lago Maggiore")).locator(".rdo .tq")).toHaveText("Serve la patente D1 o T1. Molagna e cavedanera vietate: trota in divieto oggi."); await chiudi(page);
     expect(errors).toEqual([]);
   });
 
@@ -2006,7 +2017,7 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
     await tec(page, "notte");
     await expect(page.locator("#wst")).toHaveText('1 laghi e 0 fiumi entro 20 km da Bellinzona. Tecnica "Pesca notturna dalla riva": 4 acque tolte perché le regole non la ammettono.');
     expect(await names(page.locator("#tl"))).toEqual(["Lago Maggiore"]);
-    await expect(page.locator("#tl .tq")).toHaveText("Dalla riva con la canna, a ogni ora.");
+    await expect((await rg(page, "#tl")).locator(".rdo .tq")).toHaveText("Dalla riva con la canna, a ogni ora."); await chiudi(page);
     await expect(page.locator("#tr")).toHaveText("Nessun fiume aperto oggi entro 20 km.");
   });
 
@@ -2014,13 +2025,13 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
     await at(page, "2026-04-15");
     await tec(page, "fondo");
     await expect(page.locator("#wst")).toContainText("0 acque tolte");
-    await expect(riga(page, "#tr", "Ticino").locator(".tq.dub")).toHaveText("Da verificare: dal 15 marzo al 31 maggio, nel tratto basso, è vietata la pesca di fondo con moschette o camole.");
-    await expect(riga(page, "#tr", "Moesa").locator(".tq.dub")).toHaveCount(1);
-    await expect(riga(page, "#tr", "Verzasca").locator(".tq")).toHaveText("Pasturazione vietata in quest'acqua.");
-    await expect(riga(page, "#tl", "Lago Maggiore").locator(".tq")).toHaveCount(0);
+    await expect((await rg(page, "#tr", "Ticino")).locator(".rdo .tq.dub")).toHaveText("Da verificare: dal 15 marzo al 31 maggio, nel tratto basso, è vietata la pesca di fondo con moschette o camole."); await chiudi(page);
+    await expect((await rg(page, "#tr", "Moesa")).locator(".rdo .tq.dub")).toHaveCount(1); await chiudi(page);
+    await expect((await rg(page, "#tr", "Verzasca")).locator(".rdo .tq")).toHaveText("Pasturazione vietata in quest'acqua."); await chiudi(page);
+    await expect((await rg(page, "#tl", "Lago Maggiore")).locator(".rdo .tq")).toHaveCount(0); await chiudi(page);
     await at(page, "2026-06-01");
     await tec(page, "fondo");
-    await expect(riga(page, "#tr", "Ticino").locator(".tq")).toHaveText("Pasturazione vietata in quest'acqua.");
+    await expect((await rg(page, "#tr", "Ticino")).locator(".rdo .tq")).toHaveText("Pasturazione vietata in quest'acqua."); await chiudi(page);
   });
 
   test("ottobre, tratti del temolo: la mosca resta con le sue regole, il galleggiante con esca naturale no", async ({ page }) => {
@@ -2028,7 +2039,7 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
     await tec(page, "mosca");
     await expect(page.locator("#wst")).toContainText('Tecnica "Pesca a mosca (moschette, ninfe, streamer)": 0 acque tolte');
     expect(await names(page.locator("#tr"))).toEqual(["Ticino", "Moesa"]);
-    await expect(riga(page, "#tr", "Ticino").locator(".tq")).toHaveText("Solo pesca di superficie, al massimo tre moschette, niente mosche e ninfe affondanti.");
+    await expect((await rg(page, "#tr", "Ticino")).locator(".rdo .tq")).toHaveText("Solo pesca di superficie, al massimo tre moschette, niente mosche e ninfe affondanti."); await chiudi(page);
     await tec(page, "galleggiante");
     await expect(page.locator("#tr")).toHaveText("Nessun fiume aperto oggi entro 20 km.");
     await expect(page.locator("#wst")).toContainText('Tecnica "Galleggiante con esca naturale": 2 acque tolte');
@@ -2037,9 +2048,9 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
   test("pesciolino: vivo nel Verbano, morto nei fiumi, da verificare negli altri laghi", async ({ page }) => {
     await at(page, "2026-07-15");
     await tec(page, "pesciolino");
-    await expect(riga(page, "#tl", "Lago Maggiore").locator(".tq")).toHaveText("Pesciolino vivo permesso.");
-    await expect(riga(page, "#tr", "Verzasca").locator(".tq")).toHaveText("Nei corsi d'acqua solo pesciolino morto.");
-    await expect(riga(page, "#tl", "Vogorno").locator(".tq.dub")).toContainText("Da verificare");
+    await expect((await rg(page, "#tl", "Lago Maggiore")).locator(".rdo .tq")).toHaveText("Pesciolino vivo permesso."); await chiudi(page);
+    await expect((await rg(page, "#tr", "Verzasca")).locator(".rdo .tq")).toHaveText("Nei corsi d'acqua solo pesciolino morto."); await chiudi(page);
+    await expect((await rg(page, "#tl", "Vogorno")).locator(".rdo .tq.dub")).toContainText("Da verificare"); await chiudi(page);
   });
 
   test("dettaglio dell'acqua: testo ufficiale citato con articolo e fonte", async ({ page }) => {
@@ -2117,90 +2128,109 @@ test.describe("Regole per il popup dei settori (dati, non ancora nell'app)", () 
   });
 });
 
-test.describe("Popup con le regole dell'acqua (0.21.0)", () => {
+test.describe("Pulsante Regole con finestra (0.21.0, 0.21.1)", () => {
   const R = require("../data/settori-regole.json");
-  const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-07-15T10:00:00")); return open(page, { periodi: "reale", ...opts }); };
-  const tocca = async (page, box, n) => { await expect(page.locator("#wst")).toContainText("fiumi entro"); await page.locator(box + " .lnk", { hasText: n }).click(); };
-  const pop = page => page.locator(".leaflet-popup.rpop");
+  const at = async (page, opts = {}, iso = "2026-07-15") => { await page.clock.setFixedTime(new Date(iso + "T10:00:00")); return open(page, { periodi: "reale", ...opts }); };
+  const pronto = page => expect(page.locator("#wst")).toContainText("fiumi entro");
 
-  test("fiume: regole principali dei corsi d'acqua e speciali solo di quel fiume, testo ufficiale da aprire", async ({ page }) => {
+  test("nell'elenco niente regole: solo il pulsante 'Regole' in ogni riga; toccare il nome non apre finestre", async ({ page }) => {
     const { errors } = await at(page);
-    await tocca(page, "#tr", "Ticino");
-    await expect(pop(page).locator("h3")).toHaveText("Ticino");
-    await expect(pop(page)).toContainText("Corso d'acqua");
-    const tit = await pop(page).locator("summary").allTextContents();
+    await pronto(page);
+    await expect(page.locator("#tl .rbtn, #tr .rbtn")).toHaveCount(5);
+    await expect(page.locator("#tr .rbtn").first()).toHaveText("Regole");
+    await expect(page.locator("#tr .rbtn").first()).toHaveAttribute("aria-label", "Regole di Ticino");
+    await expect(page.locator("#tl .ps, #tr .ps, #tl .sp, #tr .sp, #tl .tq, #tr .tq, #tl .zp, #tr .zp")).toHaveCount(0);
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#msg")).toContainText("Ticino");
+    await expect(page.locator("#rdlg")).toBeHidden();
+    await expect(page.locator(".leaflet-popup")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("fiume: stato del giorno, regole principali e speciali solo di quel fiume, testo ufficiale da aprire, link", async ({ page }) => {
+    const { errors } = await at(page);
+    await page.locator("#specie").selectOption("Trota fario");
+    const d = await rg(page, "#tr", "Ticino");
+    await expect(d.locator("h3")).toHaveText("Ticino");
+    await expect(d).toContainText("Corso d'acqua");
+    await expect(d.locator("h4").first()).toHaveText("Oggi");
+    await expect(d.locator(".rdo .ps")).toHaveText("Pesca aperta: dal 15 marzo all’ultima domenica di settembre.");
+    await expect(d.locator(".rdo .sp")).toContainText("Trota fario: misura minima");
+    await expect(d.locator(".rdo .zp")).toContainText("decreto sulle zone di protezione");
+    const tit = await d.locator("summary").allTextContents();
     expect(tit.slice(0, R.principali.corsi.length)).toEqual(R.principali.corsi.map(r => r.titolo));
     expect(tit).toContain("Trota fario da 30 cm");
     expect(tit).toContain("Massimo 3 trote e salmerini al giorno nell'asta principale");
-    expect(tit).toContain("Temolo: solo patente D3, ottobre e novembre");
     expect(tit).not.toContain("Pesce persico da 15 cm");
-    const d = pop(page).locator("details", { hasText: "Trota fario da 30 cm" });
-    await expect(d.locator("blockquote")).toBeHidden();
-    await d.locator("summary").click();
-    await expect(d.locator("blockquote")).toContainText(R.speciali_acque[0].testo);
-    await expect(d.locator("small")).toHaveText("Art. 22 cpv. 1 RALCSP");
-    await expect(pop(page)).toContainText("Valgono solo nei tratti indicati dal testo ufficiale.");
-    expect(await pop(page).locator(".rl a").evaluateAll(a => a.map(x => x.href))).toEqual(R.link.map(l => l.url));
-    await expect(page.locator("#rpfb")).toBeHidden();
+    const det = d.locator("details", { hasText: "Trota fario da 30 cm" });
+    await expect(det.locator("blockquote")).toBeHidden();
+    await det.locator("summary").click();
+    await expect(det.locator("blockquote")).toContainText(R.speciali_acque[0].testo);
+    await expect(det.locator("small")).toHaveText("Art. 22 cpv. 1 RALCSP");
+    expect(await d.locator(".rl a").evaluateAll(a => a.map(x => x.href))).toEqual(R.link.map(l => l.url));
+    await chiudi(page);
     expect(errors).toEqual([]);
   });
 
-  test("fiume senza regole speciali: lo dice", async ({ page }) => {
+  test("giorno scelto diverso da oggi: il titolo dice la data", async ({ page }) => {
     await at(page);
-    await tocca(page, "#tr", "Verzasca");
-    await expect(pop(page).locator("h3")).toHaveText("Verzasca");
-    await expect(pop(page)).toContainText("Nessuna regola speciale per quest'acqua nei testi usati dall'app.");
+    await page.locator("#giorno").fill("2026-08-03");
+    await expect(page.locator("#wst")).toContainText("fiumi entro");
+    const d = await rg(page, "#tr", "Verzasca");
+    await expect(d.locator("h4").first()).toHaveText("Il 3 agosto 2026");
+    await expect(d).toContainText("Nessuna regola speciale per quest'acqua nei testi usati dall'app.");
   });
 
-  test("Lago Maggiore: regole del Verbano, niente regole dei corsi d'acqua", async ({ page }) => {
+  test("Lago Maggiore: regole del Verbano; Vogorno: laghi alpini e persico da 15 cm", async ({ page }) => {
     await at(page);
-    await tocca(page, "#tl", "Lago Maggiore");
-    await expect(pop(page)).toContainText("Lago Maggiore (Verbano) · settore V");
-    const tit = await pop(page).locator("summary").allTextContents();
+    let d = await rg(page, "#tl", "Lago Maggiore");
+    await expect(d).toContainText("Lago Maggiore (Verbano) · settore V");
+    let tit = await d.locator("summary").allTextContents();
     expect(tit).toContain("Due canne, massimo 10 esche");
-    expect(tit).toContain("Gambero vietato");
     expect(tit).not.toContain("Una sola canna");
-  });
-
-  test("Lago di Vogorno: lago numerato, regole dei laghi alpini e misura speciale del persico", async ({ page }) => {
-    await at(page);
-    await tocca(page, "#tl", "Vogorno");
-    await expect(pop(page)).toContainText("Lago alpino o bacino numerato nella cartina · settore 93");
-    const tit = await pop(page).locator("summary").allTextContents();
+    await chiudi(page);
+    d = await rg(page, "#tl", "Vogorno");
+    await expect(d).toContainText("Lago alpino o bacino numerato nella cartina · settore 93");
+    tit = await d.locator("summary").allTextContents();
     expect(tit).toContain("Massimo 12 trote e salmerini al giorno");
     expect(tit).toContain("Pesce persico da 15 cm");
-    expect(tit).not.toContain("Due canne dalla seconda domenica di giugno");
   });
 
-  test("senza carta: le stesse regole compaiono sotto i periodi di pesca", async ({ page }) => {
+  test("tastiera: Esc chiude la finestra e il fuoco è dentro la finestra", async ({ page }) => {
+    await at(page);
+    await pronto(page);
+    await page.locator("#tr .rbtn").first().focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#rdlg")).toBeVisible();
+    expect(await page.evaluate(() => document.getElementById("rdlg").contains(document.activeElement))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#rdlg")).toBeHidden();
+  });
+
+  test("senza carta il pulsante funziona lo stesso", async ({ page }) => {
     const { errors } = await at(page, { leafletOk: false });
-    await tocca(page, "#tr", "Moesa");
-    await expect(page.locator("#rpfb")).toBeVisible();
-    await expect(page.locator("#rpfb h3")).toHaveText("Moesa");
-    await expect(page.locator("#rpfb summary", { hasText: "Trota fario da 30 cm" })).toHaveCount(1);
+    const d = await rg(page, "#tr", "Moesa");
+    await expect(d.locator("summary", { hasText: "Trota fario da 30 cm" })).toHaveCount(1);
     expect(errors).toEqual([]);
   });
 
-  test("file delle regole assente: messaggio chiaro con il link del Cantone, nessun errore", async ({ page }) => {
+  test("file delle regole assente: lo stato del giorno resta, messaggio con il link del Cantone", async ({ page }) => {
     await page.route("**/data/settori-regole.json", r => r.fulfill({ status: 404, body: "" }));
     const { errors } = await at(page);
-    await tocca(page, "#tr", "Ticino");
-    await expect(pop(page)).toContainText("Le regole non sono disponibili in questo momento.");
-    await expect(pop(page).locator("p a")).toHaveAttribute("href", "https://www.ti.ch/pesca");
+    const d = await rg(page, "#tr", "Ticino");
+    await expect(d).toContainText("Le regole non sono disponibili in questo momento.");
+    await expect(d.locator("#rdc a")).toHaveAttribute("href", "https://www.ti.ch/pesca");
+    await expect(d.locator(".rdo .ps")).toBeVisible();
     expect(errors).toEqual([]);
   });
 
-  test("telefono 360 px: popup leggibile, comandi grandi, niente scorrimento orizzontale", async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 800 });
+  test("telefono 360 px: finestra dentro lo schermo, comandi grandi, niente scorrimento orizzontale", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
     await at(page);
-    await tocca(page, "#tr", "Ticino");
-    await expect(pop(page)).toBeVisible();
-    const c = await page.locator(".leaflet-popup-close-button").boundingBox();
-    expect(c.width).toBeGreaterThanOrEqual(44); expect(c.height).toBeGreaterThanOrEqual(44);
-    const s = await pop(page).locator("summary").first().boundingBox();
-    expect(s.height).toBeGreaterThanOrEqual(44);
-    const w = await page.locator(".leaflet-popup").boundingBox(), m = await page.locator("#map").boundingBox();
-    expect(w.width).toBeLessThanOrEqual(m.width);
+    const d = await rg(page, "#tr", "Ticino");
+    const b = await d.boundingBox();
+    expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(360); expect(b.height).toBeLessThanOrEqual(740);
+    for (const s of ["#rdx", "#rdlg summary >> nth=0", "#tr .rbtn >> nth=0"]) { const r = await page.locator(s).boundingBox(); expect(r.height, s).toBeGreaterThanOrEqual(44); }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });

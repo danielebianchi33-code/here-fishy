@@ -114,8 +114,10 @@ h3 span{color:var(--soft);font-weight:600}
 .rpop details{border-top:1px solid var(--line)}.rpop summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .rpop blockquote{margin:0 0 8px;padding-left:8px;border-left:3px solid var(--line)}.rpop small{display:block;color:var(--soft)}
 .rpop .rl a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink)}.rpop h3{padding-right:36px}
-.leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font:28px/44px sans-serif;color:var(--ink)}
+.rbtn{display:inline-flex;margin:4px 0 6px;min-height:44px;padding:0 16px}
+#rdlg{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;box-sizing:border-box}
+#rdlg::backdrop{background:rgb(0 0 0/.55)}#rdlg form{margin-top:12px;position:sticky;bottom:-18px;background:var(--card);padding:8px 0 18px}#rdlg #rdx{width:100%}
+#rdlg .ps,#rdlg .sp,#rdlg .tq,#rdlg .zp{margin-top:4px}
 .zt{display:inline-block;font-size:14px;font-weight:600;padding:2px 8px;border-radius:6px;margin-top:6px}
 .zt.si{background:light-dark(#fde3df,#4a1d17);color:light-dark(#a3261a,#ffb4a6)}
 .zt.no{background:light-dark(#e2f1ef,#123a40);color:light-dark(#0d6e74,#9fe3dc)}
@@ -255,7 +257,6 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <h2>Periodi di pesca</h2>
       <p class="note" id="psrc">Regolamento cantonale sulla pesca (RL 923.110).</p>
       <div id="plist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i periodi di pesca e i divieti per specie.</p></div>
-      <div id="rpfb" class="rpop" hidden></div>
     </div>
     <div class="box" id="zbox">
       <h2>Zone di protezione</h2>
@@ -659,7 +660,8 @@ function attTrota(e){
   const F=AT.d.fasce,f=F.find((x,i)=>(x.da===undefined||v>=x.da)&&(v<x.fino_a||(i===F.length-1&&v===x.fino_a)));
   return f?{f,v}:null;
 }
-const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `<span class="sp">${esc(e.sp.t)}</span>${c?`<span class="tc ${c.liv}">${esc(c.t)}</span>`:tlTxt(e)}${a?`<span class="ta">Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)} (${esc(AT.d.fonte.breve)}).</span>`:""}`};
+const spRegola=e=>e.sp&&e.sp.ok?`<span class="sp">${esc(e.sp.t)}</span>`:"";
+const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `${c?`<span class="tc ${c.liv}">${esc(c.t)}</span>`:tlTxt(e)}${a?`<span class="ta">Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)} (${esc(AT.d.fonte.breve)}).</span>`:""}`};
 $("specie").addEventListener("change",()=>{spSel=$("specie").value;showWaters()});
 /* ---------- Tecnica di pesca (scelta di DaDo, 12.12.2026: nomi comuni legati ai testi ufficiali).
    Citazioni dalle Normative di pesca (data/tecniche-pesca.json); si toglie un'acqua solo se la tecnica è vietata di sicuro. ---------- */
@@ -1136,7 +1138,7 @@ function giudizio(e){
   return noto?{liv,mot}:null;
 }
 const gvTxt=e=>{const g=giudizio(e);if(!g)return "";return `<span class="gv l${g.liv}">Giudizio: ${esc(["nessun limite nei dati disponibili","attenzione","sconsigliato"][g.liv])}${g.mot.length?" ("+esc(g.mot.join("; "))+")":""}</span>`};
-const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${gvTxt(e)}${psTxt(e.r)}${spTxt(e)}${tqTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c===null?`<span aria-label="settore non ancora disponibile per i fiumi">–</span>`:c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
+const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${gvTxt(e)}${spTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}</button><button type="button" class="btn alt rbtn" data-r="${esc(e.k)}" aria-label="Regole di ${esc(nome1(e.n))}">Regole</button></td><td class="n">${dTxt(e)}</td><td class="n">${c===null?`<span aria-label="settore non ancora disponibile per i fiumi">–</span>`:c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
@@ -1168,7 +1170,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.21.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.21.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
 const dSpecie=()=>[...$("specie").options].map(o=>o.value).filter(Boolean);
@@ -1260,11 +1262,12 @@ $("dlist").addEventListener("click",ev=>{const b=ev.target.closest(".ddel");if(!
   const A=dLeggi();if(A&&dScrivi(A.filter(u=>u.id!==b.dataset.id))){DI.del=null;$("dmsg").textContent="Uscita eliminata.";dMostra()}});
 dMostra();
 function schedWaters(){clearTimeout(wTmr);wTmr=setTimeout(showWaters,200)}
-const pickW=ev=>{const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAll[m.dataset.m];showWaters();return}
+const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.dataset.r];if(e)showRegole(e);return}
+  const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAll[m.dataset.m];showWaters();return}
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14});$("map").scrollIntoView({behavior:"smooth",block:"center"})}
   const se=e.k.startsWith("lago:")?settore(e):"";
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showRegole(e)};
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e)};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
 /* ---------- Popup con le regole di un'acqua dell'elenco (scelta di DaDo, 12.12.2026: titoli brevi + testo ufficiale da aprire).
    Dati in data/settori-regole.json (citazioni delle Normative di pesca 2026). Valgono solo per quell'acqua; i tratti li dice il testo. ---------- */
@@ -1303,11 +1306,10 @@ function regoleHtml(e){
 }
 async function showRegole(e){
   if(RG.d===undefined)RG.d=await getRG();
-  const h=regoleHtml(e),fb=$("rpfb");
-  if(map&&useMap){fb.hidden=true;const pp=L.popup({maxWidth:Math.min(300,map.getSize().x-70),minWidth:Math.min(220,map.getSize().x-70),maxHeight:Math.max(200,map.getSize().y-190),className:"rpop",autoPanPaddingTopLeft:[12,92],autoPanPaddingBottomRight:[12,12]}).setLatLng(ptOf(e)).setContent(h);
-    // la carta si sta spostando sull'acqua (fitBounds): a fine movimento si riapre il popup perché la carta lo porti tutto in vista
-    pp.openOn(map);map.once("moveend",()=>{if(map.hasLayer(pp)){map.closePopup(pp);pp.openOn(map)}})}
-  else{fb.innerHTML=h;fb.hidden=false}
+  const oggi=[psTxt(e.r),spRegola(e),e.tq&&e.tq.ok&&e.tq.t?tqTxt(e):"",zpTxt(e)].filter(Boolean).join("");
+  const c=$("rdc");c.innerHTML=regoleHtml(e).replace("<h3>",'<h3 id="rdt">');
+  if(oggi){const X=`<h4>${esc(cap(dLbl()))}</h4><div class="rdo">${oggi}</div>`,h4=c.querySelector("h4");if(h4)h4.insertAdjacentHTML("beforebegin",X);else c.insertAdjacentHTML("beforeend",X)}
+  const d=$("rdlg");if(!d.open)d.showModal();
 }
 
 function render(fit){
@@ -1389,5 +1391,6 @@ render(true);
 loadWaters();
 }
 </script>
+<dialog id="rdlg" class="rpop" aria-labelledby="rdt"><div id="rdc"></div><form method="dialog"><button class="btn" id="rdx">Chiudi</button></form></dialog>
 </body>
 </html>
