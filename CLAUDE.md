@@ -84,6 +84,7 @@ Una modifica è completata solo se:
 - gestisce assenza di rete e errori dei servizi;
 - versione, changelog e cache del service worker sono aggiornati;
 - non contiene dati inventati: ogni dato ha una fonte.
+- se aggiunge un dato salvato sul telefono o un servizio esterno, l'avviso «Cookie e dati» e il riquadro «Da dove arrivano i dati» sono aggiornati (richiesta di DaDo, 12.12.2026).
 
 ---
 
