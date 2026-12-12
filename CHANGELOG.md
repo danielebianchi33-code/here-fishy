@@ -2,6 +2,10 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.23.1] - 2026-12-12
+### Modificato
+- Nel piè di pagina c'è l'anno corrente accanto al ©, preso dalla data del telefono, così cambia da solo ogni anno (richiesta di DaDo). Aggiornato il test del piè di pagina e aggiunto un test con la data spostata al 2027 (215 in totale).
+
 ## [0.23.0] - 2026-12-12
 ### Aggiunto
 - Piè di pagina con il marchio "Pess, Grapin e Capott", "© Diritti riservati" e la versione dell'app (richiesta di DaDo). La versione viene da `APP_VER`, che un test confronta già con `package.json`. 3 test nuovi (214 in totale).

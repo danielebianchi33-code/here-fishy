@@ -2316,7 +2316,7 @@ test.describe("Piè di pagina (0.23.0)", () => {
     const { errors } = await open(page);
     const f = page.locator("footer.pie");
     await expect(f).toContainText("Pess, Grapin e Capott");
-    await expect(f).toContainText("© Diritti riservati");
+    await expect(f).toContainText(`© ${new Date().getFullYear()} Diritti riservati`);
     await expect(page.locator("#fver")).toHaveText(require("../package.json").version);
     expect(errors).toEqual([]);
   });
@@ -2329,4 +2329,13 @@ test.describe("Piè di pagina (0.23.0)", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
+});
+
+test.describe("Anno nel piè di pagina (0.23.1)", () => {
+  test("l'anno segue la data del telefono", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2027-01-02T10:00:00+01:00"));
+    const { errors } = await open(page);
+    await expect(page.locator("footer.pie")).toContainText("© 2027 Diritti riservati");
+    expect(errors).toEqual([]);
+  });
 });

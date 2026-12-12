@@ -316,7 +316,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
     </div>
   </section>
 </main>
-<footer class="pie"><p><strong>Pess, Grapin e Capott</strong> · © Diritti riservati</p><p>Versione <span id="fver"></span></p></footer>
+<footer class="pie"><p><strong>Pess, Grapin e Capott</strong> · © <span id="fanno"></span> Diritti riservati</p><p>Versione <span id="fver"></span></p></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -1192,8 +1192,8 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.23.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
-$("fver").textContent=APP_VER;
+const APP_VER="0.23.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+$("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
 const dSpecie=()=>[...$("specie").options].map(o=>o.value).filter(Boolean);
