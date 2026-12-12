@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.29.0] - 2026-12-12
+### Aggiunto
+- Temperatura dell'acqua nel calendario degli adulti (scelta di DaDo): mostra l'ultima misura di oggi della stazione UFAM più vicina che misura la temperatura sullo stesso corso d'acqua o lago, con l'ora e il nome della stazione. Se le stazioni non la misurano o non ce ne sono, lo dice. Non si calcola l'ora della schiusa: gli studi trovati legano la temperatura al periodo dell'anno, non all'ora del giorno (annotato in `MIGLIORIE.md`).
+### Test
+- 3 test nuovi (misura mostrata come testo, stazione senza temperatura e fiume senza stazione, servizio UFAM assente); 252 in totale.
+
 ## [0.28.0] - 2026-12-12
 ### Aggiunto
 - Etichetta degli insetti sui fiumi con la pesca a mosca (scelta di DaDo): pallino verde se almeno una specie trovata vicino al fiume ha adulti raccolti in Ticino nel mese del giorno scelto, giallo se ci sono specie ma nessuna con adulti in quel mese, grigio se vicino al fiume non ci sono ritrovamenti. Il testo accanto al pallino dice sempre cosa significa. Niente rosso, perché "nessun dato" non vuol dire "niente insetti". Solo per i fiumi; con le altre tecniche non compare.

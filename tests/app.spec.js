@@ -2802,3 +2802,61 @@ test.describe("Etichetta degli insetti sui fiumi (0.28.0)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Temperatura accanto al calendario (0.29.0)", () => {
+  const INSX = {
+    fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-12T17:00:00Z",
+    filtro: { ordini: [{ k: "E", it: "Effimere" }] }, stadi: { a: "adulto" },
+    dataset: [{ titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/d" }],
+    r: [
+      ["E", "Baetis rhodani", null, 46.19, 9.01, 500, 2001, 5, "a", 0],   // Ticino
+      ["E", "Baetis rhodani", null, 46.24, 8.846, 500, 2001, 5, "a", 0],  // Verzasca
+      ["E", "Baetis rhodani", null, 46.29, 9.085, 500, 2001, 5, "a", 0],  // Moesa
+    ],
+  };
+  const t = new Date(Date.now() - 10 * 60e3).toISOString();
+  const HX = {
+    stazioni: [
+      { no: "2020", name: "Bellinzona", riverName: "Ticino", latitude: 46.194, longitude: 9.009 },
+      { no: "2068", name: "Riazzino <b>x</b>", riverName: "Ticino", latitude: 46.163, longitude: 8.91 },
+      { no: "2605", name: "Lavertezzo, Campiòi", riverName: "Verzasca", latitude: 46.249, longitude: 8.845 },
+    ],
+    live: [
+      { stationNo: "2020", parameterName: "Q", timestamp: t, value: 17 },
+      { stationNo: "2068", parameterName: "WT", timestamp: t, value: 9.34 },
+      { stationNo: "2605", parameterName: "Q", timestamp: t, value: 3 },
+    ],
+    ore: [], mesi: [],
+  };
+  const vai = async (page, n) => {
+    await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca");
+    await page.locator("#tr .lnk", { hasText: n }).click();
+    await expect(page.locator("#ilist .ical")).toBeVisible();
+  };
+
+  test("mostra la temperatura della stazione che la misura sullo stesso fiume, come testo, senza ora di schiusa", async ({ page }) => {
+    const { errors } = await open(page, { insetti: INSX, hydro: HX });
+    await vai(page, "Ticino");
+    const p = page.locator("#ilist .ical .itmp");
+    await expect(p).toContainText("9,3 °C");
+    await expect(p).toContainText("(stazione UFAM Riazzino <b>x</b>). Gli studi trovati non permettono di ricavarne l'ora della schiusa.");
+    await expect(p).toContainText("Temperatura dell'acqua misurata oggi alle ");
+    await expect(page.locator("#ilist b", { hasText: /^x$/ })).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("stazione senza temperatura e fiume senza stazione", async ({ page }) => {
+    await open(page, { insetti: INSX, hydro: HX });
+    await vai(page, "Verzasca");
+    await expect(page.locator("#ilist .ical")).toContainText("Temperatura dell'acqua: le stazioni UFAM su questo corso d'acqua non la misurano.");
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#ilist .ical")).toContainText("Temperatura dell'acqua: nessuna stazione UFAM attiva su questo corso d'acqua.");
+  });
+
+  test("senza le misure UFAM il calendario resta, senza riga della temperatura", async ({ page }) => {
+    const { errors } = await open(page, { insetti: INSX });
+    await vai(page, "Ticino");
+    await expect(page.locator("#ilist .ical")).not.toContainText("Temperatura dell'acqua");
+    expect(errors).toEqual([]);
+  });
+});

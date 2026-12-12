@@ -832,7 +832,7 @@ async function loadHydro(){
     const L={};for(const x of rows){const k=x.stationNo,o=L[k]||(L[k]={});if(!o[x.parameterName]||x.timestamp>o[x.parameterName].t)o[x.parameterName]={v:x.value,t:x.timestamp}}
     HY.live=L;HY.err=false;HY.hd=await hdp;$("hsrc").innerHTML=HSRC+(HY.hd?` Previsioni, torbidità e livelli di pericolo: ${esc(HY.hd.fonte)}, dati del ${esc(new Date(HY.hd.generato).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Zurich"}))}. ${esc(HY.hd.avviso)}`:"");
   }catch(e){HY.err=true;$("hsrc").textContent=navigator.onLine?"Le misure delle stazioni UFAM non sono raggiungibili in questo momento.":"Sei offline: le misure delle stazioni servono la connessione."}
-  HY.busy=false;showWaters();
+  HY.busy=false;showWaters();if(INS.e)insVis();
 }
 // Stazione attiva sullo stesso corso d'acqua o lago (stesso nome), la più vicina al punto di partenza.
 function stazione(e){
@@ -1235,7 +1235,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.28.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.29.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1426,6 +1426,16 @@ function insLab(e){
     v=!sp.length?["n","Insetti: nessun ritrovamento vicino"]:n?["v",`Insetti: ${n===1?"1 specie":n+" specie"} con adulti raccolti a ${MN}`]:["g",`Insetti: trovati, nessun adulto raccolto a ${MN}`];INS_LAB.set(k,v)}
   return `<span class="ilab i${v[0]}">${esc(v[1])}</span>`;
 }
+// Temperatura dell'acqua misurata dalla stazione UFAM accanto al calendario (scelta di DaDo, 0.29.0): solo la misura, nessun orario di schiusa calcolato.
+function insTemp(e){
+  if(!HY.st||!HY.live||HY.err)return "";const n=nz(e.n),lg=e.k.startsWith("lago:")?"questo lago":"questo corso d'acqua";
+  const c=HY.st.filter(s=>nz(s.riverName||"")===n&&HY.live[s.no]&&Object.keys(HY.live[s.no]).length);
+  if(!c.length)return `<p>Temperatura dell'acqua: nessuna stazione UFAM attiva su ${lg}.</p>`;
+  const ws=c.filter(s=>HY.live[s.no].WT).map(s=>({s,d:dist(st.lat,st.lon,s.latitude,s.longitude)})).sort((a,b)=>a.d-b.d);
+  if(!ws.length)return `<p>Temperatura dell'acqua: le stazioni UFAM su ${lg} non la misurano.</p>`;
+  const s0=ws[0].s,w=HY.live[s0.no].WT;
+  return `<p class="itmp">Temperatura dell'acqua misurata oggi alle ${esc(hora(w.t))}: <b>${fmt(w.v,1)} °C</b>${vecchio(w.t)?" (dato non recente)":""} (stazione UFAM ${esc(s0.name)}). Gli studi trovati non permettono di ricavarne l'ora della schiusa.</p>`;
+}
 const mesiTxt=S=>{const a=[...S].sort((x,y)=>x-y);return a.map(m=>MESI[m-1]).join(", ")};
 async function showInsetti(e){
   if(tqSel!=="mosca"){if(INS.e!==e)INS.aperti.clear();INS.e=e;return}
@@ -1443,7 +1453,7 @@ async function showInsetti(e){
   h+=`<div class="ical"><h3>Calendario degli adulti: ${esc(MN)}</h3><p>${gia.length?`${gia.length===1?"1 specie":gia.length+" specie"} di quelle trovate qui ${gia.length===1?"ha":"hanno"} adulti già raccolti in Ticino a ${esc(MN)}: `+D.filtro.ordini.map(O=>{const n=gia.filter(x=>x.o===O.k).length;return n?`${esc(O.it.toLowerCase())} ${n}`:""}).filter(Boolean).join(", ")+".":`Nessuna delle specie trovate qui ha adulti raccolti in Ticino a ${esc(MN)}.`}</p><ul class="ins">`+
     D.filtro.ordini.filter(O=>sp.some(x=>x.o===O.k)).map(O=>{const t=tot(O.k),n=(C.o[O.k]||{})[M]||0,mx=Object.entries(C.o[O.k]||{}).sort((a,b)=>b[1]-a[1])[0];
       return `<li>${esc(O.it)}: adulti raccolti in Ticino a ${esc(MN)} ${n===1?"1 volta":n+" volte"}, su ${t} in tutto l'anno${mx&&t?`; il mese con più raccolte è ${esc(MESI[mx[0]-1])}`:""}.</li>`}).join("")+
-    `</ul><p class="note">Dice solo in che mesi sono stati raccolti insetti adulti in Ticino, secondo i dati GBIF: non è una previsione di schiusa per il giorno scelto.${senzaA?` Per ${senzaA===1?"1 specie":senzaA+" specie"} di questa lista non ci sono adulti registrati.`:""}</p></div>`;
+    `</ul>${insTemp(e)}<p class="note">Dice solo in che mesi sono stati raccolti insetti adulti in Ticino, secondo i dati GBIF: non è una previsione di schiusa per il giorno scelto.${senzaA?` Per ${senzaA===1?"1 specie":senzaA+" specie"} di questa lista non ci sono adulti registrati.`:""}</p></div>`;
   for(const O of D.filtro.ordini){
     const L=sp.filter(x=>x.o===O.k).sort((a,b)=>inM(b)-inM(a)||b.n-a.n||a.s.localeCompare(b.s));if(!L.length)continue;
     const tutti=INS.aperti.has(O.k),V=tutti?L:L.slice(0,INS_MAX);
