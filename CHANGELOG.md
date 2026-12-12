@@ -2,6 +2,10 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.22.2] - 2026-12-12
+### Corretto
+- Toccando il nome di un fiume o di un lago nell'elenco la pagina non salta più alla carta (segnalazione di DaDo): resti dove sei, la carta si centra comunque sull'acqua scelta e i riquadri di dettaglio sotto l'elenco si aggiornano. 1 test nuovo che riproduce il problema a 360 px (211 in totale).
+
 ## [0.22.1] - 2026-12-12
 ### Modificato
 - Nuovo ordine della pagina chiesto da DaDo: Quando vai a pescare, Punto di partenza, Raggio d'azione, Che pesce cerchi, Come vuoi pescare, carta, Acque nel raggio (con i riquadri di dettaglio dell'acqua toccata), Diario, Da dove arrivano i dati. Sul telefono la carta non sta più in cima ma dopo le scelte; sul computer le scelte restano nella colonna di sinistra e carta, elenco, diario e fonti in quella di destra.

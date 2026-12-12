@@ -2292,3 +2292,21 @@ test.describe("Ordine della pagina (0.22.1)", () => {
     });
   }
 });
+
+test.describe("Tocco su un'acqua (0.22.2)", () => {
+  test("a 360px toccare un nome non riporta la pagina alla cartina (bug segnalato da DaDo)", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const { errors } = await open(page);
+    await expect(page.locator("#wst")).toContainText("entro 20 km");
+    await page.waitForTimeout(400);
+    const l = page.locator("#tr .lnk", { hasText: "Moesa" });
+    await l.scrollIntoViewIfNeeded();
+    const y0 = await page.evaluate(() => scrollY);
+    await l.click();
+    await expect(page.locator("#msg")).toContainText("Moesa");
+    await page.waitForTimeout(800);
+    expect(Math.abs(await page.evaluate(() => scrollY) - y0)).toBeLessThan(60); // il salto alla carta era di centinaia di px; piccoli spostamenti vengono dal testo del messaggio sopra
+    await expect(l).toBeInViewport();
+    expect(errors).toEqual([]);
+  });
+});
