@@ -2196,7 +2196,7 @@ test.describe("Pulsante Regole con finestra (0.21.0, 0.21.1)", () => {
     expect(tit).toContain("Pesce persico da 15 cm");
   });
 
-  test("tastiera: Esc chiude la finestra e il fuoco è dentro la finestra", async ({ page }) => {
+  test("tastiera: il fuoco va sulle regole, Esc le chiude e il fuoco torna sul pulsante", async ({ page }) => {
     await at(page);
     await pronto(page);
     await page.locator("#tr .rbtn").first().focus();
@@ -2205,6 +2205,22 @@ test.describe("Pulsante Regole con finestra (0.21.0, 0.21.1)", () => {
     expect(await page.evaluate(() => document.getElementById("rdlg").contains(document.activeElement))).toBe(true);
     await page.keyboard.press("Escape");
     await expect(page.locator("#rdlg")).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement.getAttribute("aria-label"))).toBe("Regole di Ticino");
+  });
+
+  test("le regole compaiono sotto la didascalia della carta, senza bloccare la pagina (0.21.2)", async ({ page }) => {
+    await at(page);
+    await pronto(page);
+    await expect(page.locator("#rdlg")).toBeHidden();
+    expect(await page.evaluate(() => document.getElementById("hint").nextElementSibling.id)).toBe("rdlg");
+    await rg(page, "#tr", "Moesa");
+    const h = await page.locator("#hint").boundingBox(), r = await page.locator("#rdlg").boundingBox();
+    expect(r.y).toBeGreaterThan(h.y);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(page.locator("#msg")).toContainText("Verzasca");
+    await rg(page, "#tr", "Ticino");
+    await expect(page.locator("#rdlg h3")).toHaveText("Ticino");
+    await chiudi(page);
   });
 
   test("senza carta il pulsante funziona lo stesso", async ({ page }) => {
@@ -2224,12 +2240,12 @@ test.describe("Pulsante Regole con finestra (0.21.0, 0.21.1)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("telefono 360 px: finestra dentro lo schermo, comandi grandi, niente scorrimento orizzontale", async ({ page }) => {
+  test("telefono 360 px: regole dentro lo schermo, comandi grandi, niente scorrimento orizzontale", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await at(page);
     const d = await rg(page, "#tr", "Ticino");
     const b = await d.boundingBox();
-    expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(360); expect(b.height).toBeLessThanOrEqual(740);
+    expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(360);
     for (const s of ["#rdx", "#rdlg summary >> nth=0", "#tr .rbtn >> nth=0"]) { const r = await page.locator(s).boundingBox(); expect(r.height, s).toBeGreaterThanOrEqual(44); }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });

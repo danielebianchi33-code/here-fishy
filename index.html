@@ -115,8 +115,8 @@ h3 span{color:var(--soft);font-weight:600}
 .rpop blockquote{margin:0 0 8px;padding-left:8px;border-left:3px solid var(--line)}.rpop small{display:block;color:var(--soft)}
 .rpop .rl a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}
 .rbtn{display:inline-flex;margin:4px 0 6px;min-height:44px;padding:0 16px}
-#rdlg{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px;box-sizing:border-box}
-#rdlg::backdrop{background:rgb(0 0 0/.55)}#rdlg form{margin-top:12px;position:sticky;bottom:-18px;background:var(--card);padding:8px 0 18px}#rdlg #rdx{width:100%}
+#rdlg{margin:10px 0 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left}
+#rdlg[hidden]{display:none}#rdlg #rdx{width:100%;margin-top:12px}
 #rdlg .ps,#rdlg .sp,#rdlg .tq,#rdlg .zp{margin-top:4px}
 .zt{display:inline-block;font-size:14px;font-weight:600;padding:2px 8px;border-radius:6px;margin-top:6px}
 .zt.si{background:light-dark(#fde3df,#4a1d17);color:light-dark(#a3261a,#ffb4a6)}
@@ -219,6 +219,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <div id="map" role="application" aria-label="Carta swisstopo del raggio di pesca"></div>
       <div class="fig" id="fig"><svg id="s" role="img" aria-label="Disco radar del raggio di pesca"></svg></div>
       <p class="hint" id="hint">Tocca la carta o trascina il galleggiante per spostare la partenza.</p>
+      <section id="rdlg" class="rpop" aria-labelledby="rdt" tabindex="-1" hidden><div id="rdc"></div><button type="button" class="btn" id="rdx">Chiudi le regole</button></section>
     </div>
     <div class="stats">
       <div class="stat"><span>Superficie coperta</span><b id="area"></b></div>
@@ -1170,7 +1171,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.21.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.21.2",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
 const dSpecie=()=>[...$("specie").options].map(o=>o.value).filter(Boolean);
@@ -1262,7 +1263,10 @@ $("dlist").addEventListener("click",ev=>{const b=ev.target.closest(".ddel");if(!
   const A=dLeggi();if(A&&dScrivi(A.filter(u=>u.id!==b.dataset.id))){DI.del=null;$("dmsg").textContent="Uscita eliminata.";dMostra()}});
 dMostra();
 function schedWaters(){clearTimeout(wTmr);wTmr=setTimeout(showWaters,200)}
-const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.dataset.r];if(e)showRegole(e);return}
+const chiudiRegole=()=>{const d=$("rdlg");if(d.hidden)return;d.hidden=true;const b=document.querySelector(`.rbtn[data-r="${CSS.escape(d.dataset.k||"")}"]`);if(b)b.focus()};
+$("rdx").addEventListener("click",chiudiRegole);
+$("rdlg").addEventListener("keydown",ev=>{if(ev.key==="Escape")chiudiRegole()});
+const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.dataset.r];if(e){$("rdlg").dataset.k=rb.dataset.r;showRegole(e)}return}
   const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAll[m.dataset.m];showWaters();return}
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14});$("map").scrollIntoView({behavior:"smooth",block:"center"})}
@@ -1309,7 +1313,7 @@ async function showRegole(e){
   const oggi=[psTxt(e.r),spRegola(e),e.tq&&e.tq.ok&&e.tq.t?tqTxt(e):"",zpTxt(e)].filter(Boolean).join("");
   const c=$("rdc");c.innerHTML=regoleHtml(e).replace("<h3>",'<h3 id="rdt">');
   if(oggi){const X=`<h4>${esc(cap(dLbl()))}</h4><div class="rdo">${oggi}</div>`,h4=c.querySelector("h4");if(h4)h4.insertAdjacentHTML("beforebegin",X);else c.insertAdjacentHTML("beforeend",X)}
-  const d=$("rdlg");if(!d.open)d.showModal();
+  const d=$("rdlg");d.hidden=false;d.focus({preventScroll:true});d.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 }
 
 function render(fit){
@@ -1391,6 +1395,5 @@ render(true);
 loadWaters();
 }
 </script>
-<dialog id="rdlg" class="rpop" aria-labelledby="rdt"><div id="rdc"></div><form method="dialog"><button class="btn" id="rdx">Chiudi</button></form></dialog>
 </body>
 </html>

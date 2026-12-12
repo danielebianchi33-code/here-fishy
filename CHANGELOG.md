@@ -2,6 +2,11 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.21.2] - 2026-12-12
+### Modificato
+- Su richiesta di DaDo le regole aperte con il pulsante "Regole" compaiono sotto la didascalia della carta ("Tocca la carta o trascina il galleggiante…") invece che in una finestra sopra la pagina. La pagina resta utilizzabile; "Chiudi le regole" o Esc le chiudono e il fuoco torna sul pulsante.
+- Test della tastiera aggiornato al nuovo comportamento e test nuovo sulla posizione (209 in totale); tolto il limite di altezza della finestra, che non vale più per un riquadro nella pagina.
+
 ## [0.21.1] - 2026-12-12
 ### Modificato
 - Su richiesta di DaDo le regole non compaiono più nelle righe dell'elenco: ogni acqua ha un pulsante "Regole" che apre una finestra con lo stato del giorno scelto (periodo di pesca, regola della specie, nota della tecnica, zone di protezione nominate nel decreto), le regole principali e speciali (titolo breve e testo ufficiale da aprire) e i link al regolamento e alle Normative. Si chiude con "Chiudi" (sempre visibile) o con Esc. Toccare il nome porta ancora sulla carta e ai dettagli, senza popup sulla carta.
