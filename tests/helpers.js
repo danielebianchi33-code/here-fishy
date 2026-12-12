@@ -41,7 +41,10 @@ const TI_FEATURE = { feature: { type: "Feature", featureId: 21, id: 21, layerBod
 ]] } } };
 const WATERS = { "ch.bafu.vec25-seen": [LAKES], "ch.bafu.vec25-gewaessernetz_2000": [RIVERS_P1, RIVERS_P2] };
 
-async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale", hydro = null, hd = null, specie = "reale", meteo = null, prev = null, laghi = null } = {}) {
+async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale", hydro = null, hd = null, specie = "reale", meteo = null, prev = null, laghi = null, consenso = "si" } = {}) {
+  // Dalla 0.25.0 l'app salva sul telefono solo dopo "Accetta": di norma i test partono con la scelta già fatta (consenso = "si");
+  // null = nessuna scelta (compare l'avviso). Se il test cambia la scelta, al ricaricamento resta quella nuova.
+  if (consenso) await page.addInitScript(v => { if (!localStorage.getItem("herefishy-consenso")) localStorage.setItem("herefishy-consenso", v); }, consenso);
   const calls = { tiles: [], search: [], identify: [], ti: [] };
   await page.route("**/fonts.googleapis.com/**", r => r.abort());
   await page.route("**/fonts.gstatic.com/**", r => r.abort());

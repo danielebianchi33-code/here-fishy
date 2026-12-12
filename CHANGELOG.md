@@ -2,6 +2,13 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.25.0] - 2026-12-12
+### Aggiunto
+- Avviso "Cookie e dati" con Accetta e Rifiuta (richiesta di DaDo, scelta "Rifiuta = niente salvato"). Compare alla prima apertura e si riapre con "Cookie e dati" nel piè di pagina. Spiega che l'app non usa cookie, pubblicità o tracciamento, cosa salva sul telefono e quali servizi esterni ricevono l'indirizzo IP. Con Accetta l'app salva partenza, raggio, sfondo e diario; con Rifiuta o senza scelta non salva niente e il diario è spento (resta salvata solo la scelta). Rifiutare dopo aver accettato cancella i dati salvati; se c'è un diario chiede prima conferma e invita a esportarlo. Riferimento: promemoria IFPDT sui cookie, marzo 2026 (art. 45c LTC).
+- 8 test nuovi (232 in totale).
+### Modificato (test)
+- La simulazione dei test parte con la scelta "Accetta" già fatta, così i test esistenti continuano a verificare il salvataggio come prima.
+
 ## [0.24.1] - 2026-12-12
 ### Modificato
 - Sotto "Usa la mia posizione" la frase è ora "oppure cerca una località ticinese": tolto "o tocca la carta", perché all'apertura la carta non si vede ancora (richiesta di DaDo). 1 test nuovo (224 in totale).

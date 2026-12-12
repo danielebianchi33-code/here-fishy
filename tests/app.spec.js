@@ -2426,3 +2426,101 @@ test.describe("Frase del punto di partenza (0.24.1)", () => {
     await expect(page.locator("p.or")).toHaveText("oppure cerca una località ticinese");
   });
 });
+
+test.describe("Cookie e dati (0.25.0)", () => {
+  const KEYP = "herefishy.v1", KEYD = "herefishy-diario-v1", KEYC = "herefishy-consenso";
+  const ls = (page, k) => page.evaluate(k => localStorage.getItem(k), k);
+  const USCITA = [{ id: "a1", giorno: "2026-12-01", inizio: "08:00", fine: "10:00", acqua: { nome: "Ticino" }, catture: [] }];
+
+  test("alla prima apertura compare l'avviso con Accetta e Rifiuta, e finché non scegli non si salva niente", async ({ page }) => {
+    const { errors } = await open(page, { consenso: null, soloFiltri: true });
+    const c = page.locator("#cons");
+    await expect(c).toBeVisible();
+    await expect(c.locator("h2")).toHaveText("Cookie e dati");
+    await expect(c).toContainText("non usa cookie, pubblicità o strumenti di tracciamento");
+    await expect(page.locator("#consok")).toHaveText("Accetta");
+    await expect(page.locator("#consno")).toHaveText("Rifiuta");
+    await page.locator("#r").fill("33");
+    await expect(page.locator("#kmv")).toHaveText("33");
+    expect(await ls(page, KEYP)).toBeNull();
+    expect(await ls(page, KEYC)).toBeNull();
+    await expect(page.locator("#dnew")).toBeDisabled();
+    await expect(page.locator("#doff")).not.toHaveAttribute("hidden");
+    expect(errors).toEqual([]);
+  });
+
+  test("Accetta: l'avviso sparisce, partenza e raggio si salvano e restano dopo il ricaricamento", async ({ page }) => {
+    await open(page, { consenso: null, soloFiltri: true });
+    await page.locator("#consok").click(); await avvia(page);
+    await expect(page.locator("#cons")).toBeHidden();
+    expect(await ls(page, KEYC)).toBe("si");
+    await page.locator("#r").fill("33");
+    await expect.poll(() => ls(page, KEYP)).toContain('"r":33');
+    await expect(page.locator("#dnew")).toBeEnabled();
+    await expect(page.locator("#doff")).toBeHidden();
+    await page.reload(); await avvia(page);
+    await expect(page.locator("#cons")).toBeHidden();
+    await expect(page.locator("#kmv")).toHaveText("33");
+  });
+
+  test("Rifiuta: niente salvato, diario spento, dopo il ricaricamento nessun avviso e raggio di partenza", async ({ page }) => {
+    await open(page, { consenso: null, soloFiltri: true });
+    await page.locator("#consno").click(); await avvia(page);
+    await expect(page.locator("#cons")).toBeHidden();
+    expect(await ls(page, KEYC)).toBe("no");
+    await page.locator("#r").fill("33");
+    await expect(page.locator("#kmv")).toHaveText("33");
+    await page.waitForTimeout(300);
+    expect(await ls(page, KEYP)).toBeNull();
+    await expect(page.locator("#dnew")).toBeDisabled();
+    await expect(page.locator("#doff")).toBeVisible();
+    await page.reload(); await avvia(page);
+    await expect(page.locator("#cons")).toBeHidden();
+    await expect(page.locator("#kmv")).toHaveText("20");
+    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([KEYC]);
+  });
+
+  test("Rifiuta dopo aver accettato: il diario si cancella solo dopo la conferma", async ({ page }) => {
+    await page.addInitScript(([k, u]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(u)); }, [KEYD, USCITA]);
+    await open(page);
+    await expect(page.locator("#dlist")).toContainText("Uscite salvate (1)");
+    await page.locator("#consapri").click();
+    await expect(page.locator("#cons")).toBeVisible();
+    await expect(page.locator("#const")).toBeFocused();
+    await page.locator("#consno").click();
+    await expect(page.locator("#consw")).toHaveText(/Nel diario c'è 1 uscita\. Se rifiuti verrà cancellato tutto/);
+    await expect(page.locator("#consno")).toHaveText("Conferma: rifiuta e cancella");
+    expect(await ls(page, KEYD)).not.toBeNull();
+    await page.locator("#consno").click();
+    await expect(page.locator("#cons")).toBeHidden();
+    await expect(page.locator("#consapri")).toBeFocused();
+    expect(await ls(page, KEYD)).toBeNull();
+    expect(await ls(page, KEYP)).toBeNull();
+    await expect(page.locator("#dlist")).not.toContainText("Uscite salvate");
+    await expect(page.locator("#dnew")).toBeDisabled();
+  });
+
+  test("Cookie e dati in fondo alla pagina: da Rifiuta si può passare ad Accetta e il diario si accende", async ({ page }) => {
+    await open(page, { consenso: "no" });
+    await expect(page.locator("#cons")).toBeHidden();
+    await expect(page.locator("#dnew")).toBeDisabled();
+    await page.locator("#consapri").click();
+    await page.locator("#consok").click();
+    await expect(page.locator("#dnew")).toBeEnabled();
+    await expect.poll(() => ls(page, KEYP)).not.toBeNull();
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [1200, "light"]]) {
+    test(`a ${w}px (${cs}) l'avviso sta nello schermo, pulsanti grandi, niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs });
+      await page.setViewportSize({ width: w, height: 760 });
+      await open(page, { consenso: null, soloFiltri: true });
+      const b = await page.locator("#cons").boundingBox();
+      expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(w);
+      expect(b.y).toBeGreaterThanOrEqual(0); expect(b.y + b.height).toBeLessThanOrEqual(760);
+      for (const id of ["#consok", "#consno"]) expect((await page.locator(id).boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await expect(page.locator("#consok")).toBeInViewport();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+});
