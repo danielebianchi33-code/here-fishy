@@ -2243,7 +2243,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await b.click();
     await expect(b).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#fcorpo")).toBeVisible();
-    await expect(page.locator("#fcorpo .fon")).toHaveCount(16);
+    await expect(page.locator("#fcorpo .fon")).toHaveCount(17);
     await b.focus(); await page.keyboard.press("Enter");
     await expect(page.locator("#fcorpo")).toBeHidden();
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -2254,12 +2254,13 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const hrefs = await page.locator("#fcorpo .fon a").evaluateAll(a => a.map(x => x.getAttribute("href")));
-    expect(hrefs.length).toBe(14);
+    expect(hrefs.length).toBe(15);
     const noti = [
       require("../data/periodi-pesca.json").fonte, require("../data/specie-pesca.json").fonte, require("../data/settori-pesca.json").fonte,
       require("../data/decreto-zone-protezione.json").fonte, require("../data/temperature-specie.json").fonti.bafu.url, require("../data/temperature-specie.json").fonti.st.url,
       require("../data/attivita-specie.json").fonte.url, require("../data/torbidita-fonte.json").url, require("../data/pericolo-piena.json").url,
       "https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg", "https://www.swisstopo.admin.ch/", "https://www.hydrodaten.admin.ch/", "https://www.meteosvizzera.admin.ch/", "https://www.alplakes.eawag.ch/",
+      "https://www.gbif.org", // insetti d'acqua (0.26.0): stesso link del campo fonte di data/insetti-ti.json
     ];
     for (const h of hrefs) expect(noti, h).toContain(h);
     for (const t of await page.locator("#fcorpo .fon h3").allTextContents()) expect(t.trim().length).toBeGreaterThan(3);
@@ -2536,5 +2537,126 @@ test.describe("Fonti discrete (0.25.1)", () => {
     expect((await page.locator("#fbtn").boundingBox()).height).toBeGreaterThanOrEqual(44);
     const s = await page.locator("#fonti").evaluate(e => { const c = getComputedStyle(e); return [c.borderLeftWidth, c.backgroundColor]; });
     expect(s).toEqual(["0px", "rgba(0, 0, 0, 0)"]);
+  });
+});
+
+test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
+  const INS = {
+    titolo: "Ritrovamenti di effimere, plecotteri e tricotteri nel Ticino", fonte: "https://www.gbif.org",
+    avviso: "Ritrovamenti pubblicati su GBIF: non dicono se l'insetto c'è oggi.", generato: "2026-12-12T17:00:00Z",
+    filtro: { ordini: [{ k: "E", it: "Effimere" }, { k: "P", it: "Plecotteri" }, { k: "T", it: "Tricotteri" }] },
+    stadi: { a: "adulto", l: "larva", p: "pupa" },
+    dataset: [{ key: "ds1", titolo: "Ephemeroptera del museo", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/ds1" }],
+    r: [
+      ["E", "Baetis rhodani", "Baetidae", 46.23, 8.855, 3535, 2024, 6, "l", 0],     // vicino alla Verzasca e dentro il Lago di Vogorno
+      ["E", "Baetis rhodani", "Baetidae", 46.24, 8.846, 500, 2001, 5, "a", 0, 3],   // sulla Verzasca, 3 ritrovamenti uguali
+      ["P", "Perla grandis", "Perlidae", 46.23, 8.90, 1000, 2010, 7, null, 0],      // a circa 4 km: fuori dalla precisione
+      ["T", "Rhyacophila dorsalis", "Rhyacophilidae", 46.21, 8.845, null, 2012, 8, "a", 0], // senza precisione: non assegnato
+      ["T", "<img src=x onerror=alert(1)>", null, 46.25, 8.848, 200, 2015, 9, null, 0],
+    ],
+  };
+  const tocca = async (page, sel, nome) => { await page.locator(sel + " .lnk", { hasText: nome }).click(); };
+
+  test("toccando un fiume mostra le specie trovate entro la precisione del dato, con mesi, stadi e fonte", async ({ page }) => {
+    const { errors } = await open(page, { insetti: INS });
+    await tocca(page, "#tr", "Verzasca");
+    const b = page.locator("#ilist");
+    await expect(b).toContainText("Verzasca: 2 specie trovate nei dintorni.");
+    await expect(b.locator("h3", { hasText: "Effimere (1)" })).toBeVisible();
+    await expect(b.locator("li", { hasText: "Baetis rhodani" })).toContainText("4 ritrovamenti, 2001–2024. Mesi — larva: giugno; adulto: maggio.");
+    await expect(b).not.toContainText("Perla grandis");
+    await expect(b).not.toContainText("Rhyacophila");
+    await expect(b.locator('a[href="https://www.gbif.org"]')).toHaveText("GBIF.org");
+    await expect(b.locator('a[href="https://www.gbif.org/dataset/ds1"]')).toHaveText("Ephemeroptera del museo");
+    await expect(b).toContainText("(CC BY 4.0)");
+    expect(errors).toEqual([]);
+  });
+
+  test("i nomi ricevuti sono trattati come testo", async ({ page }) => {
+    const { errors } = await open(page, { insetti: INS });
+    await tocca(page, "#tr", "Verzasca");
+    await expect(page.locator("#ilist")).toContainText("<img src=x onerror=alert(1)>");
+    await expect(page.locator("#ilist img")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("lago: un ritrovamento dentro il lago è a meno di 100 m", async ({ page }) => {
+    await open(page, { insetti: INS });
+    await tocca(page, "#tl", "Lago di Vogorno");
+    await expect(page.locator("#ilist li", { hasText: "Baetis rhodani" })).toContainText("Punto a meno di 100 m dall'acqua, preciso entro 3,5 km.");
+  });
+
+  test("acqua senza ritrovamenti vicini: lo dice senza concludere che non ci sono insetti", async ({ page }) => {
+    await open(page, { insetti: INS });
+    await tocca(page, "#tr", "Moesa");
+    await expect(page.locator("#ilist")).toContainText("Moesa: nei dati GBIF non ci sono ritrovamenti vicini a quest'acqua. Non vuol dire che non ci siano insetti");
+  });
+
+  test("file assente: messaggio chiaro, nessun errore, il resto della scheda funziona", async ({ page }) => {
+    const { errors } = await open(page);
+    await tocca(page, "#tr", "Verzasca");
+    await expect(page.locator("#ilist")).toContainText("I dati sugli insetti d'acqua non sono disponibili in questo momento.");
+    await expect(page.locator("#msg")).toContainText("Verzasca");
+    expect(errors).toEqual([]);
+  });
+
+  test("telefono 360 px: niente scorrimento orizzontale con la lista degli insetti", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await open(page, { insetti: INS });
+    await tocca(page, "#tr", "Verzasca");
+    await expect(page.locator("#ilist li").first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
+  test("lo script tiene solo specie con coordinate e licenze aperte, unisce i ritrovamenti uguali, cita i dataset", async () => {
+    const { spawn, execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), p = require("path");
+    const out = p.join(os.tmpdir(), "insetti-test.json"), port = "4198";
+    const srv = spawn(process.execPath, [p.join(__dirname, "fixtures", "gbif-mock.js")], { env: { ...process.env, PORT: port } });
+    try {
+      await new Promise(r => srv.stdout.once("data", r));
+      execFileSync(process.execPath, [p.join(__dirname, "..", "scripts", "build-insetti.js")], { env: { ...process.env, GBIF_API: "http://localhost:" + port, DELAY_MS: "1", OUT: out } });
+    } finally { srv.kill(); }
+    const D = JSON.parse(fs.readFileSync(out, "utf8"));
+    expect(D.r).toEqual([
+      ["E", "Baetis rhodani", "Baetidae", 46.33607, 8.76991, 3535, 2024, 6, "l", 0, 2],
+      ["E", "Ecdyonurus helveticus", "Baetidae", 46.33607, 8.76991, null, 2024, 6, "a", 0, 1],
+    ]);
+    expect(D.scartati_licenza).toBe(1); // Perla grandis con licenza CC BY-ND: scartata
+    expect(D.dataset.map(x => [x.key, x.licenza, x.url])).toEqual([["ds1", "CC BY 4.0", "https://www.gbif.org/dataset/ds1"]]);
+    expect(D.fonte).toBe("https://www.gbif.org");
+  });
+
+  test("più di 5 specie: si vedono le più trovate e un pulsante mostra tutte, anche da tastiera", async ({ page }) => {
+    const molti = { ...INS, r: Array.from({ length: 7 }, (_, i) => ["T", "Specie " + String.fromCharCode(65 + i), null, 46.24, 8.846, 500, 2020, 6, null, 0, 10 - i]) };
+    const { errors } = await open(page, { insetti: molti });
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    const b = page.locator("#ilist");
+    await expect(b.locator("h3")).toHaveText("Tricotteri (7)");
+    await expect(b.locator("li")).toHaveCount(5);
+    await expect(b.locator("li").first()).toContainText("Specie A");
+    await expect(b.locator("li").first()).toContainText("10 ritrovamenti, 2020. Mesi — stadio non indicato: giugno.");
+    const t = b.locator(".itog");
+    await expect(t).toHaveText("Mostra tutte le 7 specie");
+    await expect(t).toHaveAttribute("aria-expanded", "false");
+    await t.focus(); await page.keyboard.press("Enter");
+    await expect(b.locator("li")).toHaveCount(7);
+    await expect(b.locator(".itog")).toHaveText("Mostra solo le più trovate");
+    await expect(b.locator(".itog")).toBeFocused();
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(b.locator("li")).toHaveCount(5); // cambiando acqua la lista torna corta
+    expect(errors).toEqual([]);
+  });
+
+  test("file reale, se presente: struttura valida, solo licenze aperte, ogni dataset citato", async () => {
+    const fs = require("fs"), p = require("path").join(__dirname, "..", "data", "insetti-ti.json");
+    test.skip(!fs.existsSync(p), "file non ancora generato dall'automazione");
+    const D = JSON.parse(fs.readFileSync(p, "utf8"));
+    expect(D.fonte).toBe("https://www.gbif.org");
+    expect(D.r.length).toBeGreaterThan(0);
+    for (const x of D.dataset) { expect(["CC0 1.0", "CC BY 4.0", "CC BY-NC 4.0"]).toContain(x.licenza); expect(x.url).toMatch(/^https:\/\/www\.gbif\.org\/dataset\//); }
+    // Controllo in JavaScript semplice: decine di migliaia di righe, un expect per riga sarebbe troppo lento.
+    const male = D.r.filter(r => !["E", "P", "T"].includes(r[0]) || typeof r[1] !== "string" || !(r[3] > 45.7 && r[3] < 46.7 && r[4] > 8.3 && r[4] < 9.3) || !D.dataset[r[9]] || !(r[10] >= 1));
+    expect(male.slice(0, 5)).toEqual([]);
   });
 });

@@ -2,6 +2,15 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.26.0] - 2026-12-12
+### Aggiunto
+- Riquadro "Insetti d'acqua" (richiesta di DaDo, per la pesca a mosca): toccando un fiume o un lago mostra le effimere, i plecotteri e i tricotteri ritrovati nei dintorni (le 5 più trovate per gruppo, con un pulsante per vederle tutte), con numero di ritrovamenti, anni, mesi divisi per stadio (larva, adulto) quando il dato lo dice, distanza e precisione del punto. Fonte: GBIF.org, soprattutto le banche dati nazionali di info fauna (CC BY 4.0); ogni raccolta è citata con licenza e link. Un ritrovamento vale per un'acqua solo se l'acqua passa entro la precisione del dato. L'app avverte che i dati non dicono se l'insetto c'è oggi né prevedono schiuse.
+- `scripts/build-insetti.js` e l'automazione "Dati insetti d'acqua" (avvio manuale) preparano `data/insetti-ti.json`.
+- Nuova scheda "Insetti d'acqua" in "Da dove arrivano i dati?".
+- 9 test nuovi (uno controlla il file vero, uno lo script con un GBIF simulato, uno il pulsante "Mostra tutte"): 242 in totale.
+### Modificato (test)
+- I test delle fonti contano 17 schede e 15 link invece di 16 e 14, e accettano il link di GBIF.
+
 ## [0.25.1] - 2026-12-12
 ### Modificato
 - "Da dove arrivano i dati?" è ora un'informativa discreta (richiesta di DaDo): titolo con il punto di domanda, più piccolo e grigio, senza riquadro, solo una linea sopra. Il contenuto non cambia. Aggiornato il test che leggeva il titolo senza "?"; 1 test nuovo sull'aspetto (233 in totale).
