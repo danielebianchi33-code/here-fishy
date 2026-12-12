@@ -257,12 +257,12 @@ test.describe("Layout e accessibilità", () => {
     });
   }
 
-  test("sul telefono la carta viene prima dei comandi", async ({ page }) => {
+  test("sul telefono la carta viene dopo i comandi (ordine chiesto da DaDo, 0.22.1)", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
     const map = await page.locator(".sonar").boundingBox();
     const gps = await page.locator("#gps").boundingBox();
-    expect(map.y).toBeLessThan(gps.y);
+    expect(map.y).toBeGreaterThan(gps.y);
   });
 
   test("i comandi principali hanno aree di tocco di almeno 44 px", async ({ page }) => {
@@ -2270,6 +2270,25 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
       await page.locator("#fbtn").click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       for (const a of await page.locator("#fcorpo .fon a").all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    });
+  }
+});
+
+test.describe("Ordine della pagina (0.22.1)", () => {
+  const ORDINE = ["Quando vai a pescare?", "Punto di partenza", "Raggio d'azione", "Che pesce cerchi?", "Come vuoi pescare?", "#map", "Acque nel raggio", "Diario delle uscite", "Da dove arrivano i dati"];
+  for (const w of [360, 1200]) {
+    test(`a ${w}px i riquadri seguono l'ordine chiesto da DaDo`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      const { errors } = await open(page);
+      const pos = async x => x.startsWith("#") ? page.locator(x).boundingBox() : page.locator("h2", { hasText: x }).first().boundingBox();
+      const b = []; for (const x of ORDINE) b.push(await pos(x));
+      if (w === 360) for (let i = 1; i < b.length; i++) expect(b[i].y, ORDINE[i]).toBeGreaterThan(b[i - 1].y);
+      else {
+        for (let i = 1; i < 5; i++) expect(b[i].y, ORDINE[i]).toBeGreaterThan(b[i - 1].y);
+        for (let i = 6; i < b.length; i++) expect(b[i].y, ORDINE[i]).toBeGreaterThan(b[i - 1].y);
+        expect(b[5].x).toBeGreaterThan(b[0].x);
+      }
+      expect(errors).toEqual([]);
     });
   }
 });

@@ -2,6 +2,11 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.22.1] - 2026-12-12
+### Modificato
+- Nuovo ordine della pagina chiesto da DaDo: Quando vai a pescare, Punto di partenza, Raggio d'azione, Che pesce cerchi, Come vuoi pescare, carta, Acque nel raggio (con i riquadri di dettaglio dell'acqua toccata), Diario, Da dove arrivano i dati. Sul telefono la carta non sta più in cima ma dopo le scelte; sul computer le scelte restano nella colonna di sinistra e carta, elenco, diario e fonti in quella di destra.
+- Il test "sul telefono la carta viene prima dei comandi" ora verifica il contrario, perché il comportamento richiesto è cambiato; 2 test nuovi sull'ordine a 360 e 1200 px (210 in totale).
+
 ## [0.22.0] - 2026-12-12
 ### Aggiunto
 - Riquadro espandibile "Da dove arrivano i dati" in fondo alla pagina (richiesta di DaDo), chiuso all'avvio: 16 schede, una per fonte, con a cosa serve, chi la fornisce, licenza o frequenza di aggiornamento e link ufficiale. I link sono gli stessi già usati dai dati dell'app (un test lo verifica). Si apre e si chiude con un pulsante, anche da tastiera.
