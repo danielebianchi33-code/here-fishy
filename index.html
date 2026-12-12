@@ -225,7 +225,8 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <h3>Laghi <span id="nl"></span></h3>
       <table><thead><tr><th>Lago</th><th class="n">Distanza</th><th class="n">Settore</th></tr></thead><tbody id="tl"></tbody></table>
       <h3>Fiumi <span id="nr"></span></h3>
-      <table><thead><tr><th>Fiume</th><th class="n">Distanza</th><th class="n">Direzione</th></tr></thead><tbody id="tr"></tbody></table>
+      <table><thead><tr><th>Fiume</th><th class="n">Distanza</th><th class="n">Settore</th></tr></thead><tbody id="tr"></tbody></table>
+      <p class="note" id="rset">Fiumi: il settore non è ancora indicato, perché un fiume attraversa più settori e servono i confini ufficiali dei settori del Cantone. Controllalo sulla cartina della pesca; la direzione si legge toccando il nome.</p>
       <p class="note" id="ssrc">Settore da marcare nella patente secondo la cartina ufficiale della pesca.</p>
       <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. <span id="wsrc">Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</span></p>
     </div>
@@ -1128,7 +1129,7 @@ function giudizio(e){
   return noto?{liv,mot}:null;
 }
 const gvTxt=e=>{const g=giudizio(e);if(!g)return "";return `<span class="gv l${g.liv}">Giudizio: ${esc(["nessun limite nei dati disponibili","attenzione","sconsigliato"][g.liv])}${g.mot.length?" ("+esc(g.mot.join("; "))+")":""}</span>`};
-const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${gvTxt(e)}${psTxt(e.r)}${spTxt(e)}${tqTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
+const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${gvTxt(e)}${psTxt(e.r)}${spTxt(e)}${tqTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c===null?`<span aria-label="settore non ancora disponibile per i fiumi">–</span>`:c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
@@ -1148,7 +1149,7 @@ function showWaters(){
   wGroups={};[...L1,...R1].forEach(e=>wGroups[e.k]=e);
   $("nl").textContent=`(${L1.length})`;$("nr").textContent=`(${R1.length})`;
   $("tl").innerHTML=L1.length?cut(L1,"lago").map(e=>row(e,lakeSub(e.pr),settore(e))).join("")+more(L1,"lago","laghi"):`<tr><td colspan="3">Nessun lago ${L0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
-  $("tr").innerHTML=R1.length?cut(R1,"fiume").map(e=>row(e,"")).join("")+more(R1,"fiume","fiumi"):`<tr><td colspan="3">Nessun fiume ${R0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
+  $("tr").innerHTML=R1.length?cut(R1,"fiume").map(e=>row(e,"",null)).join("")+more(R1,"fiume","fiumi"):`<tr><td colspan="3">Nessun fiume ${R0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
   wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`+(nc?` ${nc} ${nc==1?"acqua chiusa":"acque chiuse"} ${dLbl()} non ${nc==1?"è":"sono"} in elenco.`:"")+(spSel?` Filtro "${spSel}": ${ns} ${ns==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono o è in divieto.`:"")+(tqDef()?` Tecnica "${tqDef().nome}": ${nt} ${nt==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono.`:""));
   $("wsrc").textContent=WD.tlm?`Fonte: swisstopo swissTLM3D (dati del ${WD.tlm.generato||"?"}), UFAM (laghi VEC25), confini swissBOUNDARIES3D.`:"Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.";
   if(map&&useMap){
@@ -1160,7 +1161,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.20.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.20.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
 const dSpecie=()=>[...$("specie").options].map(o=>o.value).filter(Boolean);

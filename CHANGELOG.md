@@ -2,6 +2,11 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.20.1] - 2026-12-12
+### Modificato
+- Tabella dei fiumi: la terza colonna ora si chiama "Settore" come per i laghi e non mostra più la direzione (richiesta di DaDo). Il settore dei fiumi non è ancora indicato (trattino con spiegazione per i lettori di schermo e nota sotto la tabella): un fiume attraversa più settori e servono i confini ufficiali dello strato cantonale dei settori, che richiede il permesso di ccgeo@ti.ch. La direzione resta nel messaggio quando si tocca il nome.
+- Il test 0.8.0 che si aspettava "Direzione" nell'intestazione dei fiumi ora si aspetta "Settore", perché il comportamento richiesto è cambiato. 1 test nuovo (198 in totale).
+
 ## [0.20.0] - 2026-12-12
 ### Aggiunto
 - Nuova scelta "Come vuoi pescare?" con 7 tecniche per acque dolci, con nomi comuni legati al testo ufficiale che le regola (scelta di DaDo): galleggiante con esca naturale, pesca a fondo con esca naturale, spinning, pesciolino da esca, pesca a mosca, traina dalla barca, pesca notturna dalla riva. Escluse reti e bilancino, pesca con pasturazione, sul ghiaccio, subacquea e a strappo.

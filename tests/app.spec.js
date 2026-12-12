@@ -751,7 +751,7 @@ test.describe("Settore della patente per i laghi (0.8.0)", () => {
     await expect(page.locator("#tl").locator("xpath=..").locator("th").nth(2)).toHaveText("Settore");
     await expect(cell(page, "Lago Maggiore")).toHaveText("V");
     await expect(cell(page, "Lago di Vogorno")).toHaveText("93");
-    await expect(page.locator("#tr").locator("xpath=..").locator("th").nth(2)).toHaveText("Direzione");
+    await expect(page.locator("#tr").locator("xpath=..").locator("th").nth(2)).toHaveText("Settore");
     await expect(page.locator("#ssrc a")).toHaveAttribute("href", S.fonte);
     await expect(page.locator("#ssrc")).toContainText("I confini precisi vanno verificati");
   });
@@ -2076,5 +2076,21 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
     const b = await page.locator("#tecnica").boundingBox();
     expect(b.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});
+
+test.describe("Settore nella tabella dei fiumi (0.20.1)", () => {
+  test("i fiumi non mostrano più la direzione: trattino spiegato e nota con la cartina", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-07-15T10:00:00"));
+    const { errors } = await open(page, { periodi: "reale" });
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    const celle = page.locator("#tr tr td:nth-child(3)");
+    await expect(celle).toHaveCount(3);
+    for (const t of await celle.allTextContents()) expect(t).toBe("–");
+    await expect(page.locator("#tr td:nth-child(3) span").first()).toHaveAttribute("aria-label", "settore non ancora disponibile per i fiumi");
+    await expect(page.locator("#rset")).toContainText("Fiumi: il settore non è ancora indicato");
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(page.locator("#msg")).toContainText(" verso ");
+    expect(errors).toEqual([]);
   });
 });
