@@ -1376,3 +1376,143 @@ test.describe("Meteo MeteoSvizzera vicino all'acqua (0.13.0)", () => {
     expect(await page.evaluate(() => window.__m)).toBeUndefined();
   });
 });
+
+test.describe("Previsione meteo per il giorno scelto (0.14.0)", () => {
+  const fs = require("fs"), path = require("path"), crypto = require("crypto");
+  const SIM = require("../data/meteo-simboli.json");
+  const { righe, punti, ultimaCorsa, unisci, PAR } = require("../scripts/build-previsioni.js");
+  const GG = ["20261211", "20261212", "20261213", "20261214", "20261215", "20261216", "20261217", "20261218", "20261219"];
+  // Tre punti veri dei metadati MeteoSvizzera: stazione di Magadino, centro del CAP 6500 Bellinzona, stazione di Grono.
+  const P = (t, id, n, cap, h, lat, lon, v) => ({ t, id, n, cap, st: "", h, lat, lon, v });
+  const giorno = i => [[1, -0.3, 12.3, 0, 0, 0], [2, -2.3, 8.5, 0, 0, 0], [3, 4.8, 13.3, 0, 0, 0], [14, 1.7, 10.7, 2.7, 0, 20.5], [5, -0.8, 9.5, 0, 0, 0], [35, 1.8, 8, 0.1, 0, 6], [17, 4.5, 7.8, 12, 3.1, 25], [9, 3.7, 8.5, 0.7, 0, 13.6], [4, 3.1, 8, 1, 0, 10.7]][i];
+  const prev = (o = {}) => ({
+    fonte: "MeteoSvizzera, previsioni locali (ogd-local-forecasting)", corsa: o.corsa || "2026-12-11T12:00Z", generato: "2026-12-11T12:45:00Z",
+    valori: PAR, simboli: o.simboli || SIM.simboli, giorni: GG,
+    punti: o.punti || [
+      P(1, 50, "Magadino / Cadenazzo", "", 203, 46.160025, 8.933672, GG.map((d, i) => giorno(i))),
+      P(2, 650000, "Bellinzona", "6500", 233, 46.194139, 9.022436, GG.map((d, i) => giorno(i))),
+      P(1, 22, "Grono", "", 324, 46.255075, 9.163758, GG.map((d, i) => giorno(i))),
+    ],
+  });
+  const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-12-11T16:05:00+01:00")); return open(page, { prev: prev(), ...opts }); };
+  const pv = (page, n) => page.locator("#tr .lnk", { hasText: n }).locator(".pv");
+  const giornoScelto = async (page, d) => { await page.locator("#giorno").fill(d); await page.locator("#giorno").dispatchEvent("change"); };
+
+  test("le descrizioni dei simboli sono i testi ufficiali MeteoSvizzera, senza modifiche", async () => {
+    const raw = fs.readFileSync(path.join(__dirname, "..", "data", "meteo-simboli.fonte.json"));
+    expect(crypto.createHash("sha256").update(raw).digest("hex")).toBe(SIM.fonte.sha256);
+    const orig = JSON.parse(raw);
+    expect(SIM.simboli).toEqual(Object.fromEntries(Object.entries(orig).map(([k, v]) => [k, v.description_it])));
+    expect(SIM.simboli["1"]).toBe("soleggiato");
+    expect(SIM.simboli["14"]).toBe("molto nuvoloso, deboli piogge");
+    expect(Object.keys(SIM.simboli)).toHaveLength(84);
+  });
+
+  test("script: solo stazioni e CAP del Ticino, ultima esecuzione completa, valori uniti per giorno", async () => {
+    const meta = "point_id;point_type_id;station_abbr;postal_code;point_name;point_type_de;point_type_fr;point_type_it;point_type_en;point_height_masl;point_coordinates_lv95_east;point_coordinates_lv95_north;point_coordinates_wgs84_lat;point_coordinates_wgs84_lon\n" +
+      "50;1;MAG;;Magadino / Cadenazzo;Station;Station;Stazione;Station;203.0;1;1;46.160025;8.933672\n" +
+      "650000;2;;6500;Bellinzona;x;x;x;x;233.0;1;1;46.194139;9.022436\n" +
+      "9;3;;;Pizzo Claro;x;x;x;x;2727.0;1;1;46.268;9.073\n" +
+      "800100;2;;8001;Zürich;x;x;x;x;408.0;1;1;47.37;8.54\n";
+    const pp = punti(meta);
+    expect(pp.map(p => p.n)).toEqual(["Magadino / Cadenazzo", "Bellinzona"]);
+    expect(pp[1]).toMatchObject({ t: 2, id: 650000, cap: "6500", h: 233 });
+    const a = (r, p) => [`vnut12.lssw.${r}.${p}.csv`, { href: `https://x/${r}/${p}` }];
+    const items = [{ assets: Object.fromEntries([...PAR.map(p => a("202612110500", p)), ...PAR.map(p => a("202612110600", p)), a("202612110700", "tre200px")]) }];
+    const c = ultimaCorsa(items);
+    expect(c.corsa).toBe("202612110600"); // le 07:00 non hanno ancora tutti i parametri
+    expect(c.href.jp2000d0).toBe("https://x/202612110600/jp2000d0");
+    const f = Object.fromEntries(PAR.map((p, j) => [p, `point_id;point_type_id;Date;${p}\n50;1;202612110000;${j + 1}\n50;1;202612120000;\n650000;2;202612110000;${j + 10}\n9;3;202612110000;99\n`]));
+    const u = unisci(pp, f);
+    expect(u.giorni).toEqual(["20261211", "20261212"]);
+    expect(u.punti[0].v).toEqual([[1, 2, 3, 4, 5, 6], [null, null, null, null, null, null]]);
+    expect(u.punti[1].v).toEqual([[10, 11, 12, 13, 14, 15], null]);
+    expect(righe("a;b\n1;2\n")).toEqual([{ a: "1", b: "2" }]);
+  });
+
+  test("oggi: sotto ogni acqua il tempo, le temperature e le precipitazioni del punto più vicino", async ({ page }) => {
+    const { calls, errors } = await at(page);
+    await expect(pv(page, "Ticino")).toHaveText("Previsione oggi (6500 Bellinzona): soleggiato · aria da 0 a 12 °C · precipitazioni 0,0 mm");
+    // privacy: solo il file del Ticino da GitHub, nessuna coordinata; una sola volta anche se l'elenco si ridisegna
+    await page.locator("#pre button", { hasText: "10 km" }).click();
+    await expect(pv(page, "Ticino")).toBeVisible();
+    expect(calls.prev).toEqual(["https://raw.githubusercontent.com/danielebianchi33-code/here-fishy/dati-previsioni/previsioni-ti.json"]);
+    expect(errors).toEqual([]);
+  });
+
+  test("giorno scelto fra 3 giorni: i valori di quel giorno; nel dettaglio anche l'intervallo delle precipitazioni", async ({ page }) => {
+    await at(page);
+    await giornoScelto(page, "2026-12-14");
+    await expect(pv(page, "Ticino")).toHaveText("Previsione il 14 dicembre 2026 (6500 Bellinzona): molto nuvoloso, deboli piogge · aria da 2 a 11 °C · precipitazioni 2,7 mm");
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    const box = page.locator("#mlist");
+    await expect(box).toContainText("Previsione per il 14 dicembre 2026");
+    await expect(box).toContainText("Punto di previsione MeteoSvizzera più vicino: 6500 Bellinzona");
+    await expect(box).toContainText("233 m s.l.m.");
+    await expect(box).toContainText("Molto nuvoloso, deboli piogge · aria da 2 a 11 °C · precipitazioni 2,7 mm (8 casi su 10 tra 0,0 e 20,5 mm).");
+    await expect(box).toContainText("Fonte: MeteoSvizzera, previsioni locali calcolate il 11/12/26, 13:00");
+  });
+
+  test("7 giorni da oggi sì, 8 giorni no: oltre la settimana la previsione non si mostra", async ({ page }) => {
+    await at(page);
+    await giornoScelto(page, "2026-12-18");
+    await expect(pv(page, "Ticino")).toContainText("Previsione il 18 dicembre 2026 (6500 Bellinzona): nuvoloso con rovesci di pioggia · aria da 4 a 9 °C · precipitazioni 0,7 mm");
+    await giornoScelto(page, "2026-12-19");
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+    await expect(page.locator("#tr .pv")).toHaveCount(0);
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#mlist")).toContainText("Il giorno scelto è oltre 7 giorni da oggi: la previsione non è abbastanza affidabile e non la mostriamo.");
+    // il riquadro si aggiorna anche cambiando giorno dopo aver scelto l'acqua
+    await giornoScelto(page, "2026-12-12");
+    await expect(page.locator("#mlist")).toContainText("Previsione per il 12 dicembre 2026");
+    await expect(page.locator("#mlist")).toContainText("Abbastanza soleggiato · aria da -2 a 9 °C");
+  });
+
+  test("giorno passato: nessuna previsione", async ({ page }) => {
+    await at(page);
+    await giornoScelto(page, "2026-12-10");
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+    await expect(page.locator("#tr .pv")).toHaveCount(0);
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#mlist")).toContainText("Per i giorni passati non ci sono previsioni.");
+  });
+
+  test("ogni acqua usa il punto più vicino a sé; per i laghi si dice anche la quota del lago", async ({ page }) => {
+    await at(page);
+    await expect(page.locator("#tl .lnk", { hasText: "Lago di Vogorno" }).locator(".pv")).toContainText("Previsione oggi (stazione Magadino / Cadenazzo)");
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(page.locator("#mlist")).toContainText("Punto di previsione MeteoSvizzera più vicino: stazione Magadino / Cadenazzo");
+    await expect(page.locator("#mlist")).toContainText("Il lago è a 193 m s.l.m.");
+  });
+
+  test("file delle previsioni assente: niente righe, messaggio chiaro, nessun errore", async ({ page }) => {
+    const { errors } = await at(page, { prev: null });
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#mlist")).toContainText("Le previsioni MeteoSvizzera non sono disponibili in questo momento.");
+    await expect(page.locator("#tr .pv")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("giorno senza valori o file vecchio: lo si dice", async ({ page }) => {
+    const p = prev({ corsa: "2026-12-10T12:00Z" });
+    p.punti.forEach(x => x.v[2] = null);
+    await at(page, { prev: p });
+    await expect(pv(page, "Ticino")).toContainText("(previsione non aggiornata)");
+    await giornoScelto(page, "2026-12-13");
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+    await expect(page.locator("#tr .pv")).toHaveCount(0);
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await expect(page.locator("#mlist")).toContainText("Per questo giorno la previsione non è ancora disponibile.");
+  });
+
+  test("testi del file trattati come testo (nessun HTML eseguito)", async ({ page }) => {
+    const p = prev({ simboli: { ...SIM.simboli, 1: '<img src=x onerror="window.__x=1">' } });
+    p.punti[1].n = "<b>Bellinzona</b>";
+    const { errors } = await at(page, { prev: p });
+    await expect(pv(page, "Ticino")).toContainText('<img src=x onerror="window.__x=1">');
+    await expect(pv(page, "Ticino")).toContainText("6500 <b>Bellinzona</b>");
+    expect(await page.evaluate(() => window.__x)).toBeUndefined();
+    expect(errors).toEqual([]);
+  });
+});

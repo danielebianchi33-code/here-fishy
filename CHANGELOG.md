@@ -2,6 +2,16 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.14.0] - 2026-12-12
+### Aggiunto
+- Previsione meteo per il giorno scelto sotto ogni fiume e lago: il tempo (descrizione ufficiale del simbolo di MeteoSvizzera, valida per le ore del giorno), temperatura minima e massima dell'aria e precipitazioni della giornata, nel punto di previsione MeteoSvizzera più vicino all'acqua (stazione o centro del codice postale).
+- Nella sezione "Meteo vicino all'acqua": nome, distanza e altitudine del punto di previsione (per i laghi anche la quota del lago), l'intervallo delle precipitazioni (8 casi su 10) e l'ora di calcolo della previsione.
+- Scelta di DaDo: oltre 7 giorni da oggi la previsione non si mostra e non si considera; per i giorni passati non c'è. Previsione più vecchia di 12 ore: segnalata.
+- Fonte: previsioni locali MeteoSvizzera (ogd-local-forecasting su data.geo.admin.ch, "Fonte: MeteoSvizzera"). I file nazionali pesano circa 1,3 MB per parametro: `scripts/build-previsioni.js`, eseguito ogni 3 ore da `.github/workflows/dati-previsioni.yml`, tiene solo i punti del Ticino e pubblica `previsioni-ti.json` (circa 30 KB compresso) nel ramo `dati-previsioni`. La posizione non viene inviata.
+- Descrizioni dei simboli: testi ufficiali in italiano dal repository MeteoSwiss `opendata-localforecast-demos` (copia identica con SHA-256 in `data/meteo-simboli.fonte.json`, estratto in `data/meteo-simboli.json`). Le grafiche di MeteoSvizzera sono proprietarie e non si usano.
+- Se il file manca o si è offline: avviso e l'elenco delle acque resta.
+- 10 test nuovi (153 in totale).
+
 ## [0.13.0] - 2026-12-11
 ### Aggiunto
 - Sotto ogni fiume e lago: le ultime misure della stazione meteorologica automatica di MeteoSvizzera più vicina al punto dell'acqua (nome e altitudine della stazione): temperatura dell'aria, vento medio con direzione e raffiche, pressione ridotta al livello del mare con la variazione delle ultime 3 ore, ora della misura (segnalata se ha più di 2 ore). Scelta di DaDo: prima le misure, poi le previsioni.
