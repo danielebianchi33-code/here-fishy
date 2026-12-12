@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// Insetti d'acqua del Ticino (effimere, plecotteri, tricotteri) da GBIF (api.gbif.org), scelta di DaDo del 12.12.2026.
+// Si scaricano i ritrovamenti con coordinate nel Ticino (GADM CHE.21_1) a pagine da 300, con una pausa tra le richieste
+// e un User-Agent che identifica il progetto (condizioni d'uso GBIF: niente carichi eccessivi sulle API).
+// Per ogni dataset si salvano titolo, editore, licenza e DOI: le condizioni GBIF chiedono di citare i fornitori e di
+// rispettare la licenza di ciascun dataset. Si tengono solo dataset con licenza CC0, CC BY o CC BY-NC.
+// Nessun dato viene inventato: specie, luogo, precisione, data e stadio sono quelli del record GBIF.
+const fs = require("fs"), path = require("path");
+const API = process.env.GBIF_API || "https://api.gbif.org/v1";
+const OUT = process.env.OUT || path.join(__dirname, "..", "data", "insetti-ti.json");
+const DELAY = +(process.env.DELAY_MS || 1000);
+const UA = "HereFishy-data-build (+https://github.com/danielebianchi33-code/here-fishy)";
+const GADM = "CHE.21_1"; // Ticino secondo GADM, come indicato nei record GBIF
+const ORDINI = [
+  { k: "E", key: 1225, nome: "Ephemeroptera", it: "Effimere" },
+  { k: "P", key: 787, nome: "Plecoptera", it: "Plecotteri" },
+  { k: "T", key: 1003, nome: "Trichoptera", it: "Tricotteri" },
+];
+const LIC_OK = [/creativecommons\.org\/publicdomain\/zero/i, /creativecommons\.org\/licenses\/by\/4\.0/i, /creativecommons\.org\/licenses\/by-nc\/4\.0/i, /^CC0_1_0$/, /^CC_BY_4_0$/, /^CC_BY_NC_4_0$/];
+const licNome = l => /zero|CC0/i.test(l) ? "CC0 1.0" : /by-nc|BY_NC/i.test(l) ? "CC BY-NC 4.0" : /by\/4|CC_BY_4/i.test(l) ? "CC BY 4.0" : String(l || "");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function get(url) {
+  for (let t = 1; ; t++) {
+    try {
+      const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/json" } });
+      if (!r.ok) throw new Error(`${r.status} ${url}`);
+      return await r.json();
+    } catch (e) { if (t >= 4) throw e; await sleep(DELAY * 5 * t); }
+  }
+}
+const r5 = v => Math.round(v * 1e5) / 1e5;
+const stadio = s => { const x = String(s || "").toLowerCase(); return /adult|imago/.test(x) ? "a" : /juvenile|larva|nymph/.test(x) ? "l" : /pupa/.test(x) ? "p" : null; };
+async function main() {
+  const rec = [], dsKeys = [];
+  for (const O of ORDINI) {
+    for (let off = 0; ; off += 300) {
+      const j = await get(`${API}/occurrence/search?gadmGid=${GADM}&taxonKey=${O.key}&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=300&offset=${off}`);
+      for (const r of j.results || []) {
+        if (!r.species || typeof r.decimalLatitude !== "number" || typeof r.decimalLongitude !== "number") continue;
+        let d = dsKeys.indexOf(r.datasetKey); if (d < 0) { dsKeys.push(r.datasetKey); d = dsKeys.length - 1; }
+        rec.push({ o: O.k, s: r.species, f: r.family || null, la: r5(r.decimalLatitude), lo: r5(r.decimalLongitude),
+          u: typeof r.coordinateUncertaintyInMeters === "number" && isFinite(r.coordinateUncertaintyInMeters) ? Math.round(r.coordinateUncertaintyInMeters) : null,
+          a: r.year || null, m: r.month || null, st: stadio(r.lifeStage), d, lic: r.license || "" });
+      }
+      await sleep(DELAY);
+      if (j.endOfRecords || !(j.results || []).length) break;
+    }
+  }
+  const dataset = [];
+  for (const k of dsKeys) {
+    const j = await get(`${API}/dataset/${k}`); await sleep(DELAY);
+    dataset.push({ key: k, titolo: j.title || k, doi: j.doi || null, licenza: licNome(j.license), licenza_url: j.license || null, url: `https://www.gbif.org/dataset/${k}` });
+  }
+  // Licenza: vale quella del record se c'è, altrimenti quella del dataset; si scartano i record con licenze diverse.
+  const ok = l => LIC_OK.some(x => x.test(l));
+  const tenuti = rec.filter(r => ok(r.lic || "") || (!r.lic && ok(dataset[r.d].licenza_url || "")));
+  const usati = [...new Set(tenuti.map(r => r.d))].sort((a, b) => a - b), nuovo = new Map(usati.map((d, i) => [d, i]));
+  const out = {
+    titolo: "Ritrovamenti di effimere, plecotteri e tricotteri nel Ticino",
+    fonte: "https://www.gbif.org",
+    citazione: "GBIF.org, ricerca dei ritrovamenti (occurrence search API)",
+    avviso: "Ritrovamenti pubblicati su GBIF da musei e altri enti: dicono dove e quando un insetto è stato raccolto o osservato, non se c'è oggi. Il punto è preciso solo entro la distanza indicata nel dato. Non prevedono schiuse.",
+    generato: new Date().toISOString(),
+    filtro: { gadm: GADM, ordini: ORDINI.map(o => ({ k: o.k, nome: o.nome, it: o.it, gbif: o.key })) },
+    stadi: { a: "adulto", l: "larva", p: "pupa" },
+    dataset: usati.map(d => dataset[d]),
+    scartati_licenza: rec.length - tenuti.length,
+    campi: ["ordine", "specie", "famiglia", "lat", "lon", "precisione_m", "anno", "mese", "stadio", "dataset"],
+    r: tenuti.map(r => [r.o, r.s, r.f, r.la, r.lo, r.u, r.a, r.m, r.st, nuovo.get(r.d)]),
+  };
+  fs.writeFileSync(OUT, JSON.stringify(out) + "\n");
+  const n = k => out.r.filter(x => x[0] === k).length;
+  console.log(`Scritto ${OUT}: ${out.r.length} ritrovamenti (E ${n("E")}, P ${n("P")}, T ${n("T")}), ${out.dataset.length} dataset, ${out.scartati_licenza} scartati per licenza.`);
+}
+main().catch(e => { console.error(e); process.exit(1); });
