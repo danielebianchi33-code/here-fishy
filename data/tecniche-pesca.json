@@ -1,0 +1,33 @@
+{
+  "titolo": "Tecniche di pesca secondo le Normative di pesca del Cantone Ticino (Ufficio della caccia e della pesca, gennaio 2026)",
+  "fonte": "https://www4.ti.ch/fileadmin/DT/temi/pesca/documentiApp/Normative_Pesca_TI.pdf",
+  "avviso": "I nomi delle tecniche sono nomi comuni scelti dall'app: valgono le parole del testo ufficiale citato. Il filtro toglie solo le acque dove la tecnica è vietata di sicuro. Verifica sempre le normative in vigore.",
+  "escluse": "Non sono nell'elenco: reti e bilancino (attrezzi a rete), pesca con pasturazione, pesca sul ghiaccio, pesca subacquea e pesca a strappo.",
+  "citazioni": {
+    "canna": { "art": "Art. 5 cpv. 3 RALCSP", "testo": "La patente di categoria D1 (risp. T1) da diritto all'uso dei seguenti attrezzi: a) canna con o senza mulinello munita di esche naturali e artificiali in tutte le acque; b) molagna, tirlindana, cavedanera e bilancino nei laghi Verbano e Ceresio." },
+    "d2": { "art": "Art. 5 cpv. 4 RALCSP", "testo": "La patente di categoria D2 (risp. T2) da diritto all'uso della canna con o senza mulinello munita di esche naturali e artificiali, del bilancino, della bottiglia e della nassetta per pesci da esca dalla riva dei laghi Verbano e Ceresio." },
+    "pastura": { "art": "Art. 6 cpv. 2 lett. c RALCSP (acque diverse da Verbano, Ceresio e Tresa)", "testo": "la pasturazione dei pesci con prodotti naturali e artificiali;" },
+    "pastura_tresa": { "art": "Allegato 3 RALCSP, Art. 5 lett. b (fiume Tresa)", "testo": "ogni forma di pasturazione;" },
+    "fondo": { "art": "Art. 3 cpv. 1 RALCSP", "testo": "La pesca di fondo, con moschette o con camole naturali o artificiali, è vietata dal 15 marzo al 31 maggio nei seguenti tratti di fiume (la pesca a streamer è autorizzata con esche la cui lunghezza complessiva sia almeno di 4,5 cm): a) Ticino: dalla foce fino alla confluenza del torrente Baròugia a valle del ponte FFS a sud di Giornico; b) Brenno: dalla confluenza con il Ticino fino a Malvaglia (ponte per Semione); c) Moesa: dalla confluenza con il Ticino fino al confine con il Cantone dei Grigioni; d) Maggia: dalla foce fino alla confluenza con la Bavona a Bignasco." },
+    "temolo": { "art": "Art. 3 cpv. 3 RALCSP", "testo": "Nei periodi e nei tratti di fiume elencati all’art. 2 cpv. 2 è vietato: a) qualsiasi tipo di pesca ad eccezione della pesca di superficie, con o senza galleggiante, limitatamente a tre moschette;" },
+    "affondanti": { "art": "Art. 3 cpv. 3 lett. c RALCSP", "testo": "l’utilizzo di mosche e ninfe affondanti;" },
+    "ancoretta": { "art": "Art. 6 cpv. 2 lett. g RALCSP", "testo": "usare ami con più punte (ancoretta), fatta eccezione per la pesca con pesciolino naturale, artificiale e cucchiaino;" },
+    "vivo_fiumi": { "art": "Art. 6 cpv. 2 lett. t RALCSP", "testo": "usare quale esca il pesciolino vivo nei corsi d’acqua." },
+    "vivo": { "art": "Art. 23 cpv. 2 RALCSP", "testo": "L’uso di pesci vivi da esca è consentito: a) nei laghi Verbano e Ceresio e nel fiume Tresa come ai punti 3.4, 3.5 e 3.6; b) nei laghi alpini e bacini numerati nella cartina, unicamente laddove l’uso del pesciolino morto è reso impraticabile dalla presenza di ostacoli sommersi quali vegetazione acquatica, legname, sassaie; c) a condizione che vengano innescati solo per la bocca." },
+    "traina": { "art": "Allegati 1 e 2 RALCSP (laghi Verbano e Ceresio), pesca a traina", "testo": "Per quanto riguarda la pesca a traina è stabilito il limite massimo cumulativo di 25 esche per imbarcazione, nel rispetto delle eventuali limitazioni di ogni singolo attrezzo." },
+    "traina_trota": { "art": "Allegati 1 e 2 RALCSP, molagna e cavedanera", "testo": "Proibito durante il divieto della trota." },
+    "cane": { "art": "Art. 6 cpv. 2 lett. i RALCSP", "testo": "usare l'attrezzo denominato \"cane\", eccezion fatta per i laghi alpini a contare dal 1° luglio;" },
+    "notte_laghi": { "art": "Allegati 1 e 2 RALCSP, Art. 2 cpv. 2 (laghi Verbano e Ceresio)", "testo": "La pesca dalla riva con la canna è permessa a ogni ora del giorno e della notte." },
+    "notte_tresa": { "art": "Allegato 3 RALCSP, Art. 3 cpv. 1 (fiume Tresa)", "testo": "La pesca notturna è consentita esclusivamente nella tratta dal ponte della dogana di Ponte Tresa fino a monte dello sbarramento di regolazione delle acque nella stessa località." },
+    "orari": { "art": "Art. 4 cpv. 1 RALCSP (altre acque)", "testo": "La pesca è autorizzata durante gli orari seguenti:" }
+  },
+  "tecniche": [
+    { "id": "galleggiante", "nome": "Galleggiante con esca naturale", "descrizione": "Canna con galleggiante ed esca naturale (per esempio il verme).", "cit": ["canna", "pastura"] },
+    { "id": "fondo", "nome": "Pesca a fondo con esca naturale", "descrizione": "Canna con l'esca appoggiata sul fondo, senza galleggiante.", "cit": ["canna", "fondo", "pastura"] },
+    { "id": "spinning", "nome": "Spinning (esche artificiali)", "descrizione": "Canna con mulinello ed esche artificiali come cucchiaino o pesciolino artificiale, lanciate e recuperate.", "cit": ["canna", "ancoretta"] },
+    { "id": "pesciolino", "nome": "Pesciolino da esca", "descrizione": "Canna con un pesciolino naturale come esca.", "cit": ["canna", "vivo", "vivo_fiumi"] },
+    { "id": "mosca", "nome": "Pesca a mosca (moschette, ninfe, streamer)", "descrizione": "Canna con mosche artificiali, ninfe o streamer.", "cit": ["canna", "fondo", "temolo", "affondanti"] },
+    { "id": "traina", "nome": "Traina dalla barca", "descrizione": "Esche trainate dalla barca: canna con o senza downrigger, molagna, tirlindana, cavedanera.", "cit": ["canna", "traina", "traina_trota", "cane"] },
+    { "id": "notte", "nome": "Pesca notturna dalla riva", "descrizione": "Pesca con la canna dalla riva dopo il tramonto.", "cit": ["notte_laghi", "notte_tresa", "orari"] }
+  ]
+}

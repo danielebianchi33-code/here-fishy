@@ -136,6 +136,8 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .dent{border-top:1px solid var(--line);padding:12px 0}.dent p{margin:4px 0}.dent .btn{margin-top:8px}
 .ps{display:block;font-size:14px;font-weight:600;color:light-dark(#0d6e74,#9fe3dc)}
 .ps.dub{color:light-dark(#7a4b00,#ffd27a)}
+.tq{display:block;font-size:14px;font-weight:600;color:light-dark(#0d6e74,#9fe3dc)}
+.tq.dub{color:light-dark(#7a4b00,#ffd27a)}
 .pt{width:100%;border-collapse:collapse;margin-top:6px}.pt td,.pt th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);font-size:15px}
 .hs{display:block;font-size:14px;color:var(--soft)}
 .hs b{color:var(--ink)}
@@ -193,6 +195,13 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <label for="specie">Specie</label>
       <select id="specie" disabled><option value="">Tutti i pesci</option></select>
       <p class="note" id="spsrc">Il filtro segue le regole di pesca: dice dove una specie si può pescare, non se è presente in quell'acqua.</p>
+    </div>
+    <div class="box">
+      <h2>Come vuoi pescare?</h2>
+      <label for="tecnica">Tecnica di pesca</label>
+      <select id="tecnica" disabled><option value="">Qualsiasi tecnica</option></select>
+      <p id="tqdes" aria-live="polite"></p>
+      <p class="note" id="tqsrc">Il filtro toglie solo le acque dove la tecnica è vietata di sicuro.</p>
     </div>
   </section>
   <section class="view">
@@ -420,6 +429,7 @@ async function loadWaters(){
     if(PP.d===undefined){PP.d=await getPeriodi();showPsrc()}
     if(SP.d===undefined){SP.d=await getSettori();showSsrc()}
     if(SPE.d===undefined){SPE.d=await getSpecie();fillSpecie()}
+    if(TQ.d===undefined){TQ.d=await getTec();fillTec()}
     if(TS.d===undefined)TS.d=await getTemp();
     if(AT.d===undefined){AT.d=await getAtt();showLuce()}
     if(PG.d===undefined)PG.d=await getPG();
@@ -643,6 +653,52 @@ function attTrota(e){
 }
 const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `<span class="sp">${esc(e.sp.t)}</span>${c?`<span class="tc ${c.liv}">${esc(c.t)}</span>`:tlTxt(e)}${a?`<span class="ta">Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)} (${esc(AT.d.fonte.breve)}).</span>`:""}`};
 $("specie").addEventListener("change",()=>{spSel=$("specie").value;showWaters()});
+/* ---------- Tecnica di pesca (scelta di DaDo, 12.12.2026: nomi comuni legati ai testi ufficiali).
+   Citazioni dalle Normative di pesca (data/tecniche-pesca.json); si toglie un'acqua solo se la tecnica è vietata di sicuro. ---------- */
+const TQ={d:undefined};let tqSel="";
+async function getTec(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/tecniche-pesca.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&Array.isArray(j.tecniche)&&j.citazioni?j:null;
+  }catch(e){return null}
+}
+const tqDef=()=>TQ.d&&TQ.d.tecniche.find(t=>t.id===tqSel);
+function fillTec(){
+  const s=$("tecnica");
+  if(!TQ.d){$("tqsrc").textContent="L'elenco delle tecniche non è disponibile in questo momento.";return}
+  s.innerHTML=`<option value="">Qualsiasi tecnica</option>`+TQ.d.tecniche.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join("");
+  s.disabled=false;s.value=tqSel;
+  $("tqsrc").innerHTML=`${esc(TQ.d.avviso)} ${esc(TQ.d.escluse)} <a href="${esc(TQ.d.fonte)}">Normative di pesca (PDF)</a>.`;
+}
+// Art. 3 cpv. 1: pesca di fondo con moschette o camole vietata dal 15 marzo al 31 maggio nel tratto basso di questi fiumi.
+const TQ_FONDO={nomi:["ticino","brenno","moesa","maggia"],inizio:{g:15,m:3},fine:{g:31,m:5}};
+// La tecnica scelta è ammessa in quest'acqua? {ok, t (nota breve), dub (da verificare), cit (citazioni)}
+function tecIn(e,r=e.r){
+  if(!tqSel||!TQ.d)return null;
+  const lago=e.k.startsWith("lago:"),n=nz(e.n),al=lago?ALIAS[n]:null,tresa=!lago&&n==="tresa",tem=!!(r&&r.s==="temolo");
+  const fondo=!lago&&TQ_FONDO.nomi.includes(n)&&inP(TQ_FONDO,selDate());
+  const si=(t,cit,dub)=>({ok:true,t,cit,dub:!!dub}),no=cit=>({ok:false,t:"",cit});
+  const pastura=()=>al?si("",["canna"]):si("Pasturazione vietata in quest'acqua.",["canna",tresa?"pastura_tresa":"pastura"]);
+  const FD="Da verificare: dal 15 marzo al 31 maggio, nel tratto basso, è vietata la pesca di fondo con moschette o camole";
+  switch(tqSel){
+    case "galleggiante":return tem?no(["temolo"]):pastura();
+    case "fondo":return tem?no(["temolo"]):fondo?si(FD+".",["fondo"],true):pastura();
+    case "spinning":return tem?no(["temolo"]):si("",["canna","ancoretta"]);
+    case "pesciolino":return tem?no(["temolo"]):al||tresa?si("Pesciolino vivo permesso.",["vivo"]):!lago?si("Nei corsi d'acqua solo pesciolino morto.",["vivo_fiumi"]):si("Da verificare: pesciolino vivo solo nei laghi alpini e bacini numerati, se ostacoli sommersi rendono impraticabile il morto.",["vivo"],true);
+    case "mosca":return tem?si("Solo pesca di superficie, al massimo tre moschette, niente mosche e ninfe affondanti.",["temolo","affondanti"]):fondo?si(FD+"; streamer permessi da 4,5 cm.",["fondo"],true):si("",["canna"]);
+    case "traina":{
+      if(!lago)return no(["canna","cane"]);
+      if(!al)return si("Da verificare: fuori da Verbano e Ceresio il regolamento cita solo il «cane» nei laghi alpini, dal 1° luglio.",["cane"],true);
+      const tr=PP.d&&PP.d.laghi[al]&&PP.d.laghi[al].specie.some(x=>nz(x.specie)==="trota"&&x.inizio&&inP(x,selDate()));
+      return si("Serve la patente D1 o T1."+(tr?` Molagna e cavedanera vietate: trota in divieto ${dLbl()}.`:""),["canna","traina","traina_trota"]);
+    }
+    case "notte":return al?si("Dalla riva con la canna, a ogni ora.",["notte_laghi"]):tresa?si("Di notte solo dal ponte della dogana di Ponte Tresa fino allo sbarramento.",["notte_tresa"],true):no(["orari"]);
+  }
+  return null;
+}
+const tqTxt=e=>e.tq&&e.tq.ok&&e.tq.t?`<span class="tq${e.tq.dub?" dub":""}">${esc(e.tq.t)}</span>`:"";
+$("tecnica").addEventListener("change",()=>{tqSel=$("tecnica").value;const t=tqDef();$("tqdes").textContent=t?t.descrizione:"";showWaters()});
 
 function showRegola(e){
   const box=$("plist"),r=regola(e);
@@ -667,6 +723,8 @@ function showRegola(e){
   }
   const at=AT.d&&sp&&sp.ok?attTrota(e):null;
   if(at)h+=`<div class="zi"><b>Attività della trota fario</b><p>Con l'acqua a ${fmt(at.v,1)} °C: ${esc(at.f.testo)}.</p><p>«${esc(at.f.citazione)}»</p><p class="note">${esc(AT.d.fonte.nota)} Fonte: <a href="${esc(AT.d.fonte.url)}">${esc(AT.d.fonte.titolo)}</a>.</p></div>`;
+  const tq=tecIn(e,r),td=tqDef();
+  if(tq&&td)h+=`<div class="zi"><b>Tecnica: ${esc(td.nome)}</b>${tq.t?`<p>${esc(tq.t)}</p>`:""}${tq.cit.map(k=>TQ.d.citazioni[k]).filter(Boolean).map(c=>`<p>«${esc(c.testo)}» <small>(${esc(c.art)})</small></p>`).join("")}<p class="note">${esc(TQ.d.avviso)} <a href="${esc(TQ.d.fonte)}">Normative di pesca (PDF)</a>.</p></div>`;
   box.innerHTML=h;
 }
 /* ---------- Misure idrologiche UFAM (data.bafu.admin.ch, GraphQL, licenza OGD "citare la fonte") ----------
@@ -1070,7 +1128,7 @@ function giudizio(e){
   return noto?{liv,mot}:null;
 }
 const gvTxt=e=>{const g=giudizio(e);if(!g)return "";return `<span class="gv l${g.liv}">Giudizio: ${esc(["nessun limite nei dati disponibili","attenzione","sconsigliato"][g.liv])}${g.mot.length?" ("+esc(g.mot.join("; "))+")":""}</span>`};
-const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${gvTxt(e)}${psTxt(e.r)}${spTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
+const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${gvTxt(e)}${psTxt(e.r)}${spTxt(e)}${tqTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
@@ -1080,7 +1138,8 @@ function showWaters(){
   if(!WD.lakes||!WD.rivers)return;
   const ok=e=>(e.r=regola(e),!e.r||e.r.s!=="chiusa"),okS=e=>(e.sp=specieIn(e),!e.sp||e.sp.ok);
   const L0=group(WD.lakes,"lago"),R0=group(WD.rivers,"fiume"),La=L0.filter(ok),Ra=R0.filter(ok),nc=L0.length-La.length+R0.length-Ra.length;
-  const L1=La.filter(okS),R1=Ra.filter(okS),ns=La.length-L1.length+Ra.length-R1.length;
+  const Ls=La.filter(okS),Rs=Ra.filter(okS),ns=La.length-Ls.length+Ra.length-Rs.length;
+  const okT=e=>(e.tq=tecIn(e),!e.tq||e.tq.ok),L1=Ls.filter(okT),R1=Rs.filter(okT),nt=Ls.length-L1.length+Rs.length-R1.length;
   if(MS.d)loadMeteo([...new Set([...L1,...R1].map(e=>meteoSt(e).s.id))]);
   if(pvOff()>=0&&pvOff()<=PVMAX)loadPrev();
   if(MS.sel)showMeteo(MS.sel);
@@ -1090,7 +1149,7 @@ function showWaters(){
   $("nl").textContent=`(${L1.length})`;$("nr").textContent=`(${R1.length})`;
   $("tl").innerHTML=L1.length?cut(L1,"lago").map(e=>row(e,lakeSub(e.pr),settore(e))).join("")+more(L1,"lago","laghi"):`<tr><td colspan="3">Nessun lago ${L0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
   $("tr").innerHTML=R1.length?cut(R1,"fiume").map(e=>row(e,"")).join("")+more(R1,"fiume","fiumi"):`<tr><td colspan="3">Nessun fiume ${R0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
-  wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`+(nc?` ${nc} ${nc==1?"acqua chiusa":"acque chiuse"} ${dLbl()} non ${nc==1?"è":"sono"} in elenco.`:"")+(spSel?` Filtro "${spSel}": ${ns} ${ns==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono o è in divieto.`:""));
+  wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`+(nc?` ${nc} ${nc==1?"acqua chiusa":"acque chiuse"} ${dLbl()} non ${nc==1?"è":"sono"} in elenco.`:"")+(spSel?` Filtro "${spSel}": ${ns} ${ns==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono o è in divieto.`:"")+(tqDef()?` Tecnica "${tqDef().nome}": ${nt} ${nt==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono.`:""));
   $("wsrc").textContent=WD.tlm?`Fonte: swisstopo swissTLM3D (dati del ${WD.tlm.generato||"?"}), UFAM (laghi VEC25), confini swissBOUNDARIES3D.`:"Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.";
   if(map&&useMap){
     if(wLayer)map.removeLayer(wLayer);
@@ -1101,7 +1160,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.19.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.20.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
 const dSpecie=()=>[...$("specie").options].map(o=>o.value).filter(Boolean);

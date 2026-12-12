@@ -1856,7 +1856,7 @@ test.describe("Diario delle uscite (0.19.0)", () => {
     await expect(page.locator("#dform")).toBeHidden();
     const d = await salvato(page);
     expect(d).toHaveLength(1);
-    expect(d[0]).toMatchObject({ versione_app: "0.19.0", giorno: "2026-12-11", inizio: "07:00", fine: "10:30", specie_cercata: "Trota fario",
+    expect(d[0]).toMatchObject({ versione_app: require("../package.json").version, giorno: "2026-12-11", inizio: "07:00", fine: "10:30", specie_cercata: "Trota fario",
       catture: [{ specie: "Trota fario", numero: 2, misure_cm: [32, 28.5] }], esca: "Cucchiaino argentato", note: "Acqua limpida", acqua: { nome: "Ticino", tipo: "fiume" } });
     expect(d[0].dati).not.toBeNull();
     expect(d[0].dati.luce.alba).toMatch(/^2026-12-11T/);
@@ -1926,7 +1926,7 @@ test.describe("Diario delle uscite (0.19.0)", () => {
     const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#dexp").click()]);
     expect(dl.suggestedFilename()).toBe("here-fishy-diario-2026-12-11.json");
     const j = JSON.parse(require("fs").readFileSync(await dl.path(), "utf8"));
-    expect(j).toMatchObject({ app: "Here Fishy!", formato: 1, versione_app: "0.19.0" });
+    expect(j).toMatchObject({ app: "Here Fishy!", formato: 1, versione_app: require("../package.json").version });
     expect(j.uscite).toHaveLength(1);
     expect(j.uscite[0].note).toBe("prova");
     expect(req.filter(u => !/wmts|fonts/.test(u))).toEqual([]);
@@ -1950,5 +1950,131 @@ test.describe("Diario delle uscite (0.19.0)", () => {
     await expect(page.locator("#dlist .dent")).toContainText('Note: <img src=x onerror="window.__d=1">');
     expect(await page.evaluate(() => window.__d)).toBeUndefined();
     for (const s of ["#dnew", "#dexp", "#dlist .ddel"]) { const b = await page.locator(s).boundingBox(); expect(b.height, s).toBeGreaterThanOrEqual(44); }
+  });
+});
+
+test.describe("Tecnica di pesca (0.20.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const T = require("../data/tecniche-pesca.json");
+  const names = sel => sel.locator(".lnk").evaluateAll(b => b.map(x => x.firstChild.textContent));
+  const at = async (page, iso, opts = {}) => { await page.clock.setFixedTime(new Date(iso + "T10:00:00")); return open(page, { periodi: "reale", ...opts }); };
+  const tec = (page, id) => page.locator("#tecnica").selectOption(id);
+  const riga = (page, box, n) => page.locator(box + " .lnk", { hasText: n });
+
+  test("le citazioni corrispondono parola per parola alle Normative ufficiali", async () => {
+    const N = s => s.replace(/’/g, "'").replace(/[-­]\s*\n\s*/g, "").replace(/\s+/g, " ");
+    const src = N(fs.readFileSync(path.join(__dirname, "..", "data", "normative-pesca-ti.txt"), "utf8")).replace(/ \d (?=[A-Z])/g, " ");
+    for (const [k, c] of Object.entries(T.citazioni)) { expect(src, k).toContain(N(c.testo)); expect(c.art, k).toMatch(/RALCSP/); }
+    expect(T.tecniche.map(t => t.id)).toEqual(["galleggiante", "fondo", "spinning", "pesciolino", "mosca", "traina", "notte"]);
+    for (const t of T.tecniche) for (const k of t.cit) expect(T.citazioni[k], t.id + " " + k).toBeTruthy();
+    expect(T.fonte).toBe(require("../data/specie-pesca.json").fonte);
+  });
+
+  test("campo con etichetta, 'Qualsiasi tecnica' di partenza, niente reti", async ({ page }) => {
+    const { errors } = await at(page, "2026-07-15");
+    await expect(page.getByLabel("Tecnica di pesca")).toBeEnabled();
+    await expect(page.locator("#tecnica")).toHaveValue("");
+    const opts = await page.locator("#tecnica option").allTextContents();
+    expect(opts).toEqual(["Qualsiasi tecnica", ...T.tecniche.map(t => t.nome)]);
+    expect(opts.join(" ").toLowerCase()).not.toMatch(/rete|reti|bilancino|ghiaccio|strappo/);
+    await expect(page.locator("#tqsrc")).toContainText(T.escluse);
+    await expect(page.locator("#tqsrc a")).toHaveAttribute("href", T.fonte);
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    await tec(page, "spinning");
+    await expect(page.locator("#tqdes")).toHaveText(T.tecniche[2].descrizione);
+    await expect(page.locator("#wst")).toHaveText('2 laghi e 3 fiumi entro 20 km da Bellinzona. Tecnica "Spinning (esche artificiali)": 0 acque tolte perché le regole non la ammettono.');
+    await tec(page, "");
+    await expect(page.locator("#tqdes")).toHaveText("");
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    expect(errors).toEqual([]);
+  });
+
+  test("traina: restano i laghi, il Verbano con la patente, gli altri da verificare", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await tec(page, "traina");
+    await expect(page.locator("#wst")).toHaveText('2 laghi e 0 fiumi entro 20 km da Bellinzona. Tecnica "Traina dalla barca": 3 acque tolte perché le regole non la ammettono.');
+    await expect(riga(page, "#tl", "Lago Maggiore").locator(".tq")).toHaveText("Serve la patente D1 o T1.");
+    await expect(riga(page, "#tl", "Vogorno").locator(".tq.dub")).toContainText("Da verificare: fuori da Verbano e Ceresio");
+    const { errors } = await at(page, "2026-12-11");
+    await tec(page, "traina");
+    await expect(riga(page, "#tl", "Lago Maggiore").locator(".tq")).toHaveText("Serve la patente D1 o T1. Molagna e cavedanera vietate: trota in divieto oggi.");
+    expect(errors).toEqual([]);
+  });
+
+  test("notte: solo il Verbano dalla riva", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await tec(page, "notte");
+    await expect(page.locator("#wst")).toHaveText('1 laghi e 0 fiumi entro 20 km da Bellinzona. Tecnica "Pesca notturna dalla riva": 4 acque tolte perché le regole non la ammettono.');
+    expect(await names(page.locator("#tl"))).toEqual(["Lago Maggiore"]);
+    await expect(page.locator("#tl .tq")).toHaveText("Dalla riva con la canna, a ogni ora.");
+    await expect(page.locator("#tr")).toHaveText("Nessun fiume aperto oggi entro 20 km.");
+  });
+
+  test("fondo: da verificare nel basso Ticino dal 15 marzo al 31 maggio, altrove pasturazione vietata", async ({ page }) => {
+    await at(page, "2026-04-15");
+    await tec(page, "fondo");
+    await expect(page.locator("#wst")).toContainText("0 acque tolte");
+    await expect(riga(page, "#tr", "Ticino").locator(".tq.dub")).toHaveText("Da verificare: dal 15 marzo al 31 maggio, nel tratto basso, è vietata la pesca di fondo con moschette o camole.");
+    await expect(riga(page, "#tr", "Moesa").locator(".tq.dub")).toHaveCount(1);
+    await expect(riga(page, "#tr", "Verzasca").locator(".tq")).toHaveText("Pasturazione vietata in quest'acqua.");
+    await expect(riga(page, "#tl", "Lago Maggiore").locator(".tq")).toHaveCount(0);
+    await at(page, "2026-06-01");
+    await tec(page, "fondo");
+    await expect(riga(page, "#tr", "Ticino").locator(".tq")).toHaveText("Pasturazione vietata in quest'acqua.");
+  });
+
+  test("ottobre, tratti del temolo: la mosca resta con le sue regole, il galleggiante con esca naturale no", async ({ page }) => {
+    await at(page, "2026-10-07");
+    await tec(page, "mosca");
+    await expect(page.locator("#wst")).toContainText('Tecnica "Pesca a mosca (moschette, ninfe, streamer)": 0 acque tolte');
+    expect(await names(page.locator("#tr"))).toEqual(["Ticino", "Moesa"]);
+    await expect(riga(page, "#tr", "Ticino").locator(".tq")).toHaveText("Solo pesca di superficie, al massimo tre moschette, niente mosche e ninfe affondanti.");
+    await tec(page, "galleggiante");
+    await expect(page.locator("#tr")).toHaveText("Nessun fiume aperto oggi entro 20 km.");
+    await expect(page.locator("#wst")).toContainText('Tecnica "Galleggiante con esca naturale": 2 acque tolte');
+  });
+
+  test("pesciolino: vivo nel Verbano, morto nei fiumi, da verificare negli altri laghi", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await tec(page, "pesciolino");
+    await expect(riga(page, "#tl", "Lago Maggiore").locator(".tq")).toHaveText("Pesciolino vivo permesso.");
+    await expect(riga(page, "#tr", "Verzasca").locator(".tq")).toHaveText("Nei corsi d'acqua solo pesciolino morto.");
+    await expect(riga(page, "#tl", "Vogorno").locator(".tq.dub")).toContainText("Da verificare");
+  });
+
+  test("dettaglio dell'acqua: testo ufficiale citato con articolo e fonte", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await tec(page, "traina");
+    await riga(page, "#tl", "Lago Maggiore").click();
+    const box = page.locator("#plist");
+    await expect(box).toContainText("Tecnica: Traina dalla barca");
+    await expect(box).toContainText("«" + T.citazioni.traina.testo + "»");
+    await expect(box).toContainText(T.citazioni.canna.art);
+    await expect(box.locator(".zi a", { hasText: "Normative di pesca" })).toHaveAttribute("href", T.fonte);
+  });
+
+  test("insieme al filtro per specie: i due conteggi sono separati", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await page.locator("#specie").selectOption("Trota marmorata");
+    await tec(page, "notte");
+    await expect(page.locator("#wst")).toHaveText('1 laghi e 0 fiumi entro 20 km da Bellinzona. Filtro "Trota marmorata": 3 acque tolte perché le regole non la ammettono o è in divieto. Tecnica "Pesca notturna dalla riva": 1 acqua tolta perché le regole non la ammettono.');
+  });
+
+  test("file delle tecniche assente: campo disattivato, messaggio chiaro, elenco intatto", async ({ page }) => {
+    await page.route("**/data/tecniche-pesca.json", r => r.fulfill({ status: 404, body: "" }));
+    const { errors } = await at(page, "2026-07-15");
+    await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    await expect(page.locator("#tecnica")).toBeDisabled();
+    await expect(page.locator("#tqsrc")).toHaveText("L'elenco delle tecniche non è disponibile in questo momento.");
+    expect(errors).toEqual([]);
+  });
+
+  test("telefono 360 px: campo grande e niente scorrimento orizzontale", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await at(page, "2026-07-15");
+    await tec(page, "fondo");
+    const b = await page.locator("#tecnica").boundingBox();
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });

@@ -2,6 +2,15 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.20.0] - 2026-12-12
+### Aggiunto
+- Nuova scelta "Come vuoi pescare?" con 7 tecniche per acque dolci, con nomi comuni legati al testo ufficiale che le regola (scelta di DaDo): galleggiante con esca naturale, pesca a fondo con esca naturale, spinning, pesciolino da esca, pesca a mosca, traina dalla barca, pesca notturna dalla riva. Escluse reti e bilancino, pesca con pasturazione, sul ghiaccio, subacquea e a strappo.
+- Citazioni parola per parola dalle Normative di pesca 2026 (RALCSP e allegati per Verbano, Ceresio e Tresa) in `data/tecniche-pesca.json`; un test le confronta con il testo estratto dal PDF.
+- Il filtro toglie solo le acque dove la tecnica è vietata di sicuro: traina fuori dai laghi (fiumi), pesca notturna fuori da Verbano, Ceresio e Tresa, esca naturale e spinning nei tratti del temolo in ottobre e novembre. Negli altri casi l'acqua resta con una nota (per esempio "Da verificare" per la pesca di fondo nel basso Ticino, Brenno, Moesa e Maggia dal 15 marzo al 31 maggio, o "Pasturazione vietata"). Nel dettaglio dell'acqua si vedono i testi ufficiali con l'articolo.
+- 11 test nuovi (197 in totale).
+### Modificato
+- Due test del diario (0.19.0) leggevano la versione scritta a mano ("0.19.0"): ora la leggono da `package.json`, così non vanno toccati a ogni rilascio. Il comportamento verificato non cambia.
+
 ## [0.19.0] - 2026-12-12
 ### Aggiunto
 - Nuova sezione "Diario delle uscite" (versione completa scelta da DaDo): acqua (dall'elenco nel raggio), giorno, ora di inizio e fine, specie cercata, catture per specie con numero e misure facoltative in cm, esca o tecnica, note. Si salvano anche le uscite senza catture, necessarie per stimare in futuro il peso di ogni parametro.
