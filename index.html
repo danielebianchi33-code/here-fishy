@@ -132,6 +132,7 @@ select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;
 .mt{display:block;font-size:14px;color:var(--soft)}
 .pv{display:block;font-size:14px;color:var(--soft)}
 .lk{display:block;font-size:14px;color:var(--soft)}
+.ilab{display:block;font-size:15px;font-weight:600;margin-top:2px}.ilab::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid var(--ink)}.ilab.iv::before{background:#2e9e5b}.ilab.ig::before{background:#f2c230}.ilab.in::before{background:#8a9aa0}
 .gv{display:block;font-size:15px;font-weight:700;margin-top:2px}
 .gv.l1,.gv.l2{border-left:4px solid var(--red);padding-left:8px}
 .tc,.ta{display:block;font-size:14px;font-weight:600;margin-top:2px}
@@ -1202,7 +1203,7 @@ function giudizio(e){
   return noto?{liv,mot}:null;
 }
 const gvTxt=e=>{const g=giudizio(e);if(!g)return "";return `<span class="gv l${g.liv}">Giudizio: ${esc(["nessun limite nei dati disponibili","attenzione","sconsigliato"][g.liv])}${g.mot.length?" ("+esc(g.mot.join("; "))+")":""}</span>`};
-const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${gvTxt(e)}${spTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}</button><button type="button" class="btn alt rbtn" data-r="${esc(e.k)}" aria-label="Regole di ${esc(nome1(e.n))}">Regole</button></td><td class="n">${dTxt(e)}</td><td class="n">${c===null?`<span aria-label="settore non ancora disponibile per i fiumi">–</span>`:c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
+const row=(e,sub,c,il)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${il||""}${gvTxt(e)}${spTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}</button><button type="button" class="btn alt rbtn" data-r="${esc(e.k)}" aria-label="Regole di ${esc(nome1(e.n))}">Regole</button></td><td class="n">${dTxt(e)}</td><td class="n">${c===null?`<span aria-label="settore non ancora disponibile per i fiumi">–</span>`:c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
@@ -1222,7 +1223,7 @@ function showWaters(){
   wGroups={};[...L1,...R1].forEach(e=>wGroups[e.k]=e);
   $("nl").textContent=`(${L1.length})`;$("nr").textContent=`(${R1.length})`;
   $("tl").innerHTML=L1.length?cut(L1,"lago").map(e=>row(e,lakeSub(e.pr),settore(e))).join("")+more(L1,"lago","laghi"):`<tr><td colspan="3">Nessun lago ${L0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
-  $("tr").innerHTML=R1.length?cut(R1,"fiume").map(e=>row(e,"",null)).join("")+more(R1,"fiume","fiumi"):`<tr><td colspan="3">Nessun fiume ${R0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
+  $("tr").innerHTML=R1.length?cut(R1,"fiume").map(e=>row(e,"",null,insLab(e))).join("")+more(R1,"fiume","fiumi"):`<tr><td colspan="3">Nessun fiume ${R0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
   wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`+(nc?` ${nc} ${nc==1?"acqua chiusa":"acque chiuse"} ${dLbl()} non ${nc==1?"è":"sono"} in elenco.`:"")+(spSel?` Filtro "${spSel}": ${ns} ${ns==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono o è in divieto.`:"")+(tqDef()?` Tecnica "${tqDef().nome}": ${nt} ${nt==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono.`:""));
   $("wsrc").textContent=WD.tlm?`Fonte: swisstopo swissTLM3D (dati del ${WD.tlm.generato||"?"}), UFAM (laghi VEC25), confini swissBOUNDARIES3D.`:"Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.";
   if(map&&useMap){
@@ -1234,7 +1235,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.27.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.28.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1412,6 +1413,19 @@ $("ilist").addEventListener("click",ev=>{const b=ev.target.closest(".itog");if(!
 function insVis(){const on=tqSel==="mosca";$("ibox").hidden=!on;if(on&&INS.e)showInsetti(INS.e)}
 // Il calendario degli adulti segue il mese del giorno scelto.
 $("giorno").addEventListener("change",()=>{if(INS.e)insVis()});$("oggi").addEventListener("click",()=>{if(INS.e)insVis()});
+// Etichetta dei fiumi con la pesca a mosca (scelta di DaDo, 0.28.0): verde = almeno una specie trovata vicino all'acqua
+// ha adulti raccolti in Ticino nel mese scelto; giallo = specie trovate ma nessuna con adulti in quel mese; grigio = nessun ritrovamento vicino.
+// Niente rosso: "nessun dato" non vuol dire "niente insetti".
+const INS_LAB=new Map();
+function insLab(e){
+  if(tqSel!=="mosca")return "";
+  if(INS.d===undefined){if(!INS.p)getIns().then(()=>{if(tqSel==="mosca")showWaters()});return ""}
+  if(!INS.d)return "";
+  const M=selDate().getMonth()+1,MN=MESI[M-1],k=e.k+"|"+M;let v=INS_LAB.get(k);
+  if(!v){const C=INS.cal||{sp:{}},{sp}=insettiDi(e,INS.d),n=sp.filter(x=>C.sp[x.s]&&C.sp[x.s][M]).length;
+    v=!sp.length?["n","Insetti: nessun ritrovamento vicino"]:n?["v",`Insetti: ${n===1?"1 specie":n+" specie"} con adulti raccolti a ${MN}`]:["g",`Insetti: trovati, nessun adulto raccolto a ${MN}`];INS_LAB.set(k,v)}
+  return `<span class="ilab i${v[0]}">${esc(v[1])}</span>`;
+}
 const mesiTxt=S=>{const a=[...S].sort((x,y)=>x-y);return a.map(m=>MESI[m-1]).join(", ")};
 async function showInsetti(e){
   if(tqSel!=="mosca"){if(INS.e!==e)INS.aperti.clear();INS.e=e;return}

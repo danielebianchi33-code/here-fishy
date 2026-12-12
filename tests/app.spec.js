@@ -2748,3 +2748,57 @@ test.describe("Calendario degli adulti (0.27.0)", () => {
     await expect(page.locator("#ilist .iadu")).toHaveCount(0);
   });
 });
+
+test.describe("Etichetta degli insetti sui fiumi (0.28.0)", () => {
+  const LAB = {
+    fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-12T17:00:00Z",
+    filtro: { ordini: [{ k: "E", it: "Effimere" }, { k: "T", it: "Tricotteri" }] }, stadi: { a: "adulto", l: "larva" },
+    dataset: [{ titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/d" }],
+    r: [
+      ["E", "Baetis rhodani", null, 46.24, 8.846, 500, 2001, 5, "a", 0],     // Verzasca: adulti a maggio
+      ["E", "Ecdyonurus venosus", null, 46.24, 8.846, 500, 2010, 6, "l", 0], // Verzasca: solo larve
+    ],
+  };
+  const mosca = async page => { await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca"); };
+  const riga = (page, n) => page.locator("#tr tr", { has: page.locator(".nm", { hasText: n }) });
+
+  test("con la mosca: verde se ci sono adulti nel mese, giallo se no, grigio senza ritrovamenti; si aggiorna col giorno", async ({ page }) => {
+    const { errors } = await open(page, { insetti: LAB });
+    await page.locator("#giorno").fill("2026-05-15");
+    await mosca(page);
+    const v = riga(page, "Verzasca").locator(".ilab");
+    await expect(v).toHaveText("Insetti: 1 specie con adulti raccolti a maggio");
+    await expect(v).toHaveClass(/\biv\b/);
+    const m = riga(page, "Moesa").locator(".ilab");
+    await expect(m).toHaveText("Insetti: nessun ritrovamento vicino");
+    await expect(m).toHaveClass(/\bin\b/);
+    await page.locator("#giorno").fill("2026-06-15");
+    await expect(v).toHaveText("Insetti: trovati, nessun adulto raccolto a giugno");
+    await expect(v).toHaveClass(/\big\b/);
+    await expect(page.locator("#tl .ilab")).toHaveCount(0); // solo i fiumi
+    expect(errors).toEqual([]);
+  });
+
+  test("senza la mosca nessuna etichetta e il file non si scarica", async ({ page }) => {
+    let scaricato = 0;
+    page.on("request", r => { if (r.url().includes("insetti-ti.json")) scaricato++; });
+    const { errors } = await open(page, { insetti: LAB });
+    await page.locator("#tecnica").selectOption("spinning");
+    await expect(page.locator("#tr .ilab")).toHaveCount(0);
+    expect(scaricato).toBe(0);
+    await page.locator("#tecnica").selectOption("mosca");
+    await expect(page.locator("#tr .ilab").first()).toBeVisible();
+    await page.locator("#tecnica").selectOption("");
+    await expect(page.locator("#tr .ilab")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("file degli insetti assente: nessuna etichetta, l'elenco resta", async ({ page }) => {
+    const { errors } = await open(page);
+    await mosca(page);
+    await expect(page.locator("#tr .lnk", { hasText: "Verzasca" })).toBeVisible();
+    await page.waitForTimeout(300);
+    await expect(page.locator("#tr .ilab")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+});

@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.28.0] - 2026-12-12
+### Aggiunto
+- Etichetta degli insetti sui fiumi con la pesca a mosca (scelta di DaDo): pallino verde se almeno una specie trovata vicino al fiume ha adulti raccolti in Ticino nel mese del giorno scelto, giallo se ci sono specie ma nessuna con adulti in quel mese, grigio se vicino al fiume non ci sono ritrovamenti. Il testo accanto al pallino dice sempre cosa significa. Niente rosso, perché "nessun dato" non vuol dire "niente insetti". Solo per i fiumi; con le altre tecniche non compare.
+### Test
+- 3 test nuovi (colori e cambio di giorno, nessuna etichetta senza la mosca, file assente); 249 in totale.
+
 ## [0.27.0] - 2026-12-12
 ### Aggiunto
 - "Calendario degli adulti" nel riquadro degli insetti (scelta di DaDo): per il mese del giorno scelto dice quante specie trovate vicino all'acqua hanno adulti già raccolti in Ticino in quel mese, e per ogni gruppo quante raccolte di adulti ci sono in quel mese, su quante in tutto l'anno, e il mese con più raccolte. Le specie con adulti nel mese scelto vanno in cima con l'etichetta "adulti a {mese}"; ogni specie mostra i mesi in cui sono stati raccolti adulti. Solo conteggi dei dati GBIF: niente percentuali, e l'app avverte che non è una previsione di schiusa. Cambiando giorno il calendario si aggiorna.
