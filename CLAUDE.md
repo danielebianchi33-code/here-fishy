@@ -135,6 +135,7 @@ Versione attuale: **0.25.1** (passo 1 = 0.1.0, passo 2 = 0.2.0, suite di regress
 - `sw.js` — service worker (offline); il nome della cache cambia a ogni rilascio
 - `icon-192.png`, `icon-512.png` — icone
 - `CHANGELOG.md` — storico delle versioni
+- `MIGLIORIE.md` — idee rinviate o da decidere, da riprendere in seguito
 - `package.json` — versione e comandi di test
 - `scripts/build-acque.js` e `.github/workflows/dati-acque.yml` — preparazione dei dati swissTLM3D
 - `scripts/build-decreto.js`, `data/decreto-zone-protezione*.{txt,json}` — testo del decreto sulle zone di protezione
