@@ -2,6 +2,14 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.19.0] - 2026-12-12
+### Aggiunto
+- Nuova sezione "Diario delle uscite" (versione completa scelta da DaDo): acqua (dall'elenco nel raggio), giorno, ora di inizio e fine, specie cercata, catture per specie con numero e misure facoltative in cm, esca o tecnica, note. Si salvano anche le uscite senza catture, necessarie per stimare in futuro il peso di ogni parametro.
+- Tutto resta nel telefono (memoria del browser): nessun dato viene inviato. Per le uscite registrate il giorno stesso si salvano anche i dati mostrati dall'app per quell'acqua (giudizio, misure UFAM e hydrodaten, meteo, previsione, temperatura del lago, alba e tramonto); per i giorni passati no, perché le misure del momento non li descrivono.
+- Elenco delle uscite salvate, eliminazione solo dopo conferma, esportazione volontaria in un file JSON.
+- Controlli con messaggi chiari: ore mancanti o invertite, giorno futuro, numeri e misure non validi. Se il diario salvato è danneggiato non viene sovrascritto.
+- 8 test nuovi (186 in totale).
+
 ## [0.18.0] - 2026-12-12
 ### Aggiunto
 - Archivio giornaliero dei dati che a ogni aggiornamento si perdono (hydrodaten, previsioni MeteoSvizzera, temperatura dei laghi Alplakes), per poter in futuro stimare il peso di ogni parametro (scelta di DaDo). Ogni sera alle 22:50 (ora invernale) `.github/workflows/archivio.yml` esegue `scripts/archivia.js` e aggiunge `storico/AAAA/AAAA-MM-GG.json.gz` (circa 35 KB) al ramo `storico`, senza sovrascrivere i giorni precedenti. Nessun dato degli utenti. Le misure UFAM e MeteoSvizzera hanno già un archivio ufficiale e non si copiano.

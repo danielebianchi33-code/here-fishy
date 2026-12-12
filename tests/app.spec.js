@@ -1820,3 +1820,135 @@ test.describe("Archivio giornaliero dei dati (0.18.0)", () => {
     expect(y).not.toMatch(/push\s+-q\s+-f|--force/);
   });
 });
+
+test.describe("Diario delle uscite (0.19.0)", () => {
+  const KEY = "herefishy-diario-v1";
+  const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00")); const r = await open(page, opts); await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible(); return r; };
+  const nuova = async (page, o = {}) => {
+    await page.locator("#dnew").click();
+    if (o.acqua) await page.locator("#dacq").selectOption({ label: o.acqua });
+    if (o.giorno) await page.locator("#dgio").fill(o.giorno);
+    await page.locator("#dini").fill(o.inizio ?? "07:00");
+    await page.locator("#dfin").fill(o.fine ?? "10:30");
+  };
+  const salvato = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) || "null"), KEY);
+
+  test("versione dell'app nel diario uguale a package.json", async () => {
+    const fs = require("fs"), path = require("path");
+    const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+    expect(html).toContain(`APP_VER="${require("../package.json").version}"`);
+  });
+
+  test("uscita con catture: salvata sul telefono, con i dati del giorno, e visibile anche dopo aver riaperto l'app", async ({ page }) => {
+    const { errors } = await at(page);
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+    await nuova(page);
+    await expect(page.locator("#dacq option:checked")).toHaveText(/^Ticino/);
+    await page.locator("#dsp").selectOption("Trota fario");
+    await page.locator("#dadd").click();
+    await expect(page.locator("#dcat .dcs")).toHaveValue("Trota fario");
+    await page.locator("#dcat .dcn").fill("2");
+    await page.locator("#dcat .dcm").fill("32; 28,5");
+    await page.locator("#desca").fill("Cucchiaino argentato");
+    await page.locator("#dnote").fill("Acqua limpida");
+    await page.locator("#dform button[type=submit]").click();
+    await expect(page.locator("#dmsg")).toHaveText("Uscita salvata.");
+    await expect(page.locator("#dform")).toBeHidden();
+    const d = await salvato(page);
+    expect(d).toHaveLength(1);
+    expect(d[0]).toMatchObject({ versione_app: "0.19.0", giorno: "2026-12-11", inizio: "07:00", fine: "10:30", specie_cercata: "Trota fario",
+      catture: [{ specie: "Trota fario", numero: 2, misure_cm: [32, 28.5] }], esca: "Cucchiaino argentato", note: "Acqua limpida", acqua: { nome: "Ticino", tipo: "fiume" } });
+    expect(d[0].dati).not.toBeNull();
+    expect(d[0].dati.luce.alba).toMatch(/^2026-12-11T/);
+    await page.reload(); await page.locator("#pname").waitFor();
+    const e = page.locator("#dlist .dent");
+    await expect(e).toHaveCount(1);
+    await expect(e).toContainText("11.12.2026, 07:00–10:30 · Ticino");
+    await expect(e).toContainText("Cercavi trota fario. Trota fario: 2 (32; 28,5 cm)");
+    await expect(e).toContainText("Esca o tecnica: Cucchiaino argentato");
+    await expect(e).toContainText("Con i dati del giorno salvati dall'app.");
+    expect(errors).toEqual([]);
+  });
+
+  test("uscita senza catture di un giorno passato: salvata, senza dati del giorno", async ({ page }) => {
+    await at(page);
+    await nuova(page, { acqua: "Verzasca (13,7 km)", giorno: "2026-12-05" });
+    await page.locator("#dform button[type=submit]").click();
+    const d = await salvato(page);
+    expect(d[0]).toMatchObject({ giorno: "2026-12-05", catture: [], dati: null, acqua: { nome: "Verzasca" } });
+    await expect(page.locator("#dlist .dent")).toContainText("nessuna cattura");
+    await expect(page.locator("#dlist .dent")).toContainText("Senza dati del giorno");
+  });
+
+  test("controlli: ore mancanti o invertite, giorno futuro, numeri e misure non validi", async ({ page }) => {
+    await at(page);
+    const salva = () => page.locator("#dform button[type=submit]").click();
+    await nuova(page, { inizio: "", fine: "" }); await salva();
+    await expect(page.locator("#derr")).toHaveText("Scrivi l'ora di inizio e di fine.");
+    await page.locator("#dini").fill("10:00"); await page.locator("#dfin").fill("09:00"); await salva();
+    await expect(page.locator("#derr")).toHaveText("L'ora di fine deve venire dopo l'ora di inizio.");
+    await page.locator("#dfin").fill("11:00"); await page.locator("#dgio").fill("2026-12-12"); await salva();
+    await expect(page.locator("#derr")).toHaveText("Il giorno è nel futuro: il diario è per le uscite già fatte.");
+    await page.locator("#dgio").fill("2026-12-11");
+    await page.locator("#dadd").click(); await page.locator("#dcat .dcn").fill("0"); await salva();
+    await expect(page.locator("#derr")).toHaveText("Nelle catture il numero deve essere un intero da 1 in su.");
+    await page.locator("#dcat .dcn").fill("1"); await page.locator("#dcat .dcm").fill("30, 25"); await salva();
+    await expect(page.locator("#derr")).toHaveText("Ci sono più misure che pesci in una riga delle catture.");
+    await page.locator("#dcat .dcm").fill("trenta"); await salva();
+    await expect(page.locator("#derr")).toHaveText("Le misure devono essere numeri in centimetri, separati da punto e virgola (per esempio: 32; 28,5).");
+    await page.locator("#dcat .dcx").click(); await salva();
+    await expect(page.locator("#dmsg")).toHaveText("Uscita salvata.");
+    expect((await salvato(page))[0].catture).toEqual([]);
+  });
+
+  test("eliminazione solo dopo conferma; annulla non salva nulla", async ({ page }) => {
+    await at(page);
+    await expect(page.locator("#dexp")).toBeHidden();
+    await nuova(page);
+    await expect(page.locator("#dnew")).toBeHidden();
+    await page.locator("#dann").click();
+    await expect(page.locator("#dnew")).toBeVisible();
+    expect(await salvato(page)).toBeNull();
+    await nuova(page); await page.locator("#dform button[type=submit]").click();
+    await page.locator("#dlist .ddel").click();
+    await expect(page.locator("#dlist .ddel")).toHaveText("Conferma: elimina definitivamente");
+    expect(await salvato(page)).toHaveLength(1);
+    await page.locator("#dlist .ddel").click();
+    await expect(page.locator("#dmsg")).toHaveText("Uscita eliminata.");
+    await expect(page.locator("#dlist .dent")).toHaveCount(0);
+    expect(await salvato(page)).toEqual([]);
+  });
+
+  test("esportazione: file JSON con tutte le uscite; nessuna richiesta in rete", async ({ page }) => {
+    await at(page);
+    await nuova(page); await page.locator("#dnote").fill("prova"); await page.locator("#dform button[type=submit]").click();
+    const req = []; page.on("request", r => { if (!r.url().startsWith("http://localhost") && !r.url().startsWith("http://127.0.0.1") && !r.url().startsWith("blob:")) req.push(r.url()); });
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#dexp").click()]);
+    expect(dl.suggestedFilename()).toBe("here-fishy-diario-2026-12-11.json");
+    const j = JSON.parse(require("fs").readFileSync(await dl.path(), "utf8"));
+    expect(j).toMatchObject({ app: "Here Fishy!", formato: 1, versione_app: "0.19.0" });
+    expect(j.uscite).toHaveLength(1);
+    expect(j.uscite[0].note).toBe("prova");
+    expect(req.filter(u => !/wmts|fonts/.test(u))).toEqual([]);
+  });
+
+  test("diario danneggiato: avviso e nessuna sovrascrittura", async ({ page }) => {
+    await page.addInitScript(k => { if (!sessionStorage.getItem("x")) { localStorage.setItem(k, "{rotto"); sessionStorage.setItem("x", "1"); } }, KEY);
+    const { errors } = await at(page);
+    await expect(page.locator("#dlist")).toContainText("Il diario salvato non si legge");
+    await nuova(page); await page.locator("#dform button[type=submit]").click();
+    await expect(page.locator("#derr")).toContainText("non lo sovrascrivo");
+    expect(await page.evaluate(k => localStorage.getItem(k), KEY)).toBe("{rotto");
+    expect(errors).toEqual([]);
+  });
+
+  test("testi dell'utente trattati come testo; comandi grandi", async ({ page }) => {
+    await at(page);
+    await nuova(page);
+    await page.locator("#dnote").fill('<img src=x onerror="window.__d=1">');
+    await page.locator("#dform button[type=submit]").click();
+    await expect(page.locator("#dlist .dent")).toContainText('Note: <img src=x onerror="window.__d=1">');
+    expect(await page.evaluate(() => window.__d)).toBeUndefined();
+    for (const s of ["#dnew", "#dexp", "#dlist .ddel"]) { const b = await page.locator(s).boundingBox(); expect(b.height, s).toBeGreaterThanOrEqual(44); }
+  });
+});

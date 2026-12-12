@@ -124,6 +124,16 @@ select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;
 .sp{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .drow{display:flex;gap:10px;align-items:end}.drow>div{flex:1}.drow .btn{width:auto;flex:none}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn.alt:hover{background:var(--line)}
+#dform{display:grid;gap:12px;margin-top:14px}#dbox [hidden]{display:none!important}
+#dform fieldset{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;display:grid;gap:10px}
+#dform legend{font-weight:600;font-size:15px;padding:0 4px}
+#dform textarea{width:100%;min-height:88px;font:16px Barlow,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.dore{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}@media(max-width:420px){.dore{grid-template-columns:1fr 1fr}.dore>div:first-child{grid-column:1/-1}}
+.dcr{display:grid;grid-template-columns:2fr 1fr;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}.dcr .btn{grid-column:1/-1}
+#derr{color:var(--red);font-weight:700;margin:0}#derr:empty{display:none}
+.dent{border-top:1px solid var(--line);padding:12px 0}.dent p{margin:4px 0}.dent .btn{margin-top:8px}
 .ps{display:block;font-size:14px;font-weight:600;color:light-dark(#0d6e74,#9fe3dc)}
 .ps.dub{color:light-dark(#7a4b00,#ffd27a)}
 .pt{width:100%;border-collapse:collapse;margin-top:6px}.pt td,.pt th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);font-size:15px}
@@ -234,6 +244,31 @@ input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <h2>Zone di protezione</h2>
       <p class="note" id="zsrc">Decreto esecutivo sulle zone di protezione pesca 2025–2030. Fanno stato le descrizioni ufficiali del decreto; questa app è solo un aiuto.</p>
       <div id="zlist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i punti del decreto che lo nominano.</p></div>
+    </div>
+    <div class="box" id="dbox">
+      <h2>Diario delle uscite</h2>
+      <p class="note">Le uscite restano solo su questo telefono: nessun dato viene inviato. Servono a capire, in futuro, con quali condizioni si prende di più. Salva anche le uscite senza catture.</p>
+      <button class="btn" id="dnew" type="button">Registra un'uscita</button>
+      <form id="dform" hidden novalidate>
+        <div><label for="dacq">Acqua</label><select id="dacq"></select></div>
+        <div class="dore">
+          <div><label for="dgio">Giorno</label><input type="date" id="dgio"></div>
+          <div><label for="dini">Inizio</label><input type="time" id="dini"></div>
+          <div><label for="dfin">Fine</label><input type="time" id="dfin"></div>
+        </div>
+        <div><label for="dsp">Pesce che cercavi</label><select id="dsp"></select></div>
+        <fieldset><legend>Catture</legend><div id="dcat"></div>
+          <button type="button" class="btn alt" id="dadd">Aggiungi una cattura</button>
+          <p class="note">Nessuna riga vuol dire nessuna cattura.</p></fieldset>
+        <div><label for="desca">Esca o tecnica</label><input type="text" id="desca" maxlength="120"></div>
+        <div><label for="dnote">Note</label><textarea id="dnote" maxlength="1000"></textarea></div>
+        <p id="derr" role="alert"></p>
+        <button class="btn" type="submit">Salva l'uscita</button>
+        <button class="btn alt" type="button" id="dann">Annulla</button>
+      </form>
+      <p id="dmsg" aria-live="polite"></p>
+      <div id="dlist"></div>
+      <button class="btn alt" id="dexp" type="button" hidden>Esporta il diario (file)</button>
     </div>
     <div class="box">
       <h2>Località e laghi nel raggio</h2>
@@ -1064,6 +1099,99 @@ function showWaters(){
     pin.setZIndexOffset(1000);
   }
 }
+/* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
+   esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
+const APP_VER="0.19.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
+function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
+const dSpecie=()=>[...$("specie").options].map(o=>o.value).filter(Boolean);
+const dOpt=(v,t,sel)=>`<option value="${esc(v)}"${sel?" selected":""}>${esc(t)}</option>`;
+function dRiga(sp){
+  const id="c"+Math.random().toString(36).slice(2,8),L=dSpecie();
+  const r=document.createElement("div");r.className="dcr";
+  r.innerHTML=`<div><label for="${id}s">Specie</label><select id="${id}s" class="dcs">${L.map(n=>dOpt(n,n,n===sp)).join("")}${dOpt("altra","Altra specie (scrivila nelle note)",false)}</select></div>
+    <div><label for="${id}n">Numero</label><input type="number" id="${id}n" class="dcn" min="1" step="1" value="1" inputmode="numeric"></div>
+    <div style="grid-column:1/-1"><label for="${id}m">Misure in cm (facoltative, per esempio: 32; 28,5)</label><input type="text" id="${id}m" class="dcm" inputmode="decimal"></div>
+    <button type="button" class="btn alt dcx">Togli questa cattura</button>`;
+  $("dcat").appendChild(r);
+}
+function dApri(){
+  const W=Object.values(wGroups||{}).sort((a,b)=>a.d-b.d);
+  if(!W.length){$("dmsg").textContent="Prima serve l'elenco delle acque nel raggio: attendi che si carichi.";return}
+  const sel=MS.sel&&wGroups[MS.sel.k]?MS.sel.k:W[0].k;
+  $("dacq").innerHTML=W.map(e=>dOpt(e.k,e.n.split(" | ")[0]+" ("+dTxt(e)+")",e.k===sel)).join("");
+  $("dgio").value=dSel||todayISO();$("dini").value="";$("dfin").value="";
+  $("dsp").innerHTML=dOpt("","Qualsiasi",!spSel)+dSpecie().map(n=>dOpt(n,n,n===spSel)).join("");
+  $("dcat").innerHTML="";$("desca").value="";$("dnote").value="";$("derr").textContent="";$("dmsg").textContent="";
+  $("dform").hidden=false;$("dnew").hidden=true;$("dacq").focus();
+}
+function dChiudi(){$("dform").hidden=true;$("dnew").hidden=false}
+// Dati del giorno per l'acqua scelta: solo se l'uscita è di oggi (le misure del momento non descrivono altri giorni).
+function dDati(e,giorno){
+  if(giorno!==todayISO())return null;
+  const o={},h=stazione(e),d=h&&hdOf(h.s);
+  o.giudizio=giudizio(e);
+  if(h)o.stazione_ufam={no:h.s.no,nome:h.s.name,misure:HY.live[h.s.no]};
+  if(d)o.hydrodaten={ntu:ntuOf(d),pericolo:pericolo(d)};
+  const tc=spSel?(tempCons(e)||tempLago(e)):null;if(tc)o.temperatura_specie=tc.righe?tc.righe.map(x=>({liv:x.liv,t:x.t})):{liv:tc.liv,v:tc.v};
+  const ms=meteoSt(e),mo=ms&&meteoOra(ms.s.id);if(mo)o.meteo={stazione:ms.s.id,ora:new Date(mo.u.ts).toISOString(),aria:mo.u.tre200s0,vento:mo.u.fu3010z0,raffiche:mo.u.fu3010z1,pressione:mo.u.pp0qffs0,pioggia_ora:mo.pioggia};
+  const pv=prevDi(e);if(pv.stato==="ok")o.previsione={punto:pv.p.t+":"+pv.p.id,valori:pv.v};
+  const lk=lagoT(e);if(lk&&lk.stato==="ok")o.lago=lk.b.map(x=>({id:x.l.id,valori:x.v}));
+  const so=sole(selDate(),st.lat,st.lon);if(so)o.luce={alba:new Date(so.alba).toISOString(),tramonto:new Date(so.tramonto).toISOString()};
+  return o;
+}
+function dSalva(ev){
+  ev.preventDefault();const err=t=>{$("derr").textContent=t;return false};
+  const e=wGroups[$("dacq").value];if(!e)return err("Scegli l'acqua.");
+  const g=$("dgio").value,a=$("dini").value,b=$("dfin").value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(g))return err("Scrivi il giorno dell'uscita.");
+  if(g>todayISO())return err("Il giorno è nel futuro: il diario è per le uscite già fatte.");
+  if(!a||!b)return err("Scrivi l'ora di inizio e di fine.");
+  if(b<=a)return err("L'ora di fine deve venire dopo l'ora di inizio.");
+  const cat=[];
+  for(const r of $("dcat").querySelectorAll(".dcr")){
+    const n=+r.querySelector(".dcn").value,mt=r.querySelector(".dcm").value.trim();
+    if(!Number.isInteger(n)||n<1)return err("Nelle catture il numero deve essere un intero da 1 in su.");
+    const m=mt?mt.split(/\s*;\s*|,\s+|\s+/).filter(Boolean).map(x=>+x.replace(",",".")):[];
+    if(m.some(x=>!(x>0)))return err("Le misure devono essere numeri in centimetri, separati da punto e virgola (per esempio: 32; 28,5).");
+    if(m.length>n)return err("Ci sono più misure che pesci in una riga delle catture.");
+    cat.push({specie:r.querySelector(".dcs").value,numero:n,misure_cm:m});
+  }
+  const A=dLeggi();if(A===null)return err("Il diario salvato non si legge: non lo sovrascrivo. Esportalo prima di continuare.");
+  A.push({id:Date.now().toString(36),creato:new Date().toISOString(),versione_app:APP_VER,giorno:g,inizio:a,fine:b,
+    acqua:{k:e.k,nome:e.n.split(" | ")[0],tipo:e.k.startsWith("lago:")?"lago":"fiume",distanza_km:Math.round(e.d*10)/10,punto:ptOf(e)},
+    specie_cercata:$("dsp").value||null,catture:cat,esca:$("desca").value.trim(),note:$("dnote").value.trim(),dati:dDati(e,g)});
+  if(!dScrivi(A))return err("Non riesco a salvare sul telefono (memoria piena o navigazione privata).");
+  dChiudi();$("dmsg").textContent="Uscita salvata.";dMostra();return true;
+}
+const dData=g=>{const [y,m,d]=g.split("-");return `${d}.${m}.${y}`};
+function dMostra(){
+  const A=dLeggi(),box=$("dlist");
+  if(A===null){box.innerHTML=`<p class="note">Il diario salvato non si legge (dati danneggiati).</p>`;$("dexp").hidden=true;return}
+  $("dexp").hidden=!A.length;
+  if(!A.length){box.innerHTML="";return}
+  box.innerHTML=`<h3>Uscite salvate (${A.length})</h3>`+[...A].sort((x,y)=>(y.giorno+y.inizio).localeCompare(x.giorno+x.inizio)).map(u=>{
+    const tot=(u.catture||[]).reduce((s,c)=>s+c.numero,0);
+    const ct=tot?(u.catture||[]).map(c=>`${c.specie==="altra"?"altra specie":c.specie}: ${c.numero}${c.misure_cm&&c.misure_cm.length?" ("+c.misure_cm.map(x=>x.toLocaleString("it-IT",{maximumFractionDigits:1})).join("; ")+" cm)":""}`).join(" · "):"nessuna cattura";
+    return `<div class="dent"><p><b>${esc(dData(u.giorno))}, ${esc(u.inizio)}–${esc(u.fine)} · ${esc(u.acqua&&u.acqua.nome||"")}</b></p>
+      <p>${u.specie_cercata?"Cercavi "+esc(u.specie_cercata.toLowerCase())+". ":""}${esc(ct)}</p>
+      ${u.esca?`<p>Esca o tecnica: ${esc(u.esca)}</p>`:""}${u.note?`<p>Note: ${esc(u.note)}</p>`:""}
+      <p class="note">${u.dati?"Con i dati del giorno salvati dall'app.":"Senza dati del giorno: l'uscita non è stata registrata il giorno stesso."}</p>
+      <button type="button" class="btn alt ddel" data-id="${esc(u.id)}">${DI.del===u.id?"Conferma: elimina definitivamente":"Elimina"}</button></div>`}).join("");
+}
+function dEsporta(){
+  const A=dLeggi();if(!A||!A.length)return;
+  const blob=new Blob([JSON.stringify({app:"Here Fishy!",versione_app:APP_VER,formato:1,esportato:new Date().toISOString(),uscite:A},null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`here-fishy-diario-${todayISO()}.json`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$("dmsg").textContent="File del diario creato: lo trovi tra gli scaricamenti.";
+}
+$("dnew").addEventListener("click",dApri);$("dann").addEventListener("click",dChiudi);$("dform").addEventListener("submit",dSalva);$("dexp").addEventListener("click",dEsporta);
+$("dadd").addEventListener("click",()=>dRiga($("dsp").value));
+$("dcat").addEventListener("click",ev=>{const x=ev.target.closest(".dcx");if(x)x.closest(".dcr").remove()});
+$("dlist").addEventListener("click",ev=>{const b=ev.target.closest(".ddel");if(!b)return;
+  if(DI.del!==b.dataset.id){DI.del=b.dataset.id;dMostra();return}
+  const A=dLeggi();if(A&&dScrivi(A.filter(u=>u.id!==b.dataset.id))){DI.del=null;$("dmsg").textContent="Uscita eliminata.";dMostra()}});
+dMostra();
 function schedWaters(){clearTimeout(wTmr);wTmr=setTimeout(showWaters,200)}
 const pickW=ev=>{const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAll[m.dataset.m];showWaters();return}
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
