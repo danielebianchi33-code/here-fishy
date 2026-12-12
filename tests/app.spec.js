@@ -1635,3 +1635,85 @@ test.describe("Temperatura dei laghi Alplakes (0.15.0)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Consiglio per specie con la temperatura dei laghi (0.16.0)", () => {
+  const { PROF } = require("../scripts/build-laghi.js");
+  const prof = (t1, t5, t10, t20, t30, t50) => ({ n: 8, T: { 1: t1, 5: t5, 10: t10, 20: t20, 30: t30, 50: t50 }, p10: {}, p90: {}, termoclino: 15 });
+  const dati = (mag, nord = prof(10.26, 10.28, 10.28, 10.26, 7.66, 6.94), sud = prof(9.51, 9.53, 9.53, 9.38, 7.54, 6.91)) => ({
+    attribuzione: "Data: Alplakes, Eawag (CC BY 4.0)", url: "https://www.alplakes.eawag.ch/", avviso: "Valori calcolati da un modello, non misurati.", generato: "2026-12-11T12:00:00Z", profondita: PROF,
+    laghi: [
+      { id: "maggiore", nome: "Lago Maggiore", bacino: "", fine: "2026-12-14", giorni: { "2026-12-11": mag, "2026-12-13": prof(26, 25, 22, 19, 17, 12) } },
+      { id: "upperlugano", nome: "Lago di Lugano", bacino: "nord", fine: "2026-12-14", giorni: { "2026-12-11": nord } },
+      { id: "lowerlugano", nome: "Lago di Lugano", bacino: "sud", fine: "2026-12-14", giorni: { "2026-12-11": sud } },
+    ],
+  });
+  const TLM = { generato: "2026-12-11", acque: [
+    { t: "corso", n: "Ticino | Le Tessin | Tessin", g: "CH0000560000", l: [[[9.00, 46.15], [9.01, 46.19]], [[9.01, 46.19], [9.00, 46.25]]] },
+    { t: "lago", n: "Ceresio | Lago di Lugano | Lac de Lugano | Lai da Lugano | Luganersee", g: "CH9179", p: [[[[9.03, 46.21], [9.035, 46.21], [9.035, 46.215], [9.03, 46.215], [9.03, 46.21]]]] },
+  ] };
+  const at = async (page, laghi, opts = {}) => { await page.clock.setFixedTime(new Date("2026-12-11T16:05:00+01:00")); return open(page, { laghi, tlm: TLM, ...opts }); };
+  const pesce = (page, n) => page.locator("#specie").selectOption(n);
+  const tc = (page, n) => page.locator("#tl .lnk", { hasText: n }).locator(".tc");
+  const giornoScelto = async (page, d) => { await page.locator("#giorno").fill(d); await page.locator("#giorno").dispatchEvent("change"); };
+
+  test("trota con superficie calda: «Meglio evitare» e le profondità con acqua sotto i 18 °C", async ({ page }) => {
+    const { errors } = await at(page, dati(prof(19.5, 19, 18.2, 16, 12, 9)));
+    await pesce(page, "Trota lacustre");
+    await expect(tc(page, "Lago Maggiore")).toHaveText("Meglio evitare: acqua a 19,5 °C a 1 m secondo il modello, da circa 18 °C il pesce mostra segni di stress. Acqua sotto i 18 °C a 20, 30 e 50 m.");
+    await expect(tc(page, "Lago Maggiore")).toHaveClass(/att/);
+    expect(errors).toEqual([]);
+  });
+
+  test("oltre il limite letale e nessuna profondità adatta; il giorno scelto usa i valori di quel giorno", async ({ page }) => {
+    await at(page, dati(prof(10, 10, 10, 10, 10, 10)));
+    await pesce(page, "Trota lacustre");
+    await expect(tc(page, "Lago Maggiore")).toHaveText("Acqua a 10,0 °C a 1 m secondo il modello: sotto la soglia di stress (18 °C).");
+    await giornoScelto(page, "2026-12-13");
+    await expect(tc(page, "Lago Maggiore")).toHaveText("Sconsigliato: acqua a 26,0 °C a 1 m secondo il modello, sopra i 25 °C può essere mortale per trota lacustre. Acqua sotto i 18 °C a 30 e 50 m.");
+    await at(page, dati(prof(26, 25, 24, 23, 22, 21)));
+    await pesce(page, "Trota lacustre");
+    await expect(tc(page, "Lago Maggiore")).toHaveText("Sconsigliato: acqua a 26,0 °C a 1 m secondo il modello, sopra i 25 °C può essere mortale per trota lacustre. Nessuna profondità fino a 50 m con acqua sotto i 18 °C.");
+  });
+
+  test("Ceresio: un consiglio per bacino; luccio con l'intervallo ottimale (Souchon e Tissot)", async ({ page }) => {
+    await at(page, dati(prof(11.67, 11.69, 11.69, 11.7, 11.56, 8.19), prof(10.26, 10.28, 10.28, 10.26, 7.66, 6.94), prof(9.51, 9.53, 9.53, 9.38, 7.54, 6.91)));
+    await pesce(page, "Luccio");
+    await expect(tc(page, "Ceresio")).toHaveText([
+      "Bacino nord: Acqua a 10,3 °C a 1 m secondo il modello: nell'intervallo ottimale (10–24 °C).",
+      "Bacino sud: Acqua a 9,5 °C a 1 m secondo il modello, più fredda dell'intervallo ottimale (10–24 °C): il pesce può essere poco attivo. Nessuna profondità fino a 50 m con acqua nell'intervallo ottimale.",
+    ]);
+  });
+
+  test("dettaglio: consiglio dal modello con la fonte delle soglie e l'avviso che non è una misura", async ({ page }) => {
+    await at(page, dati(prof(25, 24.5, 23, 20, 15, 9)), { periodi: "reale" });
+    await pesce(page, "Luccio");
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    const box = page.locator("#plist");
+    await expect(box).toContainText("Temperatura dell'acqua (modello Alplakes)");
+    await expect(box).toContainText("Meglio evitare: acqua a 25,0 °C a 1 m secondo il modello, più calda dell'intervallo ottimale (10–24 °C). Acqua nell'intervallo ottimale a 10, 20 e 30 m.");
+    await expect(box).toContainText("Temperature calcolate dal modello Alplakes (Eawag), non misurate.");
+    await expect(box).toContainText("Souchon");
+    await expect(box).not.toContainText("Il consiglio usa l'ultima misura");
+  });
+
+  test("se la stazione UFAM misura il lago, vale la misura e non il modello", async ({ page }) => {
+    const hydro = { stazioni: [{ no: "2022", name: "Locarno", riverName: "Lago Maggiore", latitude: 46.16, longitude: 8.80 }],
+      live: [{ stationNo: "2022", parameterName: "WT", timestamp: "2026-12-11T14:50:00Z", value: 12.4 }], ore: [], mesi: [] };
+    await at(page, dati(prof(19.5, 19, 18.2, 16, 12, 9)), { hydro });
+    await pesce(page, "Luccio");
+    await expect(tc(page, "Lago Maggiore")).toHaveText("Acqua a 12,4 °C: nell'intervallo ottimale (10–24 °C).");
+    await expect(tc(page, "Ceresio")).toHaveCount(2);
+  });
+
+  test("senza specie, per i fiumi o senza dati del modello: nessun consiglio dal modello", async ({ page }) => {
+    await at(page, dati(prof(19.5, 19, 18.2, 16, 12, 9)));
+    await expect(page.locator("#tl .tc")).toHaveCount(0);
+    await pesce(page, "Trota lacustre");
+    await expect(tc(page, "Lago Maggiore")).toHaveCount(1);
+    await expect(page.locator("#tr .tc")).toHaveCount(0);
+    await at(page, null);
+    await pesce(page, "Trota lacustre");
+    await expect(page.locator("#tl .lnk", { hasText: "Lago Maggiore" })).toBeVisible();
+    await expect(page.locator("#tl .tc")).toHaveCount(0);
+  });
+});

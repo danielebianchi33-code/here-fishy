@@ -602,7 +602,7 @@ function attTrota(e){
   const F=AT.d.fasce,f=F.find((x,i)=>(x.da===undefined||v>=x.da)&&(v<x.fino_a||(i===F.length-1&&v===x.fino_a)));
   return f?{f,v}:null;
 }
-const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `<span class="sp">${esc(e.sp.t)}</span>${c?`<span class="tc ${c.liv}">${esc(c.t)}</span>`:""}${a?`<span class="ta">Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)} (${esc(AT.d.fonte.breve)}).</span>`:""}`};
+const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `<span class="sp">${esc(e.sp.t)}</span>${c?`<span class="tc ${c.liv}">${esc(c.t)}</span>`:tlTxt(e)}${a?`<span class="ta">Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)} (${esc(AT.d.fonte.breve)}).</span>`:""}`};
 $("specie").addEventListener("change",()=>{spSel=$("specie").value;showWaters()});
 
 function showRegola(e){
@@ -622,6 +622,9 @@ function showRegola(e){
     const tc=tempCons(e);
     if(tc){const f=TS.d.fonti[tc.g.fonte];
       h+=`<div class="zi"><b>Temperatura dell'acqua</b><p class="tc ${tc.liv}">${esc(tc.t)}</p>`+(f.citazione&&tc.g.fonte==="bafu"?`<p>«${esc(f.citazione)}» (${esc(f.traduzione)})</p>`:"")+(f.nota?`<p>${esc(f.nota)}</p>`:"")+(tc.liv==="freddo"?`<p>«${esc(TS.d.fonti.ucp.citazione)}» <small>(${esc(TS.d.fonti.ucp.titolo)}, a proposito della trota)</small></p>`:"")+`<p class="note">${esc(TS.d.avviso)} Fonte: <a href="${esc(f.url)}">${esc(f.titolo)}</a>.</p></div>`}
+    const tl=tc?null:tempLago(e);
+    if(tl){const f=TS.d.fonti[tl.g.fonte];
+      h+=`<div class="zi"><b>Temperatura dell'acqua (modello Alplakes)</b>`+tl.righe.map(x=>`<p class="tc ${x.liv}">${esc(x.t)}</p>`).join("")+(f.citazione&&tl.g.fonte==="bafu"?`<p>«${esc(f.citazione)}» (${esc(f.traduzione)})</p>`:"")+(f.nota?`<p>${esc(f.nota)}</p>`:"")+`<p class="note">${esc(TS.d.avviso.replace(/ Il consiglio usa .*$/,""))} Temperature calcolate dal modello Alplakes (Eawag), non misurate. Fonte delle soglie: <a href="${esc(f.url)}">${esc(f.titolo)}</a>.</p></div>`}
   }
   const at=AT.d&&sp&&sp.ok?attTrota(e):null;
   if(at)h+=`<div class="zi"><b>Attività della trota fario</b><p>Con l'acqua a ${fmt(at.v,1)} °C: ${esc(at.f.testo)}.</p><p>«${esc(at.f.citazione)}»</p><p class="note">${esc(AT.d.fonte.nota)} Fonte: <a href="${esc(AT.d.fonte.url)}">${esc(AT.d.fonte.titolo)}</a>.</p></div>`;
@@ -947,6 +950,33 @@ function lkTxt(e){
   const t=r.b.map(x=>(x.l.bacino?x.l.bacino+" ":"")+fmt(x.v.T[1],1)+" °C").join(" · ");
   return `<span class="lk">Acqua a 1 m, media del giorno (modello Alplakes): <b>${esc(t)}</b></span>`;
 }
+// Consiglio per specie sui laghi del modello (scelta di DaDo, 12.12.2026): temperatura a 1 m e profondità con acqua adatta.
+// Stesse soglie con fonte del consiglio dalle stazioni; la misura della stazione UFAM, se c'è, ha la precedenza.
+function tempLago(e){
+  if(!spSel||!TS.d||tempCons(e))return null;
+  const g=TS.d.gruppi.find(x=>x.nomi.includes(nz(spSel)));if(!g)return null;
+  const r=lagoT(e);if(!r||r.stato!=="ok")return null;
+  const S=cap(spSel),bafu=g.fonte==="bafu",ok=v=>bafu?v<g.stress:v>=g.ottimo[0]&&v<=g.ottimo[1];
+  const righe=r.b.map(({l,v})=>{
+    const t1=v.T[1],T=`acqua a ${fmt(t1,1)} °C a 1 m secondo il modello`,B=l.bacino?`Bacino ${l.bacino}: `:"";let liv,t;
+    if(bafu){
+      if(t1>g.letale){liv="no";t=`Sconsigliato: ${T}, sopra i ${g.letale} °C può essere mortale per ${S.toLowerCase()}.`}
+      else if(t1>=g.stress){liv="att";t=`Meglio evitare: ${T}, da circa ${g.stress} °C il pesce mostra segni di stress.`}
+      else{liv="ok";t=`${cap(T)}: sotto la soglia di stress (${g.stress} °C).`}
+    }else{
+      const [a,b]=g.ottimo;
+      if(t1>g.max){liv="no";t=`Sconsigliato: ${T}, sopra il limite di resistenza (${g.max} °C).`}
+      else if(t1>b){liv="att";t=`Meglio evitare: ${T}, più calda dell'intervallo ottimale (${a}–${b} °C).`}
+      else if(t1<a){liv="freddo";t=`${cap(T)}, più fredda dell'intervallo ottimale (${a}–${b} °C): il pesce può essere poco attivo.`}
+      else{liv="ok";t=`${cap(T)}: nell'intervallo ottimale (${a}–${b} °C).`}
+    }
+    if(liv!=="ok"){const P=(LK.d.profondita||[]).filter(p=>p>1&&v.T[p]!=null&&ok(v.T[p]));
+      t+=P.length?` Acqua ${bafu?"sotto i "+g.stress+" °C":"nell'intervallo ottimale"} a ${P.length>1?P.slice(0,-1).join(", ")+" e "+P[P.length-1]:P[0]} m.`:` Nessuna profondità fino a ${Math.max(...(LK.d.profondita||[1]))} m con acqua ${bafu?"sotto i "+g.stress+" °C":"nell'intervallo ottimale"}.`}
+    return {liv,t:B+t};
+  });
+  return {g,righe};
+}
+const tlTxt=e=>{const r=tempLago(e);return r?r.righe.map(x=>`<span class="tc ${x.liv}">${esc(x.t)}</span>`).join(""):""};
 function showLago(e){
   LK.sel=e;const box=$("llist"),r=lagoT(e);
   if(!r){box.innerHTML=`<p class="note">${esc(e.n.split(" | ")[0])}: il modello Alplakes copre solo il Lago Maggiore e il Lago di Lugano.</p>`;return}

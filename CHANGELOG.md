@@ -2,6 +2,13 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.16.0] - 2026-12-12
+### Aggiunto
+- Con una specie scelta, sul Lago Maggiore e sul Lago di Lugano il consiglio sulla temperatura ("Sconsigliato", "Meglio evitare", nella norma, troppo fredda) usa anche la temperatura del modello Alplakes a 1 m, per il giorno scelto fino a dove arriva il modello. Quando a 1 m l'acqua non va bene, si dice a quali profondità (5–50 m) è adatta, oppure che non lo è a nessuna. Per il Ceresio un consiglio per bacino.
+- Stesse soglie con fonte del consiglio dalle stazioni (UFAM gwa 3/2010; Souchon e Tissot 2012). Il testo dice "secondo il modello" e il dettaglio avvisa che le temperature sono calcolate, non misurate.
+- Se una stazione UFAM misura la temperatura del lago, vale la misura e non il modello.
+- 6 test nuovi (168 in totale).
+
 ## [0.15.0] - 2026-12-12
 ### Aggiunto
 - Temperatura dell'acqua del Lago Maggiore e del Lago di Lugano (bacini nord e sud) per il giorno scelto, dal modello Simstrat di Alplakes (Eawag), scelta di DaDo. Sotto il lago: media del giorno a 1 m di profondità.
