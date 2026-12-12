@@ -2,6 +2,10 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.23.0] - 2026-12-12
+### Aggiunto
+- Piè di pagina con il marchio "Pess, Grapin e Capott", "© Diritti riservati" e la versione dell'app (richiesta di DaDo). La versione viene da `APP_VER`, che un test confronta già con `package.json`. 3 test nuovi (214 in totale).
+
 ## [0.22.3] - 2026-12-12
 ### Modificato
 - Nell'elenco delle tecniche la pesca a mosca si chiama ora "Pesca a mosca (secca, ninfe, streamer)" invece di "(moschette, ninfe, streamer)" (richiesta di DaDo). Le regole citate restano con le parole ufficiali delle Normative ("moschette"). Il test che leggeva il vecchio nome è stato aggiornato (211 test).

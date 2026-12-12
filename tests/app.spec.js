@@ -2310,3 +2310,23 @@ test.describe("Tocco su un'acqua (0.22.2)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Piè di pagina (0.23.0)", () => {
+  test("mostra marchio, diritti riservati e versione uguale a package.json", async ({ page }) => {
+    const { errors } = await open(page);
+    const f = page.locator("footer.pie");
+    await expect(f).toContainText("Pess, Grapin e Capott");
+    await expect(f).toContainText("© Diritti riservati");
+    await expect(page.locator("#fver")).toHaveText(require("../package.json").version);
+    expect(errors).toEqual([]);
+  });
+  for (const w of [360, 1200]) {
+    test(`a ${w}px sta in fondo alla pagina, sotto le fonti, senza scorrimento orizzontale`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await open(page);
+      const fo = await page.locator("#fonti").boundingBox(), pi = await page.locator("footer.pie").boundingBox();
+      expect(pi.y).toBeGreaterThan(fo.y + fo.height - 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+});

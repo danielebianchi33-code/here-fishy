@@ -156,6 +156,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .hs{display:block;font-size:14px;color:var(--soft)}
 .hs b{color:var(--ink)}
 .pt tr.on td{font-weight:700;color:light-dark(#a3261a,#ffb4a6)}
+.pie{max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 28px;border-top:1px solid var(--line);color:var(--soft);font-size:15px;text-align:center}.pie p{margin:4px 0}.pie strong{color:var(--ink)}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.view{display:contents}}
 </style>
 </head>
@@ -315,6 +316,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
     </div>
   </section>
 </main>
+<footer class="pie"><p><strong>Pess, Grapin e Capott</strong> · © Diritti riservati</p><p>Versione <span id="fver"></span></p></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -1190,7 +1192,8 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.22.3",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.23.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+$("fver").textContent=APP_VER;
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
 const dSpecie=()=>[...$("specie").options].map(o=>o.value).filter(Boolean);
