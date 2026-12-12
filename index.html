@@ -110,6 +110,12 @@ h3 span{color:var(--soft);font-weight:600}
 .zi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
 .zi b{display:block;font-size:15px}
 .zi p{margin:4px 0 0}
+.rpop{font-size:15px;line-height:1.4}.rpop h3{margin:0 0 4px;font-size:18px}.rpop h4{margin:12px 0 4px;font-size:16px}
+.rpop details{border-top:1px solid var(--line)}.rpop summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.rpop blockquote{margin:0 0 8px;padding-left:8px;border-left:3px solid var(--line)}.rpop small{display:block;color:var(--soft)}
+.rpop .rl a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card);color:var(--ink)}.rpop h3{padding-right:36px}
+.leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font:28px/44px sans-serif;color:var(--ink)}
 .zt{display:inline-block;font-size:14px;font-weight:600;padding:2px 8px;border-radius:6px;margin-top:6px}
 .zt.si{background:light-dark(#fde3df,#4a1d17);color:light-dark(#a3261a,#ffb4a6)}
 .zt.no{background:light-dark(#e2f1ef,#123a40);color:light-dark(#0d6e74,#9fe3dc)}
@@ -249,6 +255,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <h2>Periodi di pesca</h2>
       <p class="note" id="psrc">Regolamento cantonale sulla pesca (RL 923.110).</p>
       <div id="plist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i periodi di pesca e i divieti per specie.</p></div>
+      <div id="rpfb" class="rpop" hidden></div>
     </div>
     <div class="box" id="zbox">
       <h2>Zone di protezione</h2>
@@ -1161,7 +1168,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.20.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.21.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
 const dSpecie=()=>[...$("specie").options].map(o=>o.value).filter(Boolean);
@@ -1257,8 +1264,51 @@ const pickW=ev=>{const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAl
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14});$("map").scrollIntoView({behavior:"smooth",block:"center"})}
   const se=e.k.startsWith("lago:")?settore(e):"";
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e)};
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showRegole(e)};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
+/* ---------- Popup con le regole di un'acqua dell'elenco (scelta di DaDo, 12.12.2026: titoli brevi + testo ufficiale da aprire).
+   Dati in data/settori-regole.json (citazioni delle Normative di pesca 2026). Valgono solo per quell'acqua; i tratti li dice il testo. ---------- */
+const RG={d:undefined};
+async function getRG(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/settori-regole.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&j.principali&&Array.isArray(j.link)?j:null;
+  }catch(e){return null}
+}
+const lagoKey=n=>n.replace(/^(lago|laghetto|bacino)\s+(di\s+|del\s+|della\s+|dello\s+|dei\s+|d')?/,"").trim();
+// Regole di quest'acqua: {tipo, principali, speciali, nota}
+function regoleDi(e){
+  const R=RG.d;if(!R)return null;
+  const lago=e.k.startsWith("lago:"),n=nz(nome1(e.n)),al=lago?ALIAS[nz(e.n)]:null,P=R.principali;
+  if(lago){
+    if(al)return {tipo:al==="Verbano"?"Lago Maggiore (Verbano)":"Lago di Lugano (Ceresio)",principali:[...P.verbano_ceresio,...P.tutte],speciali:[]};
+    const num=settore(e),k=lagoKey(n),sp=R.speciali_laghi.filter(r=>r.laghi.some(x=>nz(x)===k||nz(x)===n));
+    return num?{tipo:"Lago alpino o bacino numerato nella cartina",principali:[...P.laghi_alpini,...P.tutte],speciali:sp}
+      :{tipo:"Lago",principali:P.tutte,speciali:sp,nota:"Questo lago non è numerato nella cartina della pesca: le regole dei laghi alpini e dei bacini non si applicano di sicuro. Verifica sulle normative."};
+  }
+  if(n==="tresa")return {tipo:"Fiume Tresa",principali:[...P.tresa,...P.tutte],speciali:[]};
+  return {tipo:"Corso d'acqua",principali:[...P.corsi,...P.tutte],speciali:[...R.speciali_acque,...R.speciali_settori].filter(r=>(r.acque||[]).includes(n))};
+}
+const rgItem=r=>`<details><summary>${esc(r.titolo)}</summary><blockquote>«${esc(r.testo)}»<small>${esc(r.art)}</small></blockquote></details>`;
+function regoleHtml(e){
+  const g=regoleDi(e);
+  if(!g)return `<h3>${esc(nome1(e.n))}</h3><p>Le regole non sono disponibili in questo momento. Verifica sul <a href="https://www.ti.ch/pesca">sito della pesca del Cantone</a>.</p>`;
+  const se=e.k.startsWith("lago:")?settore(e):"";
+  return `<h3>${esc(nome1(e.n))}</h3><p>${esc(g.tipo)}${se?` · settore ${esc(se)}`:""}</p>`
+    +(g.nota?`<p class="tq dub">${esc(g.nota)}</p>`:"")
+    +`<h4>Regole principali</h4>${g.principali.map(rgItem).join("")}`
+    +`<h4>Regole speciali di quest'acqua</h4>`+(g.speciali.length?`<p class="note">Valgono solo nei tratti indicati dal testo ufficiale.</p>${g.speciali.map(rgItem).join("")}`:`<p class="note">Nessuna regola speciale per quest'acqua nei testi usati dall'app.</p>`)
+    +`<p class="note">${esc(RG.d.avviso)}</p><p class="rl">${RG.d.link.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.testo)}</a>`).join("")}</p>`;
+}
+async function showRegole(e){
+  if(RG.d===undefined)RG.d=await getRG();
+  const h=regoleHtml(e),fb=$("rpfb");
+  if(map&&useMap){fb.hidden=true;const pp=L.popup({maxWidth:Math.min(300,map.getSize().x-70),minWidth:Math.min(220,map.getSize().x-70),maxHeight:Math.max(200,map.getSize().y-190),className:"rpop",autoPanPaddingTopLeft:[12,92],autoPanPaddingBottomRight:[12,12]}).setLatLng(ptOf(e)).setContent(h);
+    // la carta si sta spostando sull'acqua (fitBounds): a fine movimento si riapre il popup perché la carta lo porti tutto in vista
+    pp.openOn(map);map.once("moveend",()=>{if(map.hasLayer(pp)){map.closePopup(pp);pp.openOn(map)}})}
+  else{fb.innerHTML=h;fb.hidden=false}
+}
 
 function render(fit){
   $("kmv").textContent=st.r;$("r").value=st.r;

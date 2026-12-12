@@ -51,7 +51,7 @@
     ]
   },
   "speciali_settori": [
-    { "settori": ["BD2", "BD3", "BN1", "BN2"], "titolo": "Massimo 3 trote e salmerini al giorno nell'asta principale", "art": "Art. 22 cpv. 3 RALCSP", "testo": "Nei corsi d’acqua in cui vige la misura minima di 30 cm per la trota fario (asta principale BD2, BD3, BN1, BN2), è consentita la cattura giornaliera massima complessiva di 3 esemplari tra trote e salmerini." }
+    { "settori": ["BD2", "BD3", "BN1", "BN2"], "acque": ["ticino", "moesa"], "titolo": "Massimo 3 trote e salmerini al giorno nell'asta principale", "art": "Art. 22 cpv. 3 RALCSP", "testo": "Nei corsi d’acqua in cui vige la misura minima di 30 cm per la trota fario (asta principale BD2, BD3, BN1, BN2), è consentita la cattura giornaliera massima complessiva di 3 esemplari tra trote e salmerini." }
   ],
   "speciali_acque": [
     { "acque": ["ticino", "moesa"], "titolo": "Trota fario da 30 cm", "art": "Art. 22 cpv. 1 RALCSP", "testo": "trota fario cm 30 fiume Ticino da Personico (confluenza canale di scarico centrale AET) alla foce, nonché nel fiume Moesa (asta principale settori BD2, BD3, BN1, BN2)" },

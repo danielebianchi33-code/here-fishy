@@ -2116,3 +2116,91 @@ test.describe("Regole per il popup dei settori (dati, non ancora nell'app)", () 
     for (const r of R.speciali_laghi) expect(r.laghi.length).toBeGreaterThan(0);
   });
 });
+
+test.describe("Popup con le regole dell'acqua (0.21.0)", () => {
+  const R = require("../data/settori-regole.json");
+  const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-07-15T10:00:00")); return open(page, { periodi: "reale", ...opts }); };
+  const tocca = async (page, box, n) => { await expect(page.locator("#wst")).toContainText("fiumi entro"); await page.locator(box + " .lnk", { hasText: n }).click(); };
+  const pop = page => page.locator(".leaflet-popup.rpop");
+
+  test("fiume: regole principali dei corsi d'acqua e speciali solo di quel fiume, testo ufficiale da aprire", async ({ page }) => {
+    const { errors } = await at(page);
+    await tocca(page, "#tr", "Ticino");
+    await expect(pop(page).locator("h3")).toHaveText("Ticino");
+    await expect(pop(page)).toContainText("Corso d'acqua");
+    const tit = await pop(page).locator("summary").allTextContents();
+    expect(tit.slice(0, R.principali.corsi.length)).toEqual(R.principali.corsi.map(r => r.titolo));
+    expect(tit).toContain("Trota fario da 30 cm");
+    expect(tit).toContain("Massimo 3 trote e salmerini al giorno nell'asta principale");
+    expect(tit).toContain("Temolo: solo patente D3, ottobre e novembre");
+    expect(tit).not.toContain("Pesce persico da 15 cm");
+    const d = pop(page).locator("details", { hasText: "Trota fario da 30 cm" });
+    await expect(d.locator("blockquote")).toBeHidden();
+    await d.locator("summary").click();
+    await expect(d.locator("blockquote")).toContainText(R.speciali_acque[0].testo);
+    await expect(d.locator("small")).toHaveText("Art. 22 cpv. 1 RALCSP");
+    await expect(pop(page)).toContainText("Valgono solo nei tratti indicati dal testo ufficiale.");
+    expect(await pop(page).locator(".rl a").evaluateAll(a => a.map(x => x.href))).toEqual(R.link.map(l => l.url));
+    await expect(page.locator("#rpfb")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("fiume senza regole speciali: lo dice", async ({ page }) => {
+    await at(page);
+    await tocca(page, "#tr", "Verzasca");
+    await expect(pop(page).locator("h3")).toHaveText("Verzasca");
+    await expect(pop(page)).toContainText("Nessuna regola speciale per quest'acqua nei testi usati dall'app.");
+  });
+
+  test("Lago Maggiore: regole del Verbano, niente regole dei corsi d'acqua", async ({ page }) => {
+    await at(page);
+    await tocca(page, "#tl", "Lago Maggiore");
+    await expect(pop(page)).toContainText("Lago Maggiore (Verbano) · settore V");
+    const tit = await pop(page).locator("summary").allTextContents();
+    expect(tit).toContain("Due canne, massimo 10 esche");
+    expect(tit).toContain("Gambero vietato");
+    expect(tit).not.toContain("Una sola canna");
+  });
+
+  test("Lago di Vogorno: lago numerato, regole dei laghi alpini e misura speciale del persico", async ({ page }) => {
+    await at(page);
+    await tocca(page, "#tl", "Vogorno");
+    await expect(pop(page)).toContainText("Lago alpino o bacino numerato nella cartina · settore 93");
+    const tit = await pop(page).locator("summary").allTextContents();
+    expect(tit).toContain("Massimo 12 trote e salmerini al giorno");
+    expect(tit).toContain("Pesce persico da 15 cm");
+    expect(tit).not.toContain("Due canne dalla seconda domenica di giugno");
+  });
+
+  test("senza carta: le stesse regole compaiono sotto i periodi di pesca", async ({ page }) => {
+    const { errors } = await at(page, { leafletOk: false });
+    await tocca(page, "#tr", "Moesa");
+    await expect(page.locator("#rpfb")).toBeVisible();
+    await expect(page.locator("#rpfb h3")).toHaveText("Moesa");
+    await expect(page.locator("#rpfb summary", { hasText: "Trota fario da 30 cm" })).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test("file delle regole assente: messaggio chiaro con il link del Cantone, nessun errore", async ({ page }) => {
+    await page.route("**/data/settori-regole.json", r => r.fulfill({ status: 404, body: "" }));
+    const { errors } = await at(page);
+    await tocca(page, "#tr", "Ticino");
+    await expect(pop(page)).toContainText("Le regole non sono disponibili in questo momento.");
+    await expect(pop(page).locator("p a")).toHaveAttribute("href", "https://www.ti.ch/pesca");
+    expect(errors).toEqual([]);
+  });
+
+  test("telefono 360 px: popup leggibile, comandi grandi, niente scorrimento orizzontale", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await at(page);
+    await tocca(page, "#tr", "Ticino");
+    await expect(pop(page)).toBeVisible();
+    const c = await page.locator(".leaflet-popup-close-button").boundingBox();
+    expect(c.width).toBeGreaterThanOrEqual(44); expect(c.height).toBeGreaterThanOrEqual(44);
+    const s = await pop(page).locator("summary").first().boundingBox();
+    expect(s.height).toBeGreaterThanOrEqual(44);
+    const w = await page.locator(".leaflet-popup").boundingBox(), m = await page.locator("#map").boundingBox();
+    expect(w.width).toBeLessThanOrEqual(m.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});

@@ -2,10 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
-## [Non rilasciato]
+## [0.21.0] - 2026-12-12
 ### Aggiunto
-- `data/settori-regole.json`: regole per il futuro popup dei settori della cartina (scelta di DaDo: titoli brevi + testo ufficiale). Regole principali per corsi d'acqua, laghi alpini, Verbano e Ceresio, Tresa e tutte le acque; regole speciali per settore (BD2, BD3, BN1, BN2), per acqua (Ticino, Brenno, Moesa, Maggia) e per lago (Ritom, Naret Grande, Sambuco, Vogorno e laghi del salmerino alpino); link al regolamento RL 923.110 e alle Normative 2026. Le regole delle acque si collegheranno ai settori solo con i confini ufficiali. L'app non cambia ancora.
-- 2 test (200 in totale).
+- Popup con le regole quando si tocca un'acqua dell'elenco (richiesta di DaDo): titolo breve di ogni regola e testo ufficiale da aprire con un tocco (scelta di DaDo), articolo e link al regolamento RL 923.110 e alle Normative 2026. Regole principali secondo il tipo d'acqua (corsi d'acqua, laghi numerati nella cartina, Verbano e Ceresio, Tresa) e regole speciali solo di quell'acqua; le regole che valgono per tratti lo dicono. I laghi non numerati nella cartina hanno solo le regole di tutte le acque e un avviso.
+- Il popup si apre sulla carta nel punto più vicino dell'acqua; senza carta le stesse regole compaiono sotto "Periodi di pesca". Se il file delle regole manca, un messaggio rimanda al sito della pesca del Cantone.
+- `data/settori-regole.json`: 42 regole citate parola per parola dalle Normative 2026 (un test le confronta con il testo del PDF), preparate anche per il futuro popup dei settori della cartina. La regola dei settori BD2, BD3, BN1, BN2 (massimo 3 trote e salmerini) si mostra per Ticino e Moesa, le acque della misura di 30 cm a cui il testo stesso rimanda.
+- 9 test nuovi (207 in totale).
 
 ## [0.20.1] - 2026-12-12
 ### Modificato
