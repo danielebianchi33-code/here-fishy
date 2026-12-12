@@ -2632,21 +2632,21 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
     const molti = { ...INS, r: Array.from({ length: 7 }, (_, i) => ["T", "Specie " + String.fromCharCode(65 + i), null, 46.24, 8.846, 500, 2020, 6, null, 0, 10 - i]) };
     const { errors } = await open(page, { insetti: molti }); await mosca(page);
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
-    const b = page.locator("#ilist");
-    await expect(b.locator("h3")).toHaveText("Tricotteri (7)");
-    await expect(b.locator("li")).toHaveCount(5);
-    await expect(b.locator("li").first()).toContainText("Specie A");
-    await expect(b.locator("li").first()).toContainText("10 ritrovamenti, 2020. Mesi — stadio non indicato: giugno.");
+    const b = page.locator("#ilist"), sp = b.locator("ul.ins:not(.ical ul) > li"); // dalla 0.27.0 il calendario ha una sua lista
+    await expect(b.locator("h3:not(.ical h3)")).toHaveText("Tricotteri (7)");
+    await expect(sp).toHaveCount(5);
+    await expect(sp.first()).toContainText("Specie A");
+    await expect(sp.first()).toContainText("10 ritrovamenti, 2020. Mesi — stadio non indicato: giugno.");
     const t = b.locator(".itog");
     await expect(t).toHaveText("Mostra tutte le 7 specie");
     await expect(t).toHaveAttribute("aria-expanded", "false");
     await t.focus(); await page.keyboard.press("Enter");
-    await expect(b.locator("li")).toHaveCount(7);
+    await expect(sp).toHaveCount(7);
     await expect(b.locator(".itog")).toHaveText("Mostra solo le più trovate");
     await expect(b.locator(".itog")).toBeFocused();
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
-    await expect(b.locator("li")).toHaveCount(5); // cambiando acqua la lista torna corta
+    await expect(sp).toHaveCount(5); // cambiando acqua la lista torna corta
     expect(errors).toEqual([]);
   });
 
@@ -2683,5 +2683,68 @@ test.describe("Insetti solo con la pesca a mosca (0.26.1)", () => {
     await page.locator("#tecnica").selectOption("");
     await expect(page.locator("#ibox")).toBeHidden();
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Calendario degli adulti (0.27.0)", () => {
+  const CAL = {
+    fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-12T17:00:00Z",
+    filtro: { ordini: [{ k: "E", it: "Effimere" }, { k: "P", it: "Plecotteri" }, { k: "T", it: "Tricotteri" }] },
+    stadi: { a: "adulto", l: "larva", p: "pupa" },
+    dataset: [{ titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/d" }],
+    r: [
+      ["E", "Baetis rhodani", "Baetidae", 46.24, 8.846, 500, 2001, 5, "a", 0, 3],      // adulti a maggio (3)
+      ["E", "Ecdyonurus venosus", "Heptageniidae", 46.24, 8.846, 500, 2010, 6, "a", 0], // adulto a giugno
+      ["T", "Hydropsyche <b>x</b>", null, 46.24, 8.846, 500, 2015, 6, "l", 0],         // solo larve: nessun adulto
+      ["T", "Rhyacophila dorsalis", null, 46.00, 8.95, 100, 2012, 6, "a", 0],          // lontano: conta solo nel calendario del Ticino
+    ],
+  };
+  const mosca = async page => { await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca"); };
+
+  test("mese scelto: conteggi per gruppo, mese con più raccolte, specie con adulti in cima e nota", async ({ page }) => {
+    const { errors } = await open(page, { insetti: CAL });
+    await page.locator("#giorno").fill("2026-06-15");
+    await mosca(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    const c = page.locator("#ilist .ical");
+    await expect(c.locator("h3")).toHaveText("Calendario degli adulti: giugno");
+    await expect(c).toContainText("1 specie di quelle trovate qui ha adulti già raccolti in Ticino a giugno: effimere 1.");
+    await expect(c).toContainText("Effimere: adulti raccolti in Ticino a giugno 1 volta, su 4 in tutto l'anno; il mese con più raccolte è maggio.");
+    await expect(c).toContainText("Tricotteri: adulti raccolti in Ticino a giugno 1 volta, su 1 in tutto l'anno; il mese con più raccolte è giugno.");
+    await expect(c).not.toContainText("Plecotteri");
+    await expect(c).toContainText("non è una previsione di schiusa per il giorno scelto. Per 1 specie di questa lista non ci sono adulti registrati.");
+    const eff = page.locator("#ilist li", { hasText: "Heptageniidae" });
+    await expect(eff.locator(".iadu")).toHaveText("adulti a giugno");
+    await expect(eff).toContainText("Adulti raccolti in Ticino: giugno.");
+    await expect(page.locator("#ilist li", { hasText: "Baetidae" }).locator(".iadu")).toHaveCount(0);
+    // Ecdyonurus (adulti a giugno) prima di Baetis, anche se Baetis ha più ritrovamenti.
+    const testo = await page.locator("#ilist").innerText();
+    expect(testo.indexOf("Ecdyonurus venosus")).toBeLessThan(testo.indexOf("Baetis rhodani"));
+    await expect(page.locator("#ilist b", { hasText: "x" })).toHaveCount(0);
+    await expect(page.locator("#ilist")).toContainText("Hydropsyche <b>x</b>");
+    expect(errors).toEqual([]);
+  });
+
+  test("cambiare il giorno aggiorna il calendario senza toccare di nuovo l'acqua", async ({ page }) => {
+    const { errors } = await open(page, { insetti: CAL });
+    await page.locator("#giorno").fill("2026-06-15");
+    await mosca(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(page.locator("#ilist .ical h3")).toHaveText("Calendario degli adulti: giugno");
+    await page.locator("#giorno").fill("2026-05-20");
+    await expect(page.locator("#ilist .ical h3")).toHaveText("Calendario degli adulti: maggio");
+    await expect(page.locator("#ilist .ical")).toContainText("Effimere: adulti raccolti in Ticino a maggio 3 volte, su 4 in tutto l'anno");
+    await expect(page.locator("#ilist li", { hasText: "Baetidae" }).locator(".iadu")).toHaveText("adulti a maggio");
+    expect(errors).toEqual([]);
+  });
+
+  test("mese senza adulti: lo dice chiaramente", async ({ page }) => {
+    await open(page, { insetti: CAL });
+    await page.locator("#giorno").fill("2026-06-15");
+    await mosca(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await page.locator("#giorno").fill("2026-11-10");
+    await expect(page.locator("#ilist .ical")).toContainText("Nessuna delle specie trovate qui ha adulti raccolti in Ticino a novembre.");
+    await expect(page.locator("#ilist .iadu")).toHaveCount(0);
   });
 });
