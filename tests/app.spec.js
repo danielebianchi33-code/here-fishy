@@ -2237,7 +2237,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
   test("riquadro chiuso all'avvio; si apre e si chiude con il pulsante, anche da tastiera", async ({ page }) => {
     const { errors } = await open(page);
     const b = page.locator("#fbtn");
-    await expect(b).toHaveText("Da dove arrivano i dati");
+    await expect(b).toHaveText("Da dove arrivano i dati?");
     await expect(b).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator("#fcorpo")).toBeHidden();
     await b.click();
@@ -2523,4 +2523,18 @@ test.describe("Cookie e dati (0.25.0)", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
+});
+
+test.describe("Fonti discrete (0.25.1)", () => {
+  test("titolo con il punto di domanda, più piccolo dei titoli dell'app e senza riquadro", async ({ page }) => {
+    await open(page);
+    const t = await page.locator("#fonti h2").evaluate(e => ({ f: parseFloat(getComputedStyle(e).fontSize) }));
+    const h = await page.locator("#wbox h2").evaluate(e => parseFloat(getComputedStyle(e).fontSize));
+    expect(t.f).toBeLessThan(h);
+    expect(t.f).toBeGreaterThanOrEqual(16);
+    await expect(page.locator("#fbtn")).toHaveText("Da dove arrivano i dati?");
+    expect((await page.locator("#fbtn").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const s = await page.locator("#fonti").evaluate(e => { const c = getComputedStyle(e); return [c.borderLeftWidth, c.backgroundColor]; });
+    expect(s).toEqual(["0px", "rgba(0, 0, 0, 0)"]);
+  });
 });

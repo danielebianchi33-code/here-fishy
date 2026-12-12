@@ -114,7 +114,8 @@ h3 span{color:var(--soft);font-weight:600}
 .rpop details{border-top:1px solid var(--line)}.rpop summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .rpop blockquote{margin:0 0 8px;padding-left:8px;border-left:3px solid var(--line)}.rpop small{display:block;color:var(--soft)}
 .rpop .rl a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}
-#fonti h2{margin:0}#fbtn{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;width:100%;display:flex;align-items:center;gap:10px;font:inherit}
+/* Informativa, non parte dell'app: riquadro discreto (0.25.1, richiesta di DaDo) */
+#fonti{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:6px 2px 0}#fonti h2{margin:0;font-size:16px;font-weight:600;color:var(--soft)}#fbtn{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;width:100%;display:flex;align-items:center;gap:10px;font:inherit}
 #fbtn::before{content:"▸";font-size:20px;color:var(--acc)}#fbtn[aria-expanded="true"]::before{content:"▾"}#fbtn:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
 #fcorpo[hidden]{display:none}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
@@ -320,7 +321,7 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
       <button class="btn alt" id="dexp" type="button" hidden>Esporta il diario (file)</button>
     </div>
     <div class="box" id="fonti">
-      <h2><button type="button" id="fbtn" aria-expanded="false" aria-controls="fcorpo">Da dove arrivano i dati</button></h2>
+      <h2><button type="button" id="fbtn" aria-expanded="false" aria-controls="fcorpo">Da dove arrivano i dati?</button></h2>
       <div id="fcorpo" hidden>
       <p class="note">Tutte le fonti usate dall'app. Le regole di pesca vanno sempre verificate sui testi ufficiali in vigore.</p>
       <div class="fgrid">
@@ -1225,7 +1226,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.25.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.25.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}

@@ -2,6 +2,10 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.25.1] - 2026-12-12
+### Modificato
+- "Da dove arrivano i dati?" è ora un'informativa discreta (richiesta di DaDo): titolo con il punto di domanda, più piccolo e grigio, senza riquadro, solo una linea sopra. Il contenuto non cambia. Aggiornato il test che leggeva il titolo senza "?"; 1 test nuovo sull'aspetto (233 in totale).
+
 ## [0.25.0] - 2026-12-12
 ### Aggiunto
 - Avviso "Cookie e dati" con Accetta e Rifiuta (richiesta di DaDo, scelta "Rifiuta = niente salvato"). Compare alla prima apertura e si riapre con "Cookie e dati" nel piè di pagina. Spiega che l'app non usa cookie, pubblicità o tracciamento, cosa salva sul telefono e quali servizi esterni ricevono l'indirizzo IP. Con Accetta l'app salva partenza, raggio, sfondo e diario; con Rifiuta o senza scelta non salva niente e il diario è spento (resta salvata solo la scelta). Rifiutare dopo aver accettato cancella i dati salvati; se c'è un diario chiede prima conferma e invita a esportarlo. Riferimento: promemoria IFPDT sui cookie, marzo 2026 (art. 45c LTC).
