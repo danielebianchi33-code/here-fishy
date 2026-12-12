@@ -2230,3 +2230,46 @@ test.describe("Pulsante Regole con finestra (0.21.0, 0.21.1)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });
+
+test.describe("Da dove arrivano i dati (0.22.0)", () => {
+  test("riquadro chiuso all'avvio; si apre e si chiude con il pulsante, anche da tastiera", async ({ page }) => {
+    const { errors } = await open(page);
+    const b = page.locator("#fbtn");
+    await expect(b).toHaveText("Da dove arrivano i dati");
+    await expect(b).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#fcorpo")).toBeHidden();
+    await b.click();
+    await expect(b).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#fcorpo")).toBeVisible();
+    await expect(page.locator("#fcorpo .fon")).toHaveCount(16);
+    await b.focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#fcorpo")).toBeHidden();
+    expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(errors).toEqual([]);
+  });
+
+  test("ogni fonte ha un titolo e i link sono quelli già usati dai dati dell'app", async ({ page }) => {
+    await open(page);
+    await page.locator("#fbtn").click();
+    const hrefs = await page.locator("#fcorpo .fon a").evaluateAll(a => a.map(x => x.getAttribute("href")));
+    expect(hrefs.length).toBe(14);
+    const noti = [
+      require("../data/periodi-pesca.json").fonte, require("../data/specie-pesca.json").fonte, require("../data/settori-pesca.json").fonte,
+      require("../data/decreto-zone-protezione.json").fonte, require("../data/temperature-specie.json").fonti.bafu.url, require("../data/temperature-specie.json").fonti.st.url,
+      require("../data/attivita-specie.json").fonte.url, require("../data/torbidita-fonte.json").url, require("../data/pericolo-piena.json").url,
+      "https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg", "https://www.swisstopo.admin.ch/", "https://www.hydrodaten.admin.ch/", "https://www.meteosvizzera.admin.ch/", "https://www.alplakes.eawag.ch/",
+    ];
+    for (const h of hrefs) expect(noti, h).toContain(h);
+    for (const t of await page.locator("#fcorpo .fon h3").allTextContents()) expect(t.trim().length).toBeGreaterThan(3);
+  });
+
+  for (const [w, sch] of [[360, "light"], [360, "dark"], [1200, "light"]]) {
+    test(`aperto a ${w}px in tema ${sch === "dark" ? "scuro" : "chiaro"}: niente scorrimento orizzontale`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 }); await page.emulateMedia({ colorScheme: sch });
+      await open(page);
+      await page.locator("#fbtn").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      for (const a of await page.locator("#fcorpo .fon a").all()) expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    });
+  }
+});

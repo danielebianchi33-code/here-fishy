@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.22.0] - 2026-12-12
+### Aggiunto
+- Riquadro espandibile "Da dove arrivano i dati" in fondo alla pagina (richiesta di DaDo), chiuso all'avvio: 16 schede, una per fonte, con a cosa serve, chi la fornisce, licenza o frequenza di aggiornamento e link ufficiale. I link sono gli stessi già usati dai dati dell'app (un test lo verifica). Si apre e si chiude con un pulsante, anche da tastiera.
+- Le note sulle fonti nei singoli riquadri restano dove sono, perché lì compaiono anche i messaggi di errore e di assenza di rete.
+- 5 test nuovi (208 in totale).
+
 ## [0.21.3] - 2026-12-12
 ### Rimosso
 - Su richiesta di DaDo: i quattro riquadri dei numeri (superficie coperta, località nel raggio, confine nord/sud, confine ovest/est) e il riquadro "Località e laghi nel raggio". Le località di riferimento restano per la ricerca offline, il nome della posizione GPS e il disco di riserva senza carta.
