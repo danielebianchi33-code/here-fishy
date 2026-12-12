@@ -2094,3 +2094,25 @@ test.describe("Settore nella tabella dei fiumi (0.20.1)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Regole per il popup dei settori (dati, non ancora nell'app)", () => {
+  const fs = require("fs"), path = require("path");
+  const R = require("../data/settori-regole.json");
+  const S = require("../data/settori-pesca.json");
+  test("ogni testo è una citazione parola per parola delle Normative, con titolo e articolo", async () => {
+    const N = s => s.replace(/’/g, "'").replace(/[-­]\s*\n\s*/g, "").replace(/\s+/g, " ");
+    const src = N(fs.readFileSync(path.join(__dirname, "..", "data", "normative-pesca-ti.txt"), "utf8")).replace(/ \d (?=[A-Z])/g, " ");
+    const all = [...Object.values(R.principali).flat(), ...R.speciali_settori, ...R.speciali_acque, ...R.speciali_laghi];
+    expect(all.length).toBeGreaterThan(30);
+    for (const r of all) {
+      expect(src, r.titolo).toContain(N(r.testo));
+      expect(r.titolo.length, r.titolo).toBeLessThanOrEqual(70);
+      expect(r.art, r.titolo).toMatch(/RALCSP|Normative/);
+    }
+  });
+  test("i settori citati esistono nella legenda della cartina; i link sono le fonti ufficiali", async () => {
+    for (const r of R.speciali_settori) for (const c of r.settori) expect(S.settori_corsi_acqua[c], c).toBeTruthy();
+    expect(R.link.map(l => l.url)).toEqual([require("../data/periodi-pesca.json").fonte, require("../data/specie-pesca.json").fonte]);
+    for (const r of R.speciali_laghi) expect(r.laghi.length).toBeGreaterThan(0);
+  });
+});

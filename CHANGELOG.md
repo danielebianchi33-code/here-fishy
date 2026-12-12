@@ -2,6 +2,11 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [Non rilasciato]
+### Aggiunto
+- `data/settori-regole.json`: regole per il futuro popup dei settori della cartina (scelta di DaDo: titoli brevi + testo ufficiale). Regole principali per corsi d'acqua, laghi alpini, Verbano e Ceresio, Tresa e tutte le acque; regole speciali per settore (BD2, BD3, BN1, BN2), per acqua (Ticino, Brenno, Moesa, Maggia) e per lago (Ritom, Naret Grande, Sambuco, Vogorno e laghi del salmerino alpino); link al regolamento RL 923.110 e alle Normative 2026. Le regole delle acque si collegheranno ai settori solo con i confini ufficiali. L'app non cambia ancora.
+- 2 test (200 in totale).
+
 ## [0.20.1] - 2026-12-12
 ### Modificato
 - Tabella dei fiumi: la terza colonna ora si chiama "Settore" come per i laghi e non mostra più la direzione (richiesta di DaDo). Il settore dei fiumi non è ancora indicato (trattino con spiegazione per i lettori di schermo e nota sotto la tabella): un fiume attraversa più settori e servono i confini ufficiali dello strato cantonale dei settori, che richiede il permesso di ccgeo@ti.ch. La direzione resta nel messaggio quando si tocca il nome.
