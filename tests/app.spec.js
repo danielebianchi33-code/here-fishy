@@ -15,7 +15,6 @@ test.describe("Avvio", () => {
     await expect(page.locator("#pname")).toHaveText("Bellinzona");
     await expect(page.locator("#ptag")).toContainText("posizione d'esempio");
     await expect(page.locator("#kmv")).toHaveText("20");
-    await expect(page.locator("#area")).toHaveText(area(20));
     await expect(page.locator('#pre button[aria-pressed="true"]')).toHaveText("20 km");
     expect(errors).toEqual([]);
   });
@@ -31,11 +30,10 @@ test.describe("Avvio", () => {
 });
 
 test.describe("Raggio", () => {
-  test("lo slider aggiorna km, superficie e confini", async ({ page }) => {
+  test("lo slider aggiorna i km", async ({ page }) => {
     await open(page);
     await page.locator("#r").fill("35");
     await expect(page.locator("#kmv")).toHaveText("35");
-    await expect(page.locator("#area")).toHaveText(area(35));
     await expect(page.locator('#pre button[aria-pressed="true"]')).toHaveCount(0);
   });
 
@@ -54,18 +52,16 @@ test.describe("Raggio", () => {
     await expect(page.locator("#r")).toHaveAttribute("max", "60");
   });
 
-  test("con 5 km da Bellinzona elenca le località vicine ordinate per distanza", async ({ page }) => {
-    await open(page);
-    await page.locator('#pre button[data-v="5"]').click();
-    const names = await page.locator("#tb tr td:first-child").allTextContents();
-    expect(names).toEqual(["Giubiasco", "Sementina", "Arbedo"]);
-    await expect(page.locator("#ncount")).toHaveText("3");
-  });
-
-  test("con raggio minimo senza località mostra il messaggio vuoto", async ({ page }) => {
-    await open(page);
+  test("niente riquadri dei numeri né elenco delle località; l'attribuzione swisstopo resta (0.21.3)", async ({ page }) => {
+    const { errors } = await open(page);
+    await expect(page.locator("#wst")).toContainText("entro 20 km");
+    await expect(page.locator(".stats, #area, #ncount, #bns, #bwe, #tb")).toHaveCount(0);
+    await expect(page.getByText("Superficie coperta")).toHaveCount(0);
+    await expect(page.getByText("Località e laghi nel raggio")).toHaveCount(0);
+    await expect(page.locator("#wbox a", { hasText: "© swisstopo" })).toHaveAttribute("href", "https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg");
     await page.locator("#r").fill("1");
-    await expect(page.locator("#tb")).toContainText("Niente entro 1 km");
+    await expect(page.locator("#kmv")).toHaveText("1");
+    expect(errors).toEqual([]);
   });
 });
 
@@ -428,22 +424,6 @@ test.describe("Acque nel raggio (0.3.0)", () => {
     await expect(page.locator("#msg")).toContainText("Moesa:");
     expect(errors).toEqual([]);
   });
-});
-
-test.describe("Correzioni 0.3.1", () => {
-  for (const w of [390, 720, 1024, 1280, 1600]) {
-    test(`le quattro caselle dei numeri stanno in righe complete a ${w}px (mai 3 + 1)`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: 900 });
-      await open(page);
-      const tops = await page.locator(".stats .stat").evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().top)));
-      const rows = {};
-      tops.forEach(t => rows[t] = (rows[t] || 0) + 1);
-      const sizes = Object.values(rows);
-      expect(sizes.every(n => n === sizes[0])).toBe(true);
-      const over = await page.locator(".stats .stat").evaluateAll(els => els.filter(e => e.scrollWidth > e.clientWidth + 1).length);
-      expect(over).toBe(0);
-    });
-  }
 });
 
 test.describe("Solo acque ticinesi (0.4.0)", () => {

@@ -221,12 +221,6 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <p class="hint" id="hint">Tocca la carta o trascina il galleggiante per spostare la partenza.</p>
       <section id="rdlg" class="rpop" aria-labelledby="rdt" tabindex="-1" hidden><div id="rdc"></div><button type="button" class="btn" id="rdx">Chiudi le regole</button></section>
     </div>
-    <div class="stats">
-      <div class="stat"><span>Superficie coperta</span><b id="area"></b></div>
-      <div class="stat"><span>Località nel raggio</span><b id="ncount"></b></div>
-      <div class="stat"><span>Confine nord / sud</span><b id="bns"></b></div>
-      <div class="stat"><span>Confine ovest / est</span><b id="bwe"></b></div>
-    </div>
     <div class="box" id="wbox">
       <h2>Acque nel raggio</h2>
       <p class="note" id="wst" aria-live="polite">Carico i dati su laghi e fiumi…</p>
@@ -237,7 +231,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <table><thead><tr><th>Fiume</th><th class="n">Distanza</th><th class="n">Settore</th></tr></thead><tbody id="tr"></tbody></table>
       <p class="note" id="rset">Fiumi: il settore non è ancora indicato, perché un fiume attraversa più settori e servono i confini ufficiali dei settori del Cantone. Controllalo sulla cartina della pesca; la direzione si legge toccando il nome.</p>
       <p class="note" id="ssrc">Settore da marcare nella patente secondo la cartina ufficiale della pesca.</p>
-      <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. <span id="wsrc">Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</span></p>
+      <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. Carte e ricerca: <a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg">© swisstopo</a>. <span id="wsrc">Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</span></p>
     </div>
     <div class="box" id="hbox">
       <h2>Livello e temperatura</h2>
@@ -288,11 +282,6 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <p id="dmsg" aria-live="polite"></p>
       <div id="dlist"></div>
       <button class="btn alt" id="dexp" type="button" hidden>Esporta il diario (file)</button>
-    </div>
-    <div class="box">
-      <h2>Località e laghi nel raggio</h2>
-      <table><thead><tr><th>Luogo</th><th class="n">Distanza</th><th class="n">Direzione</th></tr></thead><tbody id="tb"></tbody></table>
-      <p class="note">Elenco di località di riferimento. Carte e ricerca: <a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg">© swisstopo</a>.</p>
     </div>
   </section>
 </main>
@@ -1171,7 +1160,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.21.2",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.21.3",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
 const dSpecie=()=>[...$("specie").options].map(o=>o.value).filter(Boolean);
@@ -1324,12 +1313,6 @@ function render(fit){
   $("pname").textContent=st.name;
   $("pco").textContent=`${fmt(st.lat,4)}, ${fmt(st.lon,4)}`;
   $("ptag").textContent=st.src=="gps"?"· dal GPS":st.src=="esempio"?"· posizione d'esempio":"";
-  const dLa=st.r/110.57,dLo=st.r/(111.32*Math.cos(rad(st.lat)));
-  $("area").textContent=fmt(Math.PI*st.r*st.r)+" km²";
-  $("bns").textContent=`${fmt(st.lat+dLa,2)}° / ${fmt(st.lat-dLa,2)}°`;
-  $("bwe").textContent=`${fmt(st.lon-dLo,2)}° / ${fmt(st.lon+dLo,2)}°`;
-  const n=near();$("ncount").textContent=n.length;
-  $("tb").innerHTML=n.length?n.slice(0,15).map(c=>`<tr><td>${esc(c.n)}${c.k?` <small style="color:var(--soft)">${esc(c.k)}</small>`:""}</td><td class="n">${fmt(c.d,1)} km</td><td class="n">${dir(c.b)}</td></tr>`).join(""):`<tr><td colspan="3">Niente entro ${st.r} km. Allarga il raggio.</td></tr>`;
   $("lat").value=st.lat.toFixed(4);$("lon").value=st.lon.toFixed(4);
   syncMap(fit);draw();save();schedWaters();
 }

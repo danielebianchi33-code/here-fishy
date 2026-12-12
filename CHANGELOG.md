@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.21.3] - 2026-12-12
+### Rimosso
+- Su richiesta di DaDo: i quattro riquadri dei numeri (superficie coperta, località nel raggio, confine nord/sud, confine ovest/est) e il riquadro "Località e laghi nel raggio". Le località di riferimento restano per la ricerca offline, il nome della posizione GPS e il disco di riserva senza carta.
+- L'attribuzione "Carte e ricerca: © swisstopo" con il link alle condizioni d'uso è passata nella nota sotto "Acque nel raggio".
+- Test: tolte le verifiche della superficie, dell'elenco delle località e delle caselle dei numeri (0.3.1); aggiunto un test che verifica la rimozione e l'attribuzione (203 in totale).
+
 ## [0.21.2] - 2026-12-12
 ### Modificato
 - Su richiesta di DaDo le regole aperte con il pulsante "Regole" compaiono sotto la didascalia della carta ("Tocca la carta o trascina il galleggiante…") invece che in una finestra sopra la pagina. La pagina resta utilizzabile; "Chiudi le regole" o Esc le chiudono e il fuoco torna sul pulsante.
