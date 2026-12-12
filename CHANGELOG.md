@@ -2,6 +2,14 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.15.0] - 2026-12-12
+### Aggiunto
+- Temperatura dell'acqua del Lago Maggiore e del Lago di Lugano (bacini nord e sud) per il giorno scelto, dal modello Simstrat di Alplakes (Eawag), scelta di DaDo. Sotto il lago: media del giorno a 1 m di profondità.
+- Nuova sezione "Temperatura del lago": profilo a 1, 5, 10, 20, 30 e 50 m, profondità del termoclino, intervallo dovuto all'incertezza della previsione meteo (se almeno 0,1 °C), fino a quale giorno arriva il modello. Avviso chiaro: valori calcolati da un modello, non misurati.
+- Fonte: Alplakes, Eawag (CC BY 4.0, "Data: Alplakes, Eawag"). L'API non accetta richieste dal sito dell'app: `scripts/build-laghi.js`, eseguito ogni 6 ore da `.github/workflows/dati-laghi.yml` (7 richieste con pausa e User-Agent del progetto, come chiede Alplakes), pubblica `laghi-ti.json` (circa 4 KB) nel ramo `dati-laghi`. Il file si scarica solo se nel raggio c'è uno dei due laghi; la posizione non viene inviata.
+- Se il file manca o si è offline: avviso e l'elenco resta. Per gli altri laghi il dettaglio dice che il modello non li copre.
+- 9 test nuovi (162 in totale).
+
 ## [0.14.0] - 2026-12-12
 ### Aggiunto
 - Previsione meteo per il giorno scelto sotto ogni fiume e lago: il tempo (descrizione ufficiale del simbolo di MeteoSvizzera, valida per le ore del giorno), temperatura minima e massima dell'aria e precipitazioni della giornata, nel punto di previsione MeteoSvizzera più vicino all'acqua (stazione o centro del codice postale).

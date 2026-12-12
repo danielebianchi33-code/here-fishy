@@ -116,6 +116,7 @@ h3 span{color:var(--soft);font-weight:600}
 select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .mt{display:block;font-size:14px;color:var(--soft)}
 .pv{display:block;font-size:14px;color:var(--soft)}
+.lk{display:block;font-size:14px;color:var(--soft)}
 .tc,.ta{display:block;font-size:14px;font-weight:600;margin-top:2px}
 .tc.no,.tc.att{border-left:4px solid var(--red);padding-left:8px}
 .sp{display:block;font-size:14px;font-weight:600;color:var(--ink)}
@@ -211,6 +212,11 @@ input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
       <h2>Livello e temperatura</h2>
       <p class="note" id="hsrc" aria-live="polite">Misure delle stazioni dell'Ufficio federale dell'ambiente (UFAM).</p>
       <div id="hlist"><p class="note">Tocca un fiume o un lago con una stazione di misura per vedere gli ultimi dati e il confronto con le medie del mese.</p></div>
+    </div>
+    <div class="box" id="lbox">
+      <h2>Temperatura del lago</h2>
+      <p class="note" id="lsrc">Modello Alplakes (Eawag) per il Lago Maggiore e il Lago di Lugano.</p>
+      <div id="llist"><p class="note">Tocca il Lago Maggiore o il Lago di Lugano per vedere la temperatura dell'acqua a diverse profondità nel giorno scelto.</p></div>
     </div>
     <div class="box" id="mbox">
       <h2>Meteo vicino all'acqua</h2>
@@ -907,7 +913,60 @@ function prevBox(e){
   const t=prevVoci(r.v,true).join(" · ");
   return T+dove+`<p>${esc(t.charAt(0).toUpperCase()+t.slice(1))}.</p>`+fonte;
 }
-const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${psTxt(e.r)}${spTxt(e)}${hsTxt(e)}${mtTxt(e)}${pvTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
+/* ---------- Temperatura dei laghi dal modello Simstrat di Alplakes (Eawag, CC BY 4.0, "Data: Alplakes, Eawag").
+   L'API non accetta richieste dal sito: scripts/build-laghi.js prepara le medie del giorno ogni 6 ore (ramo dati-laghi).
+   Solo Lago Maggiore e Lago di Lugano (bacini nord e sud). La posizione non viene inviata. ---------- */
+const LK={d:undefined,busy:false,t:0,err:false};
+const LKURL="https://raw.githubusercontent.com/danielebianchi33-code/here-fishy/dati-laghi/laghi-ti.json";
+async function loadLaghi(){
+  if(LK.busy||Date.now()-LK.t<60*6e4)return;
+  if(!navigator.onLine){LK.err=true;return}
+  LK.busy=true;
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    try{const r=await fetch(LKURL,{signal:ac.signal,cache:"no-cache"});if(!r.ok)throw new Error("http "+r.status);const j=await r.json();
+      if(!j||!Array.isArray(j.laghi)||!j.laghi.length)throw new Error("formato");LK.d=j;LK.err=false}
+    finally{clearTimeout(to)}}catch(x){LK.err=true}
+  LK.t=Date.now();LK.busy=false;showWaters();
+}
+// Lago coperto dal modello, riconosciuto dal nome ufficiale (anche nella forma "Ceresio | Lago di Lugano | ...").
+function lagoDi(e){
+  if(!e.k.startsWith("lago:"))return null;const n=String(e.n).split(" | ").map(s=>s.trim());
+  return n.includes("Lago Maggiore")||n.includes("Verbano")?"Lago Maggiore":n.includes("Lago di Lugano")||n.includes("Ceresio")?"Lago di Lugano":null;
+}
+function lagoT(e){
+  const nome=lagoDi(e);if(!nome)return null;
+  if(!LK.d)return {nome,stato:LK.err?"errore":"carico"};
+  const B=LK.d.laghi.filter(l=>l.nome===nome);if(!B.length)return {nome,stato:"manca"};
+  const g=dSel||todayISO(),b=B.map(l=>({l,v:l.giorni&&l.giorni[g]})).filter(x=>x.v&&x.v.T&&x.v.T[1]!=null);
+  if(!b.length)return {nome,stato:g>B[0].fine?"oltre":"manca",fine:B[0].fine};
+  return {nome,stato:"ok",b};
+}
+const dataIt=g=>{const [y,m,d]=g.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("it-IT",{day:"numeric",month:"long"})};
+function lkTxt(e){
+  const r=lagoT(e);if(!r||r.stato!=="ok")return "";
+  const t=r.b.map(x=>(x.l.bacino?x.l.bacino+" ":"")+fmt(x.v.T[1],1)+" °C").join(" · ");
+  return `<span class="lk">Acqua a 1 m, media del giorno (modello Alplakes): <b>${esc(t)}</b></span>`;
+}
+function showLago(e){
+  LK.sel=e;const box=$("llist"),r=lagoT(e);
+  if(!r){box.innerHTML=`<p class="note">${esc(e.n.split(" | ")[0])}: il modello Alplakes copre solo il Lago Maggiore e il Lago di Lugano.</p>`;return}
+  const T=`<p><b>${esc(r.nome)}</b>, ${esc(dLbl())}:</p>`;
+  if(r.stato==="errore"){box.innerHTML=T+`<p class="note">${navigator.onLine?"Le temperature del modello Alplakes non sono disponibili in questo momento.":"Sei offline: le temperature dei laghi servono la connessione."}</p>`;return}
+  if(r.stato==="carico"){box.innerHTML=T+`<p class="note">Carico le temperature del lago…</p>`;return}
+  const fonte=`<p class="note">${esc(LK.d.avviso)} Valori del ${esc(new Date(LK.d.generato).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Zurich"}))}. ${esc(LK.d.attribuzione)}: <a href="${esc(LK.d.url)}">alplakes.eawag.ch</a>.</p>`;
+  if(r.stato==="oltre"){box.innerHTML=T+`<p class="note">Il modello arriva fino al ${esc(dataIt(r.fine))}: per il giorno scelto non ci sono temperature.</p>`+fonte;return}
+  if(r.stato==="manca"){box.innerHTML=T+`<p class="note">Per questo giorno non abbiamo temperature del modello.</p>`+fonte;return}
+  let h=T;
+  for(const {l,v} of r.b){
+    const P=(LK.d.profondita||[]).filter(p=>v.T[p]!=null);
+    h+=`<h3>${esc(l.nome)}${l.bacino?", bacino "+esc(l.bacino):""}</h3><table><thead><tr><th>Profondità</th><th class="n">Acqua, media del giorno</th></tr></thead><tbody>`+
+      P.map(p=>`<tr><td>${p} m</td><td class="n">${fmt(v.T[p],1)} °C</td></tr>`).join("")+`</tbody></table>`;
+    if(v.p10&&v.p90&&v.p10[1]!=null&&v.p90[1]!=null&&v.p90[1]-v.p10[1]>=0.1)h+=`<p class="note">A 1 m, secondo le diverse previsioni meteo, 8 casi su 10 tra ${fmt(v.p10[1],1)} e ${fmt(v.p90[1],1)} °C.</p>`;
+    if(v.termoclino!=null)h+=`<p class="note">Termoclino (lo strato in cui la temperatura scende più in fretta con la profondità) a circa ${fmt(v.termoclino,0)} m secondo il modello.</p>`;
+  }
+  box.innerHTML=h+`<p class="note">Il modello arriva fino al ${esc(dataIt(r.b[0].l.fine))}.</p>`+fonte;
+}
+const row=(e,sub,c)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${psTxt(e.r)}${spTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}${zpTxt(e)}</button></td><td class="n">${dTxt(e)}</td><td class="n">${c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
 const cut=(a,k)=>wAll[k]?a:a.slice(0,SHOW);
@@ -921,6 +980,8 @@ function showWaters(){
   if(MS.d)loadMeteo([...new Set([...L1,...R1].map(e=>meteoSt(e).s.id))]);
   if(pvOff()>=0&&pvOff()<=PVMAX)loadPrev();
   if(MS.sel)showMeteo(MS.sel);
+  if(L1.some(lagoDi))loadLaghi();
+  if(LK.sel)showLago(LK.sel);
   wGroups={};[...L1,...R1].forEach(e=>wGroups[e.k]=e);
   $("nl").textContent=`(${L1.length})`;$("nr").textContent=`(${R1.length})`;
   $("tl").innerHTML=L1.length?cut(L1,"lago").map(e=>row(e,lakeSub(e.pr),settore(e))).join("")+more(L1,"lago","laghi"):`<tr><td colspan="3">Nessun lago ${L0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
@@ -939,7 +1000,7 @@ const pickW=ev=>{const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAl
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14});$("map").scrollIntoView({behavior:"smooth",block:"center"})}
   const se=e.k.startsWith("lago:")?settore(e):"";
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showMeteo(e);showRegola(e);showZone(e)};
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e)};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
 
 function render(fit){

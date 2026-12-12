@@ -1516,3 +1516,122 @@ test.describe("Previsione meteo per il giorno scelto (0.14.0)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Temperatura dei laghi Alplakes (0.15.0)", () => {
+  const { giorni, PROF, LAGHI } = require("../scripts/build-laghi.js");
+  const G = (t1, extra = {}) => ({ n: 8, T: { 1: t1, 5: t1 + 0.02, 10: t1 + 0.02, 20: t1 + 0.03, 30: 11.56, 50: 8.19 }, p10: { 1: t1 - 0.01 }, p90: { 1: t1 + 0.02 }, termoclino: 35.24, ...extra });
+  const dati = (o = {}) => ({
+    fonte: "Alplakes, Eawag: modello Simstrat (simulazione e previsione)", attribuzione: "Data: Alplakes, Eawag (CC BY 4.0)", url: "https://www.alplakes.eawag.ch/",
+    avviso: "Valori calcolati da un modello, non misurati: possono scostarsi dalla realtà. Il servizio è fornito \"così com'è\".",
+    generato: "2026-12-11T12:00:00Z", profondita: PROF,
+    laghi: o.laghi || [
+      { id: "maggiore", nome: "Lago Maggiore", bacino: "", fine: "2026-12-14", giorni: { "2026-12-11": G(11.67), "2026-12-12": G(11.6), "2026-12-14": G(11.43, { p10: { 1: 11.1 }, p90: { 1: 11.7 } }) } },
+      { id: "upperlugano", nome: "Lago di Lugano", bacino: "nord", fine: "2026-12-14", giorni: { "2026-12-11": G(10.26, { termoclino: 22.34 }) } },
+      { id: "lowerlugano", nome: "Lago di Lugano", bacino: "sud", fine: "2026-12-14", giorni: { "2026-12-11": G(9.51, { termoclino: 22.09 }) } },
+    ],
+  });
+  const TLM = { generato: "2026-12-11", acque: [
+    { t: "corso", n: "Ticino | Le Tessin | Tessin", g: "CH0000560000", l: [[[9.00, 46.15], [9.01, 46.19]], [[9.01, 46.19], [9.00, 46.25]]] },
+    { t: "lago", n: "Ceresio | Lago di Lugano | Lac de Lugano | Lai da Lugano | Luganersee", g: "CH9179", p: [[[[9.03, 46.21], [9.035, 46.21], [9.035, 46.215], [9.03, 46.215], [9.03, 46.21]]]] },
+  ] };
+  const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-12-11T16:05:00+01:00")); return open(page, { laghi: dati(), tlm: TLM, ...opts }); };
+  const lk = (page, n) => page.locator("#tl .lnk", { hasText: n }).locator(".lk");
+  const giornoScelto = async (page, d) => { await page.locator("#giorno").fill(d); await page.locator("#giorno").dispatchEvent("change"); };
+
+  test("script: medie del giorno in ora svizzera alle profondità scelte, con termoclino e percentili", async () => {
+    expect(LAGHI.map(l => l.id)).toEqual(["maggiore", "upperlugano", "lowerlugano"]);
+    // ore UTC 22:00 dell'11 = 23:00 in Svizzera (giorno 11); 23:30 UTC = 00:30 del 12
+    const time = ["2026-12-11T10:00:00Z", "2026-12-11T22:00:00Z", "2026-12-11T23:30:00Z"];
+    const depth = { data: [60, 50, 30, 20, 10, 5, 1, 0] };
+    const col = (a, b, c) => [a, b, c];
+    const T = [col(6, 6, 6), col(8, 8.2, 8.4), col(11, 11, 11), col(11.5, 11.5, 11.5), col(11.6, 11.6, 11.6), col(11.7, 11.7, 11.7), col(11.8, 12.0, 12.2), col(13, 13, 13)];
+    const g = giorni({ time, depth, variables: { T: { data: T }, T_p10: { data: T }, T_p90: { data: T } } }, { time, variables: { Thermocline: { data: [30, 34, 40] } } });
+    expect(Object.keys(g)).toEqual(["2026-12-11", "2026-12-12"]);
+    expect(g["2026-12-11"]).toMatchObject({ n: 2, T: { 1: 11.9, 5: 11.7, 10: 11.6, 20: 11.5, 30: 11, 50: 8.1 }, termoclino: 32 });
+    expect(g["2026-12-12"].T[1]).toBe(12.2);
+    expect(g["2026-12-12"].termoclino).toBe(40);
+    // profondità assente nel modello (lago poco profondo): si salta
+    const g2 = giorni({ time: time.slice(0, 1), depth: { data: [10, 5, 1] }, variables: { T: { data: [[9], [10], [11]] } } }, null);
+    expect(Object.keys(g2["2026-12-11"].T)).toEqual(["1", "5", "10"]);
+    expect(g2["2026-12-11"].termoclino).toBeNull();
+  });
+
+  test("sotto il Lago Maggiore e il Ceresio la temperatura a 1 m; i bacini nord e sud si mostrano entrambi", async ({ page }) => {
+    const { calls, errors } = await at(page);
+    await expect(lk(page, "Lago Maggiore")).toHaveText("Acqua a 1 m, media del giorno (modello Alplakes): 11,7 °C");
+    await expect(lk(page, "Ceresio")).toHaveText("Acqua a 1 m, media del giorno (modello Alplakes): nord 10,3 °C · sud 9,5 °C");
+    await expect(lk(page, "Lago di Vogorno")).toHaveCount(0);
+    await expect(page.locator("#tr .lk")).toHaveCount(0);
+    expect(calls.laghi).toEqual(["https://raw.githubusercontent.com/danielebianchi33-code/here-fishy/dati-laghi/laghi-ti.json"]);
+    expect(errors).toEqual([]);
+  });
+
+  test("dettaglio: profilo per profondità, termoclino, fonte e avviso che è un modello", async ({ page }) => {
+    await at(page);
+    await page.locator("#tl .lnk", { hasText: "Ceresio" }).click();
+    const box = page.locator("#llist");
+    await expect(box.locator("h3")).toHaveText(["Lago di Lugano, bacino nord", "Lago di Lugano, bacino sud"]);
+    await expect(box.locator("table").first().locator("tbody tr")).toHaveText(["1 m10,3 °C", "5 m10,3 °C", "10 m10,3 °C", "20 m10,3 °C", "30 m11,6 °C", "50 m8,2 °C"]);
+    await expect(box).toContainText("Termoclino (lo strato in cui la temperatura scende più in fretta con la profondità) a circa 22 m secondo il modello.");
+    await expect(box).toContainText("Valori calcolati da un modello, non misurati");
+    await expect(box).toContainText("Data: Alplakes, Eawag (CC BY 4.0)");
+    await expect(box).toContainText("Il modello arriva fino al 14 dicembre.");
+    await expect(box.locator("a")).toHaveAttribute("href", "https://www.alplakes.eawag.ch/");
+  });
+
+  test("giorno scelto: valori di quel giorno, incertezza della previsione; oltre la fine del modello niente", async ({ page }) => {
+    await at(page);
+    await giornoScelto(page, "2026-12-14");
+    await expect(lk(page, "Lago Maggiore")).toHaveText("Acqua a 1 m, media del giorno (modello Alplakes): 11,4 °C");
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(page.locator("#llist")).toContainText("A 1 m, secondo le diverse previsioni meteo, 8 casi su 10 tra 11,1 e 11,7 °C.");
+    await giornoScelto(page, "2026-12-15");
+    await expect(page.locator("#tl .lnk", { hasText: "Lago Maggiore" })).toBeVisible();
+    await expect(page.locator("#tl .lk")).toHaveCount(0);
+    await expect(page.locator("#llist")).toContainText("Il modello arriva fino al 14 dicembre: per il giorno scelto non ci sono temperature.");
+    await giornoScelto(page, "2026-12-13");
+    await expect(page.locator("#llist")).toContainText("Per questo giorno non abbiamo temperature del modello.");
+  });
+
+  test("piccola incertezza (meno di 0,1 °C): non si mostra", async ({ page }) => {
+    await at(page);
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(page.locator("#llist")).toContainText("11,7 °C");
+    await expect(page.locator("#llist")).not.toContainText("8 casi su 10");
+  });
+
+  test("lago non coperto dal modello: lo si dice", async ({ page }) => {
+    await at(page);
+    await page.locator("#tl .lnk", { hasText: "Lago di Vogorno" }).click();
+    await expect(page.locator("#llist")).toHaveText("Lago di Vogorno: il modello Alplakes copre solo il Lago Maggiore e il Lago di Lugano.");
+  });
+
+  test("file assente: niente righe, messaggio chiaro, nessun errore", async ({ page }) => {
+    const { errors } = await at(page, { laghi: null });
+    await expect(page.locator("#tl .lnk", { hasText: "Lago Maggiore" })).toBeVisible();
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(page.locator("#llist")).toContainText("Le temperature del modello Alplakes non sono disponibili in questo momento.");
+    await expect(page.locator("#tl .lk")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("senza laghi coperti nel raggio il file non si scarica", async ({ page }) => {
+    const { WATERS } = require("./helpers");
+    await page.clock.setFixedTime(new Date("2026-12-11T16:05:00+01:00"));
+    const { calls } = await open(page, { laghi: dati(), waters: { ...WATERS, "ch.bafu.vec25-seen": [[]] } });
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+    await page.locator("#pre button", { hasText: "10 km" }).click();
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+    expect(calls.laghi).toEqual([]);
+  });
+
+  test("testi del file trattati come testo (nessun HTML eseguito)", async ({ page }) => {
+    const d = dati(); d.avviso = '<img src=x onerror="window.__x=1">'; d.laghi[1].bacino = "<b>nord</b>";
+    const { errors } = await at(page, { laghi: d });
+    await expect(lk(page, "Ceresio")).toContainText("<b>nord</b> 10,3 °C");
+    await page.locator("#tl .lnk", { hasText: "Ceresio" }).click();
+    await expect(page.locator("#llist")).toContainText('<img src=x onerror="window.__x=1">');
+    expect(await page.evaluate(() => window.__x)).toBeUndefined();
+    expect(errors).toEqual([]);
+  });
+});

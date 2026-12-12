@@ -41,7 +41,7 @@ const TI_FEATURE = { feature: { type: "Feature", featureId: 21, id: 21, layerBod
 ]] } } };
 const WATERS = { "ch.bafu.vec25-seen": [LAKES], "ch.bafu.vec25-gewaessernetz_2000": [RIVERS_P1, RIVERS_P2] };
 
-async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale", hydro = null, hd = null, specie = "reale", meteo = null, prev = null } = {}) {
+async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale", hydro = null, hd = null, specie = "reale", meteo = null, prev = null, laghi = null } = {}) {
   const calls = { tiles: [], search: [], identify: [], ti: [] };
   await page.route("**/fonts.googleapis.com/**", r => r.abort());
   await page.route("**/fonts.gstatic.com/**", r => r.abort());
@@ -70,6 +70,9 @@ async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, 
   });
   // Dati hydrodaten preparati su GitHub (ramo dati-hydrodaten): null = file assente.
   await page.route("**/raw.githubusercontent.com/**/hydrodaten-ti.json", r => hd === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: hd, headers: { "access-control-allow-origin": "*" } }));
+  // Temperature dei laghi Alplakes preparate su GitHub (ramo dati-laghi): null = file assente.
+  calls.laghi = [];
+  await page.route("**/raw.githubusercontent.com/**/laghi-ti.json", r => { calls.laghi.push(r.request().url()); return laghi === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: laghi, headers: { "access-control-allow-origin": "*" } }); });
   // Previsioni MeteoSvizzera preparate su GitHub (ramo dati-previsioni): null = file assente.
   calls.prev = [];
   await page.route("**/raw.githubusercontent.com/**/previsioni-ti.json", r => { calls.prev.push(r.request().url()); return prev === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: prev, headers: { "access-control-allow-origin": "*" } }); });

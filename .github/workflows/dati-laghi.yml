@@ -1,0 +1,37 @@
+name: Dati temperatura dei laghi (ogni 6 ore)
+
+# Legge dal modello Simstrat di Alplakes (Eawag, CC BY 4.0) la temperatura di Verbano e Ceresio (nord e sud)
+# e la pubblica nel ramo "dati-laghi" (un solo commit, sostituito a ogni esecuzione), letto dall'app.
+# Ogni 6 ore: il modello si aggiorna al massimo una volta al giorno e Alplakes chiede di non interrogare più spesso.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dati-laghi
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Scarica le temperature dei laghi
+        run: OUT=out/laghi-ti.json node scripts/build-laghi.js
+      - name: Pubblica nel ramo dati-laghi
+        run: |
+          cd out
+          git init -q -b dati-laghi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add laghi-ti.json
+          git commit -q -m "Laghi Alplakes $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" dati-laghi
