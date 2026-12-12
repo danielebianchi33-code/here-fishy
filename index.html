@@ -192,7 +192,7 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
     <div class="box">
       <h2>Punto di partenza</h2>
       <button class="btn" id="gps" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Usa la mia posizione</button>
-      <p class="or">oppure cerca una località ticinese, o tocca la carta</p>
+      <p class="or">oppure cerca una località ticinese</p>
       <div class="srch">
         <label for="q">Località, lago o fiume</label>
         <input type="text" id="q" autocomplete="off" placeholder="Es. Biasca, Lago Ritom, Maggia…">
@@ -1204,7 +1204,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.24.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.24.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}

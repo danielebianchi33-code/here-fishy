@@ -2,6 +2,10 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.24.1] - 2026-12-12
+### Modificato
+- Sotto "Usa la mia posizione" la frase è ora "oppure cerca una località ticinese": tolto "o tocca la carta", perché all'apertura la carta non si vede ancora (richiesta di DaDo). 1 test nuovo (224 in totale).
+
 ## [0.24.0] - 2026-12-12
 ### Aggiunto
 - Pulsante "Andiamo a pesca!" sotto i filtri (richiesta di DaDo). All'apertura si vedono solo i filtri, le fonti e il piè di pagina; carta, acque nel raggio, riquadri di dettaglio e diario compaiono dopo il pulsante. I filtri si riducono a un riepilogo ("I tuoi filtri": giorno, partenza, raggio, specie, tecnica) con il pulsante "Cambia i filtri", che li riapre lasciando visibili i risultati, aggiornati a ogni cambio; "Andiamo a pesca!" li richiude. Su computer, prima del pulsante, i filtri stanno in una colonna centrale. La carta viene ridimensionata quando compare.

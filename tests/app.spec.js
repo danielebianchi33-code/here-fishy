@@ -2419,3 +2419,10 @@ test.describe("Andiamo a pesca! (0.24.0)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Frase del punto di partenza (0.24.1)", () => {
+  test("non invita a toccare la carta, che all'apertura non si vede", async ({ page }) => {
+    await open(page, { soloFiltri: true });
+    await expect(page.locator("p.or")).toHaveText("oppure cerca una località ticinese");
+  });
+});
