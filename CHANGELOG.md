@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.30.0] - 2026-12-13
+### Modificato
+- Quando si tocca un fiume o un lago, i suoi dati (livello, laghi, meteo, periodi, zone, insetti) vengono subito dopo la carta e l'elenco delle acque scende sotto di loro, prima del diario e delle fonti (richiesta di DaDo). La pagina scorre all'inizio dei dati dell'acqua scelta. Prima della scelta l'ordine resta quello di prima.
+### Test
+- 4 test nuovi (ordine a 360, 720 e 1280 px; seconda scelta dall'elenco). Modificato il test della 0.22.2: ora controlla che la pagina vada ai dati dell'acqua e non alla carta, invece di restare ferma; 256 in totale.
+
 ## [0.29.0] - 2026-12-12
 ### Aggiunto
 - Temperatura dell'acqua nel calendario degli adulti (scelta di DaDo): mostra l'ultima misura di oggi della stazione UFAM più vicina che misura la temperatura sullo stesso corso d'acqua o lago, con l'ora e il nome della stazione. Se le stazioni non la misurano o non ce ne sono, lo dice. Non si calcola l'ora della schiusa: gli studi trovati legano la temperatura al periodo dell'anno, non all'ora del giorno (annotato in `MIGLIORIE.md`).

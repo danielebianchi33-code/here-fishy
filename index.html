@@ -160,6 +160,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .pt tr.on td{font-weight:700;color:light-dark(#a3261a,#ffb4a6)}
 /* Prima i filtri, poi i risultati con "Andiamo a pesca!" (0.24.0) */
 body[data-fase=filtri] .view>:not(#fonti){display:none}
+body[data-scelta] #wbox{order:1}body[data-scelta] #dbox,body[data-scelta] #fonti{order:2}
 body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{display:none}
 .btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
 #riept{font-size:17px;line-height:1.5;margin:0 0 12px}
@@ -1235,7 +1236,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.29.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.30.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1358,7 +1359,9 @@ const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.d
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14})}
   const se=e.k.startsWith("lago:")?settore(e):"";
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showInsetti(e)};
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showInsetti(e);
+  // 0.30.0 (richiesta di DaDo): scelta un'acqua, i suoi dati vengono subito dopo la carta e l'elenco delle acque scende sotto.
+  document.body.dataset.scelta="1";$("hbox").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
 /* ---------- Insetti d'acqua da GBIF (scelta di DaDo, 12.12.2026, 0.26.0). File preparato da scripts/build-insetti.js.
    Un ritrovamento conta per un'acqua se l'acqua passa entro la precisione del dato (coordinateUncertaintyInMeters):

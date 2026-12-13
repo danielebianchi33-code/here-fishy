@@ -2298,19 +2298,53 @@ test.describe("Ordine della pagina (0.22.1)", () => {
 
 test.describe("Tocco su un'acqua (0.22.2)", () => {
   test("a 360px toccare un nome non riporta la pagina alla cartina (bug segnalato da DaDo)", async ({ page }) => {
+    // Dalla 0.30.0 la pagina va ai dati dell'acqua scelta (subito sotto la carta), non alla carta.
     await page.setViewportSize({ width: 360, height: 800 });
     const { errors } = await open(page);
     await expect(page.locator("#wst")).toContainText("entro 20 km");
     await page.waitForTimeout(400);
     const l = page.locator("#tr .lnk", { hasText: "Moesa" });
     await l.scrollIntoViewIfNeeded();
-    const y0 = await page.evaluate(() => scrollY);
     await l.click();
     await expect(page.locator("#msg")).toContainText("Moesa");
     await page.waitForTimeout(800);
-    expect(Math.abs(await page.evaluate(() => scrollY) - y0)).toBeLessThan(60); // il salto alla carta era di centinaia di px; piccoli spostamenti vengono dal testo del messaggio sopra
-    await expect(l).toBeInViewport();
+    const top = await page.locator("#hbox").evaluate(n => n.getBoundingClientRect().top);
+    expect(Math.abs(top)).toBeLessThan(40);
+    await expect(page.locator("#map")).not.toBeInViewport();
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Dati dell'acqua prima dell'elenco (0.30.0)", () => {
+  const ordine = page => page.evaluate(() => ["map", "hbox", "mbox", "pbox", "zbox", "wbox", "dbox", "fonti"].map(id => [id, document.getElementById(id).getBoundingClientRect().top + scrollY]));
+  for (const w of [360, 720, 1280]) {
+    test(`a ${w}px: prima della scelta l'elenco viene dopo la carta; scelta un'acqua: carta, dati dell'acqua, elenco, diario, fonti`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      const { errors } = await open(page);
+      await expect(page.locator("#wst")).toContainText("entro 20 km");
+      let o = Object.fromEntries(await ordine(page));
+      expect(o.wbox).toBeGreaterThan(o.map);
+      expect(o.wbox).toBeLessThan(o.hbox);
+      await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+      await expect(page.locator("#msg")).toContainText("Verzasca");
+      o = await ordine(page);
+      const ys = o.map(x => x[1]);
+      expect(ys).toEqual([...ys].sort((a, b) => a - b));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("dopo la scelta si può toccare un'altra acqua dell'elenco e la pagina torna ai suoi dati", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await open(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    const m = page.locator("#tr .lnk", { hasText: "Moesa" });
+    await m.scrollIntoViewIfNeeded();
+    await m.click();
+    await expect(page.locator("#msg")).toContainText("Moesa");
+    await page.waitForTimeout(800);
+    await expect(page.locator("#hbox h2")).toBeInViewport();
   });
 });
 
