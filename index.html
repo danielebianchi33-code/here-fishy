@@ -203,7 +203,7 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
       <button class="btn alt" id="cambia" type="button">Cambia i filtri</button>
     </div>
     <div class="box">
-      <h2>Quando vai a pescare?</h2>
+      <h2 id="fprimo" tabindex="-1">Quando vai a pescare?</h2>
       <div class="drow">
         <div><label for="giorno">Giorno</label><input type="date" id="giorno"></div>
         <button class="btn" id="oggi" type="button">Oggi</button>
@@ -1248,7 +1248,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.31.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.31.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1361,7 +1361,7 @@ const mostraRisultati=()=>{document.body.dataset.fase="risultati";$("riept").tex
   if(map&&useMap){map.invalidateSize();syncMap(true)}else draw();
   const r=$("riep");r.focus({preventScroll:true});r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
 $("vai").addEventListener("click",mostraRisultati);
-$("cambia").addEventListener("click",()=>{document.body.dataset.fase="modifica";$("riep").hidden=true;if(map&&useMap)map.invalidateSize();$("giorno").focus()});
+$("cambia").addEventListener("click",()=>{document.body.dataset.fase="modifica";$("riep").hidden=true;if(map&&useMap)map.invalidateSize();$("fprimo").focus()}); // 0.31.1: non più sulla casella del giorno, che sul telefono apriva subito il calendario
 // 0.31.0 (scelta di DaDo): accanto al titolo di ogni riquadro un pesce verde, giallo o rosso, sempre con una parola che lo spiega.
 // Solo giudizi con fonte già usati dall'app: nessun punteggio numerico. Grigio = nessun giudizio nei dati.
 const RV={v:"#2e9e5b",g:"#f2c230",r:"#e83e28",n:"#8a9aa0"};

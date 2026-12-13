@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.31.1] - 2026-12-13
+### Corretto
+- «Cambia i filtri» non apre più subito il calendario sul telefono (segnalato da DaDo): il cursore va sul titolo «Quando vai a pescare?» invece che sulla casella del giorno.
+### Test
+- 1 test nuovo; nei due test della 0.24.0 il cursore atteso è ora sul titolo (prima sulla casella del giorno); 263 in totale.
+
 ## [0.31.0] - 2026-12-13
 ### Modificato
 - I riquadri «Livello e temperatura», «Temperatura del lago», «Meteo vicino all'acqua», «Periodi di pesca» e «Zone di protezione» sono chiusi: si apre il contenuto toccando il titolo (richiesta di DaDo).

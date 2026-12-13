@@ -2413,7 +2413,7 @@ test.describe("Andiamo a pesca! (0.24.0)", () => {
     await page.locator("#vai").click();
     await page.locator("#cambia").click();
     await expect(page.locator("#riep")).toBeHidden();
-    await expect(page.locator("#giorno")).toBeFocused();
+    await expect(page.locator("#fprimo")).toBeFocused(); // dalla 0.31.1 (prima #giorno)
     for (const x of RIS) await expect(page.locator(x)).toBeVisible();
     await page.locator("#r").fill("12");
     await expect(page.locator("#wst")).toContainText("entro 12 km");
@@ -2428,7 +2428,7 @@ test.describe("Andiamo a pesca! (0.24.0)", () => {
     await page.locator("#vai").focus(); await page.keyboard.press("Enter");
     await expect(page.locator("#riep")).toBeFocused();
     await page.locator("#cambia").focus(); await page.keyboard.press("Enter");
-    await expect(page.locator("#giorno")).toBeFocused();
+    await expect(page.locator("#fprimo")).toBeFocused(); // dalla 0.31.1 (prima #giorno)
   });
 
   for (const [w, cs] of [[360, "light"], [360, "dark"], [1200, "light"]]) {
@@ -2958,6 +2958,20 @@ test.describe("Riquadri compressi con il pesce colorato (0.31.0)", () => {
     const nom = (await page.locator("#zlist").textContent()).includes("il decreto non lo nomina");
     await expect(val(page, "z")).toHaveText(nom ? "non nominata" : "nominata nel decreto");
     await expect(val(page, "z")).toHaveClass(nom ? /rv-v\b/ : /rv-g\b/);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Cambia i filtri senza aprire il calendario (0.31.1)", () => {
+  test("il cursore va sul titolo dei filtri, non sulla casella del giorno (bug segnalato da DaDo)", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const { errors } = await open(page, { soloFiltri: true });
+    await page.locator("#vai").click();
+    await page.locator("#cambia").click();
+    await expect(page.locator("#giorno")).not.toBeFocused();
+    await expect(page.locator("#fprimo")).toBeFocused();
+    await expect(page.locator("#fprimo")).toBeInViewport();
+    await expect(page.locator("#giorno")).toBeEnabled();
     expect(errors).toEqual([]);
   });
 });
