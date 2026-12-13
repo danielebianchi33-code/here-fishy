@@ -3085,3 +3085,23 @@ test.describe("Laghi e fiumi compressi nell'elenco (0.32.0)", () => {
     });
   }
 });
+
+test.describe("Pulsante Oggi accanto al giorno (0.32.1)", () => {
+  // Segnalato da DaDo sul telefono: «Oggi» sovrapposto al campo data. Su Safari (iPhone) la casella della data
+  // ha una larghezza minima propria; qui si simula con una larghezza minima grande e si controlla che non si sovrapponga.
+  for (const w of [320, 360, 400]) {
+    test(`a ${w}px la casella del giorno e «Oggi» non si sovrappongono, anche con una casella che non si stringe`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 800 });
+      const { errors } = await open(page, { soloFiltri: true });
+      for (const forza of [false, true]) {
+        if (forza) await page.addStyleTag({ content: "#giorno::-webkit-datetime-edit{min-width:260px}" });
+        const a = await page.locator("#giorno").boundingBox(), b = await page.locator("#oggi").boundingBox();
+        const sovrapposti = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+        expect(sovrapposti).toBe(false);
+        expect(b.height).toBeGreaterThanOrEqual(44);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+});

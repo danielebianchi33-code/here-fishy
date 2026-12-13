@@ -140,7 +140,7 @@ select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;
 .tc.no,.tc.att{border-left:4px solid var(--red);padding-left:8px}
 .sp{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.drow{display:flex;gap:10px;align-items:end}.drow>div{flex:1}.drow .btn{width:auto;flex:none}
+.drow{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.drow>div{flex:1 1 160px;min-width:0}.drow input[type=date]{display:block;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}.drow .btn{width:auto;flex:none}
 .btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn.alt:hover{background:var(--line)}
 #dform{display:grid;gap:12px;margin-top:14px}#dbox [hidden]{display:none!important}
 #dform fieldset{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;display:grid;gap:10px}
@@ -1250,7 +1250,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.32.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.32.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}

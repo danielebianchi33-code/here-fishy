@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.32.1] - 2026-12-13
+### Corretto
+- Il pulsante «Oggi» non si sovrappone più alla casella del giorno sul telefono (segnalato da DaDo): la casella può stringersi e, se non c'è posto, il pulsante va a capo sotto di essa.
+### Test
+- 3 test nuovi (320, 360 e 400 px, anche con una casella che non si stringe, come su Safari); 273 in totale.
+
 ## [0.32.0] - 2026-12-13
 ### Modificato
 - Dopo la ricerca le sezioni «Laghi» e «Fiumi» dell'elenco sono chiuse, con il numero di acque nel titolo; si aprono e si richiudono toccando il titolo, ciascuna per conto suo, e restano come le ha lasciate l'utente quando l'elenco si aggiorna (richiesta di DaDo).
