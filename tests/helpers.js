@@ -117,6 +117,12 @@ async function open(page, opts) {
 async function avvia(page) {
   await page.locator("#vai").click();
   await page.locator("#cambia").click();
+  await apriElenco(page);
+}
+// Dalla 0.32.0 le sezioni Laghi e Fiumi dell'elenco sono chiuse: i test le aprono, tranne quelli che le provano chiuse.
+async function apriElenco(page) {
+  for (const id of ["#tltog", "#trtog"]) { const b = page.locator(id); if (await b.getAttribute("aria-expanded") !== "true") await b.click(); }
+  await page.evaluate(() => scrollTo(0, 0)); // il clic fa scorrere la pagina: si torna in cima come prima
 }
 
-module.exports = { mockNet, open, avvia, SEARCH, WATERS, feat, poly };
+module.exports = { mockNet, open, avvia, apriElenco, SEARCH, WATERS, feat, poly };

@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.32.0] - 2026-12-13
+### Modificato
+- Dopo la ricerca le sezioni «Laghi» e «Fiumi» dell'elenco sono chiuse, con il numero di acque nel titolo; si aprono e si richiudono toccando il titolo, ciascuna per conto suo, e restano come le ha lasciate l'utente quando l'elenco si aggiorna (richiesta di DaDo).
+### Test
+- 4 test nuovi. Nei test esistenti l'aiuto `avvia` (tests/helpers.js) ora apre le due sezioni e torna in cima alla pagina, così le prove precedenti restano uguali; 270 in totale.
+
 ## [0.31.3] - 2026-12-13
 ### Modificato
 - Al posto del pesce, ogni riquadro ha un'icona a tema con gli stessi colori e la stessa parola accanto (richiesta di DaDo): goccia per «Livello e temperatura», termometro per «Temperatura del lago», nuvola per il meteo, calendario per i periodi, scudo per le zone di protezione, insetto per gli insetti d'acqua.

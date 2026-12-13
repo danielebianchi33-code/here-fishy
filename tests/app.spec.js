@@ -3038,3 +3038,50 @@ test.describe("Icone a tema nei riquadri (0.31.3)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Laghi e fiumi compressi nell'elenco (0.32.0)", () => {
+  test("dopo la ricerca le sezioni sono chiuse con il numero di acque; si aprono e si richiudono quando si vuole", async ({ page }) => {
+    const { errors } = await open(page, { soloFiltri: true });
+    await page.locator("#vai").click();
+    await expect(page.locator("#wst")).toContainText("entro 20 km");
+    for (const k of ["tl", "tr"]) {
+      await expect(page.locator(`#${k}tog`)).toHaveAttribute("aria-expanded", "false");
+      await expect(page.locator(`#${k}body`)).toBeHidden();
+    }
+    await expect(page.locator("#tltog")).toHaveText("Laghi (2)");
+    await expect(page.locator("#trtog")).toHaveText("Fiumi (3)");
+    await page.locator("#trtog").click();
+    await expect(page.locator("#trbody")).toBeVisible();
+    await expect(page.locator("#tlbody")).toBeHidden(); // si apre solo quella scelta
+    await expect(page.locator("#tr .lnk", { hasText: "Verzasca" })).toBeVisible();
+    await page.locator("#trtog").click();
+    await expect(page.locator("#trbody")).toBeHidden();
+    await page.locator("#tltog").focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#tlbody")).toBeVisible();
+    await expect(page.locator("#tltog")).toHaveAttribute("aria-expanded", "true");
+    expect((await page.locator("#tltog").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(errors).toEqual([]);
+  });
+
+  test("la sezione aperta resta aperta quando l'elenco si aggiorna (raggio diverso)", async ({ page }) => {
+    await open(page, { soloFiltri: true });
+    await page.locator("#vai").click();
+    await page.locator("#trtog").click();
+    await page.locator("#cambia").click();
+    await page.locator("#r").fill("12");
+    await expect(page.locator("#wst")).toContainText("entro 12 km");
+    await expect(page.locator("#trbody")).toBeVisible();
+    await expect(page.locator("#tlbody")).toBeHidden();
+  });
+
+  for (const cs of ["light", "dark"]) {
+    test(`a 360px (${cs}): niente scorrimento orizzontale, titoli leggibili`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs });
+      await page.setViewportSize({ width: 360, height: 800 });
+      await open(page, { soloFiltri: true });
+      await page.locator("#vai").click();
+      await page.locator("#tltog").click(); await page.locator("#trtog").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    });
+  }
+});
