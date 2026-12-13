@@ -2894,3 +2894,70 @@ test.describe("Temperatura accanto al calendario (0.29.0)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Riquadri compressi con il pesce colorato (0.31.0)", () => {
+  const H = { stazioni: [{ no: "2020", name: "Bellinzona", riverName: "Ticino", latitude: 46.194, longitude: 9.009 }],
+    live: [{ stationNo: "2020", parameterName: "Q", timestamp: "2026-12-11T15:50:00Z", value: 17 }], ore: [], mesi: [] };
+  const HD = q => ({ fonte: "UFAM", url: "https://www.hydrodaten.admin.ch/", avviso: "x", generato: "2026-12-11T16:20:00Z",
+    stazioni: { "2020": { nome: "Bellinzona", acqua: "Ticino", ora: "11.12.2026 17:00", parametri: [{ p: "Q", nome: "Abfluss", unita: "m³/s", ultimo: q }],
+      pericolo: { p: "Q", nome: "Abfluss", unita: "m³/s", soglie: [{ livello: 5, testo: "> 1800" }, { livello: 4, testo: "1450 - 1800" }, { livello: 3, testo: "1100 - 1450" }, { livello: 2, testo: "700 - 1100" }, { livello: 1, testo: "< 700" }] } } } });
+  const at = async (page, q) => { await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00")); return open(page, { hydro: H, hd: HD(q) }); };
+  const tocca = (page, sel, n) => page.locator(sel + " .lnk", { hasText: n }).click();
+  const val = (page, k) => page.locator(`#${k}val`);
+
+  test("i riquadri sono chiusi; il titolo li apre e li chiude, anche da tastiera", async ({ page }) => {
+    const { errors } = await open(page);
+    for (const k of ["h", "l", "m", "p", "z"]) {
+      await expect(page.locator(`#${k}tog`)).toHaveAttribute("aria-expanded", "false");
+      await expect(page.locator(`#${k}body`)).toBeHidden();
+      await expect(val(page, k)).toBeEmpty(); // nessun pesce prima di scegliere un'acqua
+    }
+    await tocca(page, "#tr", "Verzasca");
+    await page.locator("#ptog").click();
+    await expect(page.locator("#pbody")).toBeVisible();
+    await expect(page.locator("#ptog")).toHaveAttribute("aria-expanded", "true");
+    await page.locator("#ztog").focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#zbody")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#zbody")).toBeHidden();
+    const b = await page.locator("#ptog").boundingBox();
+    expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(errors).toEqual([]);
+  });
+
+  for (const [q, c, t] of [[300, "v", "nessun limite"], [750, "g", "attenzione"], [1500, "r", "sconsigliato"]]) {
+    test(`livello e temperatura: portata ${q} m³/s → pesce ${c} «${t}»`, async ({ page }) => {
+      const { errors } = await at(page, q);
+      await tocca(page, "#tr", "Ticino");
+      await expect(val(page, "h")).toHaveText(t);
+      await expect(val(page, "h")).toHaveClass(new RegExp(`rv-${c}\\b`));
+      await expect(val(page, "h").locator("svg.rfish")).toHaveAttribute("aria-hidden", "true");
+      await expect(val(page, "m")).toHaveText("nessun giudizio");
+      await expect(val(page, "m")).toHaveClass(/rv-n\b/);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("senza misure: grigio «nessun giudizio»; periodi non disponibili: «nessun dato»", async ({ page }) => {
+    await open(page);
+    await tocca(page, "#tr", "Moesa");
+    await expect(val(page, "h")).toHaveText("nessun giudizio");
+    await expect(val(page, "l")).toHaveText("nessun giudizio");
+    await expect(val(page, "p")).toHaveText("nessun dato");
+  });
+
+  test("periodi e zone seguono lo stato mostrato nei riquadri", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-04-15T10:00:00"));
+    const { errors } = await open(page, { periodi: "reale" });
+    await tocca(page, "#tl", "Lago Maggiore");
+    await expect(page.locator("#plist")).toContainText("Lago Maggiore");
+    const txt = await page.locator("#plist p").first().textContent();
+    const atteso = txt.includes("pesca chiusa") ? ["r", "chiusa"] : txt.includes("Da verificare") ? ["g", "da verificare"] : ["v", "aperta"];
+    await expect(val(page, "p")).toHaveText(atteso[1]);
+    await expect(val(page, "p")).toHaveClass(new RegExp(`rv-${atteso[0]}\\b`));
+    const nom = (await page.locator("#zlist").textContent()).includes("il decreto non lo nomina");
+    await expect(val(page, "z")).toHaveText(nom ? "non nominata" : "nominata nel decreto");
+    await expect(val(page, "z")).toHaveClass(nom ? /rv-v\b/ : /rv-g\b/);
+    expect(errors).toEqual([]);
+  });
+});

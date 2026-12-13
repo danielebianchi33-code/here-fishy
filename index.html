@@ -116,6 +116,7 @@ h3 span{color:var(--soft);font-weight:600}
 .rpop .rl a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}
 /* Informativa, non parte dell'app: riquadro discreto (0.25.1, richiesta di DaDo) */
 #fonti{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:6px 2px 0}#fonti h2{margin:0;font-size:16px;font-weight:600;color:var(--soft)}#fbtn{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;width:100%;display:flex;align-items:center;gap:10px;font:inherit}
+.rbox h2{margin:0}.rtog{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:inherit}.rtog::before{content:"▸";font-size:20px;color:var(--acc)}.rtog[aria-expanded="true"]::before{content:"▾"}.rtog:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}.rtit{flex:1 1 0}.rval{display:flex;flex-basis:100%;padding-left:24px;align-items:center;gap:8px;font:600 15px Barlow,sans-serif;color:var(--ink)}.rfish{width:34px;height:20px;flex:none}.rbody{margin-top:10px}
 #fbtn::before{content:"▸";font-size:20px;color:var(--acc)}#fbtn[aria-expanded="true"]::before{content:"▾"}#fbtn:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
 #fcorpo[hidden]{display:none}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
@@ -273,30 +274,40 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
       <p class="note" id="ssrc">Settore da marcare nella patente secondo la cartina ufficiale della pesca.</p>
       <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. Carte e ricerca: <a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg">© swisstopo</a>. <span id="wsrc">Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</span></p>
     </div>
-    <div class="box" id="hbox">
-      <h2>Livello e temperatura</h2>
+    <div class="box rbox" id="hbox">
+      <h2><button type="button" class="rtog" id="htog" aria-expanded="false" aria-controls="hbody"><span class="rtit">Livello e temperatura</span><span class="rval" id="hval"></span></button></h2>
+      <div class="rbody" id="hbody" hidden>
       <p class="note" id="hsrc" aria-live="polite">Misure delle stazioni dell'Ufficio federale dell'ambiente (UFAM).</p>
       <div id="hlist"><p class="note">Tocca un fiume o un lago con una stazione di misura per vedere gli ultimi dati e il confronto con le medie del mese.</p></div>
+      </div>
     </div>
-    <div class="box" id="lbox">
-      <h2>Temperatura del lago</h2>
+    <div class="box rbox" id="lbox">
+      <h2><button type="button" class="rtog" id="ltog" aria-expanded="false" aria-controls="lbody"><span class="rtit">Temperatura del lago</span><span class="rval" id="lval"></span></button></h2>
+      <div class="rbody" id="lbody" hidden>
       <p class="note" id="lsrc">Modello Alplakes (Eawag) per il Lago Maggiore e il Lago di Lugano.</p>
       <div id="llist"><p class="note">Tocca il Lago Maggiore o il Lago di Lugano per vedere la temperatura dell'acqua a diverse profondità nel giorno scelto.</p></div>
+      </div>
     </div>
-    <div class="box" id="mbox">
-      <h2>Meteo vicino all'acqua</h2>
+    <div class="box rbox" id="mbox">
+      <h2><button type="button" class="rtog" id="mtog" aria-expanded="false" aria-controls="mbody"><span class="rtit">Meteo vicino all'acqua</span><span class="rval" id="mval"></span></button></h2>
+      <div class="rbody" id="mbody" hidden>
       <p class="note" id="msrc" aria-live="polite">Fonte: MeteoSvizzera, stazioni meteorologiche automatiche.</p>
       <div id="mlist"><p class="note">Tocca un fiume o un lago per vedere le misure della stazione meteo più vicina e la previsione per il giorno scelto.</p></div>
+      </div>
     </div>
-    <div class="box" id="pbox">
-      <h2>Periodi di pesca</h2>
+    <div class="box rbox" id="pbox">
+      <h2><button type="button" class="rtog" id="ptog" aria-expanded="false" aria-controls="pbody"><span class="rtit">Periodi di pesca</span><span class="rval" id="pval"></span></button></h2>
+      <div class="rbody" id="pbody" hidden>
       <p class="note" id="psrc">Regolamento cantonale sulla pesca (RL 923.110).</p>
       <div id="plist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i periodi di pesca e i divieti per specie.</p></div>
+      </div>
     </div>
-    <div class="box" id="zbox">
-      <h2>Zone di protezione</h2>
+    <div class="box rbox" id="zbox">
+      <h2><button type="button" class="rtog" id="ztog" aria-expanded="false" aria-controls="zbody"><span class="rtit">Zone di protezione</span><span class="rval" id="zval"></span></button></h2>
+      <div class="rbody" id="zbody" hidden>
       <p class="note" id="zsrc">Decreto esecutivo sulle zone di protezione pesca 2025–2030. Fanno stato le descrizioni ufficiali del decreto; questa app è solo un aiuto.</p>
       <div id="zlist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i punti del decreto che lo nominano.</p></div>
+      </div>
     </div>
     <div class="box" id="ibox" hidden>
       <h2>Insetti d'acqua</h2>
@@ -1233,10 +1244,11 @@ function showWaters(){
     wLayer=L.geoJSON(fs,{interactive:false,style:f=>/Polygon/.test(f.geometry.type)?{color:"#1f6fd1",weight:1.5,fillColor:"#4aa3ff",fillOpacity:.35}:{color:"#1f6fd1",weight:3,opacity:.9}}).addTo(map);
     pin.setZIndexOffset(1000);
   }
+  if(MS.sel&&document.body.dataset.scelta)rVal(MS.sel);
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.30.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.31.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1350,6 +1362,28 @@ const mostraRisultati=()=>{document.body.dataset.fase="risultati";$("riept").tex
   const r=$("riep");r.focus({preventScroll:true});r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
 $("vai").addEventListener("click",mostraRisultati);
 $("cambia").addEventListener("click",()=>{document.body.dataset.fase="modifica";$("riep").hidden=true;if(map&&useMap)map.invalidateSize();$("giorno").focus()});
+// 0.31.0 (scelta di DaDo): accanto al titolo di ogni riquadro un pesce verde, giallo o rosso, sempre con una parola che lo spiega.
+// Solo giudizi con fonte già usati dall'app: nessun punteggio numerico. Grigio = nessun giudizio nei dati.
+const RV={v:"#2e9e5b",g:"#f2c230",r:"#e83e28",n:"#8a9aa0"};
+const pesce=c=>`<svg class="rfish" viewBox="0 0 34 20" aria-hidden="true"><path d="M2 10C8 2 20 2 26 10C20 18 8 18 2 10ZM26 10L32 4V16Z" fill="${RV[c]}" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="9" r="1.6" fill="currentColor"/></svg>`;
+function rVal(e){
+  const oggi=!dSel||dSel===todayISO(),put=(k,c,t)=>{const n=$(k+"val");n.className="rval rv-"+c;n.innerHTML=pesce(c)+`<span>${esc(t)}</span>`};
+  // Livello e temperatura: pericolo di piena, torbidità e temperatura della stazione per la specie (come nel giudizio dell'acqua).
+  let c=null,t="nessun giudizio";
+  if(oggi){const h=stazione(e),d=h&&hdOf(h.s),g=d?pericolo(d):null,n=TB.d&&d?ntuOf(d):null,tc=tempCons(e);
+    const L=[];if(g){L.push(g>=4?2:g>=2?1:0)}if(n!=null)L.push(n>=TB.d.soglia_ntu?1:0);if(tc)L.push(tc.liv==="no"?2:tc.liv==="att"?1:0);
+    if(L.length){const m=Math.max(...L);c="vgr"[m];t=["nessun limite","attenzione","sconsigliato"][m]}}
+  put("h",c||"n",t);
+  const tl=tempLago(e);
+  if(tl){const L=tl.righe.map(x=>x.liv);put("l",L.includes("no")?"r":L.includes("att")?"g":"v",L.includes("no")?"sconsigliato":L.includes("att")?"attenzione":"acqua adatta")}
+  else put("l","n","nessun giudizio");
+  put("m","n","nessun giudizio");
+  const r=e.r||regola(e);
+  if(!r)put("p","n","nessun dato");else put("p",{aperta:"v",dubbio:"g",temolo:"g",chiusa:"r"}[r.s]||"n",{aperta:"aperta",dubbio:"da verificare",temolo:"solo temolo",chiusa:"chiusa"}[r.s]||"nessun dato");
+  if(!DZ.d)put("z","n","nessun dato");else{const z=zoneFor(e);put("z",z.length?"g":"v",z.length?"nominata nel decreto":"non nominata")}
+}
+// 0.31.0 (richiesta di DaDo): i riquadri dei dati dell'acqua sono chiusi; si aprono toccando il titolo.
+document.querySelectorAll(".rtog").forEach(b=>b.addEventListener("click",()=>{const o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));$(b.getAttribute("aria-controls")).hidden=!o}));
 $("fbtn").addEventListener("click",()=>{const b=$("fbtn"),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));$("fcorpo").hidden=!o});
 const chiudiRegole=()=>{const d=$("rdlg");if(d.hidden)return;d.hidden=true;const b=document.querySelector(`.rbtn[data-r="${CSS.escape(d.dataset.k||"")}"]`);if(b)b.focus()};
 $("rdx").addEventListener("click",chiudiRegole);
@@ -1359,7 +1393,7 @@ const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.d
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14})}
   const se=e.k.startsWith("lago:")?settore(e):"";
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showInsetti(e);
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showInsetti(e);rVal(e);
   // 0.30.0 (richiesta di DaDo): scelta un'acqua, i suoi dati vengono subito dopo la carta e l'elenco delle acque scende sotto.
   document.body.dataset.scelta="1";$("hbox").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);

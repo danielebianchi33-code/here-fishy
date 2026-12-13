@@ -2,6 +2,14 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.31.0] - 2026-12-13
+### Modificato
+- I riquadri «Livello e temperatura», «Temperatura del lago», «Meteo vicino all'acqua», «Periodi di pesca» e «Zone di protezione» sono chiusi: si apre il contenuto toccando il titolo (richiesta di DaDo).
+### Aggiunto
+- Scelta un'acqua, accanto a ogni titolo compare un pesce colorato con una parola che lo spiega (scelta di DaDo: tre colori, nessun punteggio numerico). Si usano solo giudizi con fonte già presenti nell'app: pericolo di piena, torbidità e temperatura per specie (verde «nessun limite», giallo «attenzione», rosso «sconsigliato»); temperatura del lago dal modello Alplakes per la specie scelta; periodi di pesca (aperta, da verificare, solo temolo, chiusa); zone del decreto (nominata o non nominata). Grigio quando i dati non permettono un giudizio; il meteo è sempre grigio, perché per il meteo non c'è un giudizio con fonte.
+### Test
+- 6 test nuovi; 262 in totale.
+
 ## [0.30.0] - 2026-12-13
 ### Modificato
 - Quando si tocca un fiume o un lago, i suoi dati (livello, laghi, meteo, periodi, zone, insetti) vengono subito dopo la carta e l'elenco delle acque scende sotto di loro, prima del diario e delle fonti (richiesta di DaDo). La pagina scorre all'inizio dei dati dell'acqua scelta. Prima della scelta l'ordine resta quello di prima.
