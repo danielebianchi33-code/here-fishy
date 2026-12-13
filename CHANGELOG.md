@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.31.2] - 2026-12-13
+### Modificato
+- Anche il riquadro «Insetti d'acqua» è chiuso e ha il pesce colorato accanto al titolo (richiesta di DaDo), con la regola dell'etichetta sui fiumi: verde se almeno una specie trovata vicino all'acqua ha adulti raccolti in Ticino nel mese scelto, giallo se no, grigio senza ritrovamenti vicini o senza dati.
+### Test
+- 2 test nuovi. I test degli insetti (0.26.0) e della temperatura nel calendario (0.29.0) ora aprono il riquadro prima di leggerlo; 265 in totale.
+
 ## [0.31.1] - 2026-12-13
 ### Corretto
 - «Cambia i filtri» non apre più subito il calendario sul telefono (segnalato da DaDo): il cursore va sul titolo «Quando vai a pescare?» invece che sulla casella del giorno.

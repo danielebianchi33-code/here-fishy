@@ -309,10 +309,12 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
       <div id="zlist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i punti del decreto che lo nominano.</p></div>
       </div>
     </div>
-    <div class="box" id="ibox" hidden>
-      <h2>Insetti d'acqua</h2>
+    <div class="box rbox" id="ibox" hidden>
+      <h2><button type="button" class="rtog" id="instog" aria-expanded="false" aria-controls="insbody"><span class="rtit">Insetti d'acqua</span><span class="rval" id="insval"></span></button></h2>
+      <div class="rbody" id="insbody" hidden>
       <p class="note">Effimere, plecotteri e tricotteri ritrovati vicino all'acqua scelta, utili per la pesca a mosca.</p>
       <div id="ilist"><p class="note">Tocca un fiume o un lago dell'elenco per vedere quali insetti d'acqua sono stati trovati nei dintorni.</p></div>
+      </div>
     </div>
     <div class="box" id="dbox">
       <h2>Diario delle uscite</h2>
@@ -1248,7 +1250,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.31.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.31.2",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1366,8 +1368,9 @@ $("cambia").addEventListener("click",()=>{document.body.dataset.fase="modifica";
 // Solo giudizi con fonte già usati dall'app: nessun punteggio numerico. Grigio = nessun giudizio nei dati.
 const RV={v:"#2e9e5b",g:"#f2c230",r:"#e83e28",n:"#8a9aa0"};
 const pesce=c=>`<svg class="rfish" viewBox="0 0 34 20" aria-hidden="true"><path d="M2 10C8 2 20 2 26 10C20 18 8 18 2 10ZM26 10L32 4V16Z" fill="${RV[c]}" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="9" r="1.6" fill="currentColor"/></svg>`;
+const rPut=(k,c,t)=>{const n=$(k+"val");n.className="rval rv-"+c;n.innerHTML=pesce(c)+`<span>${esc(t)}</span>`};
 function rVal(e){
-  const oggi=!dSel||dSel===todayISO(),put=(k,c,t)=>{const n=$(k+"val");n.className="rval rv-"+c;n.innerHTML=pesce(c)+`<span>${esc(t)}</span>`};
+  const oggi=!dSel||dSel===todayISO(),put=rPut;
   // Livello e temperatura: pericolo di piena, torbidità e temperatura della stazione per la specie (come nel giudizio dell'acqua).
   let c=null,t="nessun giudizio";
   if(oggi){const h=stazione(e),d=h&&hdOf(h.s),g=d?pericolo(d):null,n=TB.d&&d?ntuOf(d):null,tc=tempCons(e);
@@ -1479,8 +1482,12 @@ async function showInsetti(e){
   const box=$("ilist"),nome=esc(e.n.split(" | ")[0]);if(INS.e!==e)INS.aperti.clear();INS.e=e;
   if(INS.d===undefined)box.innerHTML=`<p class="note">Carico i ritrovamenti degli insetti…</p>`;
   const D=await getIns();if(MS.sel&&MS.sel.k!==e.k)return;
-  if(!D){box.innerHTML=`<p class="note">${navigator.onLine?"I dati sugli insetti d'acqua non sono disponibili in questo momento.":"Sei offline: i dati sugli insetti d'acqua servono la connessione la prima volta."}</p>`;return}
-  const {sp}=insettiDi(e,D),ST=D.stadi||{},usati=[...new Set(sp.flatMap(x=>[...x.ds]))].sort((a,b)=>a-b).map(i=>D.dataset[i]).filter(Boolean);
+  if(!D){rPut("ins","n","nessun dato");box.innerHTML=`<p class="note">${navigator.onLine?"I dati sugli insetti d'acqua non sono disponibili in questo momento.":"Sei offline: i dati sugli insetti d'acqua servono la connessione la prima volta."}</p>`;return}
+  const {sp}=insettiDi(e,D);
+  // 0.31.2 (richiesta di DaDo): pesce colorato anche per gli insetti, con la regola dell'etichetta dei fiumi (0.28.0).
+  {const M0=selDate().getMonth()+1,C0=INS.cal||{sp:{}},n0=sp.filter(x=>C0.sp[x.s]&&C0.sp[x.s][M0]).length;
+    if(!sp.length)rPut("ins","n","nessun ritrovamento vicino");else if(n0)rPut("ins","v",`adulti a ${MESI[M0-1]}: ${n0===1?"1 specie":n0+" specie"}`);else rPut("ins","g",`nessun adulto a ${MESI[M0-1]}`)}
+  const ST=D.stadi||{},usati=[...new Set(sp.flatMap(x=>[...x.ds]))].sort((a,b)=>a-b).map(i=>D.dataset[i]).filter(Boolean);
   const fonte=`<p class="note">${esc(D.avviso)} Fonte: <a href="${esc(D.fonte)}">GBIF.org</a>${usati.length?", dati di: ":""}${usati.map(x=>`<a href="${esc(x.url)}">${esc(x.titolo)}</a> (${esc(x.licenza)})`).join("; ")}. Aggiornati il ${esc(new Date(D.generato).toLocaleDateString("it-IT",{dateStyle:"short",timeZone:"Europe/Zurich"}))}.</p>`;
   if(!sp.length){box.innerHTML=`<p><b>${nome}</b>: nei dati GBIF non ci sono ritrovamenti vicini a quest'acqua. Non vuol dire che non ci siano insetti: sono stati cercati solo in alcuni posti.</p>`+fonte;return}
   const M=selDate().getMonth()+1,MN=MESI[M-1],C=INS.cal||{sp:{},o:{}},inM=x=>!!(C.sp[x.s]&&C.sp[x.s][M]);

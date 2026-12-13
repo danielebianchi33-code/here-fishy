@@ -2590,7 +2590,8 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
     ],
   };
   // Dalla 0.26.1 il riquadro compare solo con la pesca a mosca.
-  const mosca = async page => { await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca"); };
+  // Dalla 0.31.2 il riquadro è chiuso: si apre toccando il titolo.
+  const mosca = async page => { await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca"); await page.locator("#instog").click(); };
   const tocca = async (page, sel, nome) => { await page.locator(sel + " .lnk", { hasText: nome }).click(); };
 
   test("toccando un fiume mostra le specie trovate entro la precisione del dato, con mesi, stadi e fonte", async ({ page }) => {
@@ -2864,6 +2865,7 @@ test.describe("Temperatura accanto al calendario (0.29.0)", () => {
   };
   const vai = async (page, n) => {
     await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca");
+    await page.locator("#instog").click(); // dalla 0.31.2 il riquadro è chiuso
     await page.locator("#tr .lnk", { hasText: n }).click();
     await expect(page.locator("#ilist .ical")).toBeVisible();
   };
@@ -2972,6 +2974,47 @@ test.describe("Cambia i filtri senza aprire il calendario (0.31.1)", () => {
     await expect(page.locator("#fprimo")).toBeFocused();
     await expect(page.locator("#fprimo")).toBeInViewport();
     await expect(page.locator("#giorno")).toBeEnabled();
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Insetti compressi con il pesce colorato (0.31.2)", () => {
+  const INSP = {
+    fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-12T17:00:00Z",
+    filtro: { ordini: [{ k: "E", it: "Effimere" }] }, stadi: { a: "adulto", l: "larva" },
+    dataset: [{ titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/d" }],
+    r: [["E", "Baetis rhodani", null, 46.24, 8.846, 500, 2001, 5, "a", 0], ["E", "Ecdyonurus venosus", null, 46.24, 8.846, 500, 2010, 6, "l", 0]],
+  };
+  const mosca = async page => { await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca"); };
+  const v = page => page.locator("#insval");
+
+  test("chiuso con il titolo; pesce verde, giallo o grigio come l'etichetta dei fiumi; si apre col titolo", async ({ page }) => {
+    const { errors } = await open(page, { insetti: INSP });
+    await page.locator("#giorno").fill("2026-05-15");
+    await mosca(page);
+    await expect(page.locator("#instog")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#insbody")).toBeHidden();
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(v(page)).toHaveText("adulti a maggio: 1 specie");
+    await expect(v(page)).toHaveClass(/rv-v\b/);
+    await page.locator("#giorno").fill("2026-06-15");
+    await expect(v(page)).toHaveText("nessun adulto a giugno");
+    await expect(v(page)).toHaveClass(/rv-g\b/);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(v(page)).toHaveText("nessun ritrovamento vicino");
+    await expect(v(page)).toHaveClass(/rv-n\b/);
+    await page.locator("#instog").click();
+    await expect(page.locator("#insbody")).toBeVisible();
+    await expect(page.locator("#ilist")).toContainText("Moesa: nei dati GBIF non ci sono ritrovamenti vicini");
+    expect(errors).toEqual([]);
+  });
+
+  test("file degli insetti assente: pesce grigio «nessun dato»", async ({ page }) => {
+    const { errors } = await open(page);
+    await mosca(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(v(page)).toHaveText("nessun dato");
+    await expect(v(page)).toHaveClass(/rv-n\b/);
     expect(errors).toEqual([]);
   });
 });
