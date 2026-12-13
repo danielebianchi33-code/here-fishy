@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.31.3] - 2026-12-13
+### Modificato
+- Al posto del pesce, ogni riquadro ha un'icona a tema con gli stessi colori e la stessa parola accanto (richiesta di DaDo): goccia per «Livello e temperatura», termometro per «Temperatura del lago», nuvola per il meteo, calendario per i periodi, scudo per le zone di protezione, insetto per gli insetti d'acqua.
+### Test
+- 1 test nuovo; nel test della 0.31.0 l'icona attesa è `svg.ricon` (prima `svg.rfish`); 266 in totale.
+
 ## [0.31.2] - 2026-12-13
 ### Modificato
 - Anche il riquadro «Insetti d'acqua» è chiuso e ha il pesce colorato accanto al titolo (richiesta di DaDo), con la regola dell'etichetta sui fiumi: verde se almeno una specie trovata vicino all'acqua ha adulti raccolti in Ticino nel mese scelto, giallo se no, grigio senza ritrovamenti vicini o senza dati.

@@ -2933,7 +2933,7 @@ test.describe("Riquadri compressi con il pesce colorato (0.31.0)", () => {
       await tocca(page, "#tr", "Ticino");
       await expect(val(page, "h")).toHaveText(t);
       await expect(val(page, "h")).toHaveClass(new RegExp(`rv-${c}\\b`));
-      await expect(val(page, "h").locator("svg.rfish")).toHaveAttribute("aria-hidden", "true");
+      await expect(val(page, "h").locator("svg.ricon")).toHaveAttribute("aria-hidden", "true"); // dalla 0.31.3 icona a tema (prima svg.rfish)
       await expect(val(page, "m")).toHaveText("nessun giudizio");
       await expect(val(page, "m")).toHaveClass(/rv-n\b/);
       expect(errors).toEqual([]);
@@ -3015,6 +3015,26 @@ test.describe("Insetti compressi con il pesce colorato (0.31.2)", () => {
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
     await expect(v(page)).toHaveText("nessun dato");
     await expect(v(page)).toHaveClass(/rv-n\b/);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Icone a tema nei riquadri (0.31.3)", () => {
+  test("ogni riquadro ha la sua icona, diversa dalle altre, decorativa e con la parola accanto", async ({ page }) => {
+    const { errors } = await open(page, { insetti: { fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-12T17:00:00Z", filtro: { ordini: [] }, stadi: {}, dataset: [], r: [] } });
+    await page.locator("#tecnica").selectOption("mosca");
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(page.locator("#insval")).toHaveText("nessun ritrovamento vicino");
+    const forme = [];
+    for (const k of ["h", "l", "m", "p", "z", "ins"]) {
+      const svg = page.locator(`#${k}val svg.ricon`);
+      await expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect((await page.locator(`#${k}val span`).textContent()).length).toBeGreaterThan(0);
+      forme.push(await svg.innerHTML());
+      const b = await svg.boundingBox(); expect(b.width).toBeGreaterThanOrEqual(24);
+    }
+    expect(new Set(forme).size).toBe(6);
+    await expect(page.locator("svg.rfish")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });
