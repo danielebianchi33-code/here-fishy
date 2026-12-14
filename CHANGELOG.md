@@ -2,6 +2,12 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.32.2] - 2026-12-14
+### Modificato
+- Il riquadro delle regole (pulsante «Regole») compare subito sotto «Acque nel raggio», non più sopra sotto la carta (richiesta di DaDo); anche dopo aver scelto un'acqua resta sotto l'elenco e prima del diario.
+### Test
+- 2 test nuovi (360 e 1280 px). Modificato il test della 0.21.2: ora controlla che le regole vengano dopo «Acque nel raggio» invece che dopo la didascalia della carta; 275 in totale.
+
 ## [0.32.1] - 2026-12-13
 ### Corretto
 - Il pulsante «Oggi» non si sovrappone più alla casella del giorno sul telefono (segnalato da DaDo): la casella può stringersi e, se non c'è posto, il pulsante va a capo sotto di essa.

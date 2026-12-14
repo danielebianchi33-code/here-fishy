@@ -2190,14 +2190,14 @@ test.describe("Pulsante Regole con finestra (0.21.0, 0.21.1)", () => {
     expect(await page.evaluate(() => document.activeElement.getAttribute("aria-label"))).toBe("Regole di Ticino");
   });
 
-  test("le regole compaiono sotto la didascalia della carta, senza bloccare la pagina (0.21.2)", async ({ page }) => {
+  test("le regole compaiono sotto «Acque nel raggio», senza bloccare la pagina (0.21.2, posizione cambiata nella 0.32.2)", async ({ page }) => {
     await at(page);
     await pronto(page);
     await expect(page.locator("#rdlg")).toBeHidden();
-    expect(await page.evaluate(() => document.getElementById("hint").nextElementSibling.id)).toBe("rdlg");
+    expect(await page.evaluate(() => document.getElementById("wbox").nextElementSibling.id)).toBe("rdlg");
     await rg(page, "#tr", "Moesa");
-    const h = await page.locator("#hint").boundingBox(), r = await page.locator("#rdlg").boundingBox();
-    expect(r.y).toBeGreaterThan(h.y);
+    const [hb, rt] = await page.evaluate(() => [document.getElementById("wbox").getBoundingClientRect().bottom, document.getElementById("rdlg").getBoundingClientRect().top]);
+    expect(rt).toBeGreaterThanOrEqual(hb);
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
     await expect(page.locator("#msg")).toContainText("Verzasca");
     await rg(page, "#tr", "Ticino");
@@ -3101,6 +3101,30 @@ test.describe("Pulsante Oggi accanto al giorno (0.32.1)", () => {
         expect(b.height).toBeGreaterThanOrEqual(44);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
       }
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
+test.describe("Regole sotto le acque nel raggio (0.32.2)", () => {
+  for (const w of [360, 1280]) {
+    test(`a ${w}px le regole compaiono dopo «Acque nel raggio», anche dopo aver scelto un'acqua`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      const { errors } = await open(page);
+      await expect(page.locator("#wst")).toContainText("entro 20 km");
+      const sotto = async () => { const [ab, rt] = await page.evaluate(() => [document.getElementById("wbox").getBoundingClientRect().bottom, document.getElementById("rdlg").getBoundingClientRect().top]); expect(rt).toBeGreaterThanOrEqual(ab); };
+      await page.locator("#tr tr", { hasText: "Moesa" }).locator(".rbtn").click();
+      await expect(page.locator("#rdlg")).toBeVisible();
+      await sotto();
+      await expect(page.locator("#rdlg")).toBeInViewport();
+      await page.locator("#rdx").click();
+      await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); // scelta un'acqua l'elenco scende sotto i dati (0.30.0)
+      await page.locator("#tr tr", { hasText: "Verzasca" }).locator(".rbtn").click();
+      await expect(page.locator("#rdlg h3")).toHaveText("Verzasca");
+      await sotto();
+      const [rb, dt] = await page.evaluate(() => [document.getElementById("rdlg").getBoundingClientRect().bottom, document.getElementById("dbox").getBoundingClientRect().top]);
+      expect(rb).toBeLessThanOrEqual(dt); // prima del diario
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
       expect(errors).toEqual([]);
     });
   }

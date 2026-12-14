@@ -161,7 +161,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .pt tr.on td{font-weight:700;color:light-dark(#a3261a,#ffb4a6)}
 /* Prima i filtri, poi i risultati con "Andiamo a pesca!" (0.24.0) */
 body[data-fase=filtri] .view>:not(#fonti){display:none}
-body[data-scelta] #wbox{order:1}body[data-scelta] #dbox,body[data-scelta] #fonti{order:2}
+body[data-scelta] #wbox,body[data-scelta] #rdlg{order:1}body[data-scelta] #dbox,body[data-scelta] #fonti{order:2}
 body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{display:none}
 .btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
 #riept{font-size:17px;line-height:1.5;margin:0 0 12px}
@@ -260,7 +260,6 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
       <div id="map" role="application" aria-label="Carta swisstopo del raggio di pesca"></div>
       <div class="fig" id="fig"><svg id="s" role="img" aria-label="Disco radar del raggio di pesca"></svg></div>
       <p class="hint" id="hint">Tocca la carta o trascina il galleggiante per spostare la partenza.</p>
-      <section id="rdlg" class="rpop" aria-labelledby="rdt" tabindex="-1" hidden><div id="rdc"></div><button type="button" class="btn" id="rdx">Chiudi le regole</button></section>
     </div>
     <div class="box" id="wbox">
       <h2>Acque nel raggio</h2>
@@ -274,6 +273,8 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
       <p class="note" id="ssrc">Settore da marcare nella patente secondo la cartina ufficiale della pesca.</p>
       <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. Carte e ricerca: <a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg">© swisstopo</a>. <span id="wsrc">Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</span></p>
     </div>
+    <!-- 0.32.2 (richiesta di DaDo): le regole compaiono sotto «Acque nel raggio», non più sotto la carta -->
+    <section id="rdlg" class="rpop" aria-labelledby="rdt" tabindex="-1" hidden><div id="rdc"></div><button type="button" class="btn" id="rdx">Chiudi le regole</button></section>
     <div class="box rbox" id="hbox">
       <h2><button type="button" class="rtog" id="htog" aria-expanded="false" aria-controls="hbody"><span class="rtit">Livello e temperatura</span><span class="rval" id="hval"></span></button></h2>
       <div class="rbody" id="hbody" hidden>
@@ -1250,7 +1251,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.32.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.32.2",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
