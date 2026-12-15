@@ -2,6 +2,15 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.34.0] - 2026-12-15
+### Aggiunto
+- Tratti ufficiali delle zone di protezione dal geodato cantonale «Zone di protezione ittica» (AC-064.1), con lo stesso permesso di CCGeo. `scripts/build-zone-geo.js` scrive `data/zone-geo.json` (circa 38 KB): le 49 zone dove la pesca è vietata (art. 2, 3 e 4 del decreto 2025–2030), ognuna legata al suo punto del decreto; tutti i punti hanno il loro tratto. Le zone di solo divieto delle reti non si tengono.
+- Riquadro «Zone di protezione»: prima le zone il cui tratto tocca l'acqua scelta (a meno di 60 m), con «Nel raggio» o «Fuori dal raggio» e il pulsante «Mostra sulla carta»; poi gli altri punti del decreto che la nominano. I tratti sono disegnati in rosso sulla carta, con un popup.
+- Giudizio del riquadro: «tratto vietato nel raggio» (giallo) se una zona in vigore nel giorno scelto tocca l'acqua entro il raggio, altrimenti «nessuna zona nel raggio» (verde). Senza il file dei tratti resta il confronto per nome.
+- Come dice l'art. 7 del decreto, l'app avvisa che fanno stato le descrizioni ufficiali e il disegno è indicativo. Riquadro delle fonti aggiornato; l'avviso «Cookie e dati» non cambia.
+### Test
+- 8 test nuovi. Modificato il test della 0.31.0 «periodi e zone seguono lo stato mostrato nei riquadri»: ora simula il file dei tratti mancante, perché con i tratti reali il giudizio è cambiato come richiesto; 292 in totale.
+
 ## [0.33.0] - 2026-12-15
 ### Aggiunto
 - Confini ufficiali dei settori di pesca dal geodato cantonale «Settori di pesca» (TI-035.1), dopo il via di CCGeo del 15.12.2026 (condizioni di utilizzo cantonali, «Fonte: Amministrazione cantonale – Canton Ticino», fair use). `scripts/build-settori-geo.js` fa due richieste al WFS del Cantone e scrive `data/settori-geo.json` (139 settori semplificati a 10 m, circa 315 KB). Il telefono legge solo il file dal sito: non contatta il Cantone.

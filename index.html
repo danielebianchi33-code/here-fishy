@@ -363,7 +363,7 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
         <div class="fon"><h3>Specie, misure minime, catture, tecniche e regole</h3><p>Filtro per specie, tecniche di pesca e regole di ogni acqua.</p><p class="note">Normative di pesca del Cantone Ticino, Ufficio della caccia e della pesca (gennaio 2026).</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documentiApp/Normative_Pesca_TI.pdf" target="_blank" rel="noopener">Normative (PDF)</a></div>
         <div class="fon"><h3>Settori della patente</h3><p>Settore da marcare nella patente per i laghi.</p><p class="note">Cartina della pesca del Cantone Ticino (ottobre 2024).</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/Cartina_pesca_TI.pdf" target="_blank" rel="noopener">Cartina (PDF)</a></div>
         <div class="fon"><h3>Confini dei settori di pesca</h3><p>Settore dei fiumi nell'elenco e settori sulla carta con le loro regole.</p><p class="note">Fonte: Amministrazione cantonale – Canton Ticino, geodato «Settori di pesca» (TI-035.1), uso concesso dall'Ufficio della geomatica. Aggiornati a mano.</p><a href="https://m4.ti.ch/fileadmin/DT/temi/geoportale_ticino/documenti/Condizioni_utilizzo_igdac_generali_24.05.2022.pdf" target="_blank" rel="noopener">Condizioni d'uso (PDF)</a></div>
-        <div class="fon"><h3>Zone di protezione</h3><p>Zone dove la pesca è vietata.</p><p class="note">Decreto esecutivo sulle zone di protezione 2025–2030 (RL 923.250), Cantone Ticino.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/10543" target="_blank" rel="noopener">Decreto (PDF)</a></div>
+        <div class="fon"><h3>Zone di protezione</h3><p>Zone dove la pesca è vietata e loro tratti sulla carta.</p><p class="note">Decreto esecutivo sulle zone di protezione 2025–2030 (RL 923.250), Cantone Ticino. Tratti: Fonte: Amministrazione cantonale – Canton Ticino, geodato «Zone di protezione ittica» (AC-064.1), indicativi; fanno stato le descrizioni del decreto.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/10543" target="_blank" rel="noopener">Decreto (PDF)</a></div>
         <div class="fon"><h3>Temperature adatte alle specie</h3><p>Soglie di stress per trote, coregoni e temolo.</p><p class="note">UFAM, «Temperaturen in Schweizer Fliessgewässern» (gwa 3/2010).</p><a href="https://www.bafu.admin.ch/dam/fr/sd-web/MTjVICnAkFHk/temperaturen_in_schweizerfliessgewaessern.pdf" target="_blank" rel="noopener">Articolo (PDF)</a></div>
         <div class="fon"><h3>Temperature adatte alle specie (altre specie)</h3><p>Intervalli per luccio, pesce persico, lucioperca e barbo.</p><p class="note">Souchon e Tissot (2012), Knowledge and Management of Aquatic Ecosystems.</p><a href="https://www.kmae-journal.org/10.1051/kmae/2012008" target="_blank" rel="noopener">Studio</a></div>
         <div class="fon"><h3>Attività della trota fario</h3><p>Attività secondo la temperatura dell'acqua e la luce.</p><p class="note">Ovidio e altri (2002), Hydrobiologia 470.</p><a href="https://orbi.uliege.be/bitstream/2268/5837/1/Hydrobiologia2002-activity.pdf" target="_blank" rel="noopener">Studio (PDF)</a></div>
@@ -524,6 +524,7 @@ async function loadWaters(){
     if(PP.d===undefined){PP.d=await getPeriodi();showPsrc()}
     if(SP.d===undefined){SP.d=await getSettori();showSsrc()}
     if(SG.d===undefined){SG.d=await getSG();showSGsrc()}
+    if(ZG.d===undefined){ZG.d=await getZG();showZsrc()}
     if(SPE.d===undefined){SPE.d=await getSpecie();fillSpecie()}
     if(TQ.d===undefined){TQ.d=await getTec();fillTec()}
     if(TS.d===undefined)TS.d=await getTemp();
@@ -559,7 +560,7 @@ async function getDecreto(){
 function showZsrc(){
   const z=$("zsrc");
   if(!DZ.d){z.textContent="Il testo del decreto sulle zone di protezione non è disponibile in questo momento. Prima di pescare verifica le zone di protezione e le normative ufficiali.";return}
-  z.innerHTML=`${esc(DZ.d.titolo)}, valido ${esc(DZ.d.validita)}. ${esc(DZ.d.avviso)} <a href="${esc(DZ.d.fonte)}">Testo ufficiale (PDF)</a>.`+(todayISO()>"2030-12-31"?` <strong>Il decreto è scaduto: verifica quello in vigore.</strong>`:"");
+  z.innerHTML=`${esc(DZ.d.titolo)}, valido ${esc(DZ.d.validita)}. ${esc(DZ.d.avviso)} <a href="${esc(DZ.d.fonte)}">Testo ufficiale (PDF)</a>.`+(typeof ZG!=="undefined"&&ZG.d?` Tratti sulla carta: ${esc(ZG.d.fonte)}. ${esc(ZG.d.avviso)}`:"")+(todayISO()>"2030-12-31"?` <strong>Il decreto è scaduto: verifica quello in vigore.</strong>`:"");
 }
 const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 // Il decreto chiama i laghi con il loro nome storico.
@@ -585,10 +586,58 @@ const TIPO={divieto:"Pesca vietata",reti:"Pesca con reti professionali vietata"}
 function showZone(e){
   const z=zoneFor(e),box=$("zlist");
   if(!DZ.d){box.innerHTML=`<p class="note">Testo del decreto non disponibile.</p>`;return}
-  if(!z.length){box.innerHTML=`<p><b>${esc(e.n)}</b>: il decreto non lo nomina. Questo non vuol dire che la pesca sia libera ovunque: verifica sempre le normative di pesca in vigore.</p>`;return}
-  box.innerHTML=`<p><b>${esc(e.n)}</b>: nominato in ${z.length} ${z.length==1?"punto":"punti"} del decreto.</p>`+z.map(p=>{const on=attivo(p.periodo);
-    return `<div class="zi"><b>${esc(TIPO[p.tipo]||p.tipo)} · ${esc(p.periodo)}</b><p>Art. ${p.art}${p.cpv?" cpv. "+p.cpv:""}, n. ${p.n}${p.lago?" (lago "+esc(p.lago)+")":""}: ${esc(p.testo)}</p>${on===null?"":`<span class="zt ${on?"si":"no"}">${on?"In vigore ":"Non in vigore "}${dLbl()}</span>`}</div>`}).join("");
+  // 0.34.0 (scelta di DaDo): prima le zone con il tratto ufficiale che tocca quest'acqua, poi gli altri punti che la nominano.
+  const G=zoneGeo(e),gid=new Set(G.map(x=>x.z.id)),altri=z.filter(p=>!gid.has(p.id));
+  const zi=(p,g)=>{const on=attivo(p.periodo);
+    return `<div class="zi"><b>${esc(TIPO[p.tipo]||p.tipo)} · ${esc(p.periodo)}</b><p>Art. ${p.art}${p.cpv?" cpv. "+p.cpv:""}, n. ${p.n}${p.lago?" (lago "+esc(p.lago)+")":""}: ${esc(p.testo)}</p>${on===null?"":`<span class="zt ${on?"si":"no"}">${on?"In vigore ":"Non in vigore "}${dLbl()}</span>`}${g?` <span class="zt ${g.r?"si":"no"}">${g.r?"Nel raggio":"Fuori dal raggio"}</span><br><button type="button" class="btn alt zgo" data-z="${esc(g.z.id)}">Mostra sulla carta</button>`:""}</div>`};
+  if(!z.length&&!G.length){box.innerHTML=`<p><b>${esc(e.n)}</b>: il decreto non lo nomina. Questo non vuol dire che la pesca sia libera ovunque: verifica sempre le normative di pesca in vigore.</p>`;zgDraw(e,[]);return}
+  let h="";
+  if(G.length)h+=`<p><b>${esc(e.n)}</b>: ${G.length} ${G.length==1?"zona tocca":"zone toccano"} quest'acqua secondo i tratti ufficiali del Cantone (disegnati in rosso sulla carta).</p>`+G.map(g=>zi(DZ.d.punti.find(p=>p.id===g.z.id),g)).join("");
+  if(altri.length)h+=`<p>${G.length?"Altri punti del decreto che nominano":`<b>${esc(e.n)}</b>: nominato in ${altri.length} ${altri.length==1?"punto":"punti"} del decreto`}${G.length?" quest'acqua (spesso solo come riferimento, per esempio una confluenza):":"."}</p>`+altri.map(p=>zi(p,null)).join("");
+  box.innerHTML=h;zgDraw(e,G);
 }
+/* ---------- Tratti ufficiali delle zone di protezione (0.34.0): data/zone-geo.json, preparato da scripts/build-zone-geo.js dal geodato
+   cantonale AC-064.1 (uso concesso da CCGeo il 15.12.2026). Per l'art. 7 del decreto fanno stato le descrizioni: il disegno è indicativo. ---------- */
+const ZG={d:undefined,c:new Map(),lay:null};
+async function getZG(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/zone-geo.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    if(!j||!Array.isArray(j.zone)||!j.zone.length)return null;
+    for(const z of j.zone)z.pts=z.l?z.l.flat():z.p.flat(2);
+    return j;
+  }catch(e){return null}
+}
+// Distanza in metri tra un punto e un segmento (proiezione locale).
+function dSegM(p,a,b){const k=Math.cos(rad(p[1]))*111320,ax=(a[0]-p[0])*k,ay=(a[1]-p[1])*110570,bx=(b[0]-p[0])*k,by=(b[1]-p[1])*110570,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?-(ax*dx+ay*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(ax+t*dx,ay+t*dy)}
+const ZG_M=60; // una zona tocca un'acqua se un suo punto sta a meno di 60 m dalla riva o dal corso d'acqua
+const inRings=(x,y,rs)=>{let c=false;for(const r of rs)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!=(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+// Zone con tratto ufficiale che toccano quest'acqua: [{z, r: almeno un punto nel raggio}]
+function zoneGeo(e){
+  if(!ZG.d)return [];
+  const key=e.k+"|"+st.lat+"|"+st.lon+"|"+st.r;if(ZG.c.has(key))return ZG.c.get(key);
+  const L=e.fs.flatMap(f=>lines(f.geometry)),P=e.fs.filter(f=>/Polygon/.test(f.geometry.type)).map(f=>f.geometry.type==="Polygon"?f.geometry.coordinates:f.geometry.coordinates.flat());
+  let w=180,ea=-180,so=90,n=-90;for(const l of L)for(const [x,y] of l){w=Math.min(w,x);ea=Math.max(ea,x);so=Math.min(so,y);n=Math.max(n,y)}
+  const m=.001;
+  const out=ZG.d.zone.filter(z=>z.pts.some(([x,y])=>x>=w-m&&x<=ea+m&&y>=so-m&&y<=n+m)).filter(z=>
+    z.pts.some(q=>P.some(rs=>inRings(q[0],q[1],rs))||L.some(l=>l.some((c,i)=>i&&dSegM(q,l[i-1],c)<=ZG_M))))
+    .map(z=>({z,r:z.pts.some(([x,y])=>dist(st.lat,st.lon,y,x)<=st.r)}));
+  if(ZG.c.size>2000)ZG.c.clear();ZG.c.set(key,out);return out;
+}
+// Zone dell'acqua scelta disegnate sulla carta (rosso pieno), con il testo del decreto nel popup.
+function zgDraw(e,G){
+  if(!map||!useMap)return;
+  if(ZG.lay){map.removeLayer(ZG.lay);ZG.lay=null}
+  if(!G.length)return;
+  ZG.lay=L.layerGroup(G.map(({z})=>{
+    const st2={color:"#e83e28",weight:5,opacity:.95,fillColor:"#e83e28",fillOpacity:.35};
+    const g=z.l?L.polyline(z.l.map(l=>l.map(([x,y])=>[y,x])),st2):L.polygon(z.p.map(pl=>pl.map(r=>r.map(([x,y])=>[y,x]))),st2);
+    const p=DZ.d&&DZ.d.punti.find(x=>x.id===z.id);
+    g.on("click",ev=>{L.DomEvent.stopPropagation(ev);L.popup({maxWidth:260}).setLatLng(ev.latlng).setContent(`<div class="sgpop"><p><b>Zona di protezione</b> · ${esc(z.nome)}</p>${p?`<p>${esc(TIPO[p.tipo]||p.tipo)} · ${esc(p.periodo)}</p>`:""}<p><small>Fonte: Amministrazione cantonale – Canton Ticino. Fanno stato le descrizioni del decreto.</small></p></div>`).openOn(map)});
+    g._zid=z.id;return g})).addTo(map);
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest(".zgo");if(!b||!ZG.lay||!map)return;
+  ZG.lay.eachLayer(g=>{if(g._zid===b.dataset.z){map.fitBounds(g.getBounds(),{padding:[30,30],maxZoom:16});$("map").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})}})});
 
 /* ---------- Periodi di pesca: Regolamento RL 923.110 (data/periodi-pesca.json, ricavato dal PDF ufficiale) ---------- */
 const PP={d:undefined};
@@ -1329,11 +1378,11 @@ function showWaters(){
     wLayer=L.geoJSON(fs,{interactive:false,style:f=>/Polygon/.test(f.geometry.type)?{color:"#1f6fd1",weight:1.5,fillColor:"#4aa3ff",fillOpacity:.35}:{color:"#1f6fd1",weight:3,opacity:.9}}).addTo(map);
     pin.setZIndexOffset(1000);
   }
-  if(MS.sel&&document.body.dataset.scelta)rVal(MS.sel);
+  if(MS.sel&&document.body.dataset.scelta){showZone(MS.sel);rVal(MS.sel)}
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.33.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.34.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1473,7 +1522,9 @@ function rVal(e){
   put("m","n","nessun giudizio");
   const r=e.r||regola(e);
   if(!r)put("p","n","nessun dato");else put("p",{aperta:"v",dubbio:"g",temolo:"g",chiusa:"r"}[r.s]||"n",{aperta:"aperta",dubbio:"da verificare",temolo:"solo temolo",chiusa:"chiusa"}[r.s]||"nessun dato");
-  if(!DZ.d)put("z","n","nessun dato");else{const z=zoneFor(e);put("z",z.length?"g":"v",z.length?"nominata nel decreto":"non nominata")}
+  if(!DZ.d)put("z","n","nessun dato");
+  else if(ZG.d){const G=zoneGeo(e).filter(g=>g.r&&attivo(DZ.d.punti.find(p=>p.id===g.z.id).periodo)!==false);put("z",G.length?"g":"v",G.length?"tratto vietato nel raggio":"nessuna zona nel raggio")}
+  else{const z=zoneFor(e);put("z",z.length?"g":"v",z.length?"nominata nel decreto":"non nominata")}
 }
 // 0.31.0 (richiesta di DaDo): i riquadri dei dati dell'acqua sono chiusi; si aprono toccando il titolo.
 document.querySelectorAll(".rtog").forEach(b=>b.addEventListener("click",()=>{const o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));$(b.getAttribute("aria-controls")).hidden=!o}));

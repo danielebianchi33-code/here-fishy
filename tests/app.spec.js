@@ -2950,9 +2950,10 @@ test.describe("Riquadri compressi con il pesce colorato (0.31.0)", () => {
     await expect(val(page, "p")).toHaveText("nessun dato");
   });
 
+  // Dalla 0.34.0 le zone seguono i tratti ufficiali: qui si controlla il ripiego sul confronto per nome (file dei tratti mancante).
   test("periodi e zone seguono lo stato mostrato nei riquadri", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-04-15T10:00:00"));
-    const { errors } = await open(page, { periodi: "reale" });
+    const { errors } = await open(page, { periodi: "reale", zgeo: null });
     await tocca(page, "#tl", "Lago Maggiore");
     await expect(page.locator("#plist")).toContainText("Lago Maggiore");
     const txt = await page.locator("#plist p").first().textContent();
@@ -3222,6 +3223,93 @@ test.describe("Confini ufficiali dei settori di pesca (0.33.0)", () => {
       await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
       const { errors } = await open(page);
       await page.locator("#sgbtn").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
+test.describe("Tratti ufficiali delle zone di protezione (0.34.0)", () => {
+  const Z = require("../data/zone-geo.json"), D = require("../data/decreto-zone-protezione.json");
+  // Acque simulate che passano sui tratti reali: Moesa a Lumino (art. 2 n. 11) e foce del Ticino nel Verbano (art. 3 cpv. 1 n. 2).
+  const f = (id, name, geometry) => ({ type: "Feature", featureId: id, id, layerBodId: "x", geometry, properties: { name, label: name } });
+  const W = {
+    "ch.bafu.vec25-seen": [[f(18, "Lago Maggiore", { type: "Polygon", coordinates: [[[8.80, 46.10], [8.90, 46.10], [8.90, 46.17], [8.80, 46.17], [8.80, 46.10]]] })]],
+    "ch.bafu.vec25-gewaessernetz_2000": [[f(3, "Moesa", { type: "LineString", coordinates: [[9.030, 46.200], [9.070, 46.226], [9.0765, 46.2293], [9.083, 46.233]] }), f(5, "Verzasca", { type: "LineString", coordinates: [[8.84, 46.20], [8.85, 46.26]] })]],
+  };
+  const zona = (page, n) => page.locator("#zlist .zi", { hasText: n });
+
+  test("ogni punto vietato del decreto (art. 2–4) ha il suo tratto, con la fonte e l'avviso dell'art. 7", () => {
+    expect(Z.fonte).toBe("Fonte: Amministrazione cantonale – Canton Ticino");
+    expect(Z.avviso).toContain("art. 7");
+    const ids = D.punti.filter(p => /^art[234]/.test(p.id)).map(p => p.id);
+    expect(Z.zone.map(z => z.id).sort()).toEqual(ids.sort());
+    expect(Z.scarti).toEqual([]);
+    for (const z of Z.zone) expect((z.l || z.p).length).toBeGreaterThan(0);
+  });
+
+  test("fiume sul tratto vietato: zona nel raggio, giudizio «tratto vietato nel raggio», zona disegnata sulla carta", async ({ page }) => {
+    const { errors } = await open(page, { waters: W });
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#zval")).toContainText("tratto vietato nel raggio");
+    await page.locator("#ztog").click();
+    await expect(page.locator("#zlist")).toContainText("1 zona tocca quest'acqua secondo i tratti ufficiali del Cantone");
+    await expect(zona(page, "Fiume Moesa a Lumino")).toContainText("Nel raggio");
+    await expect(page.locator("#zsrc")).toContainText("Fonte: Amministrazione cantonale – Canton Ticino");
+    await expect(page.locator("#zsrc")).toContainText("fanno stato le descrizioni ufficiali del decreto");
+    await expect(page.locator(".leaflet-overlay-pane path[stroke='#e83e28'][stroke-width='5']")).toHaveCount(1);
+    const b = zona(page, "Fiume Moesa a Lumino").locator(".zgo");
+    expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await b.click();
+    await expect.poll(() => page.evaluate(() => document.querySelector("#map").getBoundingClientRect().top < innerHeight)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test("con un raggio che non arriva al tratto: zona «Fuori dal raggio» e giudizio verde", async ({ page }) => {
+    const { errors } = await open(page, { waters: W });
+    await page.locator("#r").fill("3"); await page.locator("#r").dispatchEvent("change");
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await page.locator("#ztog").click();
+    await expect(zona(page, "Fiume Moesa a Lumino")).toContainText("Fuori dal raggio");
+    await expect(page.locator("#zval")).toContainText("nessuna zona nel raggio");
+    expect(errors).toEqual([]);
+  });
+
+  test("lago con la foce protetta: la zona del Verbano compare e un fiume lontano non ne ha", async ({ page }) => {
+    const { errors } = await open(page, { waters: W });
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await page.locator("#ztog").click();
+    await expect(zona(page, "Foce fiume Ticino")).toContainText("Nel raggio");
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(page.locator("#zval")).toContainText("nessuna zona nel raggio");
+    await expect(page.locator(".leaflet-overlay-pane path[stroke-width='5']")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("zona temporanea del lucioperca: in vigore solo dal 1° aprile al 31 maggio", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-04-15T10:00:00"));
+    const W2 = { ...W, "ch.bafu.vec25-seen": [[f(18, "Lago Maggiore", { type: "Polygon", coordinates: [[[8.70, 46.10], [8.90, 46.10], [8.90, 46.20], [8.70, 46.20], [8.70, 46.10]]] })]] };
+    const { errors } = await open(page, { waters: W2 });
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await page.locator("#ztog").click();
+    await expect(zona(page, "Golfo di Locarno").first()).toContainText("In vigore");
+    expect(errors).toEqual([]);
+  });
+
+  test("senza il file dei tratti: resta il confronto per nome del decreto", async ({ page }) => {
+    const { errors } = await open(page, { waters: W, zgeo: null });
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#zval")).toContainText("nominata nel decreto");
+    await expect(page.locator("#zsrc")).not.toContainText("Tratti sulla carta");
+    expect(errors).toEqual([]);
+  });
+
+  for (const cs of ["light", "dark"]) {
+    test(`a 360px (${cs}) con le zone aperte: niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
+      const { errors } = await open(page, { waters: W });
+      await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+      await page.locator("#ztog").click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       expect(errors).toEqual([]);
     });
