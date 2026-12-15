@@ -338,6 +338,13 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
           <button type="button" class="btn alt" id="dadd">Aggiungi una cattura</button>
           <p class="note">Nessuna riga vuol dire nessuna cattura.</p></fieldset>
         <div><label for="desca">Esca o tecnica</label><input type="text" id="desca" maxlength="120"></div>
+        <fieldset id="dsch"><legend>Schiusa di insetti</legend>
+          <div><label for="dschv">Hai visto insetti uscire dall'acqua e volare via?</label><select id="dschv"><option value="">Non ho fatto caso</option><option value="si">Sì, ho visto una schiusa</option><option value="no">No, ho guardato e non c'era</option></select></div>
+          <div id="dschd" class="dore" hidden>
+            <div><label for="dscho">Ora (facoltativa)</label><input type="time" id="dscho"></div>
+            <div style="grid-column:span 2"><label for="dschg">Che insetti?</label><select id="dschg"><option value="">Non lo so</option><option value="effimere">Effimere</option><option value="tricotteri">Tricotteri</option><option value="plecotteri">Plecotteri</option><option value="altri">Altri insetti</option></select></div>
+          </div>
+          <p class="note">Anche il «no» è utile: con il tempo le tue uscite diranno quando e dove le schiuse ci sono e quando no.</p></fieldset>
         <div><label for="dnote">Note</label><textarea id="dnote" maxlength="1000"></textarea></div>
         <p id="derr" role="alert"></p>
         <button class="btn" type="submit">Salva l'uscita</button>
@@ -1401,7 +1408,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.35.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.36.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1424,6 +1431,7 @@ function dApri(){
   $("dgio").value=dSel||todayISO();$("dini").value="";$("dfin").value="";
   $("dsp").innerHTML=dOpt("","Qualsiasi",!spSel)+dSpecie().map(n=>dOpt(n,n,n===spSel)).join("");
   $("dcat").innerHTML="";$("desca").value="";$("dnote").value="";$("derr").textContent="";$("dmsg").textContent="";
+  $("dschv").value="";$("dscho").value="";$("dschg").value="";$("dschd").hidden=true;
   $("dform").hidden=false;$("dnew").hidden=true;$("dacq").focus();
 }
 function dChiudi(){$("dform").hidden=true;$("dnew").hidden=false}
@@ -1441,6 +1449,10 @@ function dDati(e,giorno){
   const so=sole(selDate(),st.lat,st.lon);if(so)o.luce={alba:new Date(so.alba).toISOString(),tramonto:new Date(so.tramonto).toISOString()};
   return o;
 }
+function dSchiusa(){
+  const v=$("dschv").value;if(v!=="si"&&v!=="no")return null;
+  return v==="no"?{vista:false}:{vista:true,ora:$("dscho").value||null,insetti:$("dschg").value||null};
+}
 function dSalva(ev){
   ev.preventDefault();const err=t=>{$("derr").textContent=t;return false};
   const e=wGroups[$("dacq").value];if(!e)return err("Scegli l'acqua.");
@@ -1449,6 +1461,7 @@ function dSalva(ev){
   if(g>todayISO())return err("Il giorno è nel futuro: il diario è per le uscite già fatte.");
   if(!a||!b)return err("Scrivi l'ora di inizio e di fine.");
   if(b<=a)return err("L'ora di fine deve venire dopo l'ora di inizio.");
+  const so=$("dschv").value==="si"&&$("dscho").value;if(so&&(so<a||so>b))return err("L'ora della schiusa deve stare tra l'inizio e la fine dell'uscita.");
   const cat=[];
   for(const r of $("dcat").querySelectorAll(".dcr")){
     const n=+r.querySelector(".dcn").value,mt=r.querySelector(".dcm").value.trim();
@@ -1461,7 +1474,9 @@ function dSalva(ev){
   const A=dLeggi();if(A===null)return err("Il diario salvato non si legge: non lo sovrascrivo. Esportalo prima di continuare.");
   A.push({id:Date.now().toString(36),creato:new Date().toISOString(),versione_app:APP_VER,giorno:g,inizio:a,fine:b,
     acqua:{k:e.k,nome:e.n.split(" | ")[0],tipo:e.k.startsWith("lago:")?"lago":"fiume",distanza_km:Math.round(e.d*10)/10,punto:ptOf(e)},
-    specie_cercata:$("dsp").value||null,catture:cat,esca:$("desca").value.trim(),note:$("dnote").value.trim(),dati:dDati(e,g)});
+    specie_cercata:$("dsp").value||null,catture:cat,esca:$("desca").value.trim(),note:$("dnote").value.trim(),dati:dDati(e,g),
+    // 0.36.0 (scelta di DaDo): osservazione della schiusa; null = non ha fatto caso (diverso da "no").
+    schiusa:dSchiusa()});
   if(!dScrivi(A))return err("Non riesco a salvare sul telefono (memoria piena o navigazione privata).");
   dChiudi();$("dmsg").textContent="Uscita salvata.";dMostra();return true;
 }
@@ -1476,7 +1491,7 @@ function dMostra(){
     const ct=tot?(u.catture||[]).map(c=>`${c.specie==="altra"?"altra specie":c.specie}: ${c.numero}${c.misure_cm&&c.misure_cm.length?" ("+c.misure_cm.map(x=>x.toLocaleString("it-IT",{maximumFractionDigits:1})).join("; ")+" cm)":""}`).join(" · "):"nessuna cattura";
     return `<div class="dent"><p><b>${esc(dData(u.giorno))}, ${esc(u.inizio)}–${esc(u.fine)} · ${esc(u.acqua&&u.acqua.nome||"")}</b></p>
       <p>${u.specie_cercata?"Cercavi "+esc(u.specie_cercata.toLowerCase())+". ":""}${esc(ct)}</p>
-      ${u.esca?`<p>Esca o tecnica: ${esc(u.esca)}</p>`:""}${u.note?`<p>Note: ${esc(u.note)}</p>`:""}
+      ${u.esca?`<p>Esca o tecnica: ${esc(u.esca)}</p>`:""}${u.schiusa?`<p>Schiusa: ${u.schiusa.vista?"vista"+(u.schiusa.insetti?" ("+esc(u.schiusa.insetti)+")":"")+(u.schiusa.ora?" alle "+esc(u.schiusa.ora):""):"non c'era"}</p>`:""}${u.note?`<p>Note: ${esc(u.note)}</p>`:""}
       <p class="note">${u.dati?"Con i dati del giorno salvati dall'app.":"Senza dati del giorno: l'uscita non è stata registrata il giorno stesso."}</p>
       <button type="button" class="btn alt ddel" data-id="${esc(u.id)}">${DI.del===u.id?"Conferma: elimina definitivamente":"Elimina"}</button></div>`}).join("");
 }
@@ -1488,6 +1503,7 @@ function dEsporta(){
 }
 $("dnew").addEventListener("click",dApri);$("dann").addEventListener("click",dChiudi);$("dform").addEventListener("submit",dSalva);$("dexp").addEventListener("click",dEsporta);
 $("dadd").addEventListener("click",()=>dRiga($("dsp").value));
+$("dschv").addEventListener("change",()=>{$("dschd").hidden=$("dschv").value!=="si"});
 $("dcat").addEventListener("click",ev=>{const x=ev.target.closest(".dcx");if(x)x.closest(".dcr").remove()});
 $("dlist").addEventListener("click",ev=>{const b=ev.target.closest(".ddel");if(!b)return;
   if(DI.del!==b.dataset.id){DI.del=b.dataset.id;dMostra();return}

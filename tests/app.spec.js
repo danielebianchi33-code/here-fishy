@@ -1814,6 +1814,86 @@ test.describe("Archivio giornaliero dei dati (0.18.0)", () => {
   });
 });
 
+test.describe("Schiusa nel diario (0.36.0)", () => {
+  const KEY = "herefishy-diario-v1";
+  const at = async page => { await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00")); const r = await open(page); await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible(); return r; };
+  const nuova = async page => { await page.locator("#dnew").click(); await page.locator("#dini").fill("07:00"); await page.locator("#dfin").fill("10:30"); };
+  const salva = page => page.locator("#dform button[type=submit]").click();
+  const salvato = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) || "null"), KEY);
+
+  test("di base «Non ho fatto caso»: si salva schiusa null e l'elenco non dice niente sulla schiusa", async ({ page }) => {
+    const { errors } = await at(page);
+    await nuova(page);
+    await expect(page.locator("#dschv")).toHaveValue("");
+    await expect(page.locator("#dschd")).toBeHidden();
+    await salva(page);
+    expect((await salvato(page))[0].schiusa).toBeNull();
+    await expect(page.locator("#dlist .dent")).not.toContainText("Schiusa");
+    expect(errors).toEqual([]);
+  });
+
+  test("«No, ho guardato»: si salva vista false (diverso da non aver fatto caso)", async ({ page }) => {
+    await at(page);
+    await nuova(page);
+    await page.locator("#dschv").selectOption("no");
+    await expect(page.locator("#dschd")).toBeHidden();
+    await salva(page);
+    expect((await salvato(page))[0].schiusa).toEqual({ vista: false });
+    await expect(page.locator("#dlist .dent")).toContainText("Schiusa: non c'era");
+  });
+
+  test("«Sì»: compaiono ora e insetti, si salvano e si vedono nell'elenco e nel file esportato", async ({ page }) => {
+    const { errors } = await at(page);
+    await nuova(page);
+    await page.locator("#dschv").selectOption("si");
+    await expect(page.locator("#dschd")).toBeVisible();
+    await page.locator("#dscho").fill("09:15");
+    await page.locator("#dschg").selectOption("effimere");
+    await salva(page);
+    expect((await salvato(page))[0].schiusa).toEqual({ vista: true, ora: "09:15", insetti: "effimere" });
+    await expect(page.locator("#dlist .dent")).toContainText("Schiusa: vista (effimere) alle 09:15");
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#dexp").click()]);
+    const j = JSON.parse(require("fs").readFileSync(await dl.path(), "utf8"));
+    expect(j.formato).toBe(1);
+    expect(j.uscite[0].schiusa).toEqual({ vista: true, ora: "09:15", insetti: "effimere" });
+    expect(errors).toEqual([]);
+  });
+
+  test("«Sì» senza ora né insetti: si salva con valori vuoti; l'ora fuori dall'uscita è rifiutata", async ({ page }) => {
+    await at(page);
+    await nuova(page);
+    await page.locator("#dschv").selectOption("si");
+    await page.locator("#dscho").fill("12:00");
+    await salva(page);
+    await expect(page.locator("#derr")).toHaveText("L'ora della schiusa deve stare tra l'inizio e la fine dell'uscita.");
+    await page.locator("#dscho").fill("");
+    await salva(page);
+    expect((await salvato(page))[0].schiusa).toEqual({ vista: true, ora: null, insetti: null });
+    await expect(page.locator("#dlist .dent")).toContainText("Schiusa: vista");
+  });
+
+  test("una nuova uscita riparte da «Non ho fatto caso»", async ({ page }) => {
+    await at(page);
+    await nuova(page);
+    await page.locator("#dschv").selectOption("si");
+    await page.locator("#dann").click();
+    await nuova(page);
+    await expect(page.locator("#dschv")).toHaveValue("");
+    await expect(page.locator("#dschd")).toBeHidden();
+  });
+
+  for (const cs of ["light", "dark"]) {
+    test(`a 360px (${cs}) con la schiusa aperta: niente scorrimento orizzontale, comandi alti almeno 44 px`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
+      await at(page);
+      await nuova(page);
+      await page.locator("#dschv").selectOption("si");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      for (const id of ["#dschv", "#dscho", "#dschg"]) expect((await page.locator(id).boundingBox()).height).toBeGreaterThanOrEqual(44);
+    });
+  }
+});
+
 test.describe("Diario delle uscite (0.19.0)", () => {
   const KEY = "herefishy-diario-v1";
   const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00")); const r = await open(page, opts); await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible(); return r; };
