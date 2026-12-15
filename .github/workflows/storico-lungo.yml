@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       fonti:
-        description: "Fonti da scaricare (ufam meteo laghi)"
+        description: "Fonti da scaricare (ufam meteo laghi insetti)"
         default: "ufam meteo laghi"
         required: true
 

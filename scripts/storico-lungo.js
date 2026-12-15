@@ -8,8 +8,10 @@
 //                           più i file di descrizione dei parametri e dell'inventario.
 //   laghi/<lago>.json.gz    Alplakes, Eawag (CC BY 4.0): media, minimo e massimo del giorno (ora svizzera) a 1, 5, 10, 20, 30 e 50 m,
 //                           dal modello Simstrat (valori di modello, non misure).
+//   insetti/adulti-ti.json.gz  adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse
+//                           licenze ammesse di build-insetti.js), per la prova sullo sfarfallamento (scelta di DaDo, 15.12.2026).
 //   indice.json             fonti, licenze, data dello scarico e conteggi.
-// Uso: node scripts/storico-lungo.js [ufam] [meteo] [laghi]   (senza argomenti: tutte e tre). Pausa tra le richieste, User-Agent del progetto.
+// Uso: node scripts/storico-lungo.js [ufam] [meteo] [laghi] [insetti]   (senza argomenti: le prime tre). Pausa tra le richieste, User-Agent del progetto.
 const fs = require("fs"), path = require("path"), zlib = require("zlib");
 const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, ".."), "storico-lungo");
 const UA = "HereFishy/1.0 (+https://github.com/danielebianchi33-code/here-fishy)";
@@ -120,6 +122,39 @@ async function laghi() {
   return out;
 }
 
+// Adulti del Ticino da GBIF con giorno, mese e anno (il file dell'app tiene solo mese e anno). Si tengono solo i record con
+// lo stadio "Adult" nel vocabolario GBIF e con licenza CC0, CC BY o CC BY-NC; ogni dataset è citato con titolo e licenza.
+const GBIF = "https://api.gbif.org/v1", ORDINI_GBIF = { E: 1225, P: 787, T: 1003 };
+const LIC_OK = /publicdomain\/zero|licenses\/by\/4\.0|licenses\/by-nc\/4\.0|^CC0_1_0$|^CC_BY_4_0$|^CC_BY_NC_4_0$/i;
+async function insetti() {
+  const r = [], ds = new Map();
+  for (const [o, key] of Object.entries(ORDINI_GBIF)) {
+    for (let off = 0; ; off += 300) {
+      const j = await (await fetchOk(`${GBIF}/occurrence/search?gadmGid=CHE.21_1&taxonKey=${key}&lifeStage=Adult&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=300&offset=${off}`)).json();
+      for (const x of j.results || []) {
+        if (!x.species || typeof x.decimalLatitude !== "number" || typeof x.decimalLongitude !== "number" || !x.year || !x.month) continue;
+        r.push({ o, s: x.species, la: x.decimalLatitude, lo: x.decimalLongitude,
+          u: typeof x.coordinateUncertaintyInMeters === "number" ? Math.round(x.coordinateUncertaintyInMeters) : null,
+          a: x.year, m: x.month, g: x.day || null, data: x.eventDate || null, n: x.individualCount || null, ds: x.datasetKey, lic: x.license || "", id: x.key });
+      }
+      console.log(`insetti ${o}: ${Math.min(off + 300, j.count || 0)} di ${j.count}`);
+      await sleep(PAUSA);
+      if (j.endOfRecords || !(j.results || []).length) break;
+    }
+  }
+  for (const k of new Set(r.map(x => x.ds))) {
+    const j = await (await fetchOk(`${GBIF}/dataset/${k}`)).json(); await sleep(PAUSA);
+    ds.set(k, { key: k, titolo: j.title || k, doi: j.doi || null, licenza: j.license || null, url: `https://www.gbif.org/dataset/${k}` });
+  }
+  const ok = r.filter(x => LIC_OK.test(x.lic) || (!x.lic && LIC_OK.test(ds.get(x.ds).licenza || "")));
+  const usati = [...new Set(ok.map(x => x.ds))];
+  const kb = gz(path.join(OUT, "insetti", "adulti-ti.json.gz"), JSON.stringify({
+    fonte: "GBIF.org, ricerca dei ritrovamenti (occurrence search API)", filtro: { gadm: "CHE.21_1", stadio: "Adult", ordini: ORDINI_GBIF },
+    avviso: "Date in cui qualcuno ha raccolto o osservato un adulto: non sono l'inizio dello sfarfallamento.",
+    dataset: usati.map(k => ds.get(k)), scartati_licenza: r.length - ok.length, r: ok.map(({ lic, ...x }) => x) })) / 1024;
+  return { record: ok.length, con_giorno: ok.filter(x => x.g).length, scartati_licenza: r.length - ok.length, dataset: usati.length, kb: Math.round(kb) };
+}
+
 async function main() {
   const quali = process.argv.slice(2).length ? process.argv.slice(2) : ["ufam", "meteo", "laghi"];
   const fIdx = path.join(OUT, "indice.json");
@@ -127,9 +162,10 @@ async function main() {
   idx.fonti = {
     ufam: { fonte: "Ufficio federale dell'ambiente (UFAM), servizio dati", url: API, licenza: "Open use. Must provide the source." },
     meteo: { fonte: "Fonte: MeteoSvizzera", url: "https://data.geo.admin.ch/browser/index.html#/collections/ch.meteoschweiz.ogd-smn", licenza: "CC BY 4.0" },
-    laghi: { fonte: "Data: Alplakes, Eawag (CC BY 4.0)", url: ALP, licenza: "CC BY 4.0", nota: "Valori del modello Simstrat, non misure." }
+    laghi: { fonte: "Data: Alplakes, Eawag (CC BY 4.0)", url: ALP, licenza: "CC BY 4.0", nota: "Valori del modello Simstrat, non misure." },
+    insetti: { fonte: "GBIF.org", url: GBIF, licenza: "CC0, CC BY 4.0 o CC BY-NC 4.0 secondo il dataset (elenco nel file)" }
   };
-  const fn = { ufam, meteo, laghi };
+  const fn = { ufam, meteo, laghi, insetti };
   for (const k of quali) {
     if (!fn[k]) throw new Error("fonte sconosciuta: " + k);
     const t0 = Date.now(); idx[k] = { scaricato: new Date().toISOString(), contenuto: await fn[k]() }; idx[k].minuti = Math.round((Date.now() - t0) / 6e4);
