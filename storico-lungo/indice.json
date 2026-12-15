@@ -1,0 +1,767 @@
+{
+ "formato": 1,
+ "scopo": "Archivio storico giornaliero per il futuro algoritmo dei pesi (scelta di DaDo, 15.12.2026). Nessun dato degli utenti.",
+ "fonti": {
+  "ufam": {
+   "fonte": "Ufficio federale dell'ambiente (UFAM), servizio dati",
+   "url": "https://data.bafu.admin.ch/api",
+   "licenza": "Open use. Must provide the source."
+  },
+  "meteo": {
+   "fonte": "Fonte: MeteoSvizzera",
+   "url": "https://data.geo.admin.ch/browser/index.html#/collections/ch.meteoschweiz.ogd-smn",
+   "licenza": "CC BY 4.0"
+  },
+  "laghi": {
+   "fonte": "Data: Alplakes, Eawag (CC BY 4.0)",
+   "url": "https://alplakes-api.eawag.ch",
+   "licenza": "CC BY 4.0",
+   "nota": "Valori del modello Simstrat, non misure."
+  }
+ },
+ "meteo": {
+  "scaricato": "2026-12-15T18:27:56.823Z",
+  "contenuto": [
+   {
+    "file": "ogd-smn_com_d_historical.csv",
+    "giorni": 41984,
+    "dal": "01.01.1900 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 796475
+   },
+   {
+    "file": "ogd-smn_com_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 16829
+   },
+   {
+    "file": "ogd-smn_bia_d_historical.csv",
+    "giorni": 45778,
+    "dal": "01.01.1900 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 279919
+   },
+   {
+    "file": "ogd-smn_bia_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 16384
+   },
+   {
+    "file": "ogd-smn_cev_d_historical.csv",
+    "giorni": 46019,
+    "dal": "01.01.1900 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 395845
+   },
+   {
+    "file": "ogd-smn_cev_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 15672
+   },
+   {
+    "file": "ogd-smn_cim_d_historical.csv",
+    "giorni": 16062,
+    "dal": "21.12.1981 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 645497
+   },
+   {
+    "file": "ogd-smn_cim_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 16257
+   },
+   {
+    "file": "ogd-smn_gro_d_historical.csv",
+    "giorni": 45656,
+    "dal": "01.01.1901 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 580755
+   },
+   {
+    "file": "ogd-smn_gro_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 16947
+   },
+   {
+    "file": "ogd-smn_otl_d_historical.csv",
+    "giorni": 45748,
+    "dal": "01.10.1900 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 1142438
+   },
+   {
+    "file": "ogd-smn_otl_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 18800
+   },
+   {
+    "file": "ogd-smn_lug_d_historical.csv",
+    "giorni": 59170,
+    "dal": "01.01.1864 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 1475730
+   },
+   {
+    "file": "ogd-smn_lug_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 17244
+   },
+   {
+    "file": "ogd-smn_mag_d_historical.csv",
+    "giorni": 26512,
+    "dal": "01.06.1953 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 973268
+   },
+   {
+    "file": "ogd-smn_mag_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 19923
+   },
+   {
+    "file": "ogd-smn_mtr_d_historical.csv",
+    "giorni": 11824,
+    "dal": "12.12.1992 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 330449
+   },
+   {
+    "file": "ogd-smn_mtr_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 15234
+   },
+   {
+    "file": "ogd-smn_gen_d_historical.csv",
+    "giorni": 11947,
+    "dal": "27.03.1992 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 367325
+   },
+   {
+    "file": "ogd-smn_gen_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 15769
+   },
+   {
+    "file": "ogd-smn_pio_d_historical.csv",
+    "giorni": 17136,
+    "dal": "01.02.1979 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 749918
+   },
+   {
+    "file": "ogd-smn_pio_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 18601
+   },
+   {
+    "file": "ogd-smn_roe_d_historical.csv",
+    "giorni": 12779,
+    "dal": "06.01.1991 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 553879
+   },
+   {
+    "file": "ogd-smn_roe_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 16840
+   },
+   {
+    "file": "ogd-smn_sbo_d_historical.csv",
+    "giorni": 16247,
+    "dal": "09.07.1981 00:00",
+    "al": "31.12.2025 00:00",
+    "byte": 729243
+   },
+   {
+    "file": "ogd-smn_sbo_d_recent.csv",
+    "giorni": 348,
+    "dal": "01.01.2026 00:00",
+    "al": "14.12.2026 00:00",
+    "byte": 17534
+   }
+  ],
+  "minuti": 1
+ },
+ "laghi": {
+  "scaricato": "2026-12-15T18:27:56.823Z",
+  "contenuto": [
+   {
+    "lago": "maggiore",
+    "giorni": 16789,
+    "dal": "1981-01-01",
+    "al": "2026-12-15",
+    "byte": 588472
+   },
+   {
+    "lago": "upperlugano",
+    "giorni": 16789,
+    "dal": "1981-01-01",
+    "al": "2026-12-15",
+    "byte": 507021
+   },
+   {
+    "lago": "lowerlugano",
+    "giorni": 16789,
+    "dal": "1981-01-01",
+    "al": "2026-12-15",
+    "byte": 500815
+   }
+  ],
+  "minuti": 9
+ },
+ "ufam": {
+  "scaricato": "2026-12-15T18:27:56.823Z",
+  "contenuto": [
+   {
+    "no": "2020",
+    "nome": "Bellinzona",
+    "acqua": "Ticino",
+    "parametri": {
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 622693
+   },
+   {
+    "no": "2021",
+    "nome": "Ponte Tresa",
+    "acqua": "Lago di Lugano",
+    "parametri": {
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 260222
+   },
+   {
+    "no": "2022",
+    "nome": "Locarno",
+    "acqua": "Lago Maggiore",
+    "parametri": {
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 281893
+   },
+   {
+    "no": "2068",
+    "nome": "Riazzino",
+    "acqua": "Ticino",
+    "parametri": {
+     "W": {
+      "giorni": 19341,
+      "dal": "1973-12-31",
+      "al": "2026-12-13"
+     },
+     "WT": {
+      "giorni": 18125,
+      "dal": "1977-04-30",
+      "al": "2026-12-13"
+     },
+     "Q": {
+      "giorni": 17880,
+      "dal": "1977-12-31",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 760568
+   },
+   {
+    "no": "2074",
+    "nome": "Brissago",
+    "acqua": "Lago Maggiore",
+    "parametri": {
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 283658
+   },
+   {
+    "no": "2086",
+    "nome": "Loderio",
+    "acqua": "Brenno",
+    "parametri": {
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 549590
+   },
+   {
+    "no": "2087",
+    "nome": "Andermatt",
+    "acqua": "Reuss",
+    "parametri": {
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 563910
+   },
+   {
+    "no": "2101",
+    "nome": "Melide, Ferrera",
+    "acqua": "Lago di Lugano",
+    "parametri": {
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 257605
+   },
+   {
+    "no": "2167",
+    "nome": "Ponte Tresa, Rocchetta",
+    "acqua": "Tresa",
+    "parametri": {
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "WT": {
+      "giorni": 8749,
+      "dal": "2002-12-31",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 719264
+   },
+   {
+    "no": "2206",
+    "nome": "Melera (Valle Morobbia)",
+    "acqua": "Melera",
+    "parametri": {
+     "Q": {
+      "giorni": 42464,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 19341,
+      "dal": "1973-12-31",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 700653
+   },
+   {
+    "no": "2268",
+    "nome": "Gletsch",
+    "acqua": "Rhone",
+    "parametri": {
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 19341,
+      "dal": "1973-12-31",
+      "al": "2026-12-13"
+     },
+     "WT": {
+      "giorni": 1096,
+      "dal": "1998-12-31",
+      "al": "2001-12-30"
+     }
+    },
+    "byte": 542017
+   },
+   {
+    "no": "2321",
+    "nome": "Pregassona",
+    "acqua": "Cassarate",
+    "parametri": {
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 547112
+   },
+   {
+    "no": "2347",
+    "nome": "Roveredo, Bacino di compenso",
+    "acqua": "Riale di Roggiasca",
+    "parametri": {
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 19341,
+      "dal": "1973-12-31",
+      "al": "2026-12-13"
+     },
+     "WT": {
+      "giorni": 8749,
+      "dal": "2002-12-31",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 620973
+   },
+   {
+    "no": "2349",
+    "nome": "Chiasso, Ponte di Polenta",
+    "acqua": "Breggia",
+    "parametri": {
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 19341,
+      "dal": "1973-12-31",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 543619
+   },
+   {
+    "no": "2356",
+    "nome": "Cavergno, Pontit",
+    "acqua": "Riale di Calneggia",
+    "parametri": {
+     "Q": {
+      "giorni": 20764,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 19304,
+      "dal": "1973-12-31",
+      "al": "2026-12-13"
+     },
+     "WT": {
+      "giorni": 9077,
+      "dal": "2001-12-31",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 643194
+   },
+   {
+    "no": "2364",
+    "nome": "Piotta",
+    "acqua": "Ticino",
+    "parametri": {
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 527133
+   },
+   {
+    "no": "2368",
+    "nome": "Locarno, Solduno",
+    "acqua": "Maggia",
+    "parametri": {
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "WT": {
+      "giorni": 34,
+      "dal": "2026-11-10",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 562996
+   },
+   {
+    "no": "2420",
+    "nome": "Lumino, Sassello",
+    "acqua": "Moesa",
+    "parametri": {
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 18245,
+      "dal": "1976-12-31",
+      "al": "2026-12-13"
+     },
+     "WT": {
+      "giorni": 83,
+      "dal": "2026-09-22",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 559061
+   },
+   {
+    "no": "2430",
+    "nome": "Sumvitg, Encardens",
+    "acqua": "Rein da Sumvitg",
+    "parametri": {
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 17988,
+      "dal": "1977-09-14",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 472541
+   },
+   {
+    "no": "2461",
+    "nome": "Magliaso, Ponte",
+    "acqua": "Magliasina",
+    "parametri": {
+     "Q": {
+      "giorni": 17150,
+      "dal": "1979-12-31",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 17150,
+      "dal": "1979-12-31",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 469669
+   },
+   {
+    "no": "2474",
+    "nome": "Buseno",
+    "acqua": "Calancasca",
+    "parametri": {
+     "W": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     },
+     "Q": {
+      "giorni": 20801,
+      "dal": "1970-01-01",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 575801
+   },
+   {
+    "no": "2475",
+    "nome": "Bignasco, Ponte nuovo",
+    "acqua": "Maggia",
+    "parametri": {
+     "W": {
+      "giorni": 16418,
+      "dal": "1982-01-01",
+      "al": "2026-12-13"
+     },
+     "Q": {
+      "giorni": 16418,
+      "dal": "1982-01-01",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 399374
+   },
+   {
+    "no": "2494",
+    "nome": "Pollegio, Campagna",
+    "acqua": "Ticino",
+    "parametri": {
+     "Q": {
+      "giorni": 14838,
+      "dal": "1986-04-30",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 14838,
+      "dal": "1986-04-30",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 423639
+   },
+   {
+    "no": "2605",
+    "nome": "Lavertezzo, Campiòi",
+    "acqua": "Verzasca",
+    "parametri": {
+     "W": {
+      "giorni": 13619,
+      "dal": "1989-08-31",
+      "al": "2026-12-13"
+     },
+     "Q": {
+      "giorni": 13619,
+      "dal": "1989-08-31",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 416120
+   },
+   {
+    "no": "2607",
+    "nome": "Oberwald",
+    "acqua": "Goneri",
+    "parametri": {
+     "Q": {
+      "giorni": 13277,
+      "dal": "1990-08-08",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 13277,
+      "dal": "1990-08-08",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 361785
+   },
+   {
+    "no": "2612",
+    "nome": "Lavertezzo",
+    "acqua": "Riale di Pincascia",
+    "parametri": {
+     "Q": {
+      "giorni": 12585,
+      "dal": "1992-06-30",
+      "al": "2026-12-13"
+     },
+     "WT": {
+      "giorni": 8488,
+      "dal": "2003-09-18",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 4639,
+      "dal": "2014-04-02",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 366909
+   },
+   {
+    "no": "2629",
+    "nome": "Agno, stazione principale",
+    "acqua": "Vedeggio",
+    "parametri": {
+     "Q": {
+      "giorni": 8384,
+      "dal": "2003-12-31",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 8384,
+      "dal": "2003-12-31",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 236230
+   },
+   {
+    "no": "2631",
+    "nome": "Hinterrhein, Schiessplatz",
+    "acqua": "Hinterrhein",
+    "parametri": {
+     "Q": {
+      "giorni": 6231,
+      "dal": "2009-11-22",
+      "al": "2026-12-13"
+     },
+     "W": {
+      "giorni": 6231,
+      "dal": "2009-11-22",
+      "al": "2026-12-13"
+     }
+    },
+    "byte": 170116
+   }
+  ],
+  "minuti": 34
+ }
+}
