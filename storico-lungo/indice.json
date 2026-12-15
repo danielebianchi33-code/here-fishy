@@ -17,6 +17,11 @@
    "url": "https://alplakes-api.eawag.ch",
    "licenza": "CC BY 4.0",
    "nota": "Valori del modello Simstrat, non misure."
+  },
+  "insetti": {
+   "fonte": "GBIF.org",
+   "url": "https://api.gbif.org/v1",
+   "licenza": "CC0, CC BY 4.0 o CC BY-NC 4.0 secondo il dataset (elenco nel file)"
   }
  },
  "meteo": {
@@ -763,5 +768,16 @@
    }
   ],
   "minuti": 34
+ },
+ "insetti": {
+  "scaricato": "2026-12-15T20:58:45.426Z",
+  "contenuto": {
+   "record": 1184,
+   "con_giorno": 903,
+   "scartati_licenza": 0,
+   "dataset": 7,
+   "kb": 15
+  },
+  "minuti": 0
  }
 }
