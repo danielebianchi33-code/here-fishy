@@ -2073,15 +2073,16 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
 });
 
 test.describe("Settore nella tabella dei fiumi (0.20.1)", () => {
+  // Dalla 0.33.0 il settore dei fiumi arriva dai confini ufficiali: qui si simula il file mancante (trattino e nota aggiornati).
   test("i fiumi non mostrano più la direzione: trattino spiegato e nota con la cartina", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-07-15T10:00:00"));
-    const { errors } = await open(page, { periodi: "reale" });
+    const { errors } = await open(page, { periodi: "reale", sgeo: null });
     await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
     const celle = page.locator("#tr tr td:nth-child(3)");
     await expect(celle).toHaveCount(3);
     for (const t of await celle.allTextContents()) expect(t).toBe("–");
-    await expect(page.locator("#tr td:nth-child(3) span").first()).toHaveAttribute("aria-label", "settore non ancora disponibile per i fiumi");
-    await expect(page.locator("#rset")).toContainText("Fiumi: il settore non è ancora indicato");
+    await expect(page.locator("#tr td:nth-child(3) span").first()).toHaveAttribute("aria-label", "settore non disponibile in questo momento");
+    await expect(page.locator("#rset")).toContainText("Controlla il settore sulla cartina della pesca");
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
     await expect(page.locator("#msg")).toContainText(" verso ");
     expect(errors).toEqual([]);
@@ -2243,7 +2244,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await b.click();
     await expect(b).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#fcorpo")).toBeVisible();
-    await expect(page.locator("#fcorpo .fon")).toHaveCount(17);
+    await expect(page.locator("#fcorpo .fon")).toHaveCount(18);
     await b.focus(); await page.keyboard.press("Enter");
     await expect(page.locator("#fcorpo")).toBeHidden();
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -2254,13 +2255,14 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const hrefs = await page.locator("#fcorpo .fon a").evaluateAll(a => a.map(x => x.getAttribute("href")));
-    expect(hrefs.length).toBe(15);
+    expect(hrefs.length).toBe(16);
     const noti = [
       require("../data/periodi-pesca.json").fonte, require("../data/specie-pesca.json").fonte, require("../data/settori-pesca.json").fonte,
       require("../data/decreto-zone-protezione.json").fonte, require("../data/temperature-specie.json").fonti.bafu.url, require("../data/temperature-specie.json").fonti.st.url,
       require("../data/attivita-specie.json").fonte.url, require("../data/torbidita-fonte.json").url, require("../data/pericolo-piena.json").url,
       "https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg", "https://www.swisstopo.admin.ch/", "https://www.hydrodaten.admin.ch/", "https://www.meteosvizzera.admin.ch/", "https://www.alplakes.eawag.ch/",
       "https://www.gbif.org", // insetti d'acqua (0.26.0): stesso link del campo fonte di data/insetti-ti.json
+      require("../data/settori-geo.json").condizioni, // confini dei settori (0.33.0): condizioni d'uso cantonali
     ];
     for (const h of hrefs) expect(noti, h).toContain(h);
     for (const t of await page.locator("#fcorpo .fon h3").allTextContents()) expect(t.trim().length).toBeGreaterThan(3);
@@ -3125,6 +3127,102 @@ test.describe("Regole sotto le acque nel raggio (0.32.2)", () => {
       const [rb, dt] = await page.evaluate(() => [document.getElementById("rdlg").getBoundingClientRect().bottom, document.getElementById("dbox").getBoundingClientRect().top]);
       expect(rb).toBeLessThanOrEqual(dt); // prima del diario
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
+test.describe("Confini ufficiali dei settori di pesca (0.33.0)", () => {
+  const G = require("../data/settori-geo.json");
+  test("il file viene dal geodato cantonale con la fonte richiesta e tutti i settori della cartina", () => {
+    expect(G.fonte).toBe("Fonte: Amministrazione cantonale – Canton Ticino");
+    expect(G.strato).toBe("ti_035_1_v1_0_settori_pesca_settori");
+    expect(G.settori.length).toBe(139);
+    const leg = require("../data/settori-pesca.json");
+    const cod = new Set(G.settori.map(s => s.codice));
+    for (const k of Object.keys(leg.settori_corsi_acqua)) expect(cod, k).toContain(k);
+    for (const k of Object.keys(leg.laghi)) expect(cod, k).toContain(k);
+    // controllo fatto dallo script: quasi tutti i tratti di fiume ufficiali cadono nel settore del loro codice
+    expect(G.controllo_fiumi.nel_settore / G.controllo_fiumi.tratti).toBeGreaterThan(0.99);
+    for (const s of G.settori) for (const pl of s.p) for (const r of pl) { expect(r.length).toBeGreaterThanOrEqual(4); for (const [x, y] of r) { expect(x).toBeGreaterThan(8.3); expect(x).toBeLessThan(9.3); expect(y).toBeGreaterThan(45.7); expect(y).toBeLessThan(46.7); } }
+  });
+
+  test("la tabella dei fiumi mostra i settori del tratto entro il raggio, con la nota e la fonte", async ({ page }) => {
+    const { errors } = await open(page);
+    const riga = n => page.locator("#tr tr", { has: page.locator(".nm", { hasText: n }) }).locator("td:nth-child(3)");
+    await expect(riga("Moesa")).toHaveText("BN1");
+    await expect(riga("Verzasca")).toHaveText("VZ2");
+    await expect(riga("Ticino")).toContainText("BN1");
+    await expect(page.locator("#rset")).toContainText("Fonte: Amministrazione cantonale – Canton Ticino");
+    expect(errors).toEqual([]);
+  });
+
+  test("con un raggio piccolo restano solo i settori del tratto vicino", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#r").fill("3"); await page.locator("#r").dispatchEvent("change");
+    const riga = page.locator("#tr tr", { has: page.locator(".nm", { hasText: "Ticino" }) }).locator("td:nth-child(3)");
+    await expect(riga).toHaveText("BN1");
+    expect(errors).toEqual([]);
+  });
+
+  test("le regole di un fiume indicano il settore e tengono solo le regole di settore che lo riguardano", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr tr", { has: page.locator(".nm", { hasText: "Moesa" }) }).locator(".rbtn").click();
+    await expect(page.locator("#rdc")).toContainText("settore BN1");
+    await expect(page.locator("#rdc")).toContainText("Massimo 3 trote e salmerini al giorno nell'asta principale");
+    expect(errors).toEqual([]);
+  });
+
+  test("«Mostra i settori»: settori sulla carta, tocco su un settore = scheda con le regole, la partenza non si sposta", async ({ page }) => {
+    const { errors } = await open(page);
+    await expect(page.locator("#sgbtn")).toBeVisible();
+    await expect(page.locator("#sgbtn")).toHaveAttribute("aria-pressed", "false");
+    expect((await page.locator("#sgbtn").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const prima = await page.locator("#pco").innerText();
+    await page.locator("#sgbtn").click();
+    await expect(page.locator("#sgbtn")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#hint")).toContainText("Tocca un settore");
+    await expect(page.locator(".sglab", { hasText: /^BN2$/ })).toHaveCount(1);
+    const bb = await page.locator(".sglab", { hasText: /^BN2$/ }).boundingBox();
+    await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
+    await expect(page.locator(".sgpop")).toContainText("Settore BN2 · Bellinzonese Sud");
+    await expect(page.locator(".sgpop")).toContainText("Fonte: Amministrazione cantonale – Canton Ticino");
+    await expect(page.locator("#pco")).toHaveText(prima);
+    await page.locator(".sgreg").click();
+    await expect(page.locator("#rdlg")).toBeVisible();
+    await expect(page.locator("#rdt")).toHaveText("Settore BN2 · Bellinzonese Sud");
+    await expect(page.locator("#rdc")).toContainText("Regole principali");
+    await expect(page.locator("#rdc")).toContainText("Massimo 3 trote e salmerini al giorno nell'asta principale");
+    await page.locator("#sgbtn").click();
+    await expect(page.locator(".sglab")).toHaveCount(0);
+    await expect(page.locator("#hint")).toContainText("Tocca la carta");
+    expect(errors).toEqual([]);
+  });
+
+  test("settore di diritto privato: la scheda riporta l'osservazione ufficiale e nessuna regola della patente", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#sgbtn").click();
+    // si apre la scheda come farebbe il pulsante del popup
+    await page.evaluate(() => { const b = document.createElement("button"); b.className = "sgreg"; b.dataset.c = "DP3"; document.body.append(b); b.click(); b.remove(); });
+    await expect(page.locator("#rdt")).toContainText("Settore DP3");
+    await expect(page.locator("#rdc")).toContainText("La patente cantonale non ha validità in queste acque.");
+    await expect(page.locator("#rdc")).not.toContainText("Regole principali");
+    expect(errors).toEqual([]);
+  });
+
+  test("senza il file dei confini: niente pulsante sulla carta, nota con la cartina", async ({ page }) => {
+    const { errors } = await open(page, { sgeo: null });
+    await expect(page.locator("#sgbtn")).toBeHidden();
+    await expect(page.locator("#rset")).toContainText("Controlla il settore sulla cartina della pesca");
+    expect(errors).toEqual([]);
+  });
+
+  for (const cs of ["light", "dark"]) {
+    test(`a 360px (${cs}) con i settori accesi: niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
+      const { errors } = await open(page);
+      await page.locator("#sgbtn").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       expect(errors).toEqual([]);
     });
   }

@@ -2,6 +2,16 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [0.33.0] - 2026-12-15
+### Aggiunto
+- Confini ufficiali dei settori di pesca dal geodato cantonale «Settori di pesca» (TI-035.1), dopo il via di CCGeo del 15.12.2026 (condizioni di utilizzo cantonali, «Fonte: Amministrazione cantonale – Canton Ticino», fair use). `scripts/build-settori-geo.js` fa due richieste al WFS del Cantone e scrive `data/settori-geo.json` (139 settori semplificati a 10 m, circa 315 KB). Il telefono legge solo il file dal sito: non contatta il Cantone.
+- Tabella dei fiumi: la colonna «Settore» mostra i settori del tratto entro il raggio (più di uno se il fiume li attraversa). Controllo dello script: 8187 tratti di fiume ufficiali su 8242 cadono nel settore del loro codice.
+- Carta: pulsante «Mostra i settori della patente». Con i settori accesi un tocco su un settore apre nome, tipo e osservazioni ufficiali, con «Regole del settore»; la partenza si sposta trascinando il galleggiante.
+- Regole di un fiume: indicano il settore e tengono solo le regole di settore che riguardano il tratto nel raggio.
+- Riquadro «Da dove arrivano i dati»: nuova voce «Confini dei settori di pesca». L'avviso «Cookie e dati» non cambia: nessun dato nuovo salvato e nessun servizio nuovo contattato dal telefono.
+### Test
+- 9 test nuovi. Modificati: il test della 0.20.1 (ora simula il file dei confini mancante, testi aggiornati) e i due del riquadro delle fonti (18 riquadri e 16 link, nuovo link alle condizioni d'uso cantonali); 284 in totale.
+
 ## [0.32.2] - 2026-12-14
 ### Modificato
 - Il riquadro delle regole (pulsante «Regole») compare subito sotto «Acque nel raggio», non più sopra sotto la carta (richiesta di DaDo); anche dopo aver scelto un'acqua resta sotto l'elenco e prima del diario.
