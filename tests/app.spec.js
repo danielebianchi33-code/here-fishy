@@ -1814,9 +1814,97 @@ test.describe("Archivio giornaliero dei dati (0.18.0)", () => {
   });
 });
 
+test.describe("Profilo del pescatore (0.37.0)", () => {
+  const PK = "herefishy-profilo-v1";
+  const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00")); const r = await open(page, opts); await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible(); return r; };
+  const profilo = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) || "null"), PK);
+  const crea = async (page, sp, tq, acq) => {
+    await page.locator("#pfmod").click();
+    await page.locator("#pfsp").selectOption(sp); await page.locator("#pftq").selectOption(tq); await page.locator("#pfacq").selectOption(acq);
+    await page.locator("#pfform button[type=submit]").click();
+  };
+
+  test("si crea, si vede il riassunto e resta dopo aver riaperto l'app; si può modificare", async ({ page }) => {
+    const { errors } = await at(page);
+    await expect(page.locator("#pfsum")).toHaveText("Nessun profilo: dicci cosa preferisci pescare.");
+    await expect(page.locator("#pfmod")).toHaveText("Crea il tuo profilo");
+    await page.locator("#pfmod").click();
+    await expect(page.locator("#pfsp option").first()).toHaveText("Nessuna preferenza");
+    await expect(page.locator("#pftq option", { hasText: "Pesca a mosca" })).toHaveCount(1);
+    await expect(page.locator("#pfacq option")).toHaveText(["Nessuna preferenza", "Fiume", "Torrente", "Lago", "Laghetto alpino"]);
+    await page.locator("#pfann").click();
+    await crea(page, "Trota fario", "spinning", "torrente");
+    await expect(page.locator("#dmsg")).toHaveText("Profilo salvato.");
+    expect(await profilo(page)).toMatchObject({ specie: "Trota fario", tecnica: "spinning", tecnica_nome: "Spinning (esche artificiali)", acqua: "torrente" });
+    await expect(page.locator("#pfsum")).toHaveText("Pesce: Trota fario · Tecnica: Spinning (esche artificiali) · Acqua: torrente");
+    await page.reload(); await avvia(page); await page.locator("#pname").waitFor();
+    await expect(page.locator("#pfsum")).toContainText("Pesce: Trota fario");
+    await expect(page.locator("#pfmod")).toHaveText("Modifica il profilo");
+    await page.locator("#pfmod").click();
+    await expect(page.locator("#pfsp")).toHaveValue("Trota fario");
+    await expect(page.locator("#pftq")).toHaveValue("spinning");
+    await expect(page.locator("#pfacq")).toHaveValue("torrente");
+    await page.locator("#pfacq").selectOption("");
+    await page.locator("#pfform button[type=submit]").click();
+    expect((await profilo(page)).acqua).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  test("senza la mosca come tecnica preferita il diario non chiede delle schiuse e salva schiusa null", async ({ page }) => {
+    await at(page);
+    await page.locator("#dnew").click();
+    await expect(page.locator("#dsch")).toBeHidden(); // nessun profilo
+    await page.locator("#dann").click();
+    await crea(page, "", "spinning", "");
+    await page.locator("#dnew").click();
+    await expect(page.locator("#dsch")).toBeHidden();
+    await page.locator("#dini").fill("07:00"); await page.locator("#dfin").fill("10:30");
+    await page.locator("#dform button[type=submit]").click();
+    expect((await page.evaluate(() => JSON.parse(localStorage.getItem("herefishy-diario-v1"))))[0].schiusa).toBeNull();
+  });
+
+  test("con la mosca come tecnica preferita il diario chiede delle schiuse", async ({ page }) => {
+    await at(page);
+    await crea(page, "Trota fario", "mosca", "fiume");
+    await page.locator("#dnew").click();
+    await expect(page.locator("#dsch")).toBeVisible();
+    await page.locator("#dschv").selectOption("no");
+    await page.locator("#dini").fill("07:00"); await page.locator("#dfin").fill("10:30");
+    await page.locator("#dform button[type=submit]").click();
+    expect((await page.evaluate(() => JSON.parse(localStorage.getItem("herefishy-diario-v1"))))[0].schiusa).toEqual({ vista: false });
+  });
+
+  test("senza consenso il profilo è spento; «Rifiuta» cancella il profilo salvato; l'avviso lo nomina", async ({ page }) => {
+    await at(page, { consenso: "no" });
+    await expect(page.locator("#pfmod")).toBeDisabled();
+    await page.locator("#consapri").click();
+    await expect(page.locator("#cons")).toContainText("il tuo profilo di pescatore (pesce, tecnica e acqua preferiti)");
+    await page.locator("#consok").click();
+    await expect(page.locator("#pfmod")).toBeEnabled();
+    await crea(page, "Trota fario", "mosca", "lago");
+    expect(await profilo(page)).not.toBeNull();
+    await page.locator("#consapri").click();
+    await page.locator("#consno").click();
+    expect(await profilo(page)).toBeNull();
+    await expect(page.locator("#pfmod")).toBeDisabled();
+    await expect(page.locator("#pfsum")).toHaveText("Nessun profilo: dicci cosa preferisci pescare.");
+  });
+
+  for (const cs of ["light", "dark"]) {
+    test(`a 360px (${cs}) con il profilo aperto: niente scorrimento orizzontale, comandi alti almeno 44 px`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
+      await at(page);
+      await page.locator("#pfmod").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      for (const id of ["#pfsp", "#pftq", "#pfacq", "#pfann"]) expect((await page.locator(id).boundingBox()).height).toBeGreaterThanOrEqual(44);
+    });
+  }
+});
+
 test.describe("Schiusa nel diario (0.36.0)", () => {
   const KEY = "herefishy-diario-v1";
-  const at = async page => { await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00")); const r = await open(page); await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible(); return r; };
+  // Dalla 0.37.0 la domanda compare solo con la mosca come tecnica preferita nel profilo: qui il profilo è già salvato.
+  const at = async page => { await page.addInitScript(() => localStorage.setItem("herefishy-profilo-v1", JSON.stringify({ tecnica: "mosca" }))); await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00")); const r = await open(page); await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible(); return r; };
   const nuova = async page => { await page.locator("#dnew").click(); await page.locator("#dini").fill("07:00"); await page.locator("#dfin").fill("10:30"); };
   const salva = page => page.locator("#dform button[type=submit]").click();
   const salvato = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) || "null"), KEY);

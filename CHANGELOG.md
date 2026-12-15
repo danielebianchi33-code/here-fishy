@@ -7,6 +7,15 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.37.0] - 2026-12-16
+### Aggiunto
+- Profilo del pescatore (scelta di DaDo) nel riquadro del diario: pesce preferito, tecnica preferita (dagli elenchi dell'app) e acqua preferita (fiume, torrente, lago, laghetto alpino). Resta solo sul telefono (`localStorage`, chiave `herefishy-profilo-v1`) e solo con il consenso; «Rifiuta» lo cancella. Per ora il profilo non cambia i filtri.
+### Modificato
+- La domanda sulle schiuse del diario compare solo se la tecnica preferita del profilo è la pesca a mosca; altrimenti l'uscita si salva con `schiusa: null`.
+- Avviso «Cookie e dati»: aggiunto il profilo tra i dati salvati sul telefono.
+### Test
+- 6 test nuovi. Modificati i test della 0.36.0 «Schiusa nel diario»: ora partono con un profilo che ha la mosca come tecnica preferita, perché la domanda compare solo così; 309 in totale.
+
 ## [0.36.0] - 2026-12-15
 ### Aggiunto
 - Diario (scelta di DaDo): domanda «Hai visto insetti uscire dall'acqua e volare via?» con «Non ho fatto caso» (di base), «Sì» e «No, ho guardato e non c'era». Con «Sì» si possono aggiungere l'ora (dentro l'uscita) e il gruppo di insetti. Si salva nel campo `schiusa` dell'uscita (`null`, `{vista:false}` o `{vista:true, ora, insetti}`), compare nell'elenco ed entra nel file esportato (formato 1, campo in più compatibile). Serve a raccogliere osservazioni proprie, anche dei giorni senza schiusa, per una futura previsione. L'avviso «Cookie e dati» non cambia: la schiusa fa parte del diario, già indicato.

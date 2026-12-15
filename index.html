@@ -146,6 +146,7 @@ input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .drow{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.drow>div{flex:1 1 160px;min-width:0}.drow input[type=date]{display:block;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}.drow .btn{width:auto;flex:none}
 .btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn.alt:hover{background:var(--line)}
 #dform{display:grid;gap:12px;margin-top:14px}#dbox [hidden]{display:none!important}
+#pfbox{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}#pfbox h3{margin:6px 0}#pfform{display:grid;gap:12px;margin-top:10px}
 #dform fieldset{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;display:grid;gap:10px}
 #dform legend{font-weight:600;font-size:15px;padding:0 4px}
 #dform textarea{width:100%;min-height:88px;font:16px Barlow,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -186,7 +187,7 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
 <section id="cons" class="cons" role="dialog" aria-labelledby="const" hidden>
   <h2 id="const">Cookie e dati</h2>
   <p>Here Fishy! non usa cookie, pubblicità o strumenti di tracciamento.</p>
-  <p><b>Se accetti</b>, l'app salva solo su questo telefono il punto di partenza, il raggio, lo sfondo della carta e il diario delle uscite.</p>
+  <p><b>Se accetti</b>, l'app salva solo su questo telefono il punto di partenza, il raggio, lo sfondo della carta, il tuo profilo di pescatore (pesce, tecnica e acqua preferiti) e il diario delle uscite.</p>
   <p><b>Se rifiuti</b>, non salva niente: la partenza va scelta a ogni apertura e il diario resta spento. Resta salvata solo la tua scelta.</p>
   <p class="note">In ogni caso, per mostrare carte, acque e meteo l'app scarica dati da servizi esterni (swisstopo, UFAM, MeteoSvizzera, GitHub, Cloudflare e Google Fonts): ricevono l'indirizzo IP del telefono e, per la carta, la zona che stai guardando. Puoi cambiare scelta quando vuoi con «Cookie e dati» in fondo alla pagina.</p>
   <p id="consw" class="consw" role="alert" hidden></p>
@@ -325,6 +326,19 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
       <h2>Diario delle uscite</h2>
       <p class="note">Le uscite restano solo su questo telefono: nessun dato viene inviato. Servono a capire, in futuro, con quali condizioni si prende di più. Salva anche le uscite senza catture.</p>
       <p class="note doff" id="doff" hidden>Il diario è spento: per usarlo accetta il salvataggio sul telefono in «Cookie e dati», in fondo alla pagina.</p>
+      <div id="pfbox">
+        <h3>Il tuo profilo di pescatore</h3>
+        <p id="pfsum" class="note">Nessun profilo: dicci cosa preferisci pescare.</p>
+        <button class="btn alt" id="pfmod" type="button">Crea il tuo profilo</button>
+        <form id="pfform" hidden novalidate>
+          <div><label for="pfsp">Pesce preferito</label><select id="pfsp"></select></div>
+          <div><label for="pftq">Tecnica preferita</label><select id="pftq"></select></div>
+          <div><label for="pfacq">Acqua preferita</label><select id="pfacq"><option value="">Nessuna preferenza</option><option value="fiume">Fiume</option><option value="torrente">Torrente</option><option value="lago">Lago</option><option value="laghetto alpino">Laghetto alpino</option></select></div>
+          <p class="note">Con la pesca a mosca come tecnica preferita, il diario ti chiede anche delle schiuse di insetti.</p>
+          <button class="btn" type="submit">Salva il profilo</button>
+          <button class="btn alt" type="button" id="pfann">Annulla</button>
+        </form>
+      </div>
       <button class="btn" id="dnew" type="button">Registra un'uscita</button>
       <form id="dform" hidden novalidate>
         <div><label for="dacq">Acqua</label><select id="dacq"></select></div>
@@ -338,7 +352,7 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
           <button type="button" class="btn alt" id="dadd">Aggiungi una cattura</button>
           <p class="note">Nessuna riga vuol dire nessuna cattura.</p></fieldset>
         <div><label for="desca">Esca o tecnica</label><input type="text" id="desca" maxlength="120"></div>
-        <fieldset id="dsch"><legend>Schiusa di insetti</legend>
+        <fieldset id="dsch" hidden><legend>Schiusa di insetti</legend>
           <div><label for="dschv">Hai visto insetti uscire dall'acqua e volare via?</label><select id="dschv"><option value="">Non ho fatto caso</option><option value="si">Sì, ho visto una schiusa</option><option value="no">No, ho guardato e non c'era</option></select></div>
           <div id="dschd" class="dore" hidden>
             <div><label for="dscho">Ora (facoltativa)</label><input type="time" id="dscho"></div>
@@ -1408,7 +1422,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.36.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.37.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1432,6 +1446,7 @@ function dApri(){
   $("dsp").innerHTML=dOpt("","Qualsiasi",!spSel)+dSpecie().map(n=>dOpt(n,n,n===spSel)).join("");
   $("dcat").innerHTML="";$("desca").value="";$("dnote").value="";$("derr").textContent="";$("dmsg").textContent="";
   $("dschv").value="";$("dscho").value="";$("dschg").value="";$("dschd").hidden=true;
+  $("dsch").hidden=!pfMosca(); // 0.37.0 (scelta di DaDo): la domanda sulle schiuse solo con la mosca come tecnica preferita
   $("dform").hidden=false;$("dnew").hidden=true;$("dacq").focus();
 }
 function dChiudi(){$("dform").hidden=true;$("dnew").hidden=false}
@@ -1450,6 +1465,7 @@ function dDati(e,giorno){
   return o;
 }
 function dSchiusa(){
+  if(!pfMosca())return null;
   const v=$("dschv").value;if(v!=="si"&&v!=="no")return null;
   return v==="no"?{vista:false}:{vista:true,ora:$("dscho").value||null,insetti:$("dschg").value||null};
 }
@@ -1508,7 +1524,32 @@ $("dcat").addEventListener("click",ev=>{const x=ev.target.closest(".dcx");if(x)x
 $("dlist").addEventListener("click",ev=>{const b=ev.target.closest(".ddel");if(!b)return;
   if(DI.del!==b.dataset.id){DI.del=b.dataset.id;dMostra();return}
   const A=dLeggi();if(A&&dScrivi(A.filter(u=>u.id!==b.dataset.id))){DI.del=null;$("dmsg").textContent="Uscita eliminata.";dMostra()}});
-const dStato=()=>{const ok=consenso()==="si";$("dnew").disabled=!ok;$("doff").hidden=ok;if(!ok)dChiudi()};
+const dStato=()=>{const ok=consenso()==="si";$("dnew").disabled=!ok;$("doff").hidden=ok;if(!ok)dChiudi();pfStato()};
+/* ---------- Profilo del pescatore (scelta di DaDo, 16.12.2026, 0.37.0): pesce, tecnica e acqua preferiti.
+   Resta solo nel telefono (localStorage, con il consenso); con la mosca il diario chiede delle schiuse. ---------- */
+const PKEY="herefishy-profilo-v1";
+function pfLeggi(){try{const j=JSON.parse(localStorage.getItem(PKEY)||"null");return j&&typeof j==="object"?j:null}catch(e){return null}}
+const pfMosca=()=>{const p=consenso()==="si"&&pfLeggi();return !!(p&&p.tecnica==="mosca")};
+const selTxt=(id,v)=>{const o=[...$(id).options].find(x=>x.value===v);return o?o.text:v};
+function pfMostra(){
+  const p=consenso()==="si"&&pfLeggi();
+  $("pfmod").textContent=p?"Modifica il profilo":"Crea il tuo profilo";
+  $("pfsum").textContent=p?[p.specie?"Pesce: "+p.specie:"",p.tecnica?"Tecnica: "+(p.tecnica_nome||p.tecnica):"",p.acqua?"Acqua: "+p.acqua:""].filter(Boolean).join(" · ")||"Profilo senza preferenze.":"Nessun profilo: dicci cosa preferisci pescare.";
+}
+function pfApri(){
+  const p=pfLeggi()||{};
+  $("pfsp").innerHTML=dOpt("","Nessuna preferenza",!p.specie)+dSpecie().map(n=>dOpt(n,n,n===p.specie)).join("");
+  $("pftq").innerHTML=dOpt("","Nessuna preferenza",!p.tecnica)+[...$("tecnica").options].filter(o=>o.value).map(o=>dOpt(o.value,o.text,o.value===p.tecnica)).join("");
+  $("pfacq").value=p.acqua||"";
+  $("pfform").hidden=false;$("pfmod").hidden=true;$("pfsp").focus();
+}
+const pfChiudi=()=>{$("pfform").hidden=true;$("pfmod").hidden=false};
+function pfStato(){const ok=consenso()==="si";$("pfmod").disabled=!ok;if(!ok)pfChiudi();pfMostra()}
+$("pfmod").addEventListener("click",pfApri);$("pfann").addEventListener("click",pfChiudi);
+$("pfform").addEventListener("submit",ev=>{ev.preventDefault();if(consenso()!=="si")return;
+  const t=$("pftq").value,p={specie:$("pfsp").value||null,tecnica:t||null,tecnica_nome:t?selTxt("pftq",t):null,acqua:$("pfacq").value||null,aggiornato:new Date().toISOString()};
+  try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){$("dmsg").textContent="Non riesco a salvare il profilo sul telefono.";return}
+  pfChiudi();pfMostra();$("dmsg").textContent="Profilo salvato.";if(!$("dform").hidden)$("dsch").hidden=!pfMosca()});
 dMostra();dStato();
 const CS={conf:false,da:null};
 const consChiudi=()=>{$("cons").hidden=true;$("consw").hidden=true;CS.conf=false;$("consno").textContent="Rifiuta";if(CS.da){CS.da.focus();CS.da=null}};
@@ -1516,7 +1557,7 @@ $("consok").addEventListener("click",()=>{try{localStorage.setItem(CKEY,"si")}ca
 $("consno").addEventListener("click",()=>{
   const A=dLeggi(),n=A&&consenso()!=="no"?A.length:0;
   if(n&&!CS.conf){CS.conf=true;$("consw").textContent=`Nel diario ${n===1?"c'è 1 uscita":"ci sono "+n+" uscite"}. Se rifiuti verrà cancellato tutto da questo telefono e non si potrà recuperare: se vuoi tenerlo, prima esportalo con «Esporta il diario». Premi di nuovo per confermare.`;$("consw").hidden=false;$("consno").textContent="Conferma: rifiuta e cancella";return}
-  try{localStorage.removeItem(KEY);localStorage.removeItem(DKEY);localStorage.setItem(CKEY,"no")}catch(e){}
+  try{localStorage.removeItem(KEY);localStorage.removeItem(DKEY);localStorage.removeItem(PKEY);localStorage.setItem(CKEY,"no")}catch(e){}
   DI.del=null;dMostra();dStato();consChiudi()});
 $("consapri").addEventListener("click",()=>{CS.da=$("consapri");$("cons").hidden=false;$("const").setAttribute("tabindex","-1");$("const").focus()});
 if(consenso()!=="si"&&consenso()!=="no")$("cons").hidden=false;
