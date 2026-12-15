@@ -1,0 +1,44 @@
+name: Archivio storico lungo
+
+# Scarica i valori giornalieri dal primo anno disponibile (UFAM, MeteoSvizzera, Alplakes) e li salva compressi
+# nel ramo "storico-lungo" (scelta di DaDo, 15.12.2026). Avvio solo a mano: serve per ripetere o aggiornare lo scarico.
+on:
+  workflow_dispatch:
+    inputs:
+      fonti:
+        description: "Fonti da scaricare (ufam meteo laghi)"
+        default: "ufam meteo laghi"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: storico-lungo
+  cancel-in-progress: false
+
+jobs:
+  scarica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prepara il ramo storico-lungo
+        run: |
+          URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          if ! git clone -q --depth 1 --branch storico-lungo "$URL" arch; then
+            mkdir arch && cd arch && git init -q -b storico-lungo && git remote add origin "$URL"
+          fi
+      - name: Scarica
+        run: OUT_DIR=arch node scripts/storico-lungo.js ${{ github.event.inputs.fonti }}
+      - name: Pubblica nel ramo storico-lungo
+        run: |
+          cd arch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add storico-lungo
+          git commit -q -m "Storico lungo $(TZ=Europe/Zurich date +%F): ${{ github.event.inputs.fonti }}" || { echo "niente di nuovo"; exit 0; }
+          git push -q origin storico-lungo

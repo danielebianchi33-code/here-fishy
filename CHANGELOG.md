@@ -2,6 +2,10 @@
 
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [SemVer](https://semver.org/lang/it/).
 
+## [Non rilasciato]
+### Strumenti
+- Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
+
 ## [0.34.0] - 2026-12-15
 ### Aggiunto
 - Tratti ufficiali delle zone di protezione dal geodato cantonale «Zone di protezione ittica» (AC-064.1), con lo stesso permesso di CCGeo. `scripts/build-zone-geo.js` scrive `data/zone-geo.json` (circa 38 KB): le 49 zone dove la pesca è vietata (art. 2, 3 e 4 del decreto 2025–2030), ognuna legata al suo punto del decreto; tutti i punti hanno il loro tratto. Le zone di solo divieto delle reti non si tengono.
