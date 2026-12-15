@@ -10,6 +10,7 @@
 //                           dal modello Simstrat (valori di modello, non misure).
 //   insetti/adulti-ti.json.gz  adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse
 //                           licenze ammesse di build-insetti.js), per la prova sullo sfarfallamento (scelta di DaDo, 15.12.2026).
+//                           Con la quota del punto (campo q, metri) dal servizio altimetrico swisstopo (api3.geo.admin.ch, © swisstopo).
 //   indice.json             fonti, licenze, data dello scarico e conteggi.
 // Uso: node scripts/storico-lungo.js [ufam] [meteo] [laghi] [insetti]   (senza argomenti: le prime tre). Pausa tra le richieste, User-Agent del progetto.
 const fs = require("fs"), path = require("path"), zlib = require("zlib");
@@ -126,6 +127,13 @@ async function laghi() {
 // lo stadio "Adult" nel vocabolario GBIF e con licenza CC0, CC BY o CC BY-NC; ogni dataset è citato con titolo e licenza.
 const GBIF = "https://api.gbif.org/v1", ORDINI_GBIF = { E: 1225, P: 787, T: 1003 };
 const LIC_OK = /publicdomain\/zero|licenses\/by\/4\.0|licenses\/by-nc\/4\.0|^CC0_1_0$|^CC_BY_4_0$|^CC_BY_NC_4_0$/i;
+// WGS84 → LV95 con le formule approssimate pubblicate da swisstopo (precisione di circa 1 m; controllo: l'osservatorio
+// di Berna 46.95108, 7.43864 dà 2600000 / 1200000): basta per leggere la quota del punto.
+function lv95(lat, lon) {
+  const p = (lat * 3600 - 169028.66) / 10000, l = (lon * 3600 - 26782.5) / 10000;
+  return [2600072.37 + 211455.93 * l - 10938.51 * l * p - 0.36 * l * p * p - 44.54 * l ** 3,
+          1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p ** 3];
+}
 async function insetti() {
   const r = [], ds = new Map();
   for (const [o, key] of Object.entries(ORDINI_GBIF)) {
@@ -147,12 +155,22 @@ async function insetti() {
     ds.set(k, { key: k, titolo: j.title || k, doi: j.doi || null, licenza: j.license || null, url: `https://www.gbif.org/dataset/${k}` });
   }
   const ok = r.filter(x => LIC_OK.test(x.lic) || (!x.lic && LIC_OK.test(ds.get(x.ds).licenza || "")));
+  // Quota del punto (scelta di DaDo, 15.12.2026): una richiesta per punto diverso, con la pausa del progetto.
+  const quote = new Map();
+  for (const x of ok) {
+    const k = x.la + "," + x.lo; if (quote.has(k)) continue;
+    const [e, n] = lv95(x.la, x.lo);
+    try { const j = await (await fetchOk(`https://api3.geo.admin.ch/rest/services/height?easting=${e.toFixed(1)}&northing=${n.toFixed(1)}&sr=2056`)).json(); quote.set(k, j.height != null && isFinite(+j.height) ? Math.round(+j.height) : null); }
+    catch (err) { quote.set(k, null); }
+    await sleep(PAUSA);
+  }
+  for (const x of ok) x.q = quote.get(x.la + "," + x.lo);
   const usati = [...new Set(ok.map(x => x.ds))];
   const kb = gz(path.join(OUT, "insetti", "adulti-ti.json.gz"), JSON.stringify({
     fonte: "GBIF.org, ricerca dei ritrovamenti (occurrence search API)", filtro: { gadm: "CHE.21_1", stadio: "Adult", ordini: ORDINI_GBIF },
     avviso: "Date in cui qualcuno ha raccolto o osservato un adulto: non sono l'inizio dello sfarfallamento.",
     dataset: usati.map(k => ds.get(k)), scartati_licenza: r.length - ok.length, r: ok.map(({ lic, ...x }) => x) })) / 1024;
-  return { record: ok.length, con_giorno: ok.filter(x => x.g).length, scartati_licenza: r.length - ok.length, dataset: usati.length, kb: Math.round(kb) };
+  return { record: ok.length, con_giorno: ok.filter(x => x.g).length, con_quota: ok.filter(x => x.q != null).length, scartati_licenza: r.length - ok.length, dataset: usati.length, kb: Math.round(kb) };
 }
 
 async function main() {
