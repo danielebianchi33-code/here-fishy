@@ -770,14 +770,15 @@
   "minuti": 34
  },
  "insetti": {
-  "scaricato": "2026-12-15T20:58:45.426Z",
+  "scaricato": "2026-12-15T21:07:24.044Z",
   "contenuto": {
    "record": 1184,
    "con_giorno": 903,
+   "con_quota": 1184,
    "scartati_licenza": 0,
    "dataset": 7,
-   "kb": 15
+   "kb": 17
   },
-  "minuti": 0
+  "minuti": 2
  }
 }
