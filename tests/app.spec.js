@@ -3229,6 +3229,77 @@ test.describe("Confini ufficiali dei settori di pesca (0.33.0)", () => {
   }
 });
 
+test.describe("Contorni dei settori ed evidenziazione (0.35.0)", () => {
+  const rosso = 'path.leaflet-interactive[stroke="#e83e28"][stroke-dasharray]';
+  const spessore = async page => Number(await page.locator(rosso).first().getAttribute("stroke-width"));
+  test("contorni più spessi del solito, su un bordo bianco, e più spessi ancora zoomando", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#sgbtn").click();
+    await expect(page.locator(rosso)).toHaveCount(139);
+    await expect(page.locator('path[stroke="#ffffff"]')).toHaveCount(139);
+    const w1 = await spessore(page);
+    expect(w1).toBeGreaterThanOrEqual(3); // prima della 0.35.0 era 2 a ogni zoom
+    expect(Number(await page.locator('path[stroke="#ffffff"]').first().getAttribute("stroke-width"))).toBeCloseTo(w1 + 3);
+    const zin = page.locator(".leaflet-control-zoom-in"), zout = page.locator(".leaflet-control-zoom-out");
+    for (let i = 0; i < 3; i++) { await zin.click(); await page.waitForTimeout(400); }
+    await expect.poll(() => spessore(page)).toBeGreaterThan(w1);
+    expect(await spessore(page)).toBeLessThanOrEqual(7);
+    // tornando indietro fino allo zoom più lontano permesso il contorno si assottiglia, ma mai sotto 3
+    for (let i = 0; i < 8 && !(await zout.getAttribute("class")).includes("leaflet-disabled"); i++) { await zout.click(); await page.waitForTimeout(400); }
+    await expect.poll(() => spessore(page)).toBeLessThanOrEqual(w1);
+    expect(await spessore(page)).toBeGreaterThanOrEqual(3);
+    expect(errors).toEqual([]);
+  });
+
+  test("il settore toccato si colora di verde tenue finché la scheda è aperta; un altro settore prende il suo posto", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#sgbtn").click();
+    const verde = page.locator('path.leaflet-interactive[fill="#78d6ce"]');
+    await expect(verde).toHaveCount(0);
+    const tocca = async c => { const bb = await page.locator(".sglab", { hasText: new RegExp("^" + c + "$") }).boundingBox(); await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); };
+    await tocca("BN2");
+    await expect(page.locator(".sgpop")).toContainText("Settore BN2");
+    await expect(verde).toHaveCount(1);
+    expect(Number(await verde.getAttribute("fill-opacity"))).toBeLessThanOrEqual(0.5);
+    await page.locator(".leaflet-popup-close-button").click();
+    await expect(verde).toHaveCount(0);
+    await tocca("BN2");
+    await expect(verde).toHaveCount(1);
+    await page.locator("#sgbtn").click();
+    await expect(verde).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("il fiume scelto nell'elenco resta evidenziato sulla carta; scegliendone un altro l'evidenziazione si sposta", async ({ page }) => {
+    const { errors } = await open(page);
+    const alone = page.locator('path[stroke="#78d6ce"]');
+    await expect(alone).toHaveCount(0);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(alone).not.toHaveCount(0);
+    const n1 = await alone.count();
+    expect(Number(await alone.first().getAttribute("stroke-width"))).toBeGreaterThan(3); // più largo del tratto blu
+    // l'alone sta sotto il tratto blu
+    expect(await page.evaluate(() => { const p = [...document.querySelectorAll("path")]; return p.findIndex(x => x.getAttribute("stroke") === "#78d6ce") < p.findIndex(x => x.getAttribute("stroke") === "#1f6fd1"); })).toBe(true);
+    await page.locator("#tl .lnk").first().click();
+    await expect(page.locator('path[stroke="#78d6ce"][fill="#78d6ce"]')).not.toHaveCount(0);
+    expect(errors).toEqual([]);
+    expect(n1).toBeGreaterThan(0);
+  });
+
+  test("l'evidenziazione resta quando l'elenco si ridisegna (raggio cambiato) e sparisce se l'acqua esce dal raggio", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    const alone = page.locator('path[stroke="#78d6ce"]');
+    await expect(alone).not.toHaveCount(0);
+    await page.locator("#r").fill("25"); await page.locator("#r").dispatchEvent("change");
+    await expect(alone).not.toHaveCount(0);
+    await page.locator("#r").fill("1"); await page.locator("#r").dispatchEvent("change");
+    await expect(page.locator("#tr .lnk", { hasText: "Verzasca" })).toHaveCount(0);
+    await expect(alone).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe("Tratti ufficiali delle zone di protezione (0.34.0)", () => {
   const Z = require("../data/zone-geo.json"), D = require("../data/decreto-zone-protezione.json");
   // Acque simulate che passano sui tratti reali: Moesa a Lumino (art. 2 n. 11) e foce del Ticino nel Verbano (art. 3 cpv. 1 n. 2).

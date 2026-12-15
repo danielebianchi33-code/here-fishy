@@ -501,6 +501,7 @@ const lines=g=>!g?[]:g.type=="LineString"?[g.coordinates]:g.type=="MultiLineStri
 const lakeInTI=f=>lines(f.geometry).some(l=>l.some(c=>inTIpoly(c[0],c[1])));
 const riverInTI=f=>lines(f.geometry).some(l=>{const c=l[Math.floor(l.length/2)];return c&&inTIpoly(c[0],c[1])});
 let wLayer=null,wTmr,wGroups={};
+const HL={k:null,lay:null}; // acqua scelta evidenziata sulla carta (0.35.0)
 const wst=(t,err)=>{$("wst").textContent=t;$("wst").className="note"+(err?" err":"");$("wretry").hidden=!err};
 async function getLayer(layer,label){
   const out=[],seen=new Set();
@@ -1043,18 +1044,35 @@ const sgTipo=s=>s.tipo==="Lago"&&s.codice!=="T"?"Lago":s.tipo||"";
 function sgPopup(s){
   return `<div class="sgpop"><p><b>Settore ${esc(s.codice)}</b>${s.nome?` · ${esc(s.nome)}`:""}</p><p>Tipo: ${esc(sgTipo(s))}</p>${s.osservazioni?`<p>${esc(s.osservazioni)}</p>`:""}<p><small>Fonte: Amministrazione cantonale – Canton Ticino</small></p><button type="button" class="btn alt sgreg" data-c="${esc(s.codice)}">Regole del settore</button></div>`;
 }
+// 0.35.0 (richiesta di DaDo): contorni più spessi che crescono con lo zoom, su un bordo bianco che li stacca dalla carta;
+// il settore toccato resta evidenziato con un colore tenue finché la sua scheda è aperta.
+const sgW=()=>Math.min(7,Math.max(3,map.getZoom()-7)); // 3 px fino a zoom 10, poi 1 px in più per livello, al massimo 7
+const sgSt=()=>({color:"#e83e28",weight:sgW(),opacity:1,dashArray:"10 6",fillColor:"#e83e28",fillOpacity:.06});
+function sgEvid(g){
+  if(SG.sel&&SG.sel!==g)SG.sel.setStyle(sgSt());
+  SG.sel=g;if(g)g.setStyle({fillColor:"#78d6ce",fillOpacity:.4});
+}
+function sgPeso(){
+  if(SG.halo)SG.halo.eachLayer(g=>g.setStyle({weight:sgW()+3}));
+  if(SG.lay)SG.lay.eachLayer(g=>g.setStyle({weight:sgW()}));
+}
 function sgDraw(){
   if(!map||!useMap||!SG.d)return;
   if(SG.lay){map.removeLayer(SG.lay);SG.lay=null}
+  if(SG.halo){map.removeLayer(SG.halo);SG.halo=null}
   if(SG.lab){map.removeLayer(SG.lab);SG.lab=null}
+  SG.sel=null;
   if(!SG.on)return;
+  const ll=s=>s.p.map(pl=>pl.map(r=>r.map(([x,y])=>[y,x])));
+  SG.halo=L.layerGroup(SG.d.settori.map(s=>L.polygon(ll(s),{color:"#ffffff",weight:sgW()+3,opacity:.85,fill:false,interactive:false}))).addTo(map);
   SG.lay=L.layerGroup(SG.d.settori.map(s=>{
-    const g=L.polygon(s.p.map(pl=>pl.map(r=>r.map(([x,y])=>[y,x]))),{color:"#e83e28",weight:2,dashArray:"6 4",fillColor:"#e83e28",fillOpacity:.06});
-    g.on("click",ev=>{L.DomEvent.stopPropagation(ev);L.popup({maxWidth:260}).setLatLng(ev.latlng).setContent(sgPopup(s)).openOn(map)});
+    const g=L.polygon(ll(s),sgSt());
+    g.on("click",ev=>{L.DomEvent.stopPropagation(ev);const p=L.popup({maxWidth:260}).setLatLng(ev.latlng).setContent(sgPopup(s));
+      p.on("remove",()=>{if(SG.sel===g)sgEvid(null)});p.openOn(map);sgEvid(g)});
     return g})).addTo(map);
   sgLabels();
 }
-if(map)map.on("zoomend",()=>{if(SG.on)sgLabels()});
+if(map)map.on("zoomend",()=>{if(SG.on){sgLabels();sgPeso()}});
 // Sigle dei settori che toccano il raggio, al centro del loro riquadro.
 function sgLabels(){
   if(SG.lab){map.removeLayer(SG.lab);SG.lab=null}
@@ -1378,11 +1396,12 @@ function showWaters(){
     wLayer=L.geoJSON(fs,{interactive:false,style:f=>/Polygon/.test(f.geometry.type)?{color:"#1f6fd1",weight:1.5,fillColor:"#4aa3ff",fillOpacity:.35}:{color:"#1f6fd1",weight:3,opacity:.9}}).addTo(map);
     pin.setZIndexOffset(1000);
   }
+  hlDraw();
   if(MS.sel&&document.body.dataset.scelta){showZone(MS.sel);rVal(MS.sel)}
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.34.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.35.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1536,11 +1555,20 @@ const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.d
   const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAll[m.dataset.m];showWaters();return}
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14})}
+  HL.k=e.k;hlDraw();
   const se=e.k.startsWith("lago:")?settore(e):"";
   msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showInsetti(e);rVal(e);
   // 0.30.0 (richiesta di DaDo): scelta un'acqua, i suoi dati vengono subito dopo la carta e l'elenco delle acque scende sotto.
   document.body.dataset.scelta="1";$("hbox").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
+// 0.35.0 (richiesta di DaDo): il fiume o lago scelto resta evidenziato sulla carta con un colore tenue, sotto il tratto blu.
+function hlDraw(){
+  if(!map||!useMap)return;
+  if(HL.lay){map.removeLayer(HL.lay);HL.lay=null}
+  const e=HL.k&&wGroups[HL.k];if(!e)return;
+  HL.lay=L.geoJSON(e.fs,{interactive:false,style:f=>/Polygon/.test(f.geometry.type)?{color:"#78d6ce",weight:8,opacity:.7,fillColor:"#78d6ce",fillOpacity:.45}:{color:"#78d6ce",weight:14,opacity:.7,lineCap:"round",lineJoin:"round"}}).addTo(map);
+  HL.lay.bringToBack();
+}
 /* ---------- Insetti d'acqua da GBIF (scelta di DaDo, 12.12.2026, 0.26.0). File preparato da scripts/build-insetti.js.
    Un ritrovamento conta per un'acqua se l'acqua passa entro la precisione del dato (coordinateUncertaintyInMeters):
    nessuna soglia inventata; i ritrovamenti senza precisione non si assegnano a nessuna acqua. ---------- */
