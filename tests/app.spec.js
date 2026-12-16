@@ -1821,7 +1821,8 @@ test.describe("Valutazione della giornata (0.39.0)", () => {
     await expect(page.locator("#gbox")).toBeHidden();
     await scegli(page, "Moesa");
     await expect(page.locator("#gbox")).toBeVisible();
-    await expect(page.locator("#gbox")).toContainText("Non è una probabilità di cattura.");
+    // dalla 0.39.1 (richiesta di DaDo) a schermo restano solo titolo e pesce: niente nota
+    await expect(page.locator("#gbox .note")).toHaveCount(0);
     const R = await page.evaluate(() => Object.fromEntries(["h", "l", "p", "z"].map(k => [k, document.getElementById(k + "val").className.replace("rval rv-", "")])));
     const ord = { v: 0, g: 1, r: 2 }, val = Object.values(R).filter(c => c !== "n");
     const atteso = val.length ? val.reduce((a, b) => ord[b] > ord[a] ? b : a, "v") : "n";
@@ -1864,9 +1865,28 @@ test.describe("Valutazione della giornata (0.39.0)", () => {
       await open(page);
       await scegli(page, "Verzasca");
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-      expect(parseFloat(await page.locator("#gtit").evaluate(n => getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(16);
+      // dalla 0.39.1 il giudizio scritto non si vede più: il titolo resta leggibile
+      expect(parseFloat(await page.locator("#gbox h2").evaluate(n => getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(16);
     });
   }
+});
+
+test.describe("Valutazione della giornata solo con titolo e pesce (0.39.1)", () => {
+  test("a schermo si vedono solo il titolo e il pesce; giudizio e motivi restano per i lettori di schermo", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#gbox")).toBeVisible();
+    const box = await page.locator("#gbox").boundingBox();
+    for (const id of ["#gtit", "#gmot"]) {
+      const b = await page.locator(id).boundingBox();
+      expect(b === null || b.x + b.width <= box.x || b.x >= box.x + box.width).toBe(true);
+    }
+    await expect(page.locator("#gtit")).not.toHaveText("");
+    await expect(page.locator("#gfish")).toBeVisible();
+    const vis = await page.evaluate(() => [...document.querySelectorAll("#gbox *")].filter(n => !n.closest("#gtesto") && !n.closest("svg") && n.childElementCount === 0 && n.textContent.trim()).map(n => n.textContent.trim()));
+    expect(vis).toEqual(["Valutazione della giornata"]);
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe("Pulsante delle regole nel riquadro del settore (0.38.1)", () => {

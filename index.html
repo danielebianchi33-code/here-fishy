@@ -286,8 +286,8 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
     <div class="box" id="gbox" hidden>
       <h2>Valutazione della giornata</h2>
       <div class="gday"><svg class="gfish" id="gfish" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 20c8-12 24-16 38-10l14-8-4 18 4 18-14-8C28 36 12 32 4 20Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="18" r="2.5" fill="currentColor"/></svg>
-        <div><p class="gtit" id="gtit"></p><ul class="gmot" id="gmot"></ul></div></div>
-      <p class="note">Riassume i giudizi qui sotto che hanno una fonte (livello e temperatura, temperatura del lago, periodi di pesca, zone di protezione): vale il più sfavorevole. Non è una probabilità di cattura.</p>
+        <!-- 0.39.1 (richiesta di DaDo): a schermo solo titolo e pesce; giudizio e motivi restano per i lettori di schermo -->
+        <div class="vh" id="gtesto"><p class="gtit" id="gtit"></p><ul class="gmot" id="gmot"></ul></div></div>
     </div>
     <div class="box rbox" id="hbox">
       <h2><button type="button" class="rtog" id="htog" aria-expanded="false" aria-controls="hbody"><span class="rtit">Livello e temperatura</span><span class="rval" id="hval"></span></button></h2>
@@ -1437,7 +1437,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.39.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.39.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
