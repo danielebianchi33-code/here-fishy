@@ -16,6 +16,13 @@ Quando una voce viene realizzata, si toglie da qui e si scrive nel `CHANGELOG.md
   Svizzera. Dalla 0.29.0 il calendario mostra la temperatura misurata dalle stazioni UFAM (solo in poche stazioni), senza calcolare un orario. Da riprendere se si trovano studi adatti
   o con le schiuse annotate nel diario.
 
+- **Login con Google e Apple per il profilo del pescatore** (richiesta di DaDo, 16.12.2026). Rinviato finché l'app non
+  passa su un server suo: DaDo lo dirà. Oggi il profilo resta solo sul telefono. Cosa servirà: un servizio di accesso
+  (valutati Firebase, gratis fino a 50'000 utenti al mese con profili salvabili a Zurigo, e Supabase, gratis fino a
+  50'000 utenti al mese con dati a Francoforte ma il progetto gratuito va in pausa dopo una settimana senza uso),
+  l'iscrizione ad Apple Developer (circa 99 USD l'anno) per «Accedi con Apple», nome ed email del responsabile dei dati,
+  un testo sulla privacy e un nuovo consenso, perché sarebbe il primo dato personale che lascia il telefono.
+
 ## Proposte non ancora decise
 
 - Salvare nel diario anche la tecnica di pesca scelta.
