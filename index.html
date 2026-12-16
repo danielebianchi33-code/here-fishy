@@ -168,6 +168,8 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 /* Prima i filtri, poi i risultati con "Andiamo a pesca!" (0.24.0) */
 body[data-fase=filtri] .view>:not(#fonti){display:none}
 #gbox[hidden]{display:none}.gday{display:flex;align-items:center;gap:14px}.gfish{width:72px;height:45px;flex:none}.gtit{margin:0;font:700 20px Barlow,sans-serif}.gmot{margin:4px 0 0;padding-left:18px}
+.gbtn{all:unset;box-sizing:border-box;cursor:pointer;min-width:88px;min-height:56px;display:flex;align-items:center;justify-content:center;border-radius:10px}.gbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.gpop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(92vw,420px);box-sizing:border-box}.gpop::backdrop{background:rgba(10,46,56,.55)}.gpop h3{margin:0 0 8px;font-size:20px}.gpop ul{list-style:none;margin:0;padding:0}.gpop li{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);font-size:16px}.gpop li b{flex:1}.gpop .gpc{font-weight:700;min-width:3.2em;text-align:right}.gtot{margin:0 0 8px;font:700 18px Barlow,sans-serif}.gtot[hidden]{display:none}.gpop .btn{width:100%;margin-top:12px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);border-color:light-dark(#0a2e38,#78d6ce)}
 body[data-scelta] #wbox,body[data-scelta] #rdlg{order:1}body[data-scelta] #dbox,body[data-scelta] #fonti{order:2}
 body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{display:none}
 .btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
@@ -285,9 +287,13 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
     <section id="rdlg" class="rpop" aria-labelledby="rdt" tabindex="-1" hidden><div id="rdc"></div><button type="button" class="btn" id="rdx">Chiudi le regole</button></section>
     <div class="box" id="gbox" hidden>
       <h2>Valutazione della giornata</h2>
-      <div class="gday"><svg class="gfish" id="gfish" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 20c8-12 24-16 38-10l14-8-4 18 4 18-14-8C28 36 12 32 4 20Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="18" r="2.5" fill="currentColor"/></svg>
+      <div class="gday"><button type="button" class="gbtn" id="gbtn" aria-haspopup="dialog" aria-controls="gpop" aria-describedby="gtesto"><span class="vh">Mostra i parametri della valutazione</span><svg class="gfish" id="gfish" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 20c8-12 24-16 38-10l14-8-4 18 4 18-14-8C28 36 12 32 4 20Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="18" r="2.5" fill="currentColor"/></svg></button>
         <!-- 0.39.1 (richiesta di DaDo): a schermo solo titolo e pesce; giudizio e motivi restano per i lettori di schermo -->
         <div class="vh" id="gtesto"><p class="gtit" id="gtit"></p><ul class="gmot" id="gmot"></ul></div></div>
+      <!-- 0.40.0 (richiesta di DaDo): toccando il pesce si apre l'elenco dei parametri usati, ognuno con la sua icona e il suo giudizio -->
+      <dialog id="gpop" class="gpop" aria-labelledby="gpt"><h3 id="gpt">Parametri della giornata</h3><p class="gtot" id="gtot" hidden></p><ul id="gpl"></ul>
+        <p class="note">Ogni giudizio viene da una fonte citata in «Da dove arrivano i dati». Vale il più sfavorevole. Non è una probabilità di cattura.</p>
+        <button type="button" class="btn" id="gpx">Chiudi</button></dialog>
     </div>
     <div class="box rbox" id="hbox">
       <h2><button type="button" class="rtog" id="htog" aria-expanded="false" aria-controls="hbody"><span class="rtit">Livello e temperatura</span><span class="rval" id="hval"></span></button></h2>
@@ -1437,7 +1443,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.39.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.40.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1621,7 +1627,24 @@ function rVal(e){
 /* 0.39.0 (scelta di DaDo, 16.12.2026): valutazione della giornata con un pesce colorato. Finché DaDo non dà i suoi
    parametri non c'è una percentuale: vale il giudizio più sfavorevole tra quelli con fonte (meteo e insetti esclusi). */
 const G_NOMI={h:"Livello e temperatura",l:"Temperatura del lago",p:"Periodi di pesca",z:"Zone di protezione"};
+/* 0.40.0 (richiesta di DaDo): percentuali dinamiche. I valori li darà DaDo in data/pesi-giornata.json: percentuale per ogni
+   giudizio (verde, giallo, rosso) e peso di ogni parametro. Finché un valore è null l'app non mostra quella percentuale;
+   il totale (media pesata) compare solo se tutti i parametri con un giudizio hanno percentuale e peso. */
+const PS={d:undefined,p:null,R:null};
+async function getPS(){
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/pesi-giornata.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&j.parametri&&typeof j.parametri==="object"?j:null}catch(e){return null}
+}
+const psNum=(x,min,max)=>typeof x==="number"&&isFinite(x)&&x>=min&&x<=max;
+function psPerc(k,c){const q=PS.d&&PS.d.parametri[k];if(!q||!q.percentuale||c==="n")return null;const v=q.percentuale[c];return psNum(v,0,100)?v:null}
+function psTot(R){
+  const K=Object.keys(G_NOMI).filter(k=>R[k]&&R[k].c!=="n");if(!K.length)return null;let s=0,w=0;
+  for(const k of K){const v=psPerc(k,R[k].c),q=PS.d.parametri[k],p=q&&q.peso;if(v==null||!psNum(p,1e-9,Infinity))return null;s+=v*p;w+=p}
+  return Math.round(s/w);
+}
 function giornata(R){
+  PS.R=R;if(PS.d===undefined&&!PS.p)PS.p=getPS().then(j=>{PS.d=j;if(PS.R)giornata(PS.R)});
   const K=Object.keys(G_NOMI).filter(k=>R[k]&&R[k].c!=="n"),ord={v:0,g:1,r:2};
   const c=K.length?K.map(k=>R[k].c).reduce((a,b)=>ord[b]>ord[a]?b:a,"v"):"n";
   $("gfish").style.fill=RV[c];$("gfish").style.color="var(--ink)";
@@ -1629,8 +1652,14 @@ function giornata(R){
   $("gtit").className="gtit gt-"+c;
   const M=c==="n"?[]:(c==="v"?K:K.filter(k=>R[k].c===c));
   $("gmot").innerHTML=M.map(k=>`<li>${esc(G_NOMI[k])}: ${esc(R[k].t)}</li>`).join("");
+  // 0.40.0: nel popup tutti i parametri usati, anche quelli senza giudizio (grigi).
+  $("gpl").innerHTML=Object.keys(G_NOMI).map(k=>{const r=R[k]||{c:"n",t:"nessun giudizio"},v=psPerc(k,r.c);return `<li class="gp-${r.c}">${icona(k,r.c)}<b>${esc(G_NOMI[k])}</b><span>${esc(r.t)}</span>${v!=null?`<span class="gpc">${v}%</span>`:""}</li>`}).join("");
+  const tot=PS.d?psTot(R):null;$("gtot").hidden=tot==null;$("gtot").textContent=tot!=null?`Valutazione totale: ${tot}%`:"";
   $("gbox").hidden=false;
 }
+$("gbtn").addEventListener("click",()=>$("gpop").showModal());
+$("gpx").addEventListener("click",()=>$("gpop").close());
+$("gpop").addEventListener("click",ev=>{const r=$("gpop").getBoundingClientRect();if(ev.target===$("gpop")&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom))$("gpop").close()});
 // 0.31.0 (richiesta di DaDo): i riquadri dei dati dell'acqua sono chiusi; si aprono toccando il titolo.
 document.querySelectorAll(".rtog").forEach(b=>b.addEventListener("click",()=>{const o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));$(b.getAttribute("aria-controls")).hidden=!o}));
 $("fbtn").addEventListener("click",()=>{const b=$("fbtn"),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));$("fcorpo").hidden=!o});

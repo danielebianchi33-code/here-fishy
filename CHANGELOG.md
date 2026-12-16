@@ -7,6 +7,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.40.0] - 2026-12-16
+### Aggiunto
+- Toccando il pesce della «Valutazione della giornata» si apre un popup (richiesta di DaDo) con i parametri usati: livello e temperatura, temperatura del lago, periodi di pesca, zone di protezione, ognuno con la sua icona colorata e il suo giudizio. Si chiude con «Chiudi», con Esc o toccando fuori. Il pulsante «Chiudi» è pieno (verde sonar in tema scuro) per distinguersi dal fondo.
+- Percentuali dinamiche (richiesta di DaDo): nuovo file `data/pesi-giornata.json` dove DaDo potrà inserire, senza toccare il codice, la percentuale di ogni giudizio (verde, giallo, rosso) e il peso di ogni parametro. Con i valori il popup mostra la percentuale di ogni parametro e la «Valutazione totale» (media pesata dei parametri con un giudizio; il grigio non conta). Il totale compare solo se ci sono tutti i valori che servono. Oggi il file è vuoto: nessuna percentuale.
+### Test
+- 9 test nuovi; modificati 2 test della 0.39.1 (non contano più il testo dentro il popup chiuso); 330 in totale.
+
 ## [0.39.1] - 2026-12-16
 ### Modificato
 - Valutazione della giornata più semplice da leggere (richiesta di DaDo): a schermo restano solo il titolo e il pesce colorato. Tolti il giudizio scritto, i motivi e la nota; giudizio e motivi restano leggibili dai lettori di schermo.

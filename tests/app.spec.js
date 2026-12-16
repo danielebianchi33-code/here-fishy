@@ -1822,7 +1822,7 @@ test.describe("Valutazione della giornata (0.39.0)", () => {
     await scegli(page, "Moesa");
     await expect(page.locator("#gbox")).toBeVisible();
     // dalla 0.39.1 (richiesta di DaDo) a schermo restano solo titolo e pesce: niente nota
-    await expect(page.locator("#gbox .note")).toHaveCount(0);
+    await expect(page.locator("#gbox > .note")).toHaveCount(0); // 0.40.0: la nota del popup chiuso non conta
     const R = await page.evaluate(() => Object.fromEntries(["h", "l", "p", "z"].map(k => [k, document.getElementById(k + "val").className.replace("rval rv-", "")])));
     const ord = { v: 0, g: 1, r: 2 }, val = Object.values(R).filter(c => c !== "n");
     const atteso = val.length ? val.reduce((a, b) => ord[b] > ord[a] ? b : a, "v") : "n";
@@ -1883,8 +1883,129 @@ test.describe("Valutazione della giornata solo con titolo e pesce (0.39.1)", () 
     }
     await expect(page.locator("#gtit")).not.toHaveText("");
     await expect(page.locator("#gfish")).toBeVisible();
-    const vis = await page.evaluate(() => [...document.querySelectorAll("#gbox *")].filter(n => !n.closest("#gtesto") && !n.closest("svg") && n.childElementCount === 0 && n.textContent.trim()).map(n => n.textContent.trim()));
+    const vis = await page.evaluate(() => [...document.querySelectorAll("#gbox *")].filter(n => !n.closest("#gtesto, .vh, #gpop") && !n.closest("svg") && n.childElementCount === 0 && n.textContent.trim()).map(n => n.textContent.trim()));
     expect(vis).toEqual(["Valutazione della giornata"]);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Popup dei parametri della giornata (0.40.0)", () => {
+  const scegli = async (page, n) => { await page.locator("#tr .lnk", { hasText: n }).click(); await expect(page.locator("#msg")).toContainText(n); };
+  test("toccando il pesce si apre il popup con icona, nome e giudizio di ogni parametro; Chiudi ed Esc lo chiudono", async ({ page }) => {
+    const { errors } = await open(page);
+    await scegli(page, "Moesa");
+    await expect(page.locator("#gpop")).toBeHidden();
+    await page.locator("#gbtn").click();
+    await expect(page.locator("#gpop")).toBeVisible();
+    await expect(page.locator("#gpl li")).toHaveCount(4);
+    await expect(page.locator("#gpl li b")).toHaveText(["Livello e temperatura", "Temperatura del lago", "Periodi di pesca", "Zone di protezione"]);
+    await expect(page.locator("#gpl li svg.ricon")).toHaveCount(4);
+    // ogni riga ha lo stesso colore e la stessa parola del riquadro corrispondente
+    for (const k of ["h", "l", "p", "z"]) {
+      const i = ["h", "l", "p", "z"].indexOf(k);
+      const c = (await page.locator("#" + k + "val").getAttribute("class")).replace("rval rv-", "");
+      await expect(page.locator("#gpl li").nth(i)).toHaveClass("gp-" + c);
+      await expect(page.locator("#gpl li").nth(i).locator("span")).toHaveText(await page.locator("#" + k + "val span").textContent());
+    }
+    await expect(page.locator("#gpop")).not.toContainText("%");
+    await page.locator("#gpx").click();
+    await expect(page.locator("#gpop")).toBeHidden();
+    await expect(page.locator("#gbtn")).toBeFocused();
+    await page.locator("#gbtn").press("Enter");
+    await expect(page.locator("#gpop")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#gpop")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("il popup segue la giornata: rosso per il periodo chiuso, grigio dove manca il giudizio", async ({ page }) => {
+    await open(page);
+    await scegli(page, "Moesa");
+    await page.evaluate(() => giornata({ h: { c: "v", t: "nessun limite" }, p: { c: "r", t: "chiusa" }, z: { c: "g", t: "tratto vietato nel raggio" } }));
+    await page.locator("#gbtn").click();
+    await expect(page.locator("#gpl li")).toHaveClass(["gp-v", "gp-n", "gp-r", "gp-g"]);
+    await expect(page.locator("#gpl li").nth(1).locator("span")).toHaveText("nessun giudizio");
+    await expect(page.locator("#gpl li").nth(2).locator("span")).toHaveText("chiusa");
+  });
+
+  test("pesce grande da toccare e con un nome per i lettori di schermo", async ({ page }) => {
+    await open(page);
+    await scegli(page, "Moesa");
+    const b = await page.locator("#gbtn").boundingBox();
+    expect(b.width).toBeGreaterThanOrEqual(44); expect(b.height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator("#gbtn")).toHaveAccessibleName("Mostra i parametri della valutazione");
+  });
+
+  for (const cs of ["light", "dark"]) {
+    test(`a 360px (${cs}) il popup sta nello schermo e il testo è leggibile`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
+      await open(page);
+      await scegli(page, "Verzasca");
+      await page.locator("#gbtn").click();
+      const b = await page.locator("#gpop").boundingBox();
+      expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(360);
+      expect(parseFloat(await page.locator("#gpl li").first().evaluate(n => getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(16);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      // il pulsante Chiudi si distingue dal fondo del popup
+      const [bg, fg, card] = await page.evaluate(() => { const b = getComputedStyle(document.getElementById("gpx")), p = getComputedStyle(document.getElementById("gpop")); return [b.backgroundColor, b.color, p.backgroundColor]; });
+      expect(bg).not.toBe(card);
+      expect(bg).toBe(cs === "dark" ? "rgb(120, 214, 206)" : "rgb(10, 46, 56)");
+      expect(fg).toBe(cs === "dark" ? "rgb(10, 46, 56)" : "rgb(255, 255, 255)");
+    });
+  }
+});
+
+test.describe("Percentuali dinamiche della giornata (0.40.0)", () => {
+  const scegli = async (page, n) => { await page.locator("#tr .lnk", { hasText: n }).click(); await expect(page.locator("#msg")).toContainText(n); };
+  const pesi = (page, P) => page.route("**/data/pesi-giornata.json", r => P === 500 ? r.fulfill({ status: 500, body: "" }) : r.fulfill({ contentType: "application/json", body: JSON.stringify({ formato: 1, parametri: P }) }));
+  const tutti = (peso, v, g, r) => Object.fromEntries(["h", "l", "p", "z"].map(k => [k, { peso, percentuale: { v, g, r } }]));
+  const forza = page => page.evaluate(() => giornata({ h: { c: "v", t: "nessun limite" }, l: { c: "n", t: "nessun giudizio" }, p: { c: "r", t: "chiusa" }, z: { c: "g", t: "tratto vietato nel raggio" } }));
+
+  test("il file del progetto ha tutti i valori vuoti: nessuna percentuale", async ({ page }) => {
+    const f = require("../data/pesi-giornata.json");
+    for (const k of ["h", "l", "p", "z"]) { expect(f.parametri[k].peso).toBeNull(); expect(Object.values(f.parametri[k].percentuale)).toEqual([null, null, null]); }
+    await open(page);
+    await scegli(page, "Moesa");
+    await page.locator("#gbtn").click();
+    await expect(page.locator("#gpop")).not.toContainText("%");
+    await expect(page.locator("#gtot")).toBeHidden();
+  });
+
+  test("con tutti i valori: percentuale di ogni parametro e totale pesato; il grigio non conta", async ({ page }) => {
+    await open(page);
+    const P = tutti(1, 100, 50, 0); P.h.peso = 3;
+    await pesi(page, P);
+    await scegli(page, "Moesa");
+    await forza(page);
+    await page.locator("#gbtn").click();
+    await expect(page.locator("#gpl li").nth(0).locator(".gpc")).toHaveText("100%");
+    await expect(page.locator("#gpl li").nth(1).locator(".gpc")).toHaveCount(0);
+    await expect(page.locator("#gpl li").nth(2).locator(".gpc")).toHaveText("0%");
+    await expect(page.locator("#gpl li").nth(3).locator(".gpc")).toHaveText("50%");
+    // (100·3 + 0·1 + 50·1) / 5 = 70
+    await expect(page.locator("#gtot")).toHaveText("Valutazione totale: 70%");
+  });
+
+  test("valori a metà: percentuali dove ci sono, totale nascosto; valori fuori scala ignorati", async ({ page }) => {
+    await open(page);
+    const P = tutti(1, 100, 50, 0); P.z.peso = null; P.p.percentuale.r = 150;
+    await pesi(page, P);
+    await scegli(page, "Moesa");
+    await forza(page);
+    await page.locator("#gbtn").click();
+    await expect(page.locator("#gpl li").nth(0).locator(".gpc")).toHaveText("100%");
+    await expect(page.locator("#gpl li").nth(2).locator(".gpc")).toHaveCount(0);
+    await expect(page.locator("#gpl li").nth(3).locator(".gpc")).toHaveText("50%");
+    await expect(page.locator("#gtot")).toBeHidden();
+  });
+
+  test("file non raggiungibile: popup senza percentuali e nessun errore", async ({ page }) => {
+    const { errors } = await open(page);
+    await pesi(page, 500);
+    await scegli(page, "Moesa");
+    await page.locator("#gbtn").click();
+    await expect(page.locator("#gpl li")).toHaveCount(4);
+    await expect(page.locator("#gpop")).not.toContainText("%");
     expect(errors).toEqual([]);
   });
 });
