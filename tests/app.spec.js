@@ -1814,6 +1814,61 @@ test.describe("Archivio giornaliero dei dati (0.18.0)", () => {
   });
 });
 
+test.describe("Valutazione della giornata (0.39.0)", () => {
+  const scegli = async (page, n) => { await page.locator("#tr .lnk", { hasText: n }).click(); await expect(page.locator("#msg")).toContainText(n); };
+  test("nascosta finché non scegli un'acqua; poi pesce colorato con il giudizio più sfavorevole e i suoi motivi", async ({ page }) => {
+    const { errors } = await open(page);
+    await expect(page.locator("#gbox")).toBeHidden();
+    await scegli(page, "Moesa");
+    await expect(page.locator("#gbox")).toBeVisible();
+    await expect(page.locator("#gbox")).toContainText("Non è una probabilità di cattura.");
+    const R = await page.evaluate(() => Object.fromEntries(["h", "l", "p", "z"].map(k => [k, document.getElementById(k + "val").className.replace("rval rv-", "")])));
+    const ord = { v: 0, g: 1, r: 2 }, val = Object.values(R).filter(c => c !== "n");
+    const atteso = val.length ? val.reduce((a, b) => ord[b] > ord[a] ? b : a, "v") : "n";
+    const col = { v: "rgb(46, 158, 91)", g: "rgb(242, 194, 48)", r: "rgb(232, 62, 40)", n: "rgb(138, 154, 160)" }[atteso];
+    expect(await page.locator("#gfish").evaluate(n => getComputedStyle(n).fill)).toBe(col);
+    await expect(page.locator("#gtit")).toHaveText({ v: "Nessun limite trovato", g: "Attenzione", r: "Sconsigliato", n: "Nessun giudizio disponibile" }[atteso]);
+    if (atteso !== "v" && atteso !== "n") for (const [k, c] of Object.entries(R)) if (c === atteso)
+      await expect(page.locator("#gmot")).toContainText({ h: "Livello e temperatura", l: "Temperatura del lago", p: "Periodi di pesca", z: "Zone di protezione" }[k]);
+    expect(errors).toEqual([]);
+  });
+
+  test("acqua chiusa nel giorno scelto: pesce rosso «Sconsigliato» con il motivo «Periodi di pesca: chiusa»", async ({ page }) => {
+    const { errors } = await open(page);
+    await scegli(page, "Moesa");
+    // si forza lo stato chiuso dei periodi come lo scriverebbe rVal, e si ricalcola la giornata
+    await page.evaluate(() => giornata({ h: { c: "v", t: "nessun limite" }, p: { c: "r", t: "chiusa" }, z: { c: "g", t: "tratto vietato nel raggio" }, l: { c: "n", t: "nessun giudizio" } }));
+    await expect(page.locator("#gtit")).toHaveText("Sconsigliato");
+    await expect(page.locator("#gmot li")).toHaveText(["Periodi di pesca: chiusa"]);
+    expect(await page.locator("#gfish").evaluate(n => getComputedStyle(n).fill)).toBe("rgb(232, 62, 40)");
+    await page.evaluate(() => giornata({ h: { c: "v", t: "nessun limite" }, p: { c: "v", t: "aperta" }, z: { c: "v", t: "nessuna zona nel raggio" } }));
+    await expect(page.locator("#gtit")).toHaveText("Nessun limite trovato");
+    await expect(page.locator("#gmot li")).toHaveCount(3);
+    await page.evaluate(() => giornata({ h: { c: "n", t: "nessun giudizio" }, m: { c: "n", t: "x" } }));
+    await expect(page.locator("#gtit")).toHaveText("Nessun giudizio disponibile");
+    await expect(page.locator("#gmot li")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("scelta un'acqua la pagina si ferma sulla valutazione della giornata", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await open(page);
+    await scegli(page, "Verzasca");
+    await page.waitForTimeout(800);
+    await expect(page.locator("#gbox h2")).toBeInViewport();
+  });
+
+  for (const cs of ["light", "dark"]) {
+    test(`a 360px (${cs}): niente scorrimento orizzontale e testo leggibile`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
+      await open(page);
+      await scegli(page, "Verzasca");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      expect(parseFloat(await page.locator("#gtit").evaluate(n => getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(16);
+    });
+  }
+});
+
 test.describe("Pulsante delle regole nel riquadro del settore (0.38.1)", () => {
   // Contrasto WCAG tra due colori "rgb(r, g, b)"
   const lum = c => { const [r, g, b] = c.match(/\d+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -2546,7 +2601,8 @@ test.describe("Tocco su un'acqua (0.22.2)", () => {
     await l.click();
     await expect(page.locator("#msg")).toContainText("Moesa");
     await page.waitForTimeout(800);
-    const top = await page.locator("#hbox").evaluate(n => n.getBoundingClientRect().top);
+    // dalla 0.39.0 la pagina si ferma sulla valutazione della giornata, che sta subito sopra «Livello e temperatura»
+    const top = await page.locator("#gbox").evaluate(n => n.getBoundingClientRect().top);
     expect(Math.abs(top)).toBeLessThan(40);
     await expect(page.locator("#map")).not.toBeInViewport();
     expect(errors).toEqual([]);

@@ -167,6 +167,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .pt tr.on td{font-weight:700;color:light-dark(#a3261a,#ffb4a6)}
 /* Prima i filtri, poi i risultati con "Andiamo a pesca!" (0.24.0) */
 body[data-fase=filtri] .view>:not(#fonti){display:none}
+#gbox[hidden]{display:none}.gday{display:flex;align-items:center;gap:14px}.gfish{width:72px;height:45px;flex:none}.gtit{margin:0;font:700 20px Barlow,sans-serif}.gmot{margin:4px 0 0;padding-left:18px}
 body[data-scelta] #wbox,body[data-scelta] #rdlg{order:1}body[data-scelta] #dbox,body[data-scelta] #fonti{order:2}
 body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{display:none}
 .btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
@@ -282,6 +283,12 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
     </div>
     <!-- 0.32.2 (richiesta di DaDo): le regole compaiono sotto «Acque nel raggio», non più sotto la carta -->
     <section id="rdlg" class="rpop" aria-labelledby="rdt" tabindex="-1" hidden><div id="rdc"></div><button type="button" class="btn" id="rdx">Chiudi le regole</button></section>
+    <div class="box" id="gbox" hidden>
+      <h2>Valutazione della giornata</h2>
+      <div class="gday"><svg class="gfish" id="gfish" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 20c8-12 24-16 38-10l14-8-4 18 4 18-14-8C28 36 12 32 4 20Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="18" r="2.5" fill="currentColor"/></svg>
+        <div><p class="gtit" id="gtit"></p><ul class="gmot" id="gmot"></ul></div></div>
+      <p class="note">Riassume i giudizi qui sotto che hanno una fonte (livello e temperatura, temperatura del lago, periodi di pesca, zone di protezione): vale il più sfavorevole. Non è una probabilità di cattura.</p>
+    </div>
     <div class="box rbox" id="hbox">
       <h2><button type="button" class="rtog" id="htog" aria-expanded="false" aria-controls="hbody"><span class="rtit">Livello e temperatura</span><span class="rval" id="hval"></span></button></h2>
       <div class="rbody" id="hbody" hidden>
@@ -1430,7 +1437,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.38.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.39.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1593,7 +1600,7 @@ const ICO={h:'<path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2Z"/>',
 const icona=(k,c)=>`<svg class="ricon" viewBox="0 0 24 24" aria-hidden="true" fill="${RV[c]}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${ICO[k]}</svg>`;
 const rPut=(k,c,t)=>{const n=$(k+"val");n.className="rval rv-"+c;n.innerHTML=icona(k,c)+`<span>${esc(t)}</span>`};
 function rVal(e){
-  const oggi=!dSel||dSel===todayISO(),put=rPut;
+  const oggi=!dSel||dSel===todayISO(),R={},put=(k,c,t)=>{R[k]={c,t};rPut(k,c,t)};
   // Livello e temperatura: pericolo di piena, torbidità e temperatura della stazione per la specie (come nel giudizio dell'acqua).
   let c=null,t="nessun giudizio";
   if(oggi){const h=stazione(e),d=h&&hdOf(h.s),g=d?pericolo(d):null,n=TB.d&&d?ntuOf(d):null,tc=tempCons(e);
@@ -1609,6 +1616,20 @@ function rVal(e){
   if(!DZ.d)put("z","n","nessun dato");
   else if(ZG.d){const G=zoneGeo(e).filter(g=>g.r&&attivo(DZ.d.punti.find(p=>p.id===g.z.id).periodo)!==false);put("z",G.length?"g":"v",G.length?"tratto vietato nel raggio":"nessuna zona nel raggio")}
   else{const z=zoneFor(e);put("z",z.length?"g":"v",z.length?"nominata nel decreto":"non nominata")}
+  giornata(R);
+}
+/* 0.39.0 (scelta di DaDo, 16.12.2026): valutazione della giornata con un pesce colorato. Finché DaDo non dà i suoi
+   parametri non c'è una percentuale: vale il giudizio più sfavorevole tra quelli con fonte (meteo e insetti esclusi). */
+const G_NOMI={h:"Livello e temperatura",l:"Temperatura del lago",p:"Periodi di pesca",z:"Zone di protezione"};
+function giornata(R){
+  const K=Object.keys(G_NOMI).filter(k=>R[k]&&R[k].c!=="n"),ord={v:0,g:1,r:2};
+  const c=K.length?K.map(k=>R[k].c).reduce((a,b)=>ord[b]>ord[a]?b:a,"v"):"n";
+  $("gfish").style.fill=RV[c];$("gfish").style.color="var(--ink)";
+  $("gtit").textContent={v:"Nessun limite trovato",g:"Attenzione",r:"Sconsigliato",n:"Nessun giudizio disponibile"}[c];
+  $("gtit").className="gtit gt-"+c;
+  const M=c==="n"?[]:(c==="v"?K:K.filter(k=>R[k].c===c));
+  $("gmot").innerHTML=M.map(k=>`<li>${esc(G_NOMI[k])}: ${esc(R[k].t)}</li>`).join("");
+  $("gbox").hidden=false;
 }
 // 0.31.0 (richiesta di DaDo): i riquadri dei dati dell'acqua sono chiusi; si aprono toccando il titolo.
 document.querySelectorAll(".rtog").forEach(b=>b.addEventListener("click",()=>{const o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));$(b.getAttribute("aria-controls")).hidden=!o}));
@@ -1624,7 +1645,7 @@ const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.d
   const se=e.k.startsWith("lago:")?settore(e):"";
   msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showInsetti(e);rVal(e);
   // 0.30.0 (richiesta di DaDo): scelta un'acqua, i suoi dati vengono subito dopo la carta e l'elenco delle acque scende sotto.
-  document.body.dataset.scelta="1";$("hbox").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
+  document.body.dataset.scelta="1";$("gbox").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
 // 0.35.0 (richiesta di DaDo): il fiume o lago scelto resta evidenziato sulla carta con un colore tenue, sotto il tratto blu.
 function hlDraw(){

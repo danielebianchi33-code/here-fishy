@@ -7,6 +7,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.39.0] - 2026-12-16
+### Aggiunto
+- Valutazione della giornata (richiesta di DaDo, scelta «Pesce colorato riassuntivo»): quando scegli un'acqua, prima dei dati compare un pesce verde, giallo o rosso che riassume i giudizi con una fonte (livello e temperatura, temperatura del lago, periodi di pesca, zone di protezione). Vale il più sfavorevole, con il motivo scritto accanto. Meteo e insetti non entrano: non hanno un giudizio con fonte. Nessuna percentuale di riuscita finché DaDo non dà parametri e pesi; l'app dice che non è una probabilità di cattura.
+- Toccando un'acqua la pagina scorre alla valutazione della giornata (prima scorreva al riquadro del livello).
+### Test
+- 5 test nuovi; modificato 1 test esistente (0.22.x): ora controlla che la pagina scorra alla valutazione della giornata invece che al riquadro del livello; 320 in totale.
+
 ## [0.38.1] - 2026-12-16
 ### Corretto
 - Riquadro di un settore sulla carta (segnalazione di DaDo): in tema scuro il pulsante «Regole del settore» aveva testo chiaro su fondo bianco e sembrava disattivato. Ora è pieno (acqua profonda con testo bianco) da fermo e diventa chiaro quando lo tocchi, in tutti e due i temi.
