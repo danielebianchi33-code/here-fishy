@@ -17,6 +17,14 @@
   "app": {
    "titolo": "Applicazione Pesca TI (luglio 2026)",
    "url": "https://www4.ti.ch/fileadmin/DT/temi/pesca/documentiApp/IT_Flyer_Promo_PESCA_TI.pdf"
+  },
+  "posizioni": {
+   "titolo": "Registro ufficiale degli indirizzi degli edifici (swisstopo, 16.12.2026)",
+   "url": "https://www.swisstopo.admin.ch/"
+  },
+  "sana": {
+   "titolo": "Corsi della FTAP (letti il 16.12.2026)",
+   "url": "https://www.ftap.ch/corsi.php"
   }
  },
  "turistica": {
@@ -151,67 +159,132 @@
    {
     "luogo": "Biasca",
     "indirizzo": "Infopoint Biasca e Riviera, Via Bellinzona 5, 6710 Biasca",
-    "tel": "+41 91 862 33 27"
+    "tel": "+41 91 862 33 27",
+    "pos": [
+     8.97395,
+     46.35224
+    ],
+    "precisione": "indirizzo"
    },
    {
     "luogo": "Olivone",
     "indirizzo": "Infopoint Valle di Blenio, Via Lavorceno 1, 6718 Olivone",
-    "tel": "+41 91 872 14 87"
+    "tel": "+41 91 872 14 87",
+    "pos": [
+     8.93633,
+     46.52939
+    ],
+    "precisione": "indirizzo"
    },
    {
     "luogo": "Bellinzona",
     "indirizzo": "Infopoint Bellinzona, Piazza Collegiata 12, 6500 Bellinzona",
-    "tel": "+41 91 825 21 31"
+    "tel": "+41 91 825 21 31",
+    "pos": [
+     9.02342,
+     46.19203
+    ],
+    "precisione": "indirizzo"
    },
    {
     "luogo": "Airolo",
     "indirizzo": "Infopoint Leventina, Via della Stazione 22, 6780 Airolo",
-    "tel": "+41 91 869 15 33"
+    "tel": "+41 91 869 15 33",
+    "pos": [
+     8.60829,
+     46.52757
+    ],
+    "precisione": "indirizzo"
    },
    {
     "luogo": "Lugano",
     "indirizzo": "Via Magatti 6, 6900 Lugano",
-    "tel": "+41 58 220 65 06"
+    "tel": "+41 58 220 65 06",
+    "pos": [
+     8.95181,
+     46.00478
+    ],
+    "precisione": "indirizzo"
    },
    {
     "luogo": "Morcote",
     "indirizzo": "Riva dal Garavéll 16, 6922 Morcote",
-    "tel": "+41 58 220 65 02"
+    "tel": "+41 58 220 65 02",
+    "pos": [
+     8.91879,
+     45.92392
+    ],
+    "precisione": "indirizzo"
    },
    {
     "luogo": "Caslano",
     "indirizzo": "Piazza Lago, 6987 Caslano",
-    "tel": "+41 58 220 65 01"
+    "tel": "+41 58 220 65 01",
+    "pos": [
+     8.88409,
+     45.97032
+    ],
+    "precisione": "via"
    },
    {
     "luogo": "Tenero",
     "indirizzo": "Ufficio Tenero e Valle Verzasca, Via Brere 3, 6598 Tenero",
-    "tel": "+41 84 809 10 91"
+    "tel": "+41 84 809 10 91",
+    "pos": [
+     8.8565,
+     46.17023
+    ],
+    "precisione": "indirizzo"
    },
    {
     "luogo": "Locarno",
     "indirizzo": "Piazza Stazione FFS, 6600 Locarno",
-    "tel": "+41 84 809 10 91"
+    "tel": "+41 84 809 10 91",
+    "pos": [
+     8.802,
+     46.17214
+    ],
+    "precisione": "via"
    },
    {
     "luogo": "Ascona",
     "indirizzo": "Viale Papio 5, 6612 Ascona",
-    "tel": "+41 84 809 10 91"
+    "tel": "+41 84 809 10 91",
+    "pos": [
+     8.77027,
+     46.15632
+    ],
+    "precisione": "indirizzo"
    },
    {
     "luogo": "Avegno",
     "indirizzo": "Via Vallemaggia 10, 6670 Avegno",
-    "tel": "+41 84 809 10 91"
+    "tel": "+41 84 809 10 91",
+    "pos": [
+     8.74936,
+     46.19866
+    ],
+    "precisione": "indirizzo"
    },
    {
     "luogo": "Vira Gambarogno",
     "indirizzo": "Via Cantonale 29, 6574 Vira Gambarogno",
-    "tel": "+41 84 809 10 91"
+    "tel": "+41 84 809 10 91",
+    "pos": [
+     8.84385,
+     46.14406
+    ],
+    "precisione": "indirizzo"
    },
    {
     "luogo": "Brissago",
     "indirizzo": "Via Leoncavallo 25, 6614 Brissago",
-    "tel": "+41 84 809 10 91"
+    "tel": "+41 84 809 10 91",
+    "pos": [
+     8.71022,
+     46.11881
+    ],
+    "precisione": "indirizzo"
    }
   ]
  },
@@ -230,5 +303,27 @@
   "percorso": "Impostazioni > Patente > Aggiungi patente",
   "controllo": "Impostazioni > Patente",
   "sincronizza": "Impostazioni > Sincronizzazione"
+ },
+ "sana": {
+  "organizzatore": "Federazione Ticinese per l'Acquicoltura e la Pesca (FTAP)",
+  "corso": "Corso di introduzione alla pesca",
+  "url": "https://www.ftap.ch/corsi.php",
+  "luogo": "Centro di protezione civile, Rivera",
+  "lingua": "italiano",
+  "tel": "079 250 63 37",
+  "orari": "lunedì–venerdì 16:00–18:00, sabato 10:00–12:00",
+  "email": "corso.pesca@bluewin.ch",
+  "tasse": [
+   [
+    "Residenti in Ticino",
+    "CHF 66"
+   ],
+   [
+    "Non residenti",
+    "CHF 86"
+   ]
+  ],
+  "iscrizione": "Con il modulo sul sito della FTAP. Conferma entro una settimana; da pagare al più tardi 10 giorni prima del corso.",
+  "letto": "Pagina www.ftap.ch/corsi.php letta due volte il 16.12.2026 (sito non raggiungibile dall'ambiente di sviluppo: niente SHA-256). Date e posti liberi cambiano: l'app non li mostra."
  }
 }

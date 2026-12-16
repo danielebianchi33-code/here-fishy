@@ -2044,7 +2044,7 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
     for (const p of P.sportello.punti) { expect(punti).toContain(p.indirizzo); expect(punti).toContain(p.tel); }
     for (const k of ["pagamento", "percorso", "controllo", "sincronizza"]) expect(app).toContain(P.app[k]);
     for (const [, u] of P.app.store) expect(fonte).toContain(u);
-    for (const f of Object.values(P.fonti)) expect(f.url).toMatch(/^https:\/\/(m3|www4)\.ti\.ch\//);
+    for (const k of ["legge", "regolamento", "punti", "app"]) expect(P.fonti[k].url).toMatch(/^https:\/\/(m3|www4)\.ti\.ch\//); // 0.42.0: anche FTAP e swisstopo
     // per scelta di DaDo niente patente professionale
     expect(JSON.stringify([P.turistica, P.dilettantistica, P.sportello, P.app])).not.toMatch(/\bP[12]\b|professional/i);
   });
@@ -2062,9 +2062,12 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
     await expect(page.locator("#pat2")).toBeVisible();
     await box.locator('[data-pf="carta"]').click();
     await expect(page.locator("#pat3")).toContainText("In qualsiasi Cancelleria comunale oppure in un ufficio turistico");
-    await expect(page.locator("#pat3 .patpt li")).toHaveCount(13);
+    // dalla 0.42.0 gli sportelli sono in ordine di distanza: i primi 8, poi «Mostra tutti» (100 Cancellerie + 13 uffici)
+    await expect(page.locator("#pat3 .patpt li")).toHaveCount(8);
+    await page.locator("#pattutti").click();
+    await expect(page.locator("#pat3 .patpt li")).toHaveCount(113);
     await expect(page.locator('#pat3 a[href="tel:+41918623327"]')).toHaveCount(1);
-    await expect(page.locator("#patfon a")).toHaveCount(4);
+    await expect(page.locator("#patfon a")).toHaveCount(4); // turistica: niente link della FTAP
     await expect(box).not.toContainText(/professional/i);
     expect(errors).toEqual([]);
   });
@@ -2086,13 +2089,14 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
     await page.locator('#patbox [data-pf="online"]').click();
     await page.locator('#patbox [data-pt="D"]').click();
     await expect(page.locator("#patinfo")).toContainText("certificato SaNa o equipollente");
-    await expect(page.locator("#patbox .patcat h4")).toHaveText(["D1", "D2", "D3"]);
+    await expect(page.locator("#patbox .patcat:not(#patsana) h4")).toHaveText(["D1", "D2", "D3"]); // 0.42.0: escluso il riquadro SaNa
     await expect(page.locator('#patbox [data-pf][aria-pressed="true"]')).toHaveCount(0);
     await expect(page.locator("#pat3")).toBeEmpty();
     await page.locator('#patbox [data-pf="carta"]').click();
     await expect(page.locator("#pat3")).toContainText("Se abiti in Ticino: alla Cancelleria del tuo Comune.");
     await expect(page.locator("#pat3")).toContainText("con il tuo attestato SaNa");
-    await expect(page.locator("#pat3 .patpt")).toHaveCount(0);
+    // dalla 0.42.0 la dilettantistica elenca le Cancellerie in ordine di distanza, senza uffici turistici
+    await expect(page.locator("#pat3 .patpt li", { hasText: "Ufficio turistico" })).toHaveCount(0);
     await page.locator('#patbox [data-pf="online"]').click();
     await expect(page.locator("#pat3")).toContainText("la patente dilettantistica");
   });
@@ -2128,6 +2132,101 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
       expect(fg).toBe(cs === "dark" ? "rgb(10, 46, 56)" : "rgb(255, 255, 255)");
       await page.locator('#patbox [data-pf="carta"]').click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    });
+  }
+});
+
+test.describe("Corso SaNa e sportelli in ordine di distanza (0.42.0)", () => {
+  const P = require("../data/patente-pesca.json"), C = require("../data/comuni-ti.json");
+  const kmList = page => page.locator("#pat3 .patpt li .patkm").allTextContents();
+  const num = t => t === "qui" ? 0 : parseFloat(t.replace("a ", "").replace(" km", "").replace(",", "."));
+
+  test("dati: 100 Comuni del Ticino e uffici turistici con la loro posizione, dentro il Comune giusto", async ({ page }) => {
+    expect(C.comuni).toHaveLength(100);
+    expect(C.fonte).toContain("swissBOUNDARIES3D");
+    for (const c of C.comuni) for (const r of c.r) for (const [lo, la] of r) { expect(la).toBeGreaterThan(45.8); expect(la).toBeLessThan(46.64); expect(lo).toBeGreaterThan(8.37); expect(lo).toBeLessThan(9.18); }
+    const atteso = { Biasca: "Biasca", Olivone: "Blenio", Bellinzona: "Bellinzona", Airolo: "Airolo", Lugano: "Lugano", Morcote: "Morcote", Caslano: "Caslano", Tenero: "Tenero-Contra", Locarno: "Muralto", Ascona: "Ascona", Avegno: "Avegno Gordevio", "Vira Gambarogno": "Gambarogno", Brissago: "Brissago" };
+    await open(page);
+    for (const p of P.sportello.punti) {
+      expect(p.pos, p.luogo).toHaveLength(2);
+      expect(["indirizzo", "via"]).toContain(p.precisione);
+      const dentro = await page.evaluate(([lo, la, C]) => C.comuni.filter(c => c.r.some(r => kmGeo(la, lo, { type: "Polygon", coordinates: [r] }) === 0)).map(c => c.n), [p.pos[0], p.pos[1], C]);
+      expect(dentro, p.luogo).toContain(atteso[p.luogo]);
+    }
+    expect(P.sana.url).toBe("https://www.ftap.ch/corsi.php");
+    expect(P.sana.tel).toBe("079 250 63 37"); expect(P.sana.email).toBe("corso.pesca@bluewin.ch");
+  });
+
+  test("turistica allo sportello: Cancellerie e uffici dal più vicino; il primo è il Comune del punto di partenza", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator('#patbox [data-pt="T"]').click();
+    await page.locator('#patbox [data-pf="carta"]').click();
+    await expect(page.locator("#pat3")).toContainText("Dal più vicino al punto di partenza (Bellinzona)");
+    await expect(page.locator("#pat3 .patpt li").first()).toContainText("Cancelleria comunale di Bellinzona");
+    await expect(page.locator("#pat3 .patpt li .patkm").first()).toHaveText("qui");
+    await expect(page.locator("#pat3 ol li")).toHaveCount(3); // i passi allo sportello restano sotto l'elenco
+    await expect(page.locator("#pat3 .patpt li", { hasText: "Ufficio turistico, Bellinzona" })).toHaveCount(1);
+    await page.locator("#pattutti").click();
+    await expect(page.locator("#pattutti")).toHaveAttribute("aria-expanded", "true");
+    const km = (await kmList(page)).map(num);
+    expect(km).toHaveLength(113);
+    for (let i = 1; i < km.length; i++) expect(km[i]).toBeGreaterThanOrEqual(km[i - 1]);
+    await page.locator("#pattutti").click();
+    await expect(page.locator("#pat3 .patpt li")).toHaveCount(8);
+    expect(errors).toEqual([]);
+  });
+
+  test("cambiando il punto di partenza l'ordine si aggiorna", async ({ page }) => {
+    await open(page);
+    await page.locator('#patbox [data-pt="T"]').click();
+    await page.locator('#patbox [data-pf="carta"]').click();
+    await expect(page.locator("#pat3 .patpt li").first()).toContainText("Bellinzona");
+    await page.evaluate(() => setPos("Airolo", 46.529, 8.610, "test", false));
+    await expect(page.locator("#pat3")).toContainText("punto di partenza (Airolo)");
+    await expect(page.locator("#pat3 .patpt li").first()).toContainText("Cancelleria comunale di Airolo");
+    await expect(page.locator("#pat3 .patpt li", { hasText: "Ufficio turistico, Airolo" })).toHaveCount(1);
+  });
+
+  test("dilettantistica: riquadro del corso SaNa con sito, telefono ed email; allo sportello solo Cancellerie", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator('#patbox [data-pt="D"]').click();
+    const s = page.locator("#patsana");
+    await expect(s).toContainText("Non hai ancora l'attestato SaNa?");
+    await expect(s).toContainText("Federazione Ticinese per l'Acquicoltura e la Pesca (FTAP)");
+    await expect(s.locator("a")).toHaveText(["Iscriviti sul sito", "Chiama 079 250 63 37", "Scrivi una email"]);
+    await expect(s.locator("a").nth(0)).toHaveAttribute("href", "https://www.ftap.ch/corsi.php");
+    await expect(s.locator("a").nth(1)).toHaveAttribute("href", "tel:0792506337");
+    await expect(s.locator("a").nth(2)).toHaveAttribute("href", "mailto:corso.pesca@bluewin.ch");
+    await expect(s).toContainText("CHF 66");
+    await page.locator('#patbox [data-pf="carta"]').click();
+    await page.locator("#pattutti").click();
+    await expect(page.locator("#pat3 .patpt li")).toHaveCount(100);
+    await expect(page.locator("#patfon a", { hasText: "Corsi della FTAP" })).toHaveCount(1);
+    await page.locator('#patbox [data-pt="T"]').click();
+    await expect(page.locator("#patsana")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("file dei Comuni non raggiungibile: restano gli uffici turistici in ordine e un avviso", async ({ page }) => {
+    await page.route("**/data/comuni-ti.json", r => r.fulfill({ status: 500, body: "" }));
+    const { errors } = await open(page);
+    await page.locator('#patbox [data-pt="T"]').click();
+    await page.locator('#patbox [data-pf="carta"]').click();
+    await expect(page.locator("#pat3")).toContainText("Le Cancellerie non si sono caricate");
+    await page.locator("#pattutti").click();
+    await expect(page.locator("#pat3 .patpt li")).toHaveCount(13);
+    expect(errors).toEqual([]);
+  });
+
+  for (const cs of ["light", "dark"]) {
+    test(`a 360px (${cs}): elenco e riquadro SaNa senza scorrimento orizzontale, comandi grandi`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
+      await open(page);
+      await page.locator('#patbox [data-pt="D"]').click();
+      await page.locator('#patbox [data-pf="carta"]').click();
+      await page.locator("#pattutti").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      for (const b of await page.locator("#patsana a, #pattutti").all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
     });
   }
 });
