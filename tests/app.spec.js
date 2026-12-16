@@ -2012,6 +2012,126 @@ test.describe("Percentuali dinamiche della giornata (0.40.0)", () => {
   });
 });
 
+test.describe("Guida alla patente di pesca (0.41.0)", () => {
+  const fs = require("fs");
+  const norm = t => t.replace(/\s+/g, " ");
+  const P = require("../data/patente-pesca.json");
+  const legge = norm(fs.readFileSync(__dirname + "/../data/legge-pesca-923.100.txt", "utf8"));
+  const reg = norm(fs.readFileSync(__dirname + "/../data/regolamento-pesca-923.110.txt", "utf8"));
+  const punti = norm(fs.readFileSync(__dirname + "/../data/patente-turistica-punti-2026.txt", "utf8"));
+  const app = norm(fs.readFileSync(__dirname + "/../data/app-pesca-ti.txt", "utf8"));
+  const fonte = fs.readFileSync(__dirname + "/../data/patente-pesca.fonte.txt", "utf8");
+
+  test("i dati della guida sono nelle fonti ufficiali, parola per parola e con i prezzi della categoria giusta", () => {
+    const cats = [...P.turistica.categorie, ...P.dilettantistica.categorie];
+    const nomi = ["Categoria P1", "Categoria D1", "Categoria D2", "Categoria D3", "Categoria T1", "Categoria T2"];
+    for (const c of cats) {
+      for (const k of ["acque", "escluso", "nota"]) if (c[k]) expect(legge, c.cat + " " + k).toContain(c[k]);
+      // i prezzi stanno, in ordine, tra «Categoria X» e la categoria seguente
+      const i = legge.indexOf("Categoria " + c.cat), dopo = nomi.map(n => legge.indexOf(n, i + 5)).filter(x => x > i);
+      const tratto = legge.slice(i, dopo.length ? Math.min(...dopo) : undefined);
+      let at = 0; for (const [, pr] of c.prezzi) { const j = tratto.indexOf(pr, at); expect(j, c.cat + " " + pr).toBeGreaterThan(-1); at = j + 1; }
+      // prezzi 14–17 anni dal capoverso 2 dell'art. 16
+      const cpv2 = legge.slice(legge.indexOf("Per i richiedenti con età tra 14 e 17 anni"), legge.indexOf("L’Ufficio della caccia e della pesca può rilasciare"));
+      const g = cpv2.slice(cpv2.indexOf("Categoria " + c.cat)); at = 0;
+      for (const [, pr] of c.giovani) { const j = g.indexOf(pr, at); expect(j, c.cat + " giovani " + pr).toBeGreaterThan(-1); at = j + 1; }
+    }
+    expect(legge).toContain(P.dilettantistica.requisito); expect(legge).toContain(P.dilettantistica.attestato);
+    for (const s of P.dilettantistica.sovrattassa) expect(reg).toContain(s);
+    for (const s of P.sportello.dilettantistica) expect(reg).toContain(s);
+    expect(punti).toContain(P.sportello.turistica);
+    expect(P.sportello.punti).toHaveLength(13);
+    for (const p of P.sportello.punti) { expect(punti).toContain(p.indirizzo); expect(punti).toContain(p.tel); }
+    for (const k of ["pagamento", "percorso", "controllo", "sincronizza"]) expect(app).toContain(P.app[k]);
+    for (const [, u] of P.app.store) expect(fonte).toContain(u);
+    for (const f of Object.values(P.fonti)) expect(f.url).toMatch(/^https:\/\/(m3|www4)\.ti\.ch\//);
+    // per scelta di DaDo niente patente professionale
+    expect(JSON.stringify([P.turistica, P.dilettantistica, P.sportello, P.app])).not.toMatch(/\bP[12]\b|professional/i);
+  });
+
+  test("turistica prima; turistica allo sportello: prezzi, tutte le Cancellerie e i 13 uffici turistici", async ({ page }) => {
+    const { errors } = await open(page);
+    const box = page.locator("#patbox");
+    await expect(box.locator("h2")).toHaveText("Come fare la patente di pesca");
+    await expect(box.locator("[data-pt]")).toHaveText([/^Turistica/, /^Dilettantistica/]);
+    await expect(page.locator("#pat2")).toBeHidden();
+    await box.locator('[data-pt="T"]').click();
+    await expect(box.locator('[data-pt="T"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(box.locator(".patcat h4")).toHaveText(["T1", "T2"]);
+    await expect(box.locator(".patcat").first()).toContainText("fr. 60.–");
+    await expect(page.locator("#pat2")).toBeVisible();
+    await box.locator('[data-pf="carta"]').click();
+    await expect(page.locator("#pat3")).toContainText("In qualsiasi Cancelleria comunale oppure in un ufficio turistico");
+    await expect(page.locator("#pat3 .patpt li")).toHaveCount(13);
+    await expect(page.locator('#pat3 a[href="tel:+41918623327"]')).toHaveCount(1);
+    await expect(page.locator("#patfon a")).toHaveCount(4);
+    await expect(box).not.toContainText(/professional/i);
+    expect(errors).toEqual([]);
+  });
+
+  test("turistica online: link agli store e i passi dell'app", async ({ page }) => {
+    await open(page);
+    await page.locator('#patbox [data-pt="T"]').click();
+    await page.locator('#patbox [data-pf="online"]').click();
+    await expect(page.locator("#pat3 .patlnk a")).toHaveText(["App Store (iPhone)", "Google Play (Android)"]);
+    await expect(page.locator("#pat3 .patlnk a").first()).toHaveAttribute("href", P.app.store[0][1]);
+    await expect(page.locator("#pat3 ol li")).toHaveCount(5);
+    await expect(page.locator("#pat3")).toContainText("Impostazioni > Patente > Aggiungi patente");
+    await expect(page.locator("#pat3")).toContainText("la patente turistica");
+  });
+
+  test("dilettantistica: serve l'attestato SaNa; cambiando tipo il passo 2 ricomincia; sportello del Comune", async ({ page }) => {
+    await open(page);
+    await page.locator('#patbox [data-pt="T"]').click();
+    await page.locator('#patbox [data-pf="online"]').click();
+    await page.locator('#patbox [data-pt="D"]').click();
+    await expect(page.locator("#patinfo")).toContainText("certificato SaNa o equipollente");
+    await expect(page.locator("#patbox .patcat h4")).toHaveText(["D1", "D2", "D3"]);
+    await expect(page.locator('#patbox [data-pf][aria-pressed="true"]')).toHaveCount(0);
+    await expect(page.locator("#pat3")).toBeEmpty();
+    await page.locator('#patbox [data-pf="carta"]').click();
+    await expect(page.locator("#pat3")).toContainText("Se abiti in Ticino: alla Cancelleria del tuo Comune.");
+    await expect(page.locator("#pat3")).toContainText("con il tuo attestato SaNa");
+    await expect(page.locator("#pat3 .patpt")).toHaveCount(0);
+    await page.locator('#patbox [data-pf="online"]').click();
+    await expect(page.locator("#pat3")).toContainText("la patente dilettantistica");
+  });
+
+  test("file della guida non raggiungibile: messaggio chiaro con il link del Cantone, nessun errore", async ({ page }) => {
+    await page.route("**/data/patente-pesca.json", r => r.fulfill({ status: 500, body: "" }));
+    const { errors } = await open(page);
+    await page.locator('#patbox [data-pt="T"]').click();
+    await expect(page.locator("#patinfo")).toContainText("Non riesco a caricare la guida");
+    await expect(page.locator("#patinfo a")).toHaveAttribute("href", /ti\.ch/);
+    await expect(page.locator("#pat2")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("la guida è l'ultima sezione della pagina, anche dopo aver scelto un'acqua", async ({ page }) => {
+    await open(page);
+    const ultimo = () => page.evaluate(() => { const v = document.getElementById("patbox").parentElement; return [...v.children].filter(n => getComputedStyle(n).display !== "none").sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).pop().id; });
+    expect(await ultimo()).toBe("patbox");
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    expect(await ultimo()).toBe("patbox");
+  });
+
+  for (const cs of ["light", "dark"]) {
+    test(`a 360px (${cs}): niente scorrimento orizzontale, comandi grandi, link degli store leggibili`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
+      await open(page);
+      await page.locator('#patbox [data-pt="T"]').click();
+      await page.locator('#patbox [data-pf="online"]').click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      for (const b of await page.locator("#patbox [data-pt], #patbox [data-pf], #pat3 .patlnk a").all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      const [bg, fg] = await page.locator("#pat3 .patlnk a").first().evaluate(n => { const c = getComputedStyle(n); return [c.backgroundColor, c.color]; });
+      expect(bg).toBe(cs === "dark" ? "rgb(120, 214, 206)" : "rgb(10, 46, 56)");
+      expect(fg).toBe(cs === "dark" ? "rgb(10, 46, 56)" : "rgb(255, 255, 255)");
+      await page.locator('#patbox [data-pf="carta"]').click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    });
+  }
+});
+
 test.describe("Pulsante delle regole nel riquadro del settore (0.38.1)", () => {
   // Contrasto WCAG tra due colori "rgb(r, g, b)"
   const lum = c => { const [r, g, b] = c.match(/\d+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -2678,7 +2798,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await b.click();
     await expect(b).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#fcorpo")).toBeVisible();
-    await expect(page.locator("#fcorpo .fon")).toHaveCount(18);
+    await expect(page.locator("#fcorpo .fon")).toHaveCount(19); // 0.41.0: + patente di pesca
     await b.focus(); await page.keyboard.press("Enter");
     await expect(page.locator("#fcorpo")).toBeHidden();
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -2689,7 +2809,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const hrefs = await page.locator("#fcorpo .fon a").evaluateAll(a => a.map(x => x.getAttribute("href")));
-    expect(hrefs.length).toBe(16);
+    expect(hrefs.length).toBe(17); // 0.41.0: + legge sulla pesca
     const noti = [
       require("../data/periodi-pesca.json").fonte, require("../data/specie-pesca.json").fonte, require("../data/settori-pesca.json").fonte,
       require("../data/decreto-zone-protezione.json").fonte, require("../data/temperature-specie.json").fonti.bafu.url, require("../data/temperature-specie.json").fonti.st.url,
@@ -2697,6 +2817,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
       "https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg", "https://www.swisstopo.admin.ch/", "https://www.hydrodaten.admin.ch/", "https://www.meteosvizzera.admin.ch/", "https://www.alplakes.eawag.ch/",
       "https://www.gbif.org", // insetti d'acqua (0.26.0): stesso link del campo fonte di data/insetti-ti.json
       require("../data/settori-geo.json").condizioni, // confini dei settori (0.33.0): condizioni d'uso cantonali
+      require("../data/patente-pesca.json").fonti.legge.url, // guida alla patente (0.41.0)
     ];
     for (const h of hrefs) expect(noti, h).toContain(h);
     for (const t of await page.locator("#fcorpo .fon h3").allTextContents()) expect(t.trim().length).toBeGreaterThan(3);

@@ -7,6 +7,14 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.41.0] - 2026-12-16
+### Aggiunto
+- «Come fare la patente di pesca» (richiesta di DaDo): ultima sezione della pagina, una guida a bottoni. 1) Turistica (2 o 7 giorni, per prima) o dilettantistica (tutto l'anno); 2) online con l'app Pesca TI o cartacea allo sportello; 3) dove comprarla: link agli store e 5 passi nell'app, oppure Cancellerie comunali e i 13 uffici turistici del 2026 con indirizzo e telefono. Prezzi, condizioni (14 anni e attestato SaNa per la dilettantistica), luoghi e passi presi dalla legge cantonale sulla pesca (RL 923.100, stato 1° dicembre 2024), dal regolamento (RL 923.110, art. 12), dall'elenco dei punti di rilascio 2026 e dal volantino dell'app (luglio 2026) dell'Ufficio della caccia e della pesca; estratti con SHA-256 in `data/patente-pesca.fonte.txt`. Patente professionale esclusa.
+- La guida si vede anche prima di «Andiamo a pesca!» e resta in fondo dopo la scelta di un'acqua. Se il file non si carica, un messaggio rimanda al Cantone.
+- «Da dove arrivano i dati»: nuova fonte «Patente di pesca». Nessun dato salvato e nessun servizio esterno nuovo: l'avviso «Cookie e dati» non cambia.
+### Test
+- 8 test nuovi (testi e prezzi confrontati con gli estratti ufficiali, percorsi della guida, file mancante, posizione, 360 px chiaro e scuro); modificati 2 test della 0.22.0 (le fonti passano da 18 a 19 e i link da 16 a 17); 338 in totale.
+
 ## [0.40.1] - 2026-12-16
 ### Modificato
 - Popup dei parametri della giornata (richiesta di DaDo): nella nota restano solo le parole «Ogni giudizio viene da una fonte citata in «Da dove arrivano i dati»». Tolte «Vale il più sfavorevole. Non è una probabilità di cattura.».

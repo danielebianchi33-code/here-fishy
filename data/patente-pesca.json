@@ -1,0 +1,234 @@
+{
+ "formato": 1,
+ "nota": "Testi brevi scritti per l'app; prezzi, condizioni, luoghi e passi presi parola per parola dalle fonti (un test li confronta con gli estratti). Patente professionale (tipo P) esclusa per scelta di DaDo.",
+ "fonti": {
+  "legge": {
+   "titolo": "Legge cantonale sulla pesca (RL 923.100), stato 1° dicembre 2024",
+   "url": "https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11102"
+  },
+  "regolamento": {
+   "titolo": "Regolamento sulla pesca (RL 923.110), art. 12",
+   "url": "https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11581"
+  },
+  "punti": {
+   "titolo": "Punti di rilascio della patente turistica 2026",
+   "url": "https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/2026_IT_Delega_enti_esterni_turistiche.pdf"
+  },
+  "app": {
+   "titolo": "Applicazione Pesca TI (luglio 2026)",
+   "url": "https://www4.ti.ch/fileadmin/DT/temi/pesca/documentiApp/IT_Flyer_Promo_PESCA_TI.pdf"
+  }
+ },
+ "turistica": {
+  "categorie": [
+   {
+    "cat": "T1",
+    "acque": "tutte le acque pubbliche del Cantone, compresa la pesca da qualsiasi natante",
+    "escluso": "eccettuata la pesca del temolo",
+    "prezzi": [
+     [
+      "2 giorni",
+      "fr. 60.–"
+     ],
+     [
+      "7 giorni",
+      "fr. 120.–"
+     ]
+    ],
+    "giovani": [
+     [
+      "2 giorni",
+      "fr. 20.–"
+     ],
+     [
+      "7 giorni",
+      "fr. 30.–"
+     ]
+    ]
+   },
+   {
+    "cat": "T2",
+    "acque": "pesca dalla riva dei laghi Verbano e Ceresio",
+    "escluso": "",
+    "prezzi": [
+     [
+      "2 giorni",
+      "fr. 30.–"
+     ],
+     [
+      "7 giorni",
+      "fr. 50.–"
+     ]
+    ],
+    "giovani": []
+   }
+  ]
+ },
+ "dilettantistica": {
+  "requisito": "almeno 14 anni e che sono in possesso di un attestato di competenza",
+  "attestato": "certificato SaNa o equipollente",
+  "categorie": [
+   {
+    "cat": "D1",
+    "acque": "tutte le acque pubbliche del Cantone, compresa la pesca da qualsiasi natante",
+    "escluso": "eccettuata la pesca del temolo",
+    "prezzi": [
+     [
+      "Domicilio in Ticino",
+      "fr. 170.–"
+     ],
+     [
+      "Altri Cantoni e svizzeri all'estero",
+      "fr. 350.–"
+     ],
+     [
+      "Stranieri non domiciliati in Svizzera",
+      "fr. 600.–"
+     ]
+    ],
+    "giovani": [
+     [
+      "14–17 anni",
+      "fr. 50.–"
+     ]
+    ]
+   },
+   {
+    "cat": "D2",
+    "acque": "pesca dalla riva dei laghi Verbano e Ceresio",
+    "escluso": "",
+    "prezzi": [
+     [
+      "Domicilio in Ticino e frontalieri con permesso di lavoro in Ticino",
+      "fr. 80.–"
+     ],
+     [
+      "Senza domicilio in Ticino",
+      "fr. 100.–"
+     ]
+    ],
+    "giovani": []
+   },
+   {
+    "cat": "D3",
+    "acque": "per la pesca del temolo",
+    "escluso": "",
+    "prezzi": [
+     [
+      "Domicilio in Ticino",
+      "fr. 100.–"
+     ],
+     [
+      "Altri Cantoni e svizzeri all'estero",
+      "fr. 180.–"
+     ],
+     [
+      "Stranieri non domiciliati in Svizzera",
+      "fr. 350.–"
+     ]
+    ],
+    "giovani": [
+     [
+      "14–17 anni",
+      "fr. 20.–"
+     ]
+    ],
+    "nota": "che hanno staccato la patente di categoria D1 nel corso dello stesso anno"
+   }
+  ],
+  "sovrattassa": [
+   "fr. 60.– per gli adulti",
+   "fr. 25.– per i pescatori tra il 14° e il 17° anno di età"
+  ]
+ },
+ "sportello": {
+  "turistica": "oltre agli sportelli di tutte le Cancellerie comunali",
+  "dilettantistica": [
+   "dalle Cancellerie comunali di domicilio o di dimora del richiedente",
+   "da qualsiasi Cancelleria comunale per i non domiciliati o non dimoranti nel Cantone"
+  ],
+  "punti": [
+   {
+    "luogo": "Biasca",
+    "indirizzo": "Infopoint Biasca e Riviera, Via Bellinzona 5, 6710 Biasca",
+    "tel": "+41 91 862 33 27"
+   },
+   {
+    "luogo": "Olivone",
+    "indirizzo": "Infopoint Valle di Blenio, Via Lavorceno 1, 6718 Olivone",
+    "tel": "+41 91 872 14 87"
+   },
+   {
+    "luogo": "Bellinzona",
+    "indirizzo": "Infopoint Bellinzona, Piazza Collegiata 12, 6500 Bellinzona",
+    "tel": "+41 91 825 21 31"
+   },
+   {
+    "luogo": "Airolo",
+    "indirizzo": "Infopoint Leventina, Via della Stazione 22, 6780 Airolo",
+    "tel": "+41 91 869 15 33"
+   },
+   {
+    "luogo": "Lugano",
+    "indirizzo": "Via Magatti 6, 6900 Lugano",
+    "tel": "+41 58 220 65 06"
+   },
+   {
+    "luogo": "Morcote",
+    "indirizzo": "Riva dal Garavéll 16, 6922 Morcote",
+    "tel": "+41 58 220 65 02"
+   },
+   {
+    "luogo": "Caslano",
+    "indirizzo": "Piazza Lago, 6987 Caslano",
+    "tel": "+41 58 220 65 01"
+   },
+   {
+    "luogo": "Tenero",
+    "indirizzo": "Ufficio Tenero e Valle Verzasca, Via Brere 3, 6598 Tenero",
+    "tel": "+41 84 809 10 91"
+   },
+   {
+    "luogo": "Locarno",
+    "indirizzo": "Piazza Stazione FFS, 6600 Locarno",
+    "tel": "+41 84 809 10 91"
+   },
+   {
+    "luogo": "Ascona",
+    "indirizzo": "Viale Papio 5, 6612 Ascona",
+    "tel": "+41 84 809 10 91"
+   },
+   {
+    "luogo": "Avegno",
+    "indirizzo": "Via Vallemaggia 10, 6670 Avegno",
+    "tel": "+41 84 809 10 91"
+   },
+   {
+    "luogo": "Vira Gambarogno",
+    "indirizzo": "Via Cantonale 29, 6574 Vira Gambarogno",
+    "tel": "+41 84 809 10 91"
+   },
+   {
+    "luogo": "Brissago",
+    "indirizzo": "Via Leoncavallo 25, 6614 Brissago",
+    "tel": "+41 84 809 10 91"
+   }
+  ]
+ },
+ "app": {
+  "store": [
+   [
+    "App Store (iPhone)",
+    "https://apps.apple.com/us/app/pesca-ti/id6444243632"
+   ],
+   [
+    "Google Play (Android)",
+    "https://play.google.com/store/apps/details?id=com.fishven.tessin&hl=it"
+   ]
+  ],
+  "pagamento": "Visa, Mastercard, Postcard, TWINT",
+  "percorso": "Impostazioni > Patente > Aggiungi patente",
+  "controllo": "Impostazioni > Patente",
+  "sincronizza": "Impostazioni > Sincronizzazione"
+ }
+}

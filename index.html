@@ -166,11 +166,14 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .hs b{color:var(--ink)}
 .pt tr.on td{font-weight:700;color:light-dark(#a3261a,#ffb4a6)}
 /* Prima i filtri, poi i risultati con "Andiamo a pesca!" (0.24.0) */
-body[data-fase=filtri] .view>:not(#fonti){display:none}
+body[data-fase=filtri] .view>:not(#fonti):not(#patbox){display:none}
+#patbox h3.pq{margin:16px 0 8px;font-size:18px}.patsc button{white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px;min-height:56px;font-size:18px}.patsc button small{font-weight:400;font-size:14px}.patsc button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#patbox ol,#patbox ul{padding-left:22px;margin:6px 0}#patbox li{margin:6px 0}.patcat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.patcat h4{margin:0 0 4px;font-size:17px}.patcat table{width:100%;border-collapse:collapse}.patcat td{padding:4px 0;border-top:1px solid var(--line);vertical-align:top}.patcat td+td{text-align:right;white-space:nowrap;font-weight:700;padding-left:10px}
+.patlnk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.patlnk a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);font-weight:600;text-decoration:none}.patpt a{display:inline-flex;align-items:center;min-height:44px}
 #gbox[hidden]{display:none}.gday{display:flex;align-items:center;gap:14px}.gfish{width:72px;height:45px;flex:none}.gtit{margin:0;font:700 20px Barlow,sans-serif}.gmot{margin:4px 0 0;padding-left:18px}
 .gbtn{all:unset;box-sizing:border-box;cursor:pointer;min-width:88px;min-height:56px;display:flex;align-items:center;justify-content:center;border-radius:10px}.gbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .gpop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(92vw,420px);box-sizing:border-box}.gpop::backdrop{background:rgba(10,46,56,.55)}.gpop h3{margin:0 0 8px;font-size:20px}.gpop ul{list-style:none;margin:0;padding:0}.gpop li{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);font-size:16px}.gpop li b{flex:1}.gpop .gpc{font-weight:700;min-width:3.2em;text-align:right}.gtot{margin:0 0 8px;font:700 18px Barlow,sans-serif}.gtot[hidden]{display:none}.gpop .btn{width:100%;margin-top:12px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);border-color:light-dark(#0a2e38,#78d6ce)}
-body[data-scelta] #wbox,body[data-scelta] #rdlg{order:1}body[data-scelta] #dbox,body[data-scelta] #fonti{order:2}
+body[data-scelta] #wbox,body[data-scelta] #rdlg{order:1}body[data-scelta] #patbox{order:3}body[data-scelta] #dbox,body[data-scelta] #fonti{order:2}
 body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{display:none}
 .btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
 #riept{font-size:17px;line-height:1.5;margin:0 0 12px}
@@ -405,9 +408,30 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
         <div class="fon"><h3>Attività della trota fario</h3><p>Attività secondo la temperatura dell'acqua e la luce.</p><p class="note">Ovidio e altri (2002), Hydrobiologia 470.</p><a href="https://orbi.uliege.be/bitstream/2268/5837/1/Hydrobiologia2002-activity.pdf" target="_blank" rel="noopener">Studio (PDF)</a></div>
         <div class="fon"><h3>Alba e tramonto</h3><p>Calcolati sul telefono: la posizione non viene inviata a nessuno.</p></div>
         <div class="fon"><h3>Insetti d'acqua</h3><p>Effimere, plecotteri e tricotteri ritrovati in Ticino, vicino all'acqua scelta.</p><p class="note">GBIF.org, dati di musei e altri enti (licenze CC BY e simili, indicate per ogni raccolta). Aggiornati a mano.</p><a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a></div>
+        <div class="fon"><h3>Patente di pesca</h3><p>Tipi, prezzi e dove comprarla, nella guida in fondo alla pagina.</p><p class="note">Legge cantonale sulla pesca (RL 923.100), regolamento (RL 923.110), elenco dei punti di rilascio 2026 e volantino dell'app Pesca TI dell'Ufficio della caccia e della pesca.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11102" target="_blank" rel="noopener">Legge sulla pesca</a></div>
         <div class="fon"><h3>Diario delle uscite</h3><p>Salvato solo sul telefono. Esce solo se scegli di esportarlo.</p></div>
       </div>
       </div>
+    </div>
+    <!-- 0.41.0 (richiesta di DaDo): guida a bottoni per comprare la patente; prima la turistica, poi la dilettantistica; niente professionale -->
+    <div class="box" id="patbox">
+      <h2>Come fare la patente di pesca</h2>
+      <p class="note">In Ticino per pescare serve una patente. Tocca le scelte: ti diciamo cosa fare.</p>
+      <h3 class="pq">1. Che patente vuoi?</h3>
+      <div class="pre patsc" role="group" aria-label="Tipo di patente">
+        <button type="button" data-pt="T" aria-pressed="false">Turistica<small>2 o 7 giorni</small></button>
+        <button type="button" data-pt="D" aria-pressed="false">Dilettantistica<small>tutto l'anno</small></button>
+      </div>
+      <div id="patinfo" aria-live="polite"></div>
+      <div id="pat2" hidden>
+        <h3 class="pq">2. Come la vuoi?</h3>
+        <div class="pre patsc" role="group" aria-label="Formato della patente">
+          <button type="button" data-pf="online" aria-pressed="false">Online<small>con l'app Pesca TI</small></button>
+          <button type="button" data-pf="carta" aria-pressed="false">Cartacea<small>allo sportello</small></button>
+        </div>
+      </div>
+      <div id="pat3" aria-live="polite"></div>
+      <p class="note" id="patfon"></p>
     </div>
   </section>
 </main>
@@ -1443,7 +1467,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.40.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.41.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1658,6 +1682,42 @@ function giornata(R){
   $("gbox").hidden=false;
 }
 $("gbtn").addEventListener("click",()=>$("gpop").showModal());
+/* 0.41.0 (richiesta di DaDo): guida alla patente. Testi brevi scritti per l'app; prezzi, condizioni, luoghi e passi
+   da data/patente-pesca.json (legge RL 923.100, regolamento RL 923.110 art. 12, elenco 2026 e volantino dell'app Pesca TI). */
+const PT={d:undefined,p:null,t:null,f:null};
+async function getPT(){
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/patente-pesca.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&j.turistica&&j.dilettantistica?j:null}catch(e){return null}
+}
+const ptLnk=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const ptCat=c=>`<div class="patcat"><h4>${esc(c.cat)}</h4><p>${esc(c.acque[0].toUpperCase()+c.acque.slice(1))}${c.escluso?", "+esc(c.escluso):""}.</p><table>${c.prezzi.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}${c.giovani.map(r=>`<tr><td>${esc(r[0].includes("anni")?r[0]:r[0]+", 14–17 anni")}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>${c.nota?`<p class="note">Solo se hai già la patente D1 dello stesso anno.</p>`:""}</div>`;
+function ptMostra(){
+  const d=PT.d;document.querySelectorAll("#patbox [data-pt]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pt===PT.t)));
+  document.querySelectorAll("#patbox [data-pf]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pf===PT.f)));
+  if(!PT.t){$("patinfo").innerHTML="";$("pat2").hidden=true;$("pat3").innerHTML="";return}
+  if(d===null){$("patinfo").innerHTML=`<p>Non riesco a caricare la guida. Controlla la connessione e riprova, oppure guarda le informazioni del Cantone: ${ptLnk("https://www4.ti.ch/fileadmin/DT/temi/pesca/documentiApp/IT_Flyer_Promo_PESCA_TI.pdf","app Pesca TI")}.</p>`;$("pat2").hidden=true;$("pat3").innerHTML="";return}
+  if(!d){$("patinfo").innerHTML="<p>Carico la guida…</p>";return}
+  const F=d.fonti;
+  $("patinfo").innerHTML=PT.t==="T"
+    ?`<p>Per chi pesca qualche giorno. Prezzi:</p>${d.turistica.categorie.map(ptCat).join("")}`
+    :`<p><b>Serve:</b> avere almeno 14 anni e un attestato di competenza (${esc(d.dilettantistica.attestato)}).</p><p>Vale un anno. Prezzi:</p>${d.dilettantistica.categorie.map(ptCat).join("")}<p class="note">In più una sovrattassa: ${d.dilettantistica.sovrattassa.map(esc).join("; ")}.</p>`;
+  $("pat2").hidden=false;
+  let h="";
+  if(PT.f==="online")h=`<h3 class="pq">3. Dove la compri: nell'app</h3><div class="patlnk">${d.app.store.map(x=>ptLnk(x[1],x[0])).join("")}</div>
+    <ol><li>Scarica l'app Pesca TI.</li><li>Registrati con la tua email. Ricevi un'email per attivare l'account.</li><li>Nell'app tocca ${esc(d.app.percorso)}.</li><li>Scegli ${PT.t==="T"?"la patente turistica":"la patente dilettantistica"} e la categoria, compila i campi e paga (${esc(d.app.pagamento)}). Usa la stessa email dell'app.</li><li>Controlla in ${esc(d.app.controllo)}. Se non c'è: ${esc(d.app.sincronizza)}.</li></ol>
+    <p class="note">Funziona anche fuori orario e nei giorni festivi.</p>`;
+  else if(PT.f==="carta")h=`<h3 class="pq">3. Dove la compri: allo sportello</h3>`+(PT.t==="T"
+    ?`<p>In qualsiasi Cancelleria comunale oppure in un ufficio turistico:</p><ul class="patpt">${d.sportello.punti.map(x=>`<li><b>${esc(x.luogo)}</b>: ${esc(x.indirizzo)}, <a href="tel:${esc(x.tel.replace(/\s/g,""))}">${esc(x.tel)}</a></li>`).join("")}</ul>`
+    :`<ul><li>Se abiti in Ticino: alla Cancelleria del tuo Comune.</li><li>Se non abiti in Ticino: in qualsiasi Cancelleria comunale.</li></ul><p class="note">Regolamento: ${d.sportello.dilettantistica.map(esc).join("; ")}.</p>`)
+    +`<ol><li>Vai allo sportello${PT.t==="D"?" con il tuo attestato SaNa":""}.</li><li>Chiedi la patente e il libretto per segnare le catture.</li><li>Paga e tieni la patente con te quando peschi.</li></ol>`;
+  $("pat3").innerHTML=h;
+  $("patfon").innerHTML=`Fonti: ${ptLnk(F.legge.url,F.legge.titolo)}, ${ptLnk(F.regolamento.url,F.regolamento.titolo)}, ${ptLnk(F.punti.url,F.punti.titolo)}, ${ptLnk(F.app.url,F.app.titolo)}. Verifica sempre sul sito del Cantone.`;
+}
+$("patbox").addEventListener("click",ev=>{const b=ev.target.closest("[data-pt],[data-pf]");if(!b)return;
+  if(b.dataset.pt){if(PT.t!==b.dataset.pt)PT.f=null;PT.t=b.dataset.pt}else PT.f=b.dataset.pf;
+  if(PT.d===undefined&&!PT.p)PT.p=getPT().then(j=>{PT.d=j;ptMostra()});
+  ptMostra()});
 $("gpx").addEventListener("click",()=>$("gpop").close());
 $("gpop").addEventListener("click",ev=>{const r=$("gpop").getBoundingClientRect();if(ev.target===$("gpop")&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom))$("gpop").close()});
 // 0.31.0 (richiesta di DaDo): i riquadri dei dati dell'acqua sono chiusi; si aprono toccando il titolo.
