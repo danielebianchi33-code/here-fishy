@@ -86,6 +86,8 @@ svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:#0a2e38;stroke-
 .sgbtn{margin:8px 6px 0;min-height:44px}.sgbtn[hidden]{display:none}.sgbtn[aria-pressed=true]{background:#78d6ce;color:#0a2e38;border-color:#78d6ce}
 .leaflet-tooltip.sglab{background:#fff;color:#0a2e38;border:1px solid #e83e28;font:700 13px Barlow,system-ui,sans-serif;padding:1px 5px;box-shadow:none}.leaflet-tooltip.sglab:before{display:none}
 .sgpop{font:16px/1.35 Barlow,system-ui,sans-serif;color:#0a2e38}.sgpop p{margin:4px 0}.sgpop .btn{margin-top:6px;min-height:44px}
+/* 0.38.1 (richiesta di DaDo): il riquadro del settore è sempre bianco; il pulsante è pieno da fermo e chiaro quando lo premi, in tutti e due i temi. */
+.sgpop .btn.alt{background:#0a2e38;color:#fff;border-color:#0a2e38}.sgpop .btn.alt:hover,.sgpop .btn.alt:active{background:#fff;color:#0a2e38}
 .stats{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .view{container-type:inline-size}
 @container (min-width:440px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1428,7 +1430,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.38.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.38.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}

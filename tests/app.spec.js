@@ -1814,6 +1814,32 @@ test.describe("Archivio giornaliero dei dati (0.18.0)", () => {
   });
 });
 
+test.describe("Pulsante delle regole nel riquadro del settore (0.38.1)", () => {
+  // Contrasto WCAG tra due colori "rgb(r, g, b)"
+  const lum = c => { const [r, g, b] = c.match(/\d+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const contrasto = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  for (const cs of ["light", "dark"]) {
+    test(`(${cs}) pieno scuro con testo bianco da fermo, chiaro quando lo premi; sempre ben leggibile`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs });
+      const { errors } = await open(page);
+      await page.locator("#sgbtn").click();
+      const bb = await page.locator(".sglab", { hasText: /^BN2$/ }).boundingBox();
+      await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
+      const b = page.locator(".sgreg");
+      await expect(b).toBeVisible();
+      const st = () => b.evaluate(x => { const c = getComputedStyle(x); return { bg: c.backgroundColor, fg: c.color }; });
+      const fermo = await st();
+      expect(fermo).toEqual({ bg: "rgb(10, 46, 56)", fg: "rgb(255, 255, 255)" });
+      expect(contrasto(fermo.bg, fermo.fg)).toBeGreaterThanOrEqual(4.5);
+      await b.hover();
+      const sopra = await st();
+      expect(sopra).toEqual({ bg: "rgb(255, 255, 255)", fg: "rgb(10, 46, 56)" });
+      expect(contrasto(sopra.bg, sopra.fg)).toBeGreaterThanOrEqual(4.5);
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
 test.describe("Profilo che preseleziona i filtri (0.38.0)", () => {
   const conProfilo = (page, p) => page.addInitScript(v => localStorage.setItem("herefishy-profilo-v1", v), JSON.stringify(p));
   test("all'apertura pesce e tecnica del profilo sono già scelti e compaiono nel riepilogo", async ({ page }) => {

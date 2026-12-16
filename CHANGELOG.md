@@ -7,6 +7,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.38.1] - 2026-12-16
+### Corretto
+- Riquadro di un settore sulla carta (segnalazione di DaDo): in tema scuro il pulsante «Regole del settore» aveva testo chiaro su fondo bianco e sembrava disattivato. Ora è pieno (acqua profonda con testo bianco) da fermo e diventa chiaro quando lo tocchi, in tutti e due i temi.
+### Test
+- 2 test nuovi (tema chiaro e scuro, con il contrasto); nessun test esistente modificato; 315 in totale.
+
 ## [0.38.0] - 2026-12-16
 ### Aggiunto
 - All'apertura dell'app il pesce e la tecnica preferiti del profilo sono già scelti nei filtri (scelta di DaDo). Succede una volta sola: se poi cambi un filtro, resta la tua scelta. Non succede senza consenso o se il valore non è più negli elenchi. L'acqua preferita per ora non filtra: i dati non distinguono fiume e torrente.
