@@ -7,6 +7,14 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.44.0] - 2026-12-16
+### Modificato
+- Guida alla patente (richiesta di DaDo): il riquadro «Come fare la patente di pesca» è chiuso all'avvio e si apre toccando il titolo, come gli altri riquadri. Sta subito prima di «Da dove arrivano i dati», che torna a essere sempre l'ultima sezione. Le scelte fatte restano quando si richiude.
+
+### Test
+- 7 test nuovi (guida chiusa all'avvio, apertura con il tocco e con la tastiera, scelte che restano, posizione sopra le fonti anche nella schermata dei filtri, 360 e 1200 px in tema chiaro e scuro).
+- Modificati: il test «la guida è l'ultima sezione» ora verifica che la guida venga subito prima delle fonti e che le fonti siano l'ultima; nei test della guida (0.41.0–0.43.0) si apre prima il riquadro; il test dell'avviso «Cookie e dati» della 0.43.0 parte dalla schermata dei filtri, come gli altri test dell'avviso (con la guida chiusa la pagina è più corta e l'avviso copre il pulsante «Andiamo a pesca!»).
+
 ## [0.43.0] - 2026-12-16
 ### Aggiunto
 - Tragitto in auto (richiesta di DaDo): toccando uno sportello della guida alla patente si apre l'app delle mappe con il percorso in auto dalla posizione attuale (Mappe di Apple su iPhone e iPad, altrimenti Google Maps). L'app passa solo la destinazione: per le Cancellerie la ricerca «Cancelleria comunale, Comune, Ticino», per gli uffici turistici la posizione del loro indirizzo ufficiale. La partenza la decide l'app delle mappe. L'avviso «Cookie e dati» lo dice.

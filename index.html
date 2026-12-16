@@ -173,7 +173,7 @@ body[data-fase=filtri] .view>:not(#fonti):not(#patbox){display:none}
 #gbox[hidden]{display:none}.gday{display:flex;align-items:center;gap:14px}.gfish{width:72px;height:45px;flex:none}.gtit{margin:0;font:700 20px Barlow,sans-serif}.gmot{margin:4px 0 0;padding-left:18px}
 .gbtn{all:unset;box-sizing:border-box;cursor:pointer;min-width:88px;min-height:56px;display:flex;align-items:center;justify-content:center;border-radius:10px}.gbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .gpop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(92vw,420px);box-sizing:border-box}.gpop::backdrop{background:rgba(10,46,56,.55)}.gpop h3{margin:0 0 8px;font-size:20px}.gpop ul{list-style:none;margin:0;padding:0}.gpop li{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);font-size:16px}.gpop li b{flex:1}.gpop .gpc{font-weight:700;min-width:3.2em;text-align:right}.gtot{margin:0 0 8px;font:700 18px Barlow,sans-serif}.gtot[hidden]{display:none}.gpop .btn{width:100%;margin-top:12px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);border-color:light-dark(#0a2e38,#78d6ce)}
-body[data-scelta] #wbox,body[data-scelta] #rdlg{order:1}body[data-scelta] #patbox{order:3}body[data-scelta] #dbox,body[data-scelta] #fonti{order:2}
+body[data-scelta] #wbox,body[data-scelta] #rdlg{order:1}body[data-scelta] #dbox,body[data-scelta] #patbox{order:2}body[data-scelta] #fonti{order:3}
 body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{display:none}
 .btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
 #riept{font-size:17px;line-height:1.5;margin:0 0 12px}
@@ -386,6 +386,29 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
       <div id="dlist"></div>
       <button class="btn alt" id="dexp" type="button" hidden>Esporta il diario (file)</button>
     </div>
+    <!-- 0.41.0 (richiesta di DaDo): guida a bottoni per comprare la patente; prima la turistica, poi la dilettantistica; niente professionale -->
+    <!-- 0.44.0 (richiesta di DaDo): guida comprimibile, prima delle fonti (le fonti restano l'ultima sezione) -->
+    <div class="box rbox" id="patbox">
+      <h2><button type="button" class="rtog" id="pattog" aria-expanded="false" aria-controls="patcorpo"><span class="rtit">Come fare la patente di pesca</span></button></h2>
+      <div id="patcorpo" class="rbody" hidden>
+      <p class="note">In Ticino per pescare serve una patente. Tocca le scelte: ti diciamo cosa fare.</p>
+      <h3 class="pq">1. Che patente vuoi?</h3>
+      <div class="pre patsc" role="group" aria-label="Tipo di patente">
+        <button type="button" data-pt="T" aria-pressed="false">Turistica<small>2 o 7 giorni</small></button>
+        <button type="button" data-pt="D" aria-pressed="false">Dilettantistica<small>tutto l'anno</small></button>
+      </div>
+      <div id="patinfo" aria-live="polite"></div>
+      <div id="pat2" hidden>
+        <h3 class="pq">2. Come la vuoi?</h3>
+        <div class="pre patsc" role="group" aria-label="Formato della patente">
+          <button type="button" data-pf="online" aria-pressed="false">Online<small>con l'app Pesca TI</small></button>
+          <button type="button" data-pf="carta" aria-pressed="false">Cartacea<small>allo sportello</small></button>
+        </div>
+      </div>
+      <div id="pat3" aria-live="polite"></div>
+      <p class="note" id="patfon"></p>
+      </div>
+    </div>
     <div class="box" id="fonti">
       <h2><button type="button" id="fbtn" aria-expanded="false" aria-controls="fcorpo">Da dove arrivano i dati?</button></h2>
       <div id="fcorpo" hidden>
@@ -408,30 +431,10 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
         <div class="fon"><h3>Attività della trota fario</h3><p>Attività secondo la temperatura dell'acqua e la luce.</p><p class="note">Ovidio e altri (2002), Hydrobiologia 470.</p><a href="https://orbi.uliege.be/bitstream/2268/5837/1/Hydrobiologia2002-activity.pdf" target="_blank" rel="noopener">Studio (PDF)</a></div>
         <div class="fon"><h3>Alba e tramonto</h3><p>Calcolati sul telefono: la posizione non viene inviata a nessuno.</p></div>
         <div class="fon"><h3>Insetti d'acqua</h3><p>Effimere, plecotteri e tricotteri ritrovati in Ticino, vicino all'acqua scelta.</p><p class="note">GBIF.org, dati di musei e altri enti (licenze CC BY e simili, indicate per ogni raccolta). Aggiornati a mano.</p><a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a></div>
-        <div class="fon"><h3>Patente di pesca</h3><p>Tipi, prezzi, corso SaNa e sportelli più vicini, nella guida in fondo alla pagina.</p><p class="note">Legge cantonale sulla pesca (RL 923.100), regolamento (RL 923.110), elenco dei punti di rilascio 2026 e volantino dell'app Pesca TI dell'Ufficio della caccia e della pesca. Corsi SaNa: Federazione Ticinese per l'Acquicoltura e la Pesca (FTAP). Distanze: confini dei Comuni (swissBOUNDARIES3D) e registro degli indirizzi degli edifici, swisstopo.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11102" target="_blank" rel="noopener">Legge sulla pesca</a></div>
+        <div class="fon"><h3>Patente di pesca</h3><p>Tipi, prezzi, corso SaNa e sportelli più vicini, nella guida «Come fare la patente di pesca», sopra queste fonti.</p><p class="note">Legge cantonale sulla pesca (RL 923.100), regolamento (RL 923.110), elenco dei punti di rilascio 2026 e volantino dell'app Pesca TI dell'Ufficio della caccia e della pesca. Corsi SaNa: Federazione Ticinese per l'Acquicoltura e la Pesca (FTAP). Distanze: confini dei Comuni (swissBOUNDARIES3D) e registro degli indirizzi degli edifici, swisstopo.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11102" target="_blank" rel="noopener">Legge sulla pesca</a></div>
         <div class="fon"><h3>Diario delle uscite</h3><p>Salvato solo sul telefono. Esce solo se scegli di esportarlo.</p></div>
       </div>
       </div>
-    </div>
-    <!-- 0.41.0 (richiesta di DaDo): guida a bottoni per comprare la patente; prima la turistica, poi la dilettantistica; niente professionale -->
-    <div class="box" id="patbox">
-      <h2>Come fare la patente di pesca</h2>
-      <p class="note">In Ticino per pescare serve una patente. Tocca le scelte: ti diciamo cosa fare.</p>
-      <h3 class="pq">1. Che patente vuoi?</h3>
-      <div class="pre patsc" role="group" aria-label="Tipo di patente">
-        <button type="button" data-pt="T" aria-pressed="false">Turistica<small>2 o 7 giorni</small></button>
-        <button type="button" data-pt="D" aria-pressed="false">Dilettantistica<small>tutto l'anno</small></button>
-      </div>
-      <div id="patinfo" aria-live="polite"></div>
-      <div id="pat2" hidden>
-        <h3 class="pq">2. Come la vuoi?</h3>
-        <div class="pre patsc" role="group" aria-label="Formato della patente">
-          <button type="button" data-pf="online" aria-pressed="false">Online<small>con l'app Pesca TI</small></button>
-          <button type="button" data-pf="carta" aria-pressed="false">Cartacea<small>allo sportello</small></button>
-        </div>
-      </div>
-      <div id="pat3" aria-live="polite"></div>
-      <p class="note" id="patfon"></p>
     </div>
   </section>
 </main>
@@ -1467,7 +1470,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.43.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.44.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}

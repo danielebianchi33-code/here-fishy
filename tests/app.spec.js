@@ -2050,7 +2050,7 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
   });
 
   test("turistica prima; turistica allo sportello: prezzi, tutte le Cancellerie e i 13 uffici turistici", async ({ page }) => {
-    const { errors } = await open(page);
+    const { errors } = await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     const box = page.locator("#patbox");
     await expect(box.locator("h2")).toHaveText("Come fare la patente di pesca");
     await expect(box.locator("[data-pt]")).toHaveText([/^Turistica/, /^Dilettantistica/]);
@@ -2073,7 +2073,7 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
   });
 
   test("turistica online: link agli store e i passi dell'app", async ({ page }) => {
-    await open(page);
+    await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     await page.locator('#patbox [data-pt="T"]').click();
     await page.locator('#patbox [data-pf="online"]').click();
     await expect(page.locator("#pat3 .patlnk a")).toHaveText(["App Store (iPhone)", "Google Play (Android)"]);
@@ -2084,7 +2084,7 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
   });
 
   test("dilettantistica: serve l'attestato SaNa; cambiando tipo il passo 2 ricomincia; sportello del Comune", async ({ page }) => {
-    await open(page);
+    await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     await page.locator('#patbox [data-pt="T"]').click();
     await page.locator('#patbox [data-pf="online"]').click();
     await page.locator('#patbox [data-pt="D"]').click();
@@ -2103,7 +2103,7 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
 
   test("file della guida non raggiungibile: messaggio chiaro con il link del Cantone, nessun errore", async ({ page }) => {
     await page.route("**/data/patente-pesca.json", r => r.fulfill({ status: 500, body: "" }));
-    const { errors } = await open(page);
+    const { errors } = await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     await page.locator('#patbox [data-pt="T"]').click();
     await expect(page.locator("#patinfo")).toContainText("Non riesco a caricare la guida");
     await expect(page.locator("#patinfo a")).toHaveAttribute("href", /ti\.ch/);
@@ -2111,18 +2111,18 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("la guida è l'ultima sezione della pagina, anche dopo aver scelto un'acqua", async ({ page }) => {
+  test("la guida viene subito prima delle fonti, che restano l'ultima sezione, anche dopo aver scelto un'acqua", async ({ page }) => { // 0.44.0: prima la guida era l'ultima
     await open(page);
-    const ultimo = () => page.evaluate(() => { const v = document.getElementById("patbox").parentElement; return [...v.children].filter(n => getComputedStyle(n).display !== "none").sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).pop().id; });
-    expect(await ultimo()).toBe("patbox");
+    const ultimi = () => page.evaluate(() => { const v = document.getElementById("patbox").parentElement; return [...v.children].filter(n => getComputedStyle(n).display !== "none").sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).slice(-2).map(n => n.id); });
+    expect(await ultimi()).toEqual(["patbox", "fonti"]);
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
-    expect(await ultimo()).toBe("patbox");
+    expect(await ultimi()).toEqual(["patbox", "fonti"]);
   });
 
   for (const cs of ["light", "dark"]) {
     test(`a 360px (${cs}): niente scorrimento orizzontale, comandi grandi, link degli store leggibili`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
-      await open(page);
+      await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
       await page.locator('#patbox [data-pt="T"]').click();
       await page.locator('#patbox [data-pf="online"]').click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -2146,7 +2146,7 @@ test.describe("Corso SaNa e sportelli in ordine di distanza (0.42.0)", () => {
     expect(C.fonte).toContain("swissBOUNDARIES3D");
     for (const c of C.comuni) for (const r of c.r) for (const [lo, la] of r) { expect(la).toBeGreaterThan(45.8); expect(la).toBeLessThan(46.64); expect(lo).toBeGreaterThan(8.37); expect(lo).toBeLessThan(9.18); }
     const atteso = { Biasca: "Biasca", Olivone: "Blenio", Bellinzona: "Bellinzona", Airolo: "Airolo", Lugano: "Lugano", Morcote: "Morcote", Caslano: "Caslano", Tenero: "Tenero-Contra", Locarno: "Muralto", Ascona: "Ascona", Avegno: "Avegno Gordevio", "Vira Gambarogno": "Gambarogno", Brissago: "Brissago" };
-    await open(page);
+    await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     for (const p of P.sportello.punti) {
       expect(p.pos, p.luogo).toHaveLength(2);
       expect(["indirizzo", "via"]).toContain(p.precisione);
@@ -2158,7 +2158,7 @@ test.describe("Corso SaNa e sportelli in ordine di distanza (0.42.0)", () => {
   });
 
   test("turistica allo sportello: Cancellerie e uffici dal più vicino; il primo è il Comune del punto di partenza", async ({ page }) => {
-    const { errors } = await open(page);
+    const { errors } = await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     await page.locator('#patbox [data-pt="T"]').click();
     await page.locator('#patbox [data-pf="carta"]').click();
     await expect(page.locator("#pat3")).toContainText("Dal più vicino al punto di partenza (Bellinzona)");
@@ -2177,7 +2177,7 @@ test.describe("Corso SaNa e sportelli in ordine di distanza (0.42.0)", () => {
   });
 
   test("cambiando il punto di partenza l'ordine si aggiorna", async ({ page }) => {
-    await open(page);
+    await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     await page.locator('#patbox [data-pt="T"]').click();
     await page.locator('#patbox [data-pf="carta"]').click();
     await expect(page.locator("#pat3 .patpt li").first()).toContainText("Bellinzona");
@@ -2188,7 +2188,7 @@ test.describe("Corso SaNa e sportelli in ordine di distanza (0.42.0)", () => {
   });
 
   test("dilettantistica: riquadro del corso SaNa con sito, telefono ed email; allo sportello solo Cancellerie", async ({ page }) => {
-    const { errors } = await open(page);
+    const { errors } = await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     await page.locator('#patbox [data-pt="D"]').click();
     const s = page.locator("#patsana");
     await expect(s).toContainText("Non hai ancora l'attestato SaNa?");
@@ -2209,7 +2209,7 @@ test.describe("Corso SaNa e sportelli in ordine di distanza (0.42.0)", () => {
 
   test("file dei Comuni non raggiungibile: restano gli uffici turistici in ordine e un avviso", async ({ page }) => {
     await page.route("**/data/comuni-ti.json", r => r.fulfill({ status: 500, body: "" }));
-    const { errors } = await open(page);
+    const { errors } = await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     await page.locator('#patbox [data-pt="T"]').click();
     await page.locator('#patbox [data-pf="carta"]').click();
     await expect(page.locator("#pat3")).toContainText("Le Cancellerie non si sono caricate");
@@ -2221,7 +2221,7 @@ test.describe("Corso SaNa e sportelli in ordine di distanza (0.42.0)", () => {
   for (const cs of ["light", "dark"]) {
     test(`a 360px (${cs}): elenco e riquadro SaNa senza scorrimento orizzontale, comandi grandi`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
-      await open(page);
+      await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
       await page.locator('#patbox [data-pt="D"]').click();
       await page.locator('#patbox [data-pf="carta"]').click();
       await page.locator("#pattutti").click();
@@ -2235,7 +2235,7 @@ test.describe("Sportelli: 3 più vicini e tragitto in auto (0.43.0)", () => {
   const apri = async page => { await page.locator('#patbox [data-pt="T"]').click(); await page.locator('#patbox [data-pf="carta"]').click(); await expect(page.locator("#pat3 .patpt li").first()).toBeVisible(); };
 
   test("si vedono i 3 più vicini; «Mostra di più» apre gli altri e «Mostra di meno» li richiude", async ({ page }) => {
-    const { errors } = await open(page);
+    const { errors } = await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     await apri(page);
     await expect(page.locator("#pat3 .patpt li")).toHaveCount(3);
     const b = page.locator("#pattutti");
@@ -2251,7 +2251,7 @@ test.describe("Sportelli: 3 più vicini e tragitto in auto (0.43.0)", () => {
   });
 
   test("Android e computer: Google Maps con il tragitto in auto; la partenza la decide l'app delle mappe", async ({ page }) => {
-    await open(page);
+    await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     await apri(page);
     const a = page.locator("#pat3 .patpt li").first().locator("a.patmap");
     await expect(a).toContainText("Cancelleria comunale di Bellinzona");
@@ -2273,7 +2273,7 @@ test.describe("Sportelli: 3 più vicini e tragitto in auto (0.43.0)", () => {
   test("iPhone: Mappe di Apple con il tragitto in auto", async ({ browser }) => {
     const ctx = await browser.newContext({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
     const page = await ctx.newPage();
-    await open(page);
+    await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
     await apri(page);
     const h = new URL(await page.locator("#pat3 .patpt li").first().locator("a.patmap").getAttribute("href"));
     expect(h.origin).toBe("https://maps.apple.com");
@@ -2284,7 +2284,7 @@ test.describe("Sportelli: 3 più vicini e tragitto in auto (0.43.0)", () => {
   });
 
   test("l'avviso «Cookie e dati» dice che si apre l'app delle mappe e cosa riceve", async ({ page }) => {
-    await open(page, { consenso: null });
+    await open(page, { consenso: null, soloFiltri: true }); // 0.44.0: con la guida chiusa la pagina è più corta e l'avviso copre «Andiamo a pesca!», come negli altri test dell'avviso
     await expect(page.locator("#cons")).toContainText("si apre l'app delle mappe");
     await expect(page.locator("#cons")).toContainText("le passiamo solo lo sportello");
   });
@@ -2292,10 +2292,55 @@ test.describe("Sportelli: 3 più vicini e tragitto in auto (0.43.0)", () => {
   for (const cs of ["light", "dark"]) {
     test(`a 360px (${cs}): elenco corto senza scorrimento orizzontale`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
-      await open(page);
+      await open(page); await page.locator("#pattog").click(); // 0.44.0: guida comprimibile
       await apri(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       expect((await page.locator("#pattutti").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    });
+  }
+});
+
+test.describe("Guida alla patente comprimibile, prima delle fonti (0.44.0)", () => {
+  test("all'avvio la guida è chiusa: si vede solo il titolo; toccandolo si apre e si richiude", async ({ page }) => {
+    const { errors } = await open(page);
+    const t = page.locator("#pattog");
+    await expect(t).toHaveText("Come fare la patente di pesca");
+    await expect(t).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#patcorpo")).toBeHidden();
+    await expect(page.locator('#patbox [data-pt="T"]')).toBeHidden();
+    await t.click();
+    await expect(t).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator('#patbox [data-pt="T"]')).toBeVisible();
+    await t.click();
+    await expect(page.locator("#patcorpo")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("si apre anche con la tastiera e la scelta fatta resta quando si richiude", async ({ page }) => {
+    await open(page);
+    await page.locator("#pattog").focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#patcorpo")).toBeVisible();
+    await page.locator('#patbox [data-pt="T"]').click();
+    await page.locator("#pattog").click(); await page.locator("#pattog").click();
+    await expect(page.locator('#patbox [data-pt="T"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#patinfo .patcat h4")).toHaveText(["T1", "T2"]);
+  });
+
+  test("anche all'avvio (solo filtri) la guida è chiusa e sta sopra le fonti", async ({ page }) => {
+    await open(page, { soloFiltri: true });
+    await expect(page.locator("#pattog")).toBeVisible();
+    await expect(page.locator("#patcorpo")).toBeHidden();
+    const g = await page.locator("#patbox").boundingBox(), f = await page.locator("#fonti").boundingBox();
+    expect(g.y + g.height).toBeLessThanOrEqual(f.y + 1);
+  });
+
+  for (const cs of ["light", "dark"]) for (const w of [360, 1200]) {
+    test(`a ${w}px (${cs}): titolo grande da toccare, niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 800 });
+      await open(page);
+      expect((await page.locator("#pattog").boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await page.locator("#pattog").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
 });
