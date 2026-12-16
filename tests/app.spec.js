@@ -1908,6 +1908,8 @@ test.describe("Popup dei parametri della giornata (0.40.0)", () => {
       await expect(page.locator("#gpl li").nth(i).locator("span")).toHaveText(await page.locator("#" + k + "val span").textContent());
     }
     await expect(page.locator("#gpop")).not.toContainText("%");
+    // 0.40.1 (richiesta di DaDo): la nota finisce dopo la fonte
+    await expect(page.locator("#gpop .note")).toHaveText("Ogni giudizio viene da una fonte citata in «Da dove arrivano i dati».");
     await page.locator("#gpx").click();
     await expect(page.locator("#gpop")).toBeHidden();
     await expect(page.locator("#gbtn")).toBeFocused();
