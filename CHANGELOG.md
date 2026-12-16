@@ -7,6 +7,14 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.43.0] - 2026-12-16
+### Aggiunto
+- Tragitto in auto (richiesta di DaDo): toccando uno sportello della guida alla patente si apre l'app delle mappe con il percorso in auto dalla posizione attuale (Mappe di Apple su iPhone e iPad, altrimenti Google Maps). L'app passa solo la destinazione: per le Cancellerie la ricerca «Cancelleria comunale, Comune, Ticino», per gli uffici turistici la posizione del loro indirizzo ufficiale. La partenza la decide l'app delle mappe. L'avviso «Cookie e dati» lo dice.
+### Modificato
+- Elenco degli sportelli più corto (richiesta di DaDo): si vedono i 3 più vicini; gli altri si aprono con «Mostra di più» e si richiudono con «Mostra di meno».
+### Test
+- 6 test nuovi; modificati 2 test della 0.41.0 e 0.42.0 (l'elenco chiuso mostra 3 sportelli invece di 8); 351 in totale.
+
 ## [0.42.0] - 2026-12-16
 ### Aggiunto
 - Corso SaNa (richiesta di DaDo): con la patente dilettantistica compare «Non hai ancora l'attestato SaNa?» con il corso di introduzione alla pesca della FTAP (Rivera, in italiano), tasse, come iscriversi e i pulsanti «Iscriviti sul sito», «Chiama 079 250 63 37» e «Scrivi una email» (pagina www.ftap.ch/corsi.php letta due volte il 16.12.2026; date e posti liberi non si mostrano perché cambiano).

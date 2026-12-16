@@ -2062,8 +2062,8 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
     await expect(page.locator("#pat2")).toBeVisible();
     await box.locator('[data-pf="carta"]').click();
     await expect(page.locator("#pat3")).toContainText("In qualsiasi Cancelleria comunale oppure in un ufficio turistico");
-    // dalla 0.42.0 gli sportelli sono in ordine di distanza: i primi 8, poi «Mostra tutti» (100 Cancellerie + 13 uffici)
-    await expect(page.locator("#pat3 .patpt li")).toHaveCount(8);
+    // dalla 0.42.0 gli sportelli sono in ordine di distanza; dalla 0.43.0 i primi 3, poi «Mostra di più» (100 Cancellerie + 13 uffici)
+    await expect(page.locator("#pat3 .patpt li")).toHaveCount(3);
     await page.locator("#pattutti").click();
     await expect(page.locator("#pat3 .patpt li")).toHaveCount(113);
     await expect(page.locator('#pat3 a[href="tel:+41918623327"]')).toHaveCount(1);
@@ -2172,7 +2172,7 @@ test.describe("Corso SaNa e sportelli in ordine di distanza (0.42.0)", () => {
     expect(km).toHaveLength(113);
     for (let i = 1; i < km.length; i++) expect(km[i]).toBeGreaterThanOrEqual(km[i - 1]);
     await page.locator("#pattutti").click();
-    await expect(page.locator("#pat3 .patpt li")).toHaveCount(8);
+    await expect(page.locator("#pat3 .patpt li")).toHaveCount(3); // 0.43.0: 3 invece di 8
     expect(errors).toEqual([]);
   });
 
@@ -2227,6 +2227,75 @@ test.describe("Corso SaNa e sportelli in ordine di distanza (0.42.0)", () => {
       await page.locator("#pattutti").click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       for (const b of await page.locator("#patsana a, #pattutti").all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    });
+  }
+});
+
+test.describe("Sportelli: 3 più vicini e tragitto in auto (0.43.0)", () => {
+  const apri = async page => { await page.locator('#patbox [data-pt="T"]').click(); await page.locator('#patbox [data-pf="carta"]').click(); await expect(page.locator("#pat3 .patpt li").first()).toBeVisible(); };
+
+  test("si vedono i 3 più vicini; «Mostra di più» apre gli altri e «Mostra di meno» li richiude", async ({ page }) => {
+    const { errors } = await open(page);
+    await apri(page);
+    await expect(page.locator("#pat3 .patpt li")).toHaveCount(3);
+    const b = page.locator("#pattutti");
+    await expect(b).toHaveText("Mostra di più (altri 110)");
+    await expect(b).toHaveAttribute("aria-expanded", "false");
+    await b.click();
+    await expect(page.locator("#pat3 .patpt li")).toHaveCount(113);
+    await expect(page.locator("#pattutti")).toHaveText("Mostra di meno");
+    await expect(page.locator("#pattutti")).toBeFocused();
+    await page.locator("#pattutti").click();
+    await expect(page.locator("#pat3 .patpt li")).toHaveCount(3);
+    expect(errors).toEqual([]);
+  });
+
+  test("Android e computer: Google Maps con il tragitto in auto; la partenza la decide l'app delle mappe", async ({ page }) => {
+    await open(page);
+    await apri(page);
+    const a = page.locator("#pat3 .patpt li").first().locator("a.patmap");
+    await expect(a).toContainText("Cancelleria comunale di Bellinzona");
+    const h = new URL(await a.getAttribute("href"));
+    expect(h.origin + h.pathname).toBe("https://www.google.com/maps/dir/");
+    expect(h.searchParams.get("api")).toBe("1");
+    expect(h.searchParams.get("travelmode")).toBe("driving");
+    expect(h.searchParams.get("destination")).toBe("Cancelleria comunale, Bellinzona, Ticino");
+    expect(h.searchParams.has("origin")).toBe(false); // la posizione non passa dall'app
+    await expect(a).toHaveAttribute("target", "_blank");
+    // ufficio turistico: destinazione con le coordinate dell'indirizzo ufficiale
+    const P = require("../data/patente-pesca.json"), u = P.sportello.punti.find(p => p.luogo === "Bellinzona");
+    const au = page.locator("#pat3 .patpt li", { hasText: "Ufficio turistico, Bellinzona" }).locator("a.patmap");
+    expect(new URL(await au.getAttribute("href")).searchParams.get("destination")).toBe(u.pos[1] + "," + u.pos[0]);
+    await expect(page.locator("#pat3 .patpt li", { hasText: "Ufficio turistico, Bellinzona" }).locator('a[href^="tel:"]')).toHaveCount(1);
+    const bb = await a.boundingBox(); expect(bb.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("iPhone: Mappe di Apple con il tragitto in auto", async ({ browser }) => {
+    const ctx = await browser.newContext({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
+    const page = await ctx.newPage();
+    await open(page);
+    await apri(page);
+    const h = new URL(await page.locator("#pat3 .patpt li").first().locator("a.patmap").getAttribute("href"));
+    expect(h.origin).toBe("https://maps.apple.com");
+    expect(h.searchParams.get("daddr")).toBe("Cancelleria comunale, Bellinzona, Ticino");
+    expect(h.searchParams.get("dirflg")).toBe("d");
+    expect(h.searchParams.has("saddr")).toBe(false);
+    await ctx.close();
+  });
+
+  test("l'avviso «Cookie e dati» dice che si apre l'app delle mappe e cosa riceve", async ({ page }) => {
+    await open(page, { consenso: null });
+    await expect(page.locator("#cons")).toContainText("si apre l'app delle mappe");
+    await expect(page.locator("#cons")).toContainText("le passiamo solo lo sportello");
+  });
+
+  for (const cs of ["light", "dark"]) {
+    test(`a 360px (${cs}): elenco corto senza scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
+      await open(page);
+      await apri(page);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+      expect((await page.locator("#pattutti").boundingBox()).height).toBeGreaterThanOrEqual(44);
     });
   }
 });

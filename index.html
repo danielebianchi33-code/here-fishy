@@ -169,7 +169,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 body[data-fase=filtri] .view>:not(#fonti):not(#patbox){display:none}
 #patbox h3.pq{margin:16px 0 8px;font-size:18px}.patsc button{white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px;min-height:56px;font-size:18px}.patsc button small{font-weight:400;font-size:14px}.patsc button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #patbox ol,#patbox ul{padding-left:22px;margin:6px 0}#patbox li{margin:6px 0}.patcat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.patcat h4{margin:0 0 4px;font-size:17px}.patcat table{width:100%;border-collapse:collapse}.patcat td{padding:4px 0;border-top:1px solid var(--line);vertical-align:top}.patcat td+td{text-align:right;white-space:nowrap;font-weight:700;padding-left:10px}
-.patlnk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.patlnk a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);font-weight:600;text-decoration:none}.patpt a{display:inline-flex;align-items:center;min-height:44px}#patbox ul.patpt{list-style:none;padding:0}.patpt li{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;margin:0}.patn{flex:1;min-width:0}.patkm{font-weight:700;white-space:nowrap}#pattutti{margin-top:6px}
+.patlnk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.patlnk a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);font-weight:600;text-decoration:none}.patpt a{display:inline-flex;align-items:center;min-height:44px}#patbox ul.patpt{list-style:none;padding:0}.patpt li{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;margin:0}.patn{flex:1;min-width:0}.patkm{font-weight:700;white-space:nowrap}#pattutti{margin-top:6px;min-height:44px}.patpt a.patmap{display:block;min-height:44px;padding:4px 0;color:inherit;text-decoration:underline;text-underline-offset:3px}.patmap b{color:var(--acc)}
 #gbox[hidden]{display:none}.gday{display:flex;align-items:center;gap:14px}.gfish{width:72px;height:45px;flex:none}.gtit{margin:0;font:700 20px Barlow,sans-serif}.gmot{margin:4px 0 0;padding-left:18px}
 .gbtn{all:unset;box-sizing:border-box;cursor:pointer;min-width:88px;min-height:56px;display:flex;align-items:center;justify-content:center;border-radius:10px}.gbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .gpop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(92vw,420px);box-sizing:border-box}.gpop::backdrop{background:rgba(10,46,56,.55)}.gpop h3{margin:0 0 8px;font-size:20px}.gpop ul{list-style:none;margin:0;padding:0}.gpop li{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);font-size:16px}.gpop li b{flex:1}.gpop .gpc{font-weight:700;min-width:3.2em;text-align:right}.gtot{margin:0 0 8px;font:700 18px Barlow,sans-serif}.gtot[hidden]{display:none}.gpop .btn{width:100%;margin-top:12px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);border-color:light-dark(#0a2e38,#78d6ce)}
@@ -197,7 +197,7 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
   <p>Here Fishy! non usa cookie, pubblicità o strumenti di tracciamento.</p>
   <p><b>Se accetti</b>, l'app salva solo su questo telefono il punto di partenza, il raggio, lo sfondo della carta, il tuo profilo di pescatore (pesce, tecnica e acqua preferiti) e il diario delle uscite.</p>
   <p><b>Se rifiuti</b>, non salva niente: la partenza va scelta a ogni apertura e il diario resta spento. Resta salvata solo la tua scelta.</p>
-  <p class="note">In ogni caso, per mostrare carte, acque e meteo l'app scarica dati da servizi esterni (swisstopo, UFAM, MeteoSvizzera, GitHub, Cloudflare e Google Fonts): ricevono l'indirizzo IP del telefono e, per la carta, la zona che stai guardando. Puoi cambiare scelta quando vuoi con «Cookie e dati» in fondo alla pagina.</p>
+  <p class="note">In ogni caso, per mostrare carte, acque e meteo l'app scarica dati da servizi esterni (swisstopo, UFAM, MeteoSvizzera, GitHub, Cloudflare e Google Fonts): ricevono l'indirizzo IP del telefono e, per la carta, la zona che stai guardando. Se nella guida alla patente tocchi uno sportello, si apre l'app delle mappe (Mappe di Apple su iPhone e iPad, altrimenti Google Maps) con il tragitto in auto: le passiamo solo lo sportello, la tua posizione la usa l'app delle mappe. Puoi cambiare scelta quando vuoi con «Cookie e dati» in fondo alla pagina.</p>
   <p id="consw" class="consw" role="alert" hidden></p>
   <div class="consb"><button class="btn" id="consok" type="button">Accetta</button><button class="btn" id="consno" type="button">Rifiuta</button></div>
 </section>
@@ -1467,7 +1467,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.42.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.43.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1692,14 +1692,19 @@ async function getCom(){
     return j&&Array.isArray(j.comuni)&&j.comuni.length?j:null}catch(e){return null}
 }
 const ptKm=d=>d<0.05?"qui":"a "+fmt(d,1)+" km";
+/* 0.43.0 (richiesta di DaDo): toccando uno sportello si apre l'app delle mappe con il tragitto in auto dalla posizione
+   attuale (punto di partenza lasciato all'app). iPhone e iPad: Mappe di Apple; altrove: Google Maps (app o sito). */
+const ptIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const ptMappa=dest=>ptIOS()?`https://maps.apple.com/?daddr=${encodeURIComponent(dest)}&dirflg=d`:`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+const ptVai=(dest,t)=>`<a class="patmap" href="${esc(ptMappa(dest))}" target="_blank" rel="noopener">${t}<span class="vh"> (tragitto in auto nell'app delle mappe)</span></a>`;
 // Sportelli in ordine di distanza: Cancellerie (dal territorio del Comune) e, per la turistica, gli uffici turistici.
 function ptSportelli(d,conUffici){
   const L=[];
-  if(PT.c)for(const c of PT.c.comuni){let km=Infinity;for(const r of c.r)km=Math.min(km,kmGeo(st.lat,st.lon,{type:"Polygon",coordinates:[r]}));L.push({km,h:`<b>Cancelleria comunale di ${esc(c.n)}</b>`})}
-  if(conUffici)for(const x of d.sportello.punti){const km=x.pos?dist(st.lat,st.lon,x.pos[1],x.pos[0]):Infinity;L.push({km,h:`<b>Ufficio turistico, ${esc(x.luogo)}</b>: ${esc(x.indirizzo)}, <a href="tel:${esc(x.tel.replace(/\s/g,""))}">${esc(x.tel)}</a>`})}
-  L.sort((a,b)=>a.km-b.km);const V=PT.tutti?L:L.slice(0,8);
-  return `<p>Dal più vicino al punto di partenza (${esc(st.name)}), in linea d'aria${PT.c?"":". Le Cancellerie non si sono caricate: vale qualsiasi Cancelleria comunale"}:</p><ul class="patpt">${V.map(x=>`<li><span class="patn">${x.h}</span><span class="patkm">${isFinite(x.km)?esc(ptKm(x.km)):""}</span></li>`).join("")}</ul>`
-    +(L.length>8?`<button type="button" class="btn alt" id="pattutti" aria-expanded="${PT.tutti}">${PT.tutti?"Mostra solo i più vicini":`Mostra tutti (${L.length})`}</button>`:"");
+  if(PT.c)for(const c of PT.c.comuni){let km=Infinity;for(const r of c.r)km=Math.min(km,kmGeo(st.lat,st.lon,{type:"Polygon",coordinates:[r]}));L.push({km,h:ptVai(`Cancelleria comunale, ${c.n}, Ticino`,`<b>Cancelleria comunale di ${esc(c.n)}</b>`)})}
+  if(conUffici)for(const x of d.sportello.punti){const km=x.pos?dist(st.lat,st.lon,x.pos[1],x.pos[0]):Infinity;L.push({km,h:ptVai(x.pos?x.pos[1]+","+x.pos[0]:x.indirizzo,`<b>Ufficio turistico, ${esc(x.luogo)}</b>: ${esc(x.indirizzo)}`)+`<a href="tel:${esc(x.tel.replace(/\s/g,""))}">${esc(x.tel)}</a>`})}
+  L.sort((a,b)=>a.km-b.km);const V=PT.tutti?L:L.slice(0,3);
+  return `<p>Dal più vicino al punto di partenza (${esc(st.name)}), in linea d'aria${PT.c?"":". Le Cancellerie non si sono caricate: vale qualsiasi Cancelleria comunale"}. Tocca uno sportello per il tragitto in auto:</p><ul class="patpt">${V.map(x=>`<li><span class="patn">${x.h}</span><span class="patkm">${isFinite(x.km)?esc(ptKm(x.km)):""}</span></li>`).join("")}</ul>`
+    +(L.length>3?`<button type="button" class="lnkb" id="pattutti" aria-expanded="${PT.tutti}">${PT.tutti?"Mostra di meno":`Mostra di più (altri ${L.length-3})`}</button>`:"");
 }
 const ptSana=s=>`<div class="patcat" id="patsana"><h4>Non hai ancora l'attestato SaNa?</h4><p>${esc(s.corso)} della ${esc(s.organizzatore)}, a ${esc(s.luogo.split(", ").pop())} (${esc(s.luogo.split(", ")[0])}), in ${esc(s.lingua)}.</p><p>${esc(s.iscrizione)}</p><table>${s.tasse.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table><div class="patlnk"><a href="${esc(s.url)}" target="_blank" rel="noopener">Iscriviti sul sito</a><a href="tel:${esc(s.tel.replace(/\s/g,""))}">Chiama ${esc(s.tel)}</a><a href="mailto:${esc(s.email)}">Scrivi una email</a></div><p class="note">Telefono: ${esc(s.orari)}. Email: ${esc(s.email)}. Date e posti liberi sul sito.</p></div>`;
 async function getPT(){
