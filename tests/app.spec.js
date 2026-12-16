@@ -1814,6 +1814,48 @@ test.describe("Archivio giornaliero dei dati (0.18.0)", () => {
   });
 });
 
+test.describe("Profilo che preseleziona i filtri (0.38.0)", () => {
+  const conProfilo = (page, p) => page.addInitScript(v => localStorage.setItem("herefishy-profilo-v1", v), JSON.stringify(p));
+  test("all'apertura pesce e tecnica del profilo sono già scelti e compaiono nel riepilogo", async ({ page }) => {
+    await conProfilo(page, { specie: "Trota fario", tecnica: "mosca", acqua: "torrente" });
+    const { errors } = await open(page);
+    await expect(page.locator("#specie")).toHaveValue("Trota fario");
+    await expect(page.locator("#tecnica")).toHaveValue("mosca");
+    await expect(page.locator("#tqdes")).not.toHaveText("");
+    await expect(page.locator("#riept")).toContainText("Trota fario");
+    await expect(page.locator("#riept")).toContainText("Pesca a mosca");
+    expect(errors).toEqual([]);
+  });
+
+  test("solo all'apertura: se cambi il filtro, il profilo non lo rimette", async ({ page }) => {
+    await conProfilo(page, { specie: "Trota fario", tecnica: "spinning" });
+    await open(page, { soloFiltri: true });
+    await expect(page.locator("#specie")).toHaveValue("Trota fario");
+    await page.locator("#specie").selectOption("");
+    await page.locator("#tecnica").selectOption("");
+    await page.waitForTimeout(500);
+    await expect(page.locator("#specie")).toHaveValue("");
+    await expect(page.locator("#tecnica")).toHaveValue("");
+  });
+
+  test("profilo senza preferenze o con un pesce che non è nell'elenco: filtri su «Tutti»", async ({ page }) => {
+    await conProfilo(page, { specie: "Pesce inesistente", tecnica: null });
+    const { errors } = await open(page, { soloFiltri: true });
+    await expect(page.locator("#specie")).toBeEnabled();
+    await expect(page.locator("#specie")).toHaveValue("");
+    await expect(page.locator("#tecnica")).toHaveValue("");
+    expect(errors).toEqual([]);
+  });
+
+  test("senza consenso il profilo rimasto sul telefono non viene usato", async ({ page }) => {
+    await conProfilo(page, { specie: "Trota fario", tecnica: "mosca" });
+    await open(page, { consenso: "no", soloFiltri: true });
+    await expect(page.locator("#specie")).toBeEnabled();
+    await expect(page.locator("#specie")).toHaveValue("");
+    await expect(page.locator("#tecnica")).toHaveValue("");
+  });
+});
+
 test.describe("Profilo del pescatore (0.37.0)", () => {
   const PK = "herefishy-profilo-v1";
   const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00")); const r = await open(page, opts); await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible(); return r; };

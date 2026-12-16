@@ -710,6 +710,8 @@ function showPsrc(){
 /* ---------- Filtro per specie: art. 22 RALCSP dalle Normative dell'Ufficio caccia e pesca (data/specie-pesca.json)
    e tabelle delle specie di Verbano, Ceresio e Tresa (data/periodi-pesca.json). ---------- */
 const SPE={d:undefined};let spSel="";
+const PFA={sp:false,tq:false}; // profilo già applicato ai filtri (una volta, all'apertura)
+const pfRiep=()=>{if(document.body.dataset.fase==="risultati")$("riept").textContent=riepTxt()};
 async function getSpecie(){
   try{
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
@@ -728,6 +730,8 @@ function fillSpecie(){
   if(!nomi.size){$("spsrc").textContent="L'elenco delle specie non è disponibile in questo momento.";return}
   s.innerHTML=`<option value="">Tutti i pesci</option>`+[...nomi.values()].sort((a,b)=>a.localeCompare(b,"it")).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
   s.disabled=false;s.value=spSel;
+  // 0.38.0 (scelta di DaDo): all'apertura il pesce preferito del profilo è già scelto, se è nell'elenco.
+  if(!spSel&&!PFA.sp){PFA.sp=true;const p=consenso()==="si"&&pfLeggi();if(p&&p.specie){s.value=p.specie;if(s.value===p.specie){spSel=p.specie;pfRiep()}else s.value=""}}
 }
 // La specie scelta si può pescare in quest'acqua nel giorno scelto? {ok, t (testo breve), righe (dettaglio)}
 function specieIn(e){
@@ -837,6 +841,8 @@ function fillTec(){
   if(!TQ.d){$("tqsrc").textContent="L'elenco delle tecniche non è disponibile in questo momento.";return}
   s.innerHTML=`<option value="">Qualsiasi tecnica</option>`+TQ.d.tecniche.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join("");
   s.disabled=false;s.value=tqSel;
+  // 0.38.0 (scelta di DaDo): all'apertura la tecnica preferita del profilo è già scelta, se è nell'elenco.
+  if(!tqSel&&!PFA.tq){PFA.tq=true;const p=consenso()==="si"&&pfLeggi();if(p&&p.tecnica){s.value=p.tecnica;if(s.value===p.tecnica){tqSel=p.tecnica;const t=tqDef();$("tqdes").textContent=t?t.descrizione:"";insVis();pfRiep()}else s.value=""}}
   $("tqsrc").innerHTML=`${esc(TQ.d.avviso)} ${esc(TQ.d.escluse)} <a href="${esc(TQ.d.fonte)}">Normative di pesca (PDF)</a>.`;
 }
 // Art. 3 cpv. 1: pesca di fondo con moschette o camole vietata dal 15 marzo al 31 maggio nel tratto basso di questi fiumi.
@@ -1422,7 +1428,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.37.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.38.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
