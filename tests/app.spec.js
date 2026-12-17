@@ -2111,12 +2111,13 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("la guida viene subito prima delle fonti, che restano l'ultima sezione, anche dopo aver scelto un'acqua", async ({ page }) => { // 0.44.0: prima la guida era l'ultima
+  test("la guida è il primo riquadro e le fonti restano l'ultima sezione, anche dopo aver scelto un'acqua", async ({ page }) => { // 0.44.0: guida subito prima delle fonti; 0.49.0 (richiesta di DaDo): guida in cima
+    await page.setViewportSize({ width: 390, height: 900 });
     await open(page);
-    const ultimi = () => page.evaluate(() => { const v = document.getElementById("patbox").parentElement; return [...v.children].filter(n => getComputedStyle(n).display !== "none").sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).slice(-2).map(n => n.id); });
-    expect(await ultimi()).toEqual(["patbox", "fonti"]);
+    const ordine = () => page.evaluate(() => [...document.querySelectorAll("main .box")].filter(n => getComputedStyle(n).display !== "none" && n.getBoundingClientRect().height > 0).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map(n => n.id));
+    let o = await ordine(); expect(o[0]).toBe("patbox"); expect(o.at(-1)).toBe("fonti");
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
-    expect(await ultimi()).toEqual(["patbox", "fonti"]);
+    o = await ordine(); expect(o[0]).toBe("patbox"); expect(o.at(-1)).toBe("fonti");
   });
 
   for (const cs of ["light", "dark"]) {
@@ -4378,14 +4379,14 @@ test.describe("Come rilasciare il pesce (0.47.0)", () => {
     expect(f).toMatch(/SHA-256 del PDF: [0-9a-f]{64}/);
   });
 
-  test("chiuso all'avvio; aperto mostra l'obbligo, gli 8 punti e il testo ufficiale da aprire; sta prima della guida alla patente", async ({ page }) => {
+  test("chiuso all'avvio; aperto mostra l'obbligo, gli 8 punti e il testo ufficiale da aprire; sta prima delle fonti", async ({ page }) => { // 0.49.0: la guida alla patente è andata in cima
     const { errors } = await open(page);
     const t = page.locator("#riltog");
     await expect(t).toHaveText("Come rilasciare il pesce");
     await expect(t).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator("#rilcorpo")).toBeHidden();
     const a = await page.locator("#rilbox").boundingBox(), b = await page.locator("#patbox").boundingBox(), c = await page.locator("#fonti").boundingBox();
-    expect(a.y + a.height).toBeLessThanOrEqual(b.y + 1); expect(b.y).toBeLessThan(c.y);
+    expect(b.y + b.height).toBeLessThanOrEqual(a.y + 1); expect(a.y + a.height).toBeLessThanOrEqual(c.y + 1);
     await t.click();
     await expect(page.locator("#rilobb")).toHaveText(R.obbligo[0].testo);
     await expect(page.locator("#rilc ol > li summary")).toHaveText(R.passi.map(p => p.titolo));
@@ -4501,5 +4502,34 @@ test.describe("Filtri raggruppati in «Dove andiamo a pescare?» (0.48.0)", () =
       expect(g.x + g.width).toBeLessThanOrEqual(d.x + d.width);
     });
   }
+});
+
+test.describe("Guida alla patente come primo riquadro (0.49.0)", () => {
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): prima della ricerca all'avvio, visibile anche dopo «Andiamo a pesca!», niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs });
+      await page.setViewportSize({ width: w, height: 900 });
+      const { errors } = await open(page, { soloFiltri: true });
+      const p = await page.locator("#patbox").boundingBox(), d = await page.locator("#dovebox").boundingBox();
+      expect(p.y + p.height).toBeLessThanOrEqual(d.y + 1);
+      await expect(page.locator("#pattog")).toHaveAttribute("aria-expanded", "false");
+      await page.locator("#pattog").click();
+      await page.locator('#patbox [data-pt="T"]').click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.locator("#pattog").click();
+      await page.locator("#vai").click();
+      await expect(page.locator("#patbox")).toBeVisible();
+      await expect(page.locator("#riep")).toBeVisible();
+      await page.locator("#pattog").click();
+      await page.locator('#patbox [data-pf="carta"]').click();
+      await expect(page.locator("#pat3 .patpt li").first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(errors).toEqual([]);
+    });
+  }
+  test("il riquadro delle fonti dice che la guida è in cima alla pagina", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("#fonti")).toContainText("nella guida «Come fare la patente di pesca», in cima alla pagina.");
+  });
 });
 

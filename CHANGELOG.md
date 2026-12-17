@@ -7,6 +7,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.49.0] - 2026-12-17
+### Modificato
+- La guida «Come fare la patente di pesca» è il primo riquadro della pagina, sopra «Dove andiamo a pescare?» (richiesta di DaDo), e resta visibile anche dopo «Andiamo a pesca!». «Da dove arrivano i dati» resta l'ultima sezione; il suo testo ora dice che la guida è «in cima alla pagina».
+### Test
+- 5 test nuovi (posizione a 360/720/1200 px in tema chiaro e scuro, guida usabile dopo «Andiamo a pesca!», testo delle fonti).
+- Modificati 2 test esistenti perché cambia l'ordine richiesto: «la guida viene subito prima delle fonti» (0.44.0) ora verifica guida prima e fonti ultime; il test di apertura del rilascio del pesce (0.47.0) ora verifica guida sopra il rilascio e rilascio sopra le fonti.
+
 ## [0.48.0] - 2026-12-17
 ### Aggiunto
 - I filtri («Quando vai a pescare?», «Punto di partenza», «Raggio d'azione», «Che pesce cerchi?», «Come vuoi pescare?») e il pulsante «Andiamo a pesca!» sono raggruppati nel riquadro comprimibile «Dove andiamo a pescare?» (richiesta di DaDo). All'apertura è aperto; dopo «Andiamo a pesca!» lascia il posto al riepilogo come prima, e «Cambia i filtri» lo riapre sempre aperto.
