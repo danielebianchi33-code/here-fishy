@@ -3256,10 +3256,10 @@ test.describe("Ordine della pagina (0.22.1)", () => {
       const b = []; for (const x of ORDINE) b.push(await pos(x));
       if (w === 360) for (let i = 1; i < b.length; i++) expect(b[i].y, ORDINE[i]).toBeGreaterThan(b[i - 1].y);
       else {
-        // dalla 0.59.0 la carta sta nella colonna dei filtri, sotto «Come vuoi pescare?»; l'elenco nella colonna a destra
-        for (let i = 1; i < 6; i++) expect(b[i].y, ORDINE[i]).toBeGreaterThan(b[i - 1].y);
-        for (let i = 7; i < b.length; i++) expect(b[i].y, ORDINE[i]).toBeGreaterThan(b[i - 1].y);
-        expect(b[6].x).toBeGreaterThan(b[5].x);
+        // dalla 0.59.0 la carta sta nella colonna dei filtri, sotto «Come vuoi pescare?»; dalla 0.61.0 anche l'elenco, sotto la carta
+        for (let i = 1; i < 7; i++) expect(b[i].y, ORDINE[i]).toBeGreaterThan(b[i - 1].y);
+        for (let i = 8; i < b.length; i++) expect(b[i].y, ORDINE[i]).toBeGreaterThan(b[i - 1].y);
+        expect(b[7].x).toBeGreaterThan(b[6].x);
       }
       expect(errors).toEqual([]);
     });
@@ -3300,7 +3300,7 @@ test.describe("Dati dell'acqua prima dell'elenco (0.30.0)", () => {
       await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
       await expect(page.locator("#msg")).toContainText("Verzasca");
       o = await ordine(page);
-      if (w > 820) o = o.filter(x => x[0] !== "map"); // dalla 0.59.0 sul computer la carta è nella colonna dei filtri
+      if (w > 820) o = o.filter(x => x[0] !== "map" && x[0] !== "wbox"); // sul computer la carta (0.59.0) e l'elenco (0.61.0) sono nella colonna dei filtri
       const ys = o.map(x => x[1]);
       expect(ys).toEqual([...ys].sort((a, b) => a - b));
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
@@ -4099,7 +4099,7 @@ test.describe("Regole sotto le acque nel raggio (0.32.2)", () => {
       await expect(page.locator("#rdlg h3")).toHaveText("Verzasca");
       await sotto();
       const [rb, dt] = await page.evaluate(() => [document.getElementById("rdlg").getBoundingClientRect().bottom, document.getElementById("dbox").getBoundingClientRect().top]);
-      expect(rb).toBeLessThanOrEqual(dt); // prima del diario
+      if (w <= 820) expect(rb).toBeLessThanOrEqual(dt); // prima del diario; dalla 0.61.0 sul computer le regole stanno con l'elenco nella colonna dei filtri
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
       expect(errors).toEqual([]);
     });
@@ -4463,9 +4463,10 @@ test.describe("Filtri raggruppati in «Dove andiamo a pescare?» (0.48.0)", () =
     const t = page.locator("#dovetog");
     await expect(t).toHaveText("Dove andiamo a pescare?");
     await expect(t).toHaveAttribute("aria-expanded", "true");
-    const h = await page.locator("#dovecorpo .box:not(#riep):not(#carbox) h2").allTextContents(); // 0.55.0: escluso il riepilogo, nascosto all'avvio; 0.59.0: esclusa la carta
+    const h = await page.locator("#dovecorpo .box:not(#riep):not(#carbox):not(#wbox) h2").allTextContents(); // 0.55.0: escluso il riepilogo, nascosto all'avvio; 0.59.0: esclusa la carta; 0.61.0: escluso l'elenco
     expect(h).toEqual(FILTRI);
-    expect(await page.locator("#dovecorpo > :nth-last-child(2)").getAttribute("id")).toBe("vai"); // dalla 0.59.0 dopo il pulsante c'è la carta
+    expect(await page.locator("#dovecorpo > :nth-last-child(4)").getAttribute("id")).toBe("vai"); // dopo il pulsante: la carta (0.59.0), l'elenco e le regole (0.61.0)
+    expect(await page.locator("#dovecorpo > :nth-last-child(-n+3)").evaluateAll(n => n.map(x => x.id))).toEqual(["carbox", "wbox", "rdlg"]);
     await expect(page.locator("#vai")).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -4776,9 +4777,8 @@ test.describe("Riepilogo dentro «Dove andiamo a pescare?» (0.55.0)", () => {
       await page.locator("#vai").click();
       await expect(page.locator("#dovetog")).toBeVisible();
       await expect(page.locator("#dovetog")).toHaveAttribute("aria-expanded", "true");
-      await expect(page.locator("#dovecorpo > *:visible")).toHaveCount(2); // dalla 0.59.0 anche la carta, fuori dal riepilogo
-      await expect(page.locator("#dovecorpo > *:visible").first()).toHaveId("riep");
-      await expect(page.locator("#dovecorpo > *:visible").last()).toHaveId("carbox");
+      await expect(page.locator("#dovecorpo > *:visible")).toHaveCount(3); // dalla 0.59.0 anche la carta e dalla 0.61.0 l'elenco, fuori dal riepilogo
+      expect(await page.locator("#dovecorpo > *:visible").evaluateAll(n => n.map(x => x.id))).toEqual(["riep", "carbox", "wbox"]);
       await expect(page.locator("#riept")).toHaveText("Oggi · da Bellinzona · entro 20 km · Tutti i pesci · Qualsiasi tecnica");
       const [d, r] = await page.evaluate(() => ["dovebox", "riep"].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return { y: b.y, h: b.height }; })); // una sola lettura: lo scorrimento dolce sposta la pagina
       expect(r.y).toBeGreaterThan(d.y); expect(r.y + r.h).toBeLessThanOrEqual(d.y + d.h + 1);
@@ -5007,7 +5007,8 @@ test.describe("Valutazione dopo «Acque nel raggio» (0.60.0)", () => {
       await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
       await expect(page.locator("#msg")).toContainText("Verzasca");
       const [a, g, d] = await page.evaluate(() => ["wbox", "gbox", "dbox"].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return { t: b.top, b: b.bottom }; }));
-      expect(g.t).toBeGreaterThanOrEqual(a.b); expect(d.t).toBeGreaterThanOrEqual(g.b);
+      if (w <= 820) expect(g.t).toBeGreaterThanOrEqual(a.b); // dalla 0.61.0 sul computer l'elenco è nella colonna dei filtri
+      expect(d.t).toBeGreaterThanOrEqual(g.b);
       await page.waitForTimeout(800);
       await expect(page.locator("#gbox > h2")).toBeInViewport();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -5024,4 +5025,51 @@ test.describe("Valutazione dopo «Acque nel raggio» (0.60.0)", () => {
     await expect(page.locator("#msg")).toContainText("Moesa");
     await expect(page.locator("#gbox")).toBeVisible();
   });
+});
+
+test.describe("«Acque nel raggio» dentro «Dove andiamo a pescare?» (0.61.0)", () => {
+  test("l'elenco sta nel gruppo dopo la carta, fuori dal riepilogo; prima della ricerca non si vede; le regole restano subito sotto", async ({ page }) => {
+    const { errors } = await open(page, { soloFiltri: true });
+    expect(await page.locator("#dovecorpo > #wbox").count()).toBe(1);
+    expect(await page.locator("#riep #wbox").count()).toBe(0);
+    await expect(page.locator("#acqtog")).toBeHidden();
+    await page.locator("#vai").click();
+    await expect(page.locator("#acqtog")).toBeVisible();
+    const [c, w] = await page.evaluate(() => ["carbox", "wbox"].map(i => document.getElementById(i).getBoundingClientRect()));
+    expect(w.top).toBeGreaterThanOrEqual(c.bottom);
+    await page.locator("#tltog").click();
+    await page.locator("#tl .rbtn").first().click();
+    await expect(page.locator("#rdlg")).toBeVisible();
+    const [wb, r] = await page.evaluate(() => [document.getElementById("wbox").getBoundingClientRect().bottom, document.getElementById("rdlg").getBoundingClientRect().top]);
+    expect(r).toBeGreaterThanOrEqual(wb);
+    expect(errors).toEqual([]);
+  });
+
+  test("chiudendo il gruppo si chiude anche l'elenco; scegliendo un'acqua la pagina va alla valutazione", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await open(page, { soloFiltri: true });
+    await page.locator("#vai").click();
+    await expect(page.locator("#wst")).toContainText("entro 20 km");
+    if (await page.locator("#trtog").getAttribute("aria-expanded") !== "true") await page.locator("#trtog").click();
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await page.waitForTimeout(800);
+    await expect(page.locator("#gbox > h2")).toBeInViewport();
+    await page.locator("#dovetog").click();
+    await expect(page.locator("#acqtog")).toBeHidden();
+    await page.locator("#dovetog").click();
+    await expect(page.locator("#acqtog")).toBeVisible();
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): l'elenco ha la stessa cornice dei riquadri del gruppo e niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await open(page, { soloFiltri: true });
+      await page.locator("#vai").click();
+      const st = id => page.locator(id).evaluate(e => { const c = getComputedStyle(e); return [c.borderLeftWidth, c.backgroundColor, c.borderTopWidth]; });
+      expect(await st("#wbox")).toEqual(await st("#carbox"));
+      expect((await page.locator("#acqtog").boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await page.locator("#tltog").click(); await page.locator("#trtog").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
 });

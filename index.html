@@ -168,7 +168,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .hs b{color:var(--ink)}
 .pt tr.on td{font-weight:700;color:light-dark(#a3261a,#ffb4a6)}
 /* Prima i filtri, poi i risultati con "Andiamo a pesca!" (0.24.0) */
-body[data-fase=filtri] .view>:not(#fonti):not(#rilbox){display:none}body[data-fase=filtri] #carbox{display:none}
+body[data-fase=filtri] .view>:not(#fonti):not(#rilbox){display:none}body[data-fase=filtri] #carbox,body[data-fase=filtri] #wbox{display:none}
 #rilbox ol{padding-left:26px;margin:8px 0}#rilbox li{margin:0}#rilbox li::marker{font-weight:700;color:var(--acc)}#rilbox summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}#rilbox blockquote{margin:0 0 10px;padding-left:8px;border-left:3px solid var(--line)}#rilbox blockquote small{display:block;color:var(--soft)}#rilobb{font-weight:600}
 #patbox h3.pq{margin:16px 0 8px;font-size:18px}.patsc button{white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px;min-height:56px;font-size:18px}.patsc button small{font-weight:400;font-size:14px}.patsc button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .patcat>summary{list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:17px}.patcat>summary::-webkit-details-marker{display:none}.patcat>summary::before{content:"▸";font-size:20px;color:var(--acc)}.patcat[open]>summary::before{content:"▾"}.patcat>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}.patcat[open]>summary{margin-bottom:4px}
@@ -178,7 +178,7 @@ body[data-fase=filtri] .view>:not(#fonti):not(#rilbox){display:none}body[data-fa
 .gbtn{all:unset;box-sizing:border-box;cursor:pointer;min-width:88px;min-height:56px;display:flex;align-items:center;justify-content:center;border-radius:10px}.gbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .gpop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(92vw,420px);box-sizing:border-box}.gpop::backdrop{background:rgba(10,46,56,.55)}.gpop h3{margin:0 0 8px;font-size:20px}.gpop ul{list-style:none;margin:0;padding:0}.gpop li{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);font-size:16px}.gpop li b{flex:1}.gpop .gpc{font-weight:700;min-width:3.2em;text-align:right}.gtot{margin:0 0 8px;font:700 18px Barlow,sans-serif}.gtot[hidden]{display:none}.gpop .btn{width:100%;margin-top:12px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);border-color:light-dark(#0a2e38,#78d6ce)}
 body[data-scelta] #wbox,body[data-scelta] #rdlg,body[data-scelta] #gbox{order:1}/* 0.60.0 (richiesta di DaDo): la valutazione dopo «Acque nel raggio» */body[data-scelta] #dbox,body[data-scelta] #rilbox{order:2}body[data-scelta] #fonti{order:3}
-body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body[data-fase=risultati] #dovecorpo>.box:not(#riep):not(#carbox),body[data-fase=risultati] #vai{display:none}
+body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body[data-fase=risultati] #dovecorpo>.box:not(#riep):not(#carbox):not(#wbox),body[data-fase=risultati] #vai{display:none}
 .btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
 #riept{font-size:17px;line-height:1.5;margin:0 0 12px}
 /* 0.48.0 (richiesta di DaDo): i filtri raggruppati in «Dove andiamo a pescare?», comprimibile */
@@ -310,10 +310,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
         <button type="button" class="btn alt sgbtn" id="sgbtn" aria-pressed="false" hidden>Mostra i settori della patente</button>
       </div>
     </div>
-      </div>
-    </div>
-  </section>
-  <section class="view">
+    <!-- 0.61.0 (richiesta di DaDo): «Acque nel raggio» in «Dove andiamo a pescare?», dopo la carta; il popup delle regole resta subito sotto l'elenco -->
     <!-- 0.56.0 (richiesta di DaDo): anche i riquadri dei risultati si chiudono; aperti quando compaiono -->
     <div class="box rbox" id="wbox">
       <h2><button type="button" class="rtog" id="acqtog" aria-expanded="true" aria-controls="acqcorpo"><span class="rtit">Acque nel raggio</span></button></h2>
@@ -331,6 +328,10 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
     </div>
     <!-- 0.32.2 (richiesta di DaDo): le regole compaiono sotto «Acque nel raggio», non più sotto la carta -->
     <section id="rdlg" class="rpop" aria-labelledby="rdt" tabindex="-1" hidden><div id="rdc"></div><button type="button" class="btn" id="rdx">Chiudi le regole</button></section>
+      </div>
+    </div>
+  </section>
+  <section class="view">
     <div class="box rbox" id="gbox" hidden>
       <h2><button type="button" class="rtog" id="giotog" aria-expanded="true" aria-controls="giocorpo"><span class="rtit">Valutazione della giornata</span></button></h2>
       <div id="giocorpo" class="rbody">
@@ -1507,7 +1508,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.60.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.61.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
