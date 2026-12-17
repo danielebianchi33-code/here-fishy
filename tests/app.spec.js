@@ -4850,3 +4850,48 @@ test.describe("Riquadri dei risultati comprimibili (0.56.0)", () => {
     });
   }
 });
+
+test.describe("Dettaglio della valutazione (0.57.0)", () => {
+  const SEI = ["#hbox", "#lbox", "#mbox", "#pbox", "#zbox", "#ibox"];
+  test("i sei riquadri dei dati stanno dentro «Dettaglio della valutazione», aperto; si chiude e si riapre, anche da tastiera", async ({ page }) => {
+    const { errors } = await open(page);
+    const t = page.locator("#dettog");
+    await expect(t).toHaveText("Dettaglio della valutazione");
+    await expect(t).toHaveAttribute("aria-expanded", "true");
+    for (const id of SEI) expect(await page.locator(`#detcorpo > ${id}`).count(), id).toBe(1);
+    expect(await page.locator("#detcorpo > .box").evaluateAll(n => n.map(x => x.id))).toEqual(SEI.map(x => x.slice(1)));
+    await t.click();
+    for (const id of ["#htog", "#ltog", "#mtog", "#ptog", "#ztog"]) await expect(page.locator(id)).toBeHidden();
+    await t.focus(); await page.keyboard.press("Enter");
+    for (const id of ["#htog", "#ltog", "#mtog", "#ptog", "#ztog"]) await expect(page.locator(id)).toBeVisible();
+    await expect(page.locator("#ibox")).toBeHidden(); // gli insetti restano solo con la mosca
+    expect(errors).toEqual([]);
+  });
+
+  test("chiuso il dettaglio, scegliendo un'acqua si riapre con i giudizi aggiornati", async ({ page }) => {
+    await open(page);
+    await page.locator("#dettog").click();
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#dettog")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#pval")).toBeVisible();
+    await expect(page.locator("#pval")).not.toBeEmpty();
+  });
+
+  test("viene dopo la valutazione della giornata e prima del diario", async ({ page }) => {
+    await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    const [g, d, di] = await page.evaluate(() => ["gbox", "detbox", "dbox"].map(i => document.getElementById(i).getBoundingClientRect().top));
+    expect(g).toBeLessThan(d); expect(d).toBeLessThan(di);
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): titolo grande, riquadri interni senza doppia cornice, niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await open(page);
+      expect((await page.locator("#dettog").boundingBox()).height).toBeGreaterThanOrEqual(44);
+      expect(await page.locator("#hbox").evaluate(e => getComputedStyle(e).borderLeftWidth)).toBe("0px");
+      await page.locator("#htog").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+});

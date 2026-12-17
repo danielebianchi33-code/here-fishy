@@ -7,6 +7,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.57.0] - 2026-12-17
+### Modificato
+- «Livello e temperatura», «Temperatura del lago», «Meteo vicino all'acqua», «Periodi di pesca», «Zone di protezione» e «Insetti d'acqua» stanno dentro un riquadro comprimibile «Dettaglio della valutazione» (richiesta di DaDo), aperto quando compare; scegliendo un'acqua si riapre. Ogni riquadro interno resta chiuso con la sua icona e il suo giudizio, come prima.
+### Test
+- 7 test nuovi (contenuto e ordine, chiusura anche da tastiera, riapertura con una nuova acqua, posizione, 360/720/1200 px in tema chiaro e scuro).
+
 ## [0.56.0] - 2026-12-17
 ### Modificato
 - Anche i riquadri dei risultati si chiudono e si riaprono toccando il titolo (richiesta di DaDo): «Carta», «Acque nel raggio», «Valutazione della giornata» e «Diario delle uscite». Sono aperti quando compaiono; scegliendo un'altra acqua carta e valutazione si riaprono per mostrare il nuovo risultato. Riaperta, la carta si ridisegna alla misura giusta.
