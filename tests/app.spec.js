@@ -3213,7 +3213,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await b.click();
     await expect(b).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#fcorpo")).toBeVisible();
-    await expect(page.locator("#fcorpo .fon")).toHaveCount(21); // 0.41.0: + patente di pesca; 0.47.0: + rilascio del pesce; 0.63.0: + tragitti
+    await expect(page.locator("#fcorpo .fon")).toHaveCount(22); // 0.41.0: + patente di pesca; 0.47.0: + rilascio del pesce; 0.63.0: + tragitti; 0.65.0: + pesci
     await b.focus(); await page.keyboard.press("Enter");
     await expect(page.locator("#fcorpo")).toBeHidden();
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -3224,7 +3224,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const hrefs = await page.locator("#fcorpo .fon a").evaluateAll(a => a.map(x => x.getAttribute("href")));
-    expect(hrefs.length).toBe(20); // 0.41.0: + legge sulla pesca; 0.47.0: + opuscolo UFAM e Keep Fish Wet sul rilascio; 0.63.0: + OpenStreetMap
+    expect(hrefs.length).toBe(21); // 0.41.0: + legge sulla pesca; 0.47.0: + opuscolo UFAM e Keep Fish Wet sul rilascio; 0.63.0: + OpenStreetMap; 0.65.0: + studio del Ceresio
     const noti = [
       require("../data/periodi-pesca.json").fonte, require("../data/specie-pesca.json").fonte, require("../data/settori-pesca.json").fonte,
       require("../data/decreto-zone-protezione.json").fonte, require("../data/temperature-specie.json").fonti.bafu.url, require("../data/temperature-specie.json").fonti.st.url,
@@ -3235,6 +3235,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
       require("../data/patente-pesca.json").fonti.legge.url, // guida alla patente (0.41.0)
       require("../data/rilascio-pesce.json").fonti.ufam.url, require("../data/rilascio-pesce.json").fonti.kfw.url, // rilascio del pesce (0.47.0)
       "https://www.openstreetmap.org/copyright", // tragitti verso gli sportelli (0.63.0): campo url di data/tragitti-ti.json
+      require("../data/pesci-laghi.json").fonti_nomi.ceresio.url, // pesci (0.65.0)
     ];
     for (const h of hrefs) expect(noti, h).toContain(h);
     for (const t of await page.locator("#fcorpo .fon h3").allTextContents()) expect(t.trim().length).toBeGreaterThan(3);
@@ -4700,7 +4701,7 @@ test.describe("Riquadri chiusi: diario, fonti, insetti (0.53.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const f = page.locator("#fcorpo details.fon");
-    await expect(f).toHaveCount(21); // 0.63.0: + tragitti verso gli sportelli
+    await expect(f).toHaveCount(22); // 0.63.0: + tragitti verso gli sportelli; 0.65.0: + pesci
     for (const x of await f.all()) expect(await x.getAttribute("open")).toBeNull();
     const p = f.filter({ hasText: "Periodi di pesca" });
     await expect(p.locator("p").first()).toBeHidden();
@@ -4866,7 +4867,7 @@ test.describe("Riquadri dei risultati comprimibili (0.56.0)", () => {
 });
 
 test.describe("Dettaglio della valutazione (0.57.0)", () => {
-  const SEI = ["#hbox", "#lbox", "#mbox", "#pbox", "#zbox", "#ibox"];
+  const SEI = ["#hbox", "#lbox", "#mbox", "#pbox", "#zbox", "#pesbox", "#ibox"]; // 0.65.0: + pesci, prima degli insetti
   test("i sei riquadri dei dati stanno dentro «Dettaglio della valutazione», aperto; si chiude e si riapre, anche da tastiera", async ({ page }) => {
     const { errors } = await open(page);
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click(); // dalla 0.58.0 il dettaglio sta nella valutazione, che compare scelta un'acqua
@@ -5296,5 +5297,162 @@ test.describe("Cancellerie dai siti ufficiali dei Comuni (0.64.0)", () => {
     expect(D.municipi[5063]).toBeUndefined(); // Bedretto: il sito non dà via e numero
     expect(Object.keys(D.municipi)).toHaveLength(1 + 35 - 1); // Biasca + gli indirizzi (Biasca ha già il municipio)
     expect(D.origini.find(o => o.bfs === 5073)).toEqual({ bfs: 5073, da: "municipio", pos: K.comuni[5073].pos });
+  });
+});
+
+test.describe("Pesci (0.65.0)", () => {
+  // Scelta di DaDo (17.12.2026): banca nazionale dei pesci (GBIF) più le liste dei laghi del Cantone, pescabili o no.
+  const PESCI = {
+    titolo: "Ritrovamenti di pesci e lamprede nel Ticino", fonte: "https://www.gbif.org",
+    avviso: "Ritrovamenti pubblicati su GBIF: non dicono se il pesce c'è oggi.", generato: "2026-12-17T19:33:00Z",
+    dataset: [{ key: "ds1", titolo: "Swiss National Fish Databank", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/ds1" }],
+    r: [
+      ["Telestes muticellus", "Leuciscidae", "Cypriniformes", 46.24, 8.846, 3535, 1990, 6, 0, 3], // sulla Verzasca, 3 ritrovamenti
+      ["Telestes muticellus", "Leuciscidae", "Cypriniformes", 46.23, 8.855, 3535, 2021, 7, 0, 1],
+      ["Salmo trutta", "Salmonidae", "Salmoniformes", 46.24, 8.846, 500, 2015, 5, 0, 1],
+      ["Salvelinus fontinalis", "Salmonidae", "Salmoniformes", 46.24, 8.846, 500, 2016, 5, 0, 1],   // senza nome italiano nelle fonti
+      ["Cottus gobio", "Cottidae", "Scorpaeniformes", 46.23, 8.90, 1000, 2010, 7, 0, 1],           // a circa 4 km: fuori dalla precisione
+      ["Thymallus thymallus", "Salmonidae", "Salmoniformes", 46.21, 8.845, null, 2012, 8, 0, 1],   // senza precisione: non assegnato
+      ["Esox lucius", "Esocidae", "Esociformes", 46.12, 8.80, 3535, 2005, 4, 0, 2],                // nel Lago Maggiore
+    ],
+  };
+  const pesci = async (page, d = PESCI) => { await page.route("**/data/pesci-ti.json", r => d === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: d })); };
+  const apri = async page => { const t = page.locator("#pestog"); await expect(t).toBeVisible(); if (await t.getAttribute("aria-expanded") !== "true") await t.click(); };
+
+  test("toccando un fiume mostra le specie trovate entro la precisione, dalle più trovate, con nome italiano e fonti", async ({ page }) => {
+    await pesci(page); const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apri(page);
+    const b = page.locator("#peslist"), li = b.locator("ul.ins > li");
+    await expect(b).toContainText("Verzasca: 3 specie trovate nei dintorni, dalle più trovate.");
+    await expect(li).toHaveCount(3);
+    await expect(li.first()).toContainText("Strigione Telestes muticellus");
+    await expect(li.first()).toContainText("4 ritrovamenti, 1990–2021. Punto a 0,1 km dall'acqua, preciso entro 3,5 km.");
+    await expect(li.nth(1)).toContainText("Nella Lista Rossa UFAM: trota atlantica (f. fario), trota di fiume (f. fluviatilis), trota di lago (f. lacustris), trota di mare (f. marinus)");
+    await expect(li.nth(2).locator("b")).toHaveText("Salvelinus fontinalis"); // nessun nome italiano inventato
+    await expect(b).not.toContainText("Cottus gobio");
+    await expect(b).not.toContainText("Thymallus");
+    await expect(b).not.toContainText("Dai documenti del Cantone"); // solo per Verbano e Ceresio
+    await expect(b.locator('a[href="https://www.gbif.org"]')).toHaveText("GBIF.org");
+    await expect(b.locator('a[href="https://www.gbif.org/dataset/ds1"]')).toHaveText("Swiss National Fish Databank");
+    await expect(b.locator("a", { hasText: "Lista Rossa UFAM 2022" })).toHaveAttribute("href", require("../data/pesci-laghi.json").fonti_nomi["lista-rossa"].url);
+    await expect(page.locator("#pesval")).toHaveText("3 specie trovate");
+    await expect(page.locator("#pesval")).toHaveClass(/rv-n/); // nessun giudizio: grigio
+    expect(errors).toEqual([]);
+  });
+
+  test("Lago Maggiore: specie del pescato 2024 dalla statistica del Cantone, poi i ritrovamenti", async ({ page }) => {
+    await pesci(page); const { errors } = await open(page);
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click(); await apri(page);
+    const b = page.locator("#peslist");
+    await expect(b.locator(".ical h3")).toHaveText("Dai documenti del Cantone");
+    await expect(b.locator(".ical")).toContainText("Specie con un pescato nel 2024, con la lenza o con le reti (solo territorio svizzero): luccio, pesce persico, trota, agone, siluro, coregone, lucioperca, acerina, gardon.");
+    await expect(b.locator(".ical a")).toHaveAttribute("href", "https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/Statistica_pesca_2024.pdf");
+    await expect(b.locator("ul.ins > li")).toHaveCount(1);
+    await expect(b.locator("ul.ins > li")).toContainText("Luccio Esox lucius");
+    await expect(page.locator("#pesval")).toHaveText("1 specie trovata e liste del Cantone");
+    expect(errors).toEqual([]);
+  });
+
+  test("senza il file dei ritrovamenti: messaggio chiaro, e per il lago restano le liste del Cantone", async ({ page }) => {
+    await pesci(page, null); const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apri(page);
+    await expect(page.locator("#peslist")).toHaveText("I dati sui pesci non sono disponibili in questo momento.");
+    await expect(page.locator("#pesval")).toHaveText("nessun dato");
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click(); await apri(page);
+    await expect(page.locator("#peslist .ical")).toContainText("luccio, pesce persico");
+    await expect(page.locator("#pesval")).toHaveText("liste del Cantone");
+    expect(errors).toEqual([]);
+  });
+
+  test("nessun ritrovamento vicino: lo dice senza concludere che non ci sono pesci", async ({ page }) => {
+    await pesci(page, { ...PESCI, r: [] }); await open(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apri(page);
+    await expect(page.locator("#peslist")).toContainText("Verzasca: nei dati GBIF non ci sono ritrovamenti di pesci vicini a quest'acqua. Non vuol dire che non ci siano pesci");
+    await expect(page.locator("#pesval")).toHaveText("nessun ritrovamento vicino");
+  });
+
+  test("i nomi ricevuti sono trattati come testo", async ({ page }) => {
+    await pesci(page, { ...PESCI, r: [["<img src=x onerror=alert(1)>", null, "x", 46.24, 8.846, 200, 2015, 9, 0, 1]] }); const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apri(page);
+    await expect(page.locator("#peslist")).toContainText("<img src=x onerror=alert(1)>");
+    await expect(page.locator("#peslist img")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("più di 8 specie: si vedono le più trovate e un pulsante mostra tutte, anche da tastiera", async ({ page }) => {
+    await pesci(page, { ...PESCI, r: Array.from({ length: 10 }, (_, i) => ["Specie " + String.fromCharCode(65 + i), null, "x", 46.24, 8.846, 500, 2020, 6, 0, 20 - i]) }); await open(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apri(page);
+    const li = page.locator("#peslist ul.ins > li"), t = page.locator("#peslist .ptog");
+    await expect(li).toHaveCount(8);
+    await expect(li.first()).toContainText("Specie A");
+    await expect(t).toHaveText("Mostra tutte le 10 specie"); await expect(t).toHaveAttribute("aria-expanded", "false");
+    expect((await t.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await t.focus(); await page.keyboard.press("Enter");
+    await expect(li).toHaveCount(10);
+    await expect(page.locator("#peslist .ptog")).toBeFocused();
+    await expect(page.locator("#peslist .ptog")).toHaveText("Mostra solo le più trovate");
+  });
+
+  for (const [w, sch] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`aperto a ${w}px in tema ${sch === "dark" ? "scuro" : "chiaro"}: niente scorrimento orizzontale`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 }); await page.emulateMedia({ colorScheme: sch });
+      await pesci(page); await open(page);
+      await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click(); await apri(page);
+      await expect(page.locator("#peslist ul.ins > li")).toHaveCount(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect((await page.locator("#pestog").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    });
+  }
+
+  test("scripts/build-pesci.js: ordini controllati, ritrovamenti raggruppati, licenze non ammesse scartate", async () => {
+    const { spawn, execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), p = require("path");
+    const out = p.join(os.tmpdir(), "pesci-test-" + process.pid + ".json"), port = String(4300 + (process.pid % 500));
+    const run = async (env = {}) => {
+      const srv = spawn(process.execPath, [p.join(__dirname, "fixtures", "gbif-pesci-mock.js")], { env: { ...process.env, PORT: port, ...env } });
+      try { await new Promise(r => srv.stdout.once("data", r));
+        execFileSync(process.execPath, [p.join(__dirname, "..", "scripts", "build-pesci.js")], { env: { ...process.env, GBIF_API: "http://localhost:" + port, DELAY_MS: "1", OUT: out }, stdio: "pipe" });
+      } finally { srv.kill(); }
+    };
+    await run();
+    const D = JSON.parse(fs.readFileSync(out, "utf8"));
+    expect(D.r).toEqual([
+      ["Salmo trutta", "Salmonidae", "Salmoniformes", 46.33607, 8.76991, 3535, 2024, 6, 0, 2],
+      ["Thymallus thymallus", "Salmonidae", "Salmoniformes", 46.33607, 8.76991, null, 2024, 6, 0, 1],
+    ]);
+    expect(D.scartati_licenza).toBe(1); // Esox con licenza CC BY-ND: scartato
+    expect(D.dataset.map(x => [x.key, x.licenza])).toEqual([["ds1", "CC BY 4.0"]]);
+    expect(D.filtro.ordini).toHaveLength(12);
+    fs.unlinkSync(out);
+    await expect(run({ NOMI: "sbagliati" })).rejects.toThrow(/Scorpaeniformes/);
+    expect(fs.existsSync(out)).toBe(false);
+  });
+
+  test("data/pesci-laghi.json è quello che lo script ricava dai testi ufficiali estratti", async () => {
+    const { execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), p = require("path");
+    const out = p.join(os.tmpdir(), "pesci-laghi-test-" + process.pid + ".json");
+    execFileSync(process.execPath, [p.join(__dirname, "..", "scripts", "build-pesci-laghi.js")], { env: { ...process.env, OUT: out }, stdio: "pipe" });
+    const nuovo = JSON.parse(fs.readFileSync(out, "utf8")); fs.unlinkSync(out);
+    const L = require("../data/pesci-laghi.json");
+    expect(L).toEqual(nuovo);
+    // Ceresio 2020: 20 specie come nella riga «Specie TOTALI» della Tabella 3.1; nel 2011 22 più 3 incerte.
+    const [c20, c11] = L.laghi.Ceresio.fonti;
+    expect(c20.specie).toHaveLength(20);
+    expect(c11.specie.filter(x => !x.incerta)).toHaveLength(22);
+    expect(c11.specie.filter(x => x.incerta).map(x => x.it)).toEqual(["triotto", "pigo", "rovella"]);
+    expect(c20.specie.map(x => x.it)).not.toContain("gambero rosso della louisiana");
+    // Ogni citazione del pescato 2024 è nel testo ufficiale.
+    const sta = fs.readFileSync(p.join(__dirname, "..", "data", "statistica-pesca-2024.txt"), "utf8").replace(/\s+/g, " ");
+    for (const lg of ["Verbano", "Ceresio"]) for (const x of L.laghi[lg].fonti.find(f => f.id === "statistica-2024").specie) expect(sta).toContain(x.cit);
+    // Nomi italiani: Lista Rossa UFAM prima del Ceresio; le forme della trota restano forme.
+    expect(L.nomi["Squalius squalus"]).toEqual({ it: "Cavedano italiano", fonte: "lista-rossa" });
+    expect(L.nomi["Sander lucioperca"]).toEqual({ it: "lucioperca", fonte: "ceresio" });
+    expect(L.nomi["Scardinius erythrophthalmus"].it).toBe("Scardola");
+    expect(L.nomi["Salmo trutta"].forme.map(f => f.forma)).toEqual(["f. fario", "f. fluviatilis", "f. lacustris", "f. marinus"]);
+    expect(Object.keys(L.nomi).some(k => /Lista Rossa|Cmv/.test(k))).toBe(false);
+  });
+
+  test("le fonti dei pesci hanno lo SHA-256 dei PDF scaricati", async () => {
+    const t = require("fs").readFileSync(require("path").join(__dirname, "..", "data", "pesci-laghi.fonte.txt"), "utf8");
+    expect(t.match(/SHA-256 del PDF: [0-9a-f]{64}/g)).toHaveLength(3);
   });
 });

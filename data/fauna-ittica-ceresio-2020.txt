@@ -1,0 +1,1679 @@
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+                    Entwurf :
+
+
+
+
+                                     Versione definitiva
+                                     dell’11 agosto 2023
+Impressum
+
+
+
+
+Titolare del progetto
+Repubblica e Cantone Ticino
+Dipartimento del Territorio
+Divisione dell’Ambiente
+Ufficio della caccia e della pesca
+Via Franco Zorzi 13
+6500 Bellinzona
+
+
+
+Mandatari
+
+
+
+
+Teleos sàrl                          Aquabios sàrl                                  Oikos Sagl
+Les Rangiers 11e                     Les Fermes 57                                  Via Riale Righetti 20a
+CH-2883 Montmelon                    CH-1792 Cordast                                CH-6503 Bellinzona
++41 78 743 48 00                     +41 78 835 73 71                               +41 91 829 16 81
+www.teleos.info                      www.aquabios.ch                                www.oikos.swiss
+
+Documento realizzato da
+Guy Périat, Jonathan Paris, Fanny Poulleau, Daniel Schlunke, Hervé Décourcière, François Degiorgi, Teleos
+Pascal Vonlanthen, Aquabios Sagl
+Marco Nembrini, Salvatore Calvaruso, Oikos Sagl
+
+Supervisione
+Danilo Foresti, Ufficio della caccia e della pesca UCP, Canton Ticino
+Diego Dagani, Ufficio federale dell’ambiente UFAM
+
+Foto di copertina: Il Ceresio visto dalla sponda italiana.
+
+Ringraziamenti
+Si ringrazia il personale dell'Ufficio della caccia e della pesca del Canton Ticino per l'entusiasta partecipazione
+alle indagini di campo e per aver messo a disposizione la propria attrezzatura e documentazione.
+Si ringraziano, inoltre, il Comune di Valsolda e la Sezione Pescatori Golfo di Agno per la messa a disposizione
+delle aree di lavoro a terra. Infine ringraziamo l’Ufficio della Caccia e della Pesca del Canton Ticino (UCP) e
+l’Ufficio Federale dell'Ambiente (UFAM) per l'aiuto finanziario accordato.
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+1. Sommario
+1.     SOMMARIO                                                                                      3
+RIASSUNTO                                                                                            4
+1      INTRODUZIONE                                                                                  5
+
+     1.1     NECESSITÀ DI UN MONITORAGGIO DEI POPOLAMENTI ITTICI                                     5
+     1.2     I PESCI COME ECCELLENTI BIOINDICATORI                                                   5
+     1.3     CONTESTO E OBIETTIVI                                                                    6
+     1.4     IL CERESIO                                                                              7
+2      METODO                                                                                        8
+
+     2.1     CARTOGRAFIA DEGLI HABITAT                                                               8
+     2.2     TECNICHE DI CATTURA                                                                    10
+     2.3     DATI COMPLEMENTARI                                                                     11
+3      RISULTATI                                                                                    12
+     3.1     QUALITÀ CHIMICO-FISICA                                                                 12
+     3.2     QUALITÀ DEGLI HABITAT LITORALI                                                         14
+     3.3     POPOLAMENTO PISCICOLO                                                                  18
+        3.3.1 Piano di campionamento                                                                18
+        3.3.2 Diversità ittica                                                                      20
+        3.3.3 Catture in termini numerici e di biomassa                                             22
+        3.3.4 Popolamenti ittici in ciascun bacino                                                  23
+        3.3.5 Densità piscicole a confronto                                                         24
+        3.3.6 Popolamento ittico corretto in funzione dell’ampiezza di ciascun habitat.             31
+     3.4     CONFRONTO CON ALTRI LAGHI                                                              32
+        3.4.1 Utilizzo delle reti pelagiche                                                         32
+        3.4.2 Utilizzo delle reti bentoniche 0-20m                                                  32
+     3.5     CONFRONTO CON LE STATISTICHE ALIEUTICHE                                                34
+        3.5.1 Evoluzione storica del rendimento di pesca                                            34
+        3.5.2 Confronto fra rendimento della pesca e indagini standardizzate                        35
+        3.5.3 Effetti della gestione attuale della pesca sulla struttura delle popolazioni          35
+
+4      DIAGNOSI ECOLOGICA DEL LAGO CERESIO                                                          37
+     4.1     QUALITÀ DELL’ACQUA                                                                     37
+     4.2     HABITAT LITORALI                                                                       38
+     4.3     POPOLAMENTO PISCICOLO                                                                  39
+     4.4     CONFRONTO NEL TEMPO E CON ALTRI LAGHI                                                  41
+5      CONCLUSIONI                                                                                  42
+
+6      RACCOMANDAZIONI                                                                              43
+7      BIBLIOGRAFIA                                                                                 44
+
+
+
+
+                                                                                             PAGINA | 3
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+     Riassunto
+
+Nel 2020 il Canton Ticino in collaborazione con la      sono verosimilmente da ricercare nella qualità delle
+Confederazione ha deciso di aggiornare l’inventario     acque. Infatti, sebbene gli sforzi in termini di
+ittico standardizzato del Lago Ceresio realizzato nel   depurazione abbiano permesso di ridurre le
+2011 in seno a “Projet Lac”. Il protocollo di           concentrazioni di fosforo, gli apporti di azoto sono in
+campionamento implementato, raccomandato                aumento e sono probabilmente all'origine della
+dall’Ufficio federale dell’ambiente UFAM, prevede il    produzione algale e vegetale osservate. Questo
+campionamento obiettivo e standardizzato della          eccesso di biomassa, unitamente all'aumento delle
+fauna ittica tramite la posa di reti multimaglia e      temperature registrato negli ultimi anni, influisce in
+l’elettropesca lungo la fascia litorale.                estate e in autunno sull'ossigenazione delle acque in
+                                                        profondità e provoca la proliferazione di cianobatteri
+Complessivamente, la densità piscicola è rimasta        sulle zone litorali. Di conseguenza, nell'autunno 2020
+praticamente invariata rispetto al campionamento        è stata accertata l'assenza di pesci al di sotto dei 24
+svolto nel 2011, sia per il bacino nord che per il      m di profondità, mentre nello stesso periodo nel
+bacino sud.                                             2011, i pesci erano stati catturati fino a 42 m.
+
+In termini di biodiversità, abbiamo dovuto              In termini di qualità degli habitat litorali si segnalano
+constatare che le specie autoctone come l’alborella     pochi cambiamenti rispetto alla situazione del 2011,
+(da 20 anni oggetto di un programma di                  difatti il 62% delle sponde artificiali è rimasto tale. Le
+reintroduzione) oppure l’agone non son sono più         aree caratterizzate dalla presenza di ramaglia, le
+stati rilevati nel 2020. Un risultato che però non      formazioni elofitiche e le zone di foce rappresentano
+esclude una loro presenza a densità di popolazione      degli hotspot di biodiversità ittica che vanno tutelati
+molto contenute. La stessa considerazione può           ove presenti e ricreati laddove possibile.
+essere fatta con il siluro, assente dal campionamento
+e tuttavia presente nelle statistiche di pesca.         Al fine di contribuire a una protezione durevole di
+L’evoluzione limnologica in tempo recente sembra        questo lago subalpino caratterizzato storicamente
+aver favorito ulteriormente il gardon, specie           da un patrimonio ecologico eccezionale, sarà
+dominante nel Ceresio già nel 2011 a scapito del        necessario continuare e intensificare gli sforzi per
+pesce persico, che rimane comunque la seconda           salvaguardare la qualità delle sue acque e preservare
+specie in termini di effettivi.                         gli habitat litorali, come pure realizzare un
+                                                        programma ambizioso volto al loro ripristino.
+La minore quantità di pesce catturata nel Ceresio nel   Qualora non venissero implementati gli interventi
+2020 dai pescatori amatoriali e professionisti va       necessari, il Ceresio rischierebbe di perdere non solo
+verosimilmente ricondotta allo scarso interesse         il suo valore ambientale residuo, ma anche il suo
+rispetto al gardon, e non a una diminuzione del         interesse alieutico.
+quantitativo di pesce complessivo nel lago.
+
+Dal 2011 la biodiversità ittica in termini di specie
+indigene rilevate è ulteriormente diminuita. Le cause
+
+Parole chiave : lago - pesci - inventario standardizzato - conservazione - Ceresio - Lugano - inquinamento
+
+
+
+
+                                                                                                         PAGINA | 4
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+1 Introduzione
+
+                1.1 Necessità di un monitoraggio dei popolamenti ittici
+
+Molte specie ittiche endemiche vivono all’interno dei        portare alla luce risultati sorprendenti [3]; ad
+laghi alpini e subalpini [1, 2] e per le quali la Svizzera   esempio, sono state scoperte, e successivamente
+e i paesi limitrofi hanno una particolare                    distinte geneticamente, diverse specie prima
+responsabilità in materia di protezione e                    sconosciute.     Questi       inventari    forniscono
+conservazione. Conformemente all’art. 1 cpv. 1 della         informazioni preziose sull’uso degli habitat da parte
+Legge federale sulla pesca (LFSP; RS 923.0) e la             delle specie ittiche, sulla loro densità assoluta e
+Direttiva habitat (92/43/CEE), la biodiversità               relativa, nonché sulla struttura delle popolazioni.
+indigena e gli habitat che la sostengono devono
+essere preservati, migliorati o ripristinati. A tal fine,    Allo stesso tempo permettono di seguire in modo più
+ogni Stato è tenuto a monitorare la qualità delle            dettagliato e preciso l’evoluzione a lungo termine dei
+comunità biologiche (art. 11 e 12 LFSP e art. 8 WFD,         popolamenti ittici all’interno dei grandi laghi
+2000/60/CE).                                                 profondi. In tal modo, lo stato di conservazione dei
+                                                             popolamenti piscicoli e la sostenibilità della gestione
+Un ecosistema e gli organismi viventi che lo                 alieutica possono essere verificati con assoluta
+occupano possono essere protetti e salvaguardati             obiettività e rigore scientifico.
+solo se è noto il loro stato di conservazione. A partire
+dal 2010, nell’ambito del programma di ricerca               Nel 2011 il Ceresio è stato uno dei primi bacini
+“Projet Lac” [3] sono state condotte in maniera              lacustri indagati in seno al “Projet Lac”. A distanza di
+sistematica indagini complete e standardizzate sui           un decennio è risultato opportuno valutare la
+popolamenti ittici dei grandi laghi perialpini. Fino ad      situazione della popolazione ittica e confrontarla, in
+allora, le conoscenze si basavano principalmente             particolare, con l’evoluzione della qualità dell’acqua
+sull’esperienza delle autorità e dei pescatori, su           e delle attività alieutiche. In considerazione di ciò,
+osservazioni individuali, su monitoraggi mirati e su         l’Ufficio della caccia e della pesca UCP del Canton
+indagini scientifiche incentrate su singole specie,          Ticino con il sostegno della Sezione Rivitalizzazione e
+come ad esempio il coregone (Coregonus spp.).                pesca dell’Ufficio federale dell’ambiente UFAM ha
+                                                             deciso di ripetere le indagini svolte nel 2011.
+I risultati di “Projet Lac” hanno permesso di
+completare tali conoscenze e, allo stesso tempo, di
+
+
+                1.2 I pesci come eccellenti bioindicatori
+
+I pesci rappresentano gli organismi acquatici che
+                                                              • ampio spettro alimentare, che include
+meglio integrano i fattori determinanti la qualità
+                                                                l’adattamento a diverse nicchie alimentari (da
+ecologica degli ecosistemi acquatici. Essi sono infatti
+                                                                strettamente erbivori a carnivori che si nutrono
+contraddistinti dalle seguenti caratteristiche [4, 5] :
+                                                                esclusivamente di altri pesci);
+ • elevata longevità, con una durata della vita
+                                                              • esigenze di qualità dell’acqua diverse da specie
+   media dai 2 ai 4 anni che in alcuni casi può
+                                                                a specie, da cui ne consegue la regressione o
+   arrivare a diversi decenni. Essi hanno il pregio di
+                                                                meno di una o più specie rispetto alla situazione
+   integrare gli effetti dei cambiamenti per un
+                                                                di riferimento;
+   lungo periodo di tempo.
+
+
+
+                                                                                                            PAGINA | 5
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+ • esigenze ecologiche e spaziali diverse, specifiche       tempo, affinché sia garantita la loro compatibilità
+   per ogni specie e fase di sviluppo. Sono quindi          spaziale e temporale, i campionamenti devono
+   ottimi indicatori di alterazioni della qualità fisica    essere standardizzati e riproducibili.
+   degli ambienti a diversi livelli.
+                                                            In aggiunta, alla luce di continui spostamenti dei
+Interessarsi a un popolamento ittico è quindi il modo       popolamenti piscicoli all’interno dei grandi
+più completo, sia temporalmente che spazialmente,           ecosistemi acquatici, è necessario sottoporre a
+per determinare la qualità fisico-chimica e                 indagine l’intero corpo idrico.
+morfologica del suo ambiente di vita e, quindi, per
+                                                            È soprattutto per tale motivo che l’inventario ittico
+valutare lo stato di conservazione dell’ecosistema
+                                                            standardizzato di un lago risulta piuttosto complesso
+acquatico che lo ospita.
+                                                            da attuare ed è anche la ragione per cui storicamente
+Tuttavia, affinché i risultati delle indagini possano       non siano mai stati realizzati nei laghi svizzeri.
+essere     utilizzati,   questi     devono     essere
+rappresentativi dei popolamenti presenti. Allo stesso
+
+
+                1.3 Contesto e obiettivi
+
+Il programma di ricerca “Projet Lac” è stato                Nell’ambito dell’inventario sono stati definiti i
+completato alla fine del 2014, dopo l’analisi di 35         seguenti obiettivi specifici:
+bacini lacustri [3]. Alla luce dei risultati conseguiti,
+                                                             • Stabilire in maniera standardizzata la diversità e
+l’UFAM ha deciso di proseguire le indagini,
+                                                               la densità relativa dei popolamenti piscicoli.
+sovvenzionando l’ottimizzazione dei metodi di
+campionamento e l’inventario dei laghi non ancora            • Paragonare la situazione di settembre 2020 con
+indagati.                                                      quella riscontrata a ottobre 2011 e definire
+                                                               l’evoluzione dello stato di conservazione
+Nel 2020 è stato pubblicato un rapporto che verifica           dell’ittiofauna con l’ausilio dei dati storici
+tutte le possibilità di ottimizzazione dei metodi di           disponibili.
+campionamento [6]. Ne è derivata la proposta di un
+                                                             • Confrontare lo stato di conservazione del
+protocollo d’indagine standardizzato per i corpi
+                                                               Ceresio a quello degli altri grandi laghi perialpini.
+idrici, la cui applicazione è raccomandata a livello
+svizzero [7]. Questo permette di ottenere dei risultati      • Formulare       raccomandazioni          per    la
+comparabili con i dati storici del “Projet Lac” e con gli      conservazione e, in caso di disfunzioni accertate,
+standard europei, essendo meno oneroso e                       consigliare soluzioni per il loro miglioramento.
+riducendo drasticamente la mortalità, in particolare        Questo studio beneficia del sostegno finanziario e
+del novellame. Per questi motivi il metodo di               logistico (materiale e operatori) del Canton Ticino
+campionamento standardizzato raccomandato da                (UCP) e della Confederazione Svizzera (UFAM).
+UFAM [7] è stato scelto per l’attuazione dei
+campionamenti sul Lago Ceresio nell’autunno del
+2020.
+
+
+
+
+                                                                                                           PAGINA | 6
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+                 1.4 Il Ceresio
+
+Il Ceresio o Lago di Lugano è un lago d’origine         La superficie totale del lago è di 48.7 Km2 e
+glaciale che inonda una valle tortuosa, divisa in più   raccoglie un volume d’acqua pari a 6'500 milioni di
+sottobacini. Il bacino nord è il più profondo e         metri cubi. Le portate in transito sono dell’ordine
+raggiunge       i   288    m      di    profondità.     di 5-10 m3/s in condizioni di magra e > 200 m3/s in
+Una zona di acque basse lo separa dal bacino sud        condizioni di piena estrema. Il regime di deflusso è
+a livello di Melide-Bissone. Quest’ultimo, molto        fluvioglaciale. Il tempo stimato per il rinnovo delle
+frastagliato, raggiunge una profondità massima di       acque del lago è di 11.9 anni per il bacino nord e di
+95 m. Infine, nel punto più a valle, prima dello        2.3 anni per il bacino sud. La temperatura
+sbocco di Ponte-Tresa, è presente un piccolo            superficiale       del   corpo     idrico     supera
+bacino (prof. max 50 m).                                frequentemente i 25 °C in estate.
+
+
+
+
+Figura 1.1: Cartina del Ceresio (Wikipedia).
+
+
+
+
+                                                                                                    PAGINA | 7
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+2 Metodo
+
+                  2.1 Cartografia degli habitat
+
+Durante la fase antecedente i campionamenti della                       Ciascuno dei comparti lacustri viene poi suddiviso in
+fauna ittica si è proceduto a una ricognizione                          poli di attrazione in funzione di tre criteri: profondità
+esaustiva via barca che ha permesso di suddividere                      della colonna d’acqua, struttura di occupazione
+geograficamente il corpo idrico in base agli habitat                    spaziale e presenza di un vettore idrologico (fiumi).
+presenti (Figura 2.1). È stato applicato il metodo dei
+poli di attrazione, sviluppato da Degiorgi et al. [9]. La               Sono state considerate come artificiali le rive
+tecnica si basa essenzialmente sulla distinzione di tre                 protette al piede di sponda, con un rinforzo di genio
+comparti principali:                                                    civile (blocchi artificiali, muri, beton, ecc.).
+
+ • Zona litorale, delimitata dalla rottura di                           L’indagine sulla fascia litorale svolta nell’estate del
+   pendenza fino a -3 m di profondità.                                  2011 è stata ripetuta ad agosto 2020, secondo gli
+                                                                        stessi principi e condizioni. È stato quindi effettuato
+ • Zona centrale, costituente la massa d’acqua al
+                                                                        un confronto della situazione degli habitat ripariali e
+   di sopra del fondale pianeggiante (>20 m).
+                                                                        della loro evoluzione negli ultimi dieci anni
+ • Zona sublitorale, che costituisce la zona di                         utilizzando un software GIS.
+   transizione tra la zona litorale e il fondale
+   pianeggiante.
+
+
+
+
+Figura 2.1: Sinistra: Cartografia degli habitat litorali in barca. Destra: Esempio di sponda protetta al piede, considerata come artificiale
+(immagini d’esempio di un lago svizzero).
+
+
+
+
+                                                                                                                                 PAGINA | 8
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+Tabella 2.1: Designazione e descrizione dei diversi habitat litorali (foto: © M. Roggo, P. Vonlanthen, T. Polli).
+
+
+
+
+                                                                                                                    PAGINA | 9
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+                  2.2 Tecniche di cattura
+
+
+
+
+Figura 2.2: Illustrazione dei campionamenti ittici realizzati in simultanea nel periodo di stratificazione estiva/autunnale.
+
+Dal 13 al 18 settembre 2020, l’inventario del Lago                    classi. Le maglie utilizzate nel campionamento del
+Ceresio è stato condotto tramite l’applicazione del                   2020 (CEN-CH e VER-CH) sono le medesime del
+metodo di campionamento dei corpi idrici                              protocollo europeo CEN [10]. La dimensione delle
+raccomandato a livello federale (CEN-CH e VER-CH)                     reti è proporzionale al diametro delle maglie, il che
+[7]. Si tratta di una strategia di campionamento                      consente di ridurre significativamente la cattura di
+ottimizzata che limita la cattura di pesci giovani e                  novellame e ottimizzare i tempi di lavoro.
+riduce i costi di intervento. Ciononostante, i dati
+raccolti sono comparabili con i dati 2011 del “Projet                 Tale approccio di indagine permette di calcolare per
+Lac” (CEN e VER) e compatibili con gli standard                       ciascuna tecnica il valore di rendimento di cattura
+europei. Va sottolineato che la campagna invernale                    standardizzato (Catch Per Unit Effort, CPUE)
+concentrata sull’ecologia riproduttiva del coregone                   sull’intero corpo idrico. I risultati costituiscono una
+condotta nel 2011 non è stata ripetuta nel 2020.                      stima istantanea della diversità e della densità
+                                                                      relativa di ciascuna specie ittica presente.
+Sono state messe in opera tre diverse tecniche di
+cattura: reti bentoniche, reti pelagiche e pesca                      Tuttavia, considerato che alcuni pesci vengono
+elettrica lungo la fascia litorale. La strategia di                   catturati più efficacemente con le reti da posta
+                                                                      rispetto ad altri, gli stock effettivi presenti nel lago
+campionamento è stratificata e aleatoria, quindi
+sono state prese in considerazione tutte le categorie                 differiscono     sempre       da     quelli    registrati
+di profondità e tipologie di habitat spondale, ma                     dall'inventario standardizzato.
+senza effettuare scelte particolari all’interno delle
+
+
+
+                                                                                                                               PAGINA | 10
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+Ciononostante, i risultati possono essere confrontati       CEN è stato progettato per identificare i
+senza alcun dubbio fra loro, perché lo sforzo di pesca      cambiamenti del 50% nei popolamenti ittici per le
+è noto e i difetti intrinsechi sono uguali fra le diverse   specie ittiche dominanti [10].
+campagne di pesca. L'evoluzione delle popolazioni e
+del loro stato di conservazione nel tempo e/o da un         Infine, è importante sottolineare che i risultati
+corpo idrico all'altro può quindi essere stimata e          dell'inventario standardizzato differiscono dalle
+confrontata in modo oggettivo. Tuttavia, il grado di        statistiche di pesca che rappresentano soprattutto il
+precisione è ampio e i confronti dovrebbero essere          rendimento della pesca per le specie ricercate dai
+concentrati sulle specie più comuni. A titolo di            pescatori.
+esempio, lo sforzo di pesca del protocollo Europeo
+
+
+
+
+                2.3 Dati complementari
+
+I dati disponibili sulle caratteristiche chimico-fisiche    internazionale per la protezione delle acque italo-
+e relative al rendimento della pesca sono stati forniti     svizzere CIPAIS. Le fotografie aeree sono tratte da
+dalle autorità cantonali ticinesi e dalla Commissione       swisstopo.
+
+
+
+
+                                                                                                       PAGINA | 11
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+3 Risultati
+
+                3.1 Qualità chimico-fisica
+
+La qualità dell’acqua del Ceresio è monitorata              Gli sforzi in materia di depurazione delle acque e la
+regolarmente dalla Commissione internazionale per           limitazione degli apporti organici a livello di bacino
+la protezione delle acque italo-svizzere (CIPAIS).          idrografico sembrano dare i loro frutti.
+
+Storicamente, il Ceresio, come gli altri laghi prealpini    Tuttavia, gli apporti ancora troppo elevati di
+al Sud delle Alpi, era un lago oligotrofo [13]. A partire   nutrienti, soprattutto azoto, assieme agli inverni
+dagli anni ‘30-‘40, l’inquinamento organico è               caldi, provocano un’elevata produzione planctonica
+aumentato fino a raggiungere la soglia massima di           [12] che si traduce spesso in fioriture di cianobatteri
+130-140 µg/l di fosforo totale negli anni ‘80 (Figura       come quella del 2020 [12bis] (Figura 3.2).
+3.1).
+                                                            Questa particolare situazione contrasta il
+Va notato che l’importante rimescolamento del               miglioramento atteso dello stato di conservazione
+bacino nord nel 2005-2006 ha rimesso in circolo una         del bacino lacustre a seguito delle riduzioni delle
+grande quantità di nutrienti precedentemente                concentrazioni di fosforo.
+concentrati negli strati profondi e non ossigenati, il
+che spiega il picco osservato (Figura 3.1). I valori        In realtà, l’ossigenazione degli strati profondi è
+registrati nel 2020 sono prossimi a quelli                  nuovamente peggiorata dal 2011, nonostante a
+immediatamente precedenti a quest’ultimo evento             partire dagli anni 2000 si siano avvertiti i primi
+maggiore di rimescolamento della colonna d’acqua e          segnali di miglioramento. Lo stato attuale indica che
+si attestano tra i 60 µg/l del Bacino Nord e i 30 µg/l      un ritorno ad una situazione simile o peggiore a
+del Bacino Sud.                                             quella degli anni ’80 si è avverato nell’autunno del
+                                                            2020, con un limite di ossigeno di 6 mg/l a profondità
+Globalmente, se da un lato il carico organico in            non superiori a 20 m di profondità nel bacino nord e
+ingresso rimane elevato, dall’altro il tenore in fosforo    10 m di profondità nel bacino sud (Figura 3.3).
+del Ceresio continua a diminuire (Figura 3.1).
+
+
+
+
+                                                                                                         PAGINA | 12
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+Figura 3.1: Evoluzione del tenore in fosforo totale del Ceresio secondo la classificazione trofica dell’OCDE (dati CIPAIS) e considerando
+l’intera colonna d’acqua.
+
+
+
+
+Figura 3.2: Illustrazione dell’entità delle fioriture di cianobatteri, osservate nell’estate del 2020 sul Ceresio presso il lido di Agno, che
+hanno indotto l’autorità preposta a sconsigliare la balneazione e l’abbeveramento di animali nelle zone di lago interessate da questa
+fioritura.
+
+
+                                                                                                                                 PAGINA | 13
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+Figura 3.3: Evoluzione dell’ossigenazione della colonna d’acqua nel periodo di stratificazione autunnale ([14]; dati CIPAIS,
+www.cipais.org).
+
+
+
+
+                3.2 Qualità degli habitat litorali
+
+La cartografia spondale degli habitat litorali del               Per quanto attiene alle superfici con ciottoli e
+Ceresio è stata effettuata dal 19 al 21 agosto 2020              ghiaia, le maggiori differenze si riscontrano nei
+con il supporto dell’UCP. Il perimetro del lago è                pressi delle foci degli affluenti, con un leggero
+stato percorso con un’imbarcazione a bassa                       aumento delle dimensioni dei loro delta. La foce del
+velocità. Sono stati verificati gli habitat già censiti          fiume Mara a Maroggia è uno degli esempi più
+nell’agosto del 2011, riscontrando pochi                         significativi (Figura 3.7).
+cambiamenti, tra cui un aumento di spiagge con
+ciottoli e ghiaia e di superfici a idrofite (vegetazione         Per quanto riguarda l’artificializzazione delle rive, la
+sommersa) (Figura 3.4).                                          nota positiva è rappresentata dal fatto che la
+                                                                 percentuale di sponde artificiali non è aumentata
+In particolare, la vegetazione acquatica nelle zone              negli ultimi 10 anni. Rimane pertanto invariata la
+modificate artificialmente dall’uomo (porti,                     proporzione di 2/3 di rive artificiali o seminaturali e
+spiagge balneari con boe e strutture per il tempo                1/3 di rive naturali riscontrata nel 2011 (Figura 3.8).
+libero) è aumentata negli ultimi 10 anni, come                   D’altra parte, gli esempi di riqualifica del litorale
+illustrano le fotografie aeree disponibili (Figura               sono rari, se non inesistenti. Si segnalano
+3.6).                                                            unicamente puntuali interventi di ripristino (messa
+
+
+                                                                                                                 PAGINA | 14
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+a dimora di piccoli nuclei di elofite, eliminazione di                   regime idrologico, in quanto restano in vigore le
+boe e pontili, rinaturazioni su piccola scala con                        norme della regolazione del 1962. Eventi di piena si
+riporto di materiale alluvionale, ecc.).                                 sono verificati, ma senza oltrepassare i livelli idrici
+                                                                         massimi storici del 2002 (Figura 3.5). Gli eventi di
+Globalmente, la situazione ecomorfologica del                            siccità e le ondate di calore sono stati più frequenti
+corpo idrico nel 2020 è simile a quella del 2011.                        tra il 2010 e il 2020 rispetto al periodo 2000-2010.
+Inoltre, non si sono verificati cambiamenti del
+
+
+
+
+Figura 3.4: Confronto tra gli habitat litorali del Ceresio rilevati nell’estate del 2011 (colonne piene) e del 2020 (colonne vuote).
+
+
+
+
+Figura 3.5: Dati relativi alla variazione del livello idrometrico del Ceresio dal 2000 al 2022 rilevati presso la stazione UFAM Melide-
+Ferrera (no.2101).
+
+
+
+                                                                                                                              PAGINA | 15
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+Figura 3.6: Esempio di sviluppo della vegetazione acquatica tra il 2011 e il 2020 sulle aree di svago artificiali a Melide.
+
+
+
+
+Figura 3.7: Foce del fiume Mara tra il 2011 e il 2020. Si noti il leggero aumento delle dimensioni del delta legato ai depositi di ciottoli
+e ghiaia.
+
+
+
+
+                                                                                                                               PAGINA | 16
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+Figura 3.8: In alto: proporzione di litorale naturale/seminaturale e artificiale rilevati nel 2020. In basso: ubicazione delle differenze
+puntuali degli habitat constatate tra il 2011 e il 2020.
+
+
+
+
+                                                                                                                             PAGINA | 17
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+                  3.3 Popolamento piscicolo
+
+      3.3.1 Piano di campionamento
+A settembre 2020, durante 4 notti e 5 giorni, sono                 Le campagne del 2020 e del 2011 sono risultate simili
+state posate complessivamente 110 reti pelagiche                   per sforzo e ripartizione dei punti di pesca, al netto
+(VER-CH) e bentoniche (CEN-CH) e sono stati                        delle migliorie apportate al protocollo di
+effettuati 77 campionamenti tramite elettropesca                   campionamento già menzionate nei capitoli
+(Figura 3.9 a Figura 3.11).                                        precedenti (cf. § 2.2).
+
+                                                                     Classe di profondità                2011                       2020
+                                                                                                    CEN_benthic_net            CEN_benthic_CH
+
+                                                                                1-3m                        8                          14
+                                                                                3-6m                        10                         19
+                                                                               6-12m                        11                         16
+                                                                               12-20m                       7                          12
+                                                                               20-35m                       11                         12
+                                                                               35-50m                       6                           9
+                                                                               50-75m                       5                           4
+                                                                                >75m                        2                           2
+
+                                                                        Totale azioni di pesca              60                         88
+
+
+                                                                     Classe di profondità                2011                       2020
+                                                                                                 Vertical_pelagic_battery   Vertical_pelagic_battery
+                                                                             000-003 m                                                 1
+                                                                             000-006 m                      4                          6
+                                                                             000-012 m                                                 3
+                                                                             000-020 m                      4                          3
+Figura 3.9: Confronto tra le azioni di pesca del 2011 e il 2020.
+                                                                             000-035 m                                                 1
+                                                                             000-050 m                      4                          2
+                                                                             000-075 m                      1                          1
+Nell’ambito della campagna “Projet Lac” dell’ottobre                         000-100 m                      5                          3
+2011, durante la campagna estiva sono state                                  000-220 m                      1                          1
+                                                                             000-280 m                      1                          1
+utilizzate 146 reti CEN e verticali (VER), l’elettropesca
+                                                                        Totale azioni di pesca              20                         22
+è stata implementata in 34 punti e sono state
+collocate 7 nasse per anguille (Figura 3.10 e Figura               Figura 3.10: Ripartizione delle profondità di posa delle reti tra il
+3.12).                                                             2011 e il 2020 durante la campagna estiva.
+
+
+
+
+                                                                                                                                      PAGINA | 18
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+Figura 3.11: Piano di campionamento standardizzato del Ceresio a settembre 2020.
+
+
+
+
+Figura 3.12: Piano di campionamento standardizzato del Ceresio a ottobre 2011.
+
+
+
+                                                                                   PAGINA | 19
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+     3.3.2 Diversità ittica
+I dati storici della letteratura indicano la presenza       torrente Cuccio (I), nel bacino nord. La presenza del
+storica di 21 specie indigene di pesci nel lago Ceresio     leucisco (Leuciscus leuciscus), segnalato nel 2003 nel
+[15]. A partire dalla fine del XIX Secolo sono state        bacino sud [16] all’interno dell’affluente Magliasina,
+continuamente introdotte nuove specie, a tal punto          è stato riconfermato nel 2020.
+che nel 2018 l’Atlante nazionale “Atlas Pisces” [16]
+riconosceva la presenza di 37 taxa [16]. “Projet Lac”       L’anguilla (Anguilla anguilla), il salmerino (Salvelinus
+nel 2011 ha censito 22 taxa, di cui 13 indigeni [11].       umbla) e l’alborella (originaria del Lario), ognuno
+Nel 2020 sono invece state catturate 20 specie, di cui      rappresentata da un unico individuo campionato nel
+solo 11 indigene (Tabella 3.1).                             2011, non sono più stati pescati nel 2020.
+
+La perdita di diversità ittica originale del Ceresio non    La determinazione morfologica sul genere Rutilus ha
+è ancora terminata. L’alborella (Alburnus arborella) e      confermato che si tratta esclusivamente della forma
+l’agone (Alosa agone), la cui densità risultava già         introdotta del Nord delle Alpi (R. rutilus). Non è stata
+molto bassa nel 2011, non sono stati più catturati          censita alcuna altra specie appartenente a questo
+durante i campionamenti del 2020. Le statistiche di         genere tipica del bacino imbrifero adriatico (R.pigus,
+pesca attestano una presenza molto modesta e in             R. aula).
+ulteriore calo dell’agone, mentre l’alborella è ancora
+                                                            Per il cavedano (Squalius squalus) e la scardola
+ritenuta in pericolo critico di estinzione nelle acque
+                                                            (Scardinius hesperidicus), l’analisi morfologica ha
+del Ceresio. Questa specie protetta è oggetto da
+                                                            rivelato unicamente la presenza della forma
+diversi anni di un progetto di reintroduzione del
+                                                            subalpina (Figura 3.13).
+quale purtroppo non si vedono ancora degli effetti
+tangibili. La situazione di queste specie pelagiche         Nell’ambito della presente indagine non sono state
+autoctone all’interno del bacino lacustre appare            condotte analisi genetiche per convalidare in via
+quindi particolarmente critica.                             definitiva l’identificazione effettuata su criteri
+                                                            morfologici. Per alcuni individui, tuttavia, sono state
+Da notare che un barbo (Barbus plebejus) e una trota
+                                                            scattate fotografie e prelevati campioni genetici per
+di lago (Salmo trutta) sono stati catturati alla foce del
+                                                            ulteriore approfondimento.
+
+
+
+
+                                                                                                          PAGINA | 20
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+Tabella 3.1: Diversità osservata nel lago Ceresio nel tempo [15, 17, 16, 11].
+
+
+        Specie (indigene sottolineate)                    Pavesi 1871-72   UFAM 1991-2003   "Atlas Pisces" CSCF   Projet Lac 2011   Campagna 2020
+alborella                       Alburnus alborella              1                1                   1                   1
+agone                           Alosa agone                     1                1                   1                   1
+cheppia                         Alosa fallax                                     1
+anguilla                        Anguilla anguilla               1                1                   1                   1
+barbo canino                    Barbus caninus                                   1                   1
+barbo                           Barbus plebejus                 1                1                   1                                    1
+savetta                         Chondrostoma soetta             1                1                   1
+cobite                          Cobitis sp                      1                1                   1
+scazzone                        Cottus gobio                    1                1                   1
+carpa                           Cyprinus carpio                 1                1                   1                   1                1
+luccio                          Esox sp.                        1                1                   1                   1                1
+piccola lampreda                Lampetra zanandreai             1                1                   1
+bottatrice                      Lota lota                       1                1                   1                   1                1
+ghiozzo                         Padogobius bonelli              1                1                   1                   1                1
+pesce persico                   Perca fluviatilis               1                1                   1                   1                1
+sanguinerola                    Phoxinus sp                     1                1                   1
+triotto                         Rutilus aula                    1                1                   1                   ?
+pigo                            Rutilus pigus                   1                1                   1                   ?
+cagnetta                        Salaria fluviatilis                              1                   1                   1                1
+trota                           Salmo sp                        1                1                   1                   1                1
+scardola italiana               Scardinius hesperidicus         1                1                   1                   1                1
+cavedano                        Squalius squalus                1                1                   1                   1                1
+strigione                       Telestes muticellus             1                1                   1                   1                1
+tinca                           Tinca tinca                     1                1                   1                   1                1
+storione                        Acipenser sp                                                         1
+alborella (origine Lario)       Alburnus sp                                                                              1
+aspio                           Aspius aspius                                                        1
+pesce rosso                     Carassius auratus                                1                   1
+carassio                        Carassius carassius                              1                   1                   1                1
+carassio di Prussa              Carassius gibelio                                1                   1                                    1
+lavarello, coregone             Coregonus sp                                     1                   1                   1                1
+gobione                         Gobio gobio                                      1                   1
+pesce gatto                     Ictalurus melas                                  1                   1
+persico sole                    Lepomis gibbosus                                 1                   1                   1                1
+leucisco                        Leuciscus leuciscus                              1                   1                                    1
+boccalone                       Micropterus salmoides                            1                   1                   1                1
+trota iridea                    Oncorhynchus mykiss                              1                   1
+rovella                         Rutilus rubilio                                                                          ?
+gardon                          Rutilus rutilus                                  1                   1                   1                1
+salmerino                       Salvelinus umbla                                 1                   1                   1
+lucioperca                      Sander lucioperca                                1                   1                   1                1
+siluro                          Siluro glanis                                                        1
+
+Specie INDIGENE                                                21               24                 23                   14               12
+Specie INTRODOTTE                                              0                 13                 16                   8               8
+Specie TOTALI                                                  21                37                 39                  22               20
+gambero rosso della louisiana   Procambarus clarkii                              1                   1                   1                1
+gambero americano               Faxonius_limosus                                 1                   1                   1                1
+
+
+
+
+Figura 3.13: Fotografie di Scardola (a sinistra), Gardon (in alto al centro e a destra) e Cavedano (in basso a destra) catturati a settembre
+2020.
+
+
+
+
+                                                                                                                                        PAGINA | 21
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+     3.3.3 Catture in termini numerici e di biomassa
+A settembre 2020, sono stati catturati                              Rispetto al pescato annuo conseguito dai pescatori
+complessivamente 5'923 pesci e 56 gamberi, per una                  professionisti e dilettanti, il prelievo operato dal
+biomassa totale di 231 Kg (Tabella 3.2). Una volta                  presente campionamento è trascurabile. Infatti, la
+effettuata la raccolta dei dati biometrici, gli individui           biomassa totale annua prelevata dai pescatori
+ancora vitali sono stati rilasciati nel lago, mentre gli            supera regolarmente i 30'000 kg complessivi
+altri sono stati consegnati allo zoo “Al Maglio”. A                 (statistiche di pesca UCP; CISPP).
+titolo di paragone, a ottobre 2011 le catture sono
+state di 6'867 effettivi, per una biomassa
+complessiva di 191 Kg.
+
+Tabella 3.2: Numero e biomassa in termini assoluti di pesci campionati durante gli inventari standardizzati dell’ittiofauna a ottobre
+2011 e settembre 2020.
+
+
+
+            Specie (indigene sottolineate)                                       2011                            2020
+                                                                                 N               Kg              N              Kg
+pesce persico          Perca_fluviatilis                                        5625            88,48           2799           77,92
+gardon                 Rutilus_sp                                                921            31,96           2192           50,03
+lucioperca             Sander_lucioperca                                         106            18,35            606           59,76
+cagnetta               Salaria_fluviatilis                                        44             0,05            110            0,28
+boccalone              Micropterus_salmoides                                      37             4,15              4            0,26
+trota                  Salmo_sp                                                   24             1,18              6            1,77
+persico sole           Lepomis_gibbosus                                           21             0,47             39            1,36
+strigione              Telestes_muticellus                                        20             0,25             50            0,30
+cavedano               Squalius_squalus                                           15            13,91             24            7,17
+bottatrice             Lota_lota                                                  14             1,46              1            0,17
+lavarello              Coregonus_sp                                                8             0,74              9            0,87
+luccio                 Esox_sp                                                     8             2,67              1            0,53
+scardola               Scardinius hesperidicus                                     7             3,36             26            3,42
+tinca                  Tinca_tinca                                                 6            11,94              4            9,96
+ghiozzo                Padogobius bonelli                                          4             0,01              8            0,03
+carpa                  Cyprinus_carpio                                             2            10,63              3            9,38
+alborella              Alburnus_arborella                                          2             0,03
+salmerino              Salvelinus_umbla                                            1             0,09
+carassio               Carassius_carassius                                         1             1,42              4            1,38
+carassio               Carassius_gibelio                                                                           3            1,55
+agone                  Alosa_agone                                                  1            0,15
+leucisco               Leuciscus_leusciscus                                                                       33            0,38
+barbo                  Barbus_plebejus                                                                             1
+
+                               Totale                                           6867          191,47            5923          231,07
+
+anguilla               Anguilla_anguilla                                           1             0,17
+gambero americano      Faxionus_limosus                                           21             0,25             56            0,52
+
+
+
+
+                                                                                                                         PAGINA | 22
+ STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+              3.3.4 Popolamenti ittici in ciascun bacino
+ La densità e la ripartizione di ciascuna specie di                                                                                notato che non sono presenti pesci nella zona
+ pesci all’interno di un bacino lacustre non è                                                                                     profonda (Figura 3.14 e Figura 3.15) e che per il
+ uniforme [9]. La precisione dei dati forniti dalle reti                                                                           bacino sud la concentrazione di pesci nello strato
+ verticali permette di mettere in risalto questa                                                                                   più superficiale e del lucioperca nella parte
+ ripartizione eterogenea. Più ci si allontana dal                                                                                  pelagica del lago appaiono ancora più pronunciate
+ litorale, minore è la diversità osservata. Va inoltre                                                                             a settembre 2020 rispetto a ottobre 2011.
+
+              Fondo
+              Boden        Gardon
+                           Rutilus_sp     Pesce persico
+                                          Perca_fluviatilis     Lavarello
+                                                                Coregonus_sp     Lucioperca
+                                                                                 Sander_lucioperca Trotta
+                                                                                                       Salmo_sp                      Boden
+                                                                                                                                     Fondo      Rutilus_sp
+                                                                                                                                                Gardon       Perca_fluviatilis
+                                                                                                                                                             Pesce persico           Coregonus_sp
+                                                                                                                                                                                     Lavarello       Sander_lucioperca
+                                                                                                                                                                                                     Lucioperca            Salmo_sp
+                                                                                                                                                                                                                           Trotta
+
+
+          0Litorale         50                 100             150             200           250        Pelagico
+                                                                                                               300                 0Litorale      50                  100             150           200           250       Pelagico
+                                                                                                                                                                                                                                   300
+      0                                                                                                              2         0                                                                                                         2
+
+
+                                                                                                                     1,8                                                                                                                 1.8
+
+  50                                                                                                                       50
+                                                                                                                     1,6                                                                                                                 1.6
+
+
+                                                                                                                     1,4                                                                                                                 1.4
+ 100                                                                                                                       100
+
+                                                                                                                     1,2                                                                                                                 1.2
+                                                                               Ottobre 2011                                                                                                         Settembre 2020
+ 150                                                                                                                 1     150                                                                                                           1
+
+
+                                                                                                                     0,8                                                                                                                 0.8
+
+ 200                                                                                                                       200
+                                                                                                                     0,6                                                                                                                 0.6
+
+
+                                                                                                                     0,4                                                                                                                 0.4
+ 250                                                                                                                       250
+
+                                                                                                                     0,2                                                                                                                 0.2
+                                                                                                     demersale                                                                                                            demersale
+
+ 300                                                                                                                 0     300                                                                                                           0
+
+
+
+ Figura 3.14: Ripartizione verticale comparata delle principali specie campionate nel bacino nord del Ceresio [ciascun punto
+ corrisponde a un individuo catturato, considerati solo i dati relativi alle reti pelagiche].
+                                                                                                   Trotta
+
+
+             Fondo
+             Boden           Gardon
+                             Rutilus_sp          Pesce persico
+                                                 Perca_fluviatilis     Lavarello
+                                                                       Coregonus_sp        Lucioperca
+                                                                                           Sander_lucioperca                          Fondo
+                                                                                                                                      Boden         Gardon
+                                                                                                                                                    Rutilus_sp          Pesce persico
+                                                                                                                                                                        Perca_fluviatilis     Lavarello
+                                                                                                                                                                                              Coregonus_sp       Lucioperca
+                                                                                                                                                                                                                 Sander_lucioperca
+
+      Litorale
+        0             10      20          30         40        50      60            70    80         90 Pelagico
+                                                                                                                100            Litorale
+                                                                                                                                 0         10        20          30         40        50      60          70    80         90Pelagico100
+ 0                                                                                                                    2    0                                                                                                               2
+
+
+10                                                                                                                    1,8 10                                                                                                               1.8
+
+
+20                                                                                                                    1,6 20                                                                                                               1.6
+
+
+30                                                                                                                    1,4 30                                                                                                               1.4
+
+
+40                                                                                                                    1,2 40                                                                                                               1.2
+
+
+50                                                                               Ottobre 2011                         1 50                                                                            Settembre 2020                       1
+
+
+60                                                                                                                    0,8 60                                                                                                               0.8
+
+
+70                                                                                                                    0,6 70                                                                                                               0.6
+
+
+80                                                                                                                    0,4 80                                                                                                               0.4
+
+
+90                                                                                                                    0,2 90                                                                                                               0.2
+
+                                                                                                     demersale                                                                                                           demersale
+100                                                                                                                   0 100                                                                                                                0
+
+
+
+ Figura 3.15: Ripartizione verticale comparata delle principali specie campionate nel bacino sud del Ceresio [ciascun punto corrisponde
+ a un individuo catturato, considerati solo i dati relativi alle reti pelagiche].
+
+
+
+
+                                                                                                                                                                                                                     PAGINA | 23
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+Le medesime considerazioni possono essere                              d’acqua rispetto allo studio di Müller et al. del
+effettuate con le reti bentoniche: la ripartizione                     1992 [18], che non aveva osservato pesci al di
+dei pesci in funzione della profondità è                               sotto dei 10 m nel bacino sud (hydroacoustic
+leggermente diversa tra ottobre 2011 e settembre                       survey; settembre 1989), nel 2020 la situazione
+2020. Mentre a ottobre 2011 sono stati catturati                       sembra essere leggermente peggiorata rispetto a
+pesci fino a 42 m di profondità, a settembre 2020                      2011. Va precisato che la situazione autunnale di
+le catture non hanno superato i 24 m,                                  un bacino lacustre non rappresenta un’istantanea
+indipendentemente dal bacino. Nell’autunno                             variabile che si modifica da un giorno all’altro. In
+2020, al di sotto dei 24 m di profondità il lago è                     ambiente temperato si tratta di una situazione che
+risultato, dai nostri rilevamenti, totalmente privo                    integra le condizioni di funzionamento limnologico
+di pesce.                                                              dei mesi o degli anni precedenti. Il periodo di
+                                                                       massima stratificazione autunnale rappresenta il
+Se in autunno 2011 si era notato un miglioramento                      momento più critico a livello limnologico al quale
+nella distribuzione della fauna ittica nella colonna                   viene sottoposto il popolamento ittico.
+
+
+     3.3.5 Densità piscicole a confronto
+Tenuto conto della compatibilità dei protocolli del                    In termini di densità di cattura (NPUE) comparata
+2011 e del 2020, è possibile calcolare densità di                      per tutti i protocolli combinati, le differenze
+cattura statisticamente comparabili (individui (N)                     osservate tra la campagna del 2011 e quella del
+o biomassa (B) catturati per km di reti (PUE)).                        2020 sono contenute e non significative (T-Test
+Tuttavia, l’analisi della densità di cattura numerica                  p=0.247), sia per i due bacini combinati che
+(NPUE) è preferibile a quella della densità di                         separatamente (Figura 3.16). Il bacino nord
+cattura di biomassa (BPUE), poiché quest’ultima                        sembra presentare una densità maggiore di pesci
+può già venire influenzata dalla cattura di un                         superiore a quella del bacino sud.
+singolo individuo di grosse dimensioni.
+
+
+
+
+Figura 3.16: Densità di cattura comparata per tutti i protocolli di cattura combinati (reti pelagiche e da fondo) a confronto (N CPUE)
+tra le campagne ottobre 2011 e settembre 2020.
+
+Anche lungo il gradiente di profondità le                              una temperatura dell’acqua in superficie che
+differenze sono molto ridotte (Figura 3.17). Nel                       diventa più fredda, in autunno i pesci hanno la
+2020, la fascia di profondità da 1 a 3 m sembra                        tendenza a rifugiarsi in profondità nella misura
+essere più densamente popolata di quella dai 6 ai                      consentita      dal    tenore    di     ossigeno.
+12 metri. Tale differenza può essere spiegata dalla                    Al di sotto dei 24 m di profondità, la densità già
+leggera differenza nel periodo nel quale il                            estremamente ridotta riscontrata nel 2011 è
+campionamento è stato effettuato (metà                                 diventata nulla nel 2020.
+settembre 2020 e metà ottobre 2011). Infatti, con
+
+
+                                                                                                                          PAGINA | 24
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+Figura 3.17: Confronto tra la campagna del 2011 e quella del 2020 relativa alla ripartizione delle catture realizzate tramite reti
+bentoniche per gradiente di profondità nei due bacini combinati.
+
+In termini di differenza tra specie, la densità del
+pesce persico tra 0 e 20 m di profondità (Figura
+3.18) risulta significativamente inferiore nel 2020
+rispetto al 2011 (T-test p<0.05).
+
+
+                                                                                     www.roggo.ch
+
+
+
+
+                                                  www.roggo.ch
+
+
+
+
+                                                                     Figura 3.19: Confronto tra la campagna del 2011 e quella del
+                                                                     2020 relativa alla densità degli individui di gardon catturati
+                                                                     tramite reti bentoniche nei due bacini combinati (0-20m di
+                                                                     profondità).
+
+
+Figura 3.18: Confronto tra la campagna del 2011 e quella del
+2020 relativa alla densità degli individui di pesce persico
+catturati tramite reti bentoniche nei due bacini combinati (0-
+20m di profondità).
+
+Al contrario, il gardon e il lucioperca presentano
+delle densità nettamente superiori nel 2020
+all’interno della fascia spondale fra 0 e 20 metri di
+profondità (Figura 3.19 e Figura 3.20).
+
+
+
+
+                                                                                                                       PAGINA | 25
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+                                                                      Per le altre specie, il cui contributo al totale delle
+                                                                      catture è molto ridotto (<5%), le differenze tra il
+                                                                      2011 e il 2020 non sono significative.
+             www.roggo.ch
+
+                                                                      Dal punto di vista della ripartizione geografica (da
+                                                                      Figura 3.21 a Figura 3.26), si osserva che l’aumento
+                                                                      della densità del gardon e del lucioperca è comune
+                                                                      ai due bacini. Al contrario, la densità del pesce
+                                                                      persico sembra essersi ridotta principalmente nel
+                                                                      bacino sud. Per i coregoni, le catture sono
+                                                                      avvenute nei medesimi siti, ma con densità
+                                                                      maggiori. La densità della cagnetta nel bacino sud
+                                                                      sembra essere aumentata, mentre il persico trota
+Figura 3.20: Confronto tra la campagna del 2011 e quella del
+                                                                      sembra non essere aumentato rispetto a 2011.
+2020 relativa alla densità degli individui di lucioperca catturati    Infine, durante la campagna del 2020 il ghiozzo è
+tramite reti da fondo nei due bacini combinati (0-20m di              stato catturato anche nel bacino nord, mentre nel
+profondità).                                                          2011 era stato catturato solo nel bacino sud.
+
+
+
+
+Figura 3.21: Ripartizione geografica della densità di gardon catturati mediante pesca elettrica [N/m2] e mediante reti [N/1000m2].
+
+
+
+
+                                                                                                                         PAGINA | 26
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+Figura 3.22: Ripartizione geografica della densità di pesci persici catturati mediante pesca elettrica [N/m2] e mediante reti [N/1000m2]
+
+
+
+
+Figura 3.23: Ripartizione geografica della densità di lucioperca catturati mediante pesca elettrica [N/m 2] e mediante reti [N/1000m2]
+
+
+
+
+                                                                                                                            PAGINA | 27
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+Figura 3.24: Ripartizione geografica della densità di coregoni catturati mediante pesca elettrica [N/m2] e mediante reti [N/1000m2]
+
+
+
+
+Figura 3.25: Ripartizione geografica della densità di ghiozzi e cagnette catturati mediante pesca elettrica [N/m 2] e mediante reti
+[N/1000m2]
+
+
+
+
+                                                                                                                         PAGINA | 28
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+Figura 3.26: Ripartizione geografica della densità di boccaloni catturati mediante pesca elettrica [N/m2] e mediante reti [N/1000m2]
+
+I risultati delle pesche elettriche effettuate lungo la                 quella del 2011. La differenza è soprattutto a livello
+fascia litorale mostrano come la maggiore diversità                     della foce degli affluenti. I test di affinità dei pesci
+si riscontri a livello della foce degli affluenti, tra la               con gli habitat campionati (Tabella 3.3) mostrano la
+ramaglia (rami e fronde sommerse) e le elofite                          forte attrattività della ramaglia per la maggior parte
+(Figura 3.27). Questi habitat naturali costituiscono                    delle specie, delle elofite per il luccio, il lucioperca, il
+degli hotspot di biodiversità che necessitano di                        carassio e la scardola e degli affluenti per i pesci
+protezione. Va notato che la densità media della                        reofili come la trota, lo strigione e il leucisco.
+fauna ittica osservata nel 2020 è doppia rispetto a
+                                                                                       2011:
+
+
+
+
+Figura 3.27: Densità litorale dei pesci catturati tramite pesca elettrica ripartita per habitat.
+
+
+
+
+                                                                                                                         PAGINA | 29
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+Tabella 3.3: Associazione positiva (in verde) e negativa (in rosso) calcolate tra le diverse specie ittiche e l’habitat nel 2011 (in alto) e
+nel 2020 (in basso). I numeri indicano la forza della relazione. Le specie indigene sono sottolineate.
+
+
+
+
+                                                                                                                                PAGINA | 30
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+     3.3.6 Popolamento ittico corretto in funzione dell’ampiezza di ciascun habitat.
+Poiché l'attrattiva di ogni habitat per i pesci è diversa         pesce persico tra il 2011 e il 2020 persistono, ma la
+[9] e le dimensioni degli habitat disponibili non sono            loro entità è leggermente ridimensionata. Questo
+identiche, è sempre interessante esprimere i risultati            risultato è dovuto al fatto che i cambiamenti si sono
+in termini di ampiezza dell'habitat in cui sono state             verificati soprattutto nella fascia litorale, che
+effettuate le catture. Tale approccio permette di                 rappresenta un’ampiezza minore rispetto alla zona
+mostrare con maggior precisione l’abbondanza                      pelagica, nella quale si sono registrate poche
+relativa di ciascuna specie (Figura 3.28). Si può                 variazioni tra il 2011 e il 2020.
+notare che le differenze di densità del gardon e del
+
+
+
+
+Figura 3.28: Abbondanza relativa dei pesci campionati determinata dalle catture nelle reti pelagiche e corretta in proporzione al
+volume del corpo idrico nei due bacini combinati. Per maggiori informazioni sul metodo di calcolo si rimanda alla pubblicazione di
+Alexander et al. [19].
+
+
+
+
+                                                                                                                       PAGINA | 31
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+                 3.4 Confronto con altri laghi
+
+     3.4.1 Utilizzo delle reti pelagiche
+Il Ceresio si presenta come un lago dominato dai                  questo caso la differenza tra la situazione del 2011 e
+ciprinidi (Figura 3.29). Rispetto ai laghi dell’Altipiano         quella del 2020 è minima. Il gardon e il coregone
+svizzero e a quelli alpini, dominano le specie                    sono leggermente più numerosi, mentre la
+termotolleranti (pesce persico, gardon). Anche in                 percentuale di pesce persico appare in diminuzione.
+
+
+
+
+Figura 3.29: Composizione relativa delle catture di diversi laghi determinata dal numero di pesci catturati nelle reti pelagiche e
+corretta in proporzione al volume del corpo idrico. cf. § 3.3.5 e Alexander et al. [19].
+
+
+     3.4.2 Utilizzo delle reti bentoniche 0-20m
+Analizzando i dati delle reti bentoniche poste tra 0 e            il numero di pesci catturati e la loro biomassa sono
+20 m di profondità, il Lago Ceresio appare come un                tra i più elevati. Il rendimento è paragonabile a quella
+bacino lacustre molto produttivo rispetto agli altri              dei laghi di Sempach, di Lauerz o di Morat.
+laghi svizzeri (Figura 3.30). Sia nel 2011 che nel 2020,
+
+
+
+
+                                                                                                                       PAGINA | 32
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+Figura 3.30: Confronto del rendimento di pesca mediante l’impiego delle reti bentoniche (CEN e CEN-CH) posate tra 0 e 20 m tra laghi
+naturali morfologicamente e tipologicamente simili (dati “Projet Lac” e Ufficio francese per la biodiversità). [BPUE= Biomass per unit
+effort, NPUE= Number per unit effort, VWS= Vierwaldstättersee].
+
+
+
+
+                                                                                                                          PAGINA | 33
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+                 3.5 Confronto con le statistiche alieutiche
+
+     3.5.1 Evoluzione storica del rendimento di pesca
+Unendo tutte le specie, nonché le catture tramite                Nondimeno, questi dati CPUE devono essere
+pesca professionale e dilettante, in modo da avere               trattati con cautela e non sono qualitativamente
+un’idea della quantità media annua di pesce                      equivalenti ai risultati del Projet Lac. Questo
+catturato all’anno, si osserva come la quantità di               perché i cambiamenti nelle pratiche, nei
+pesci catturati 2020 nel lago sia una delle più basse            regolamenti e nelle condizioni meteorologiche
+mai osservate dal 1995 in poi (Figura 3.31). Il                  hanno una forte influenza sul comportamento dei
+numero totale di catture è la metà di quello degli               pescatori. Nel protocollo Projet Lac invece, il
+anni migliori (1996, 2006). Tuttavia, le catture                 campionamento è perfettamente standardizzato
+sono rimaste stabili a un livello basso dal 2011.                e non influenzato da interessi economici e/o
+                                                                 ricreativi.
+
+                                                                 Osservando in dettaglio il rendimento di pesca per
+                                                                 ogni specie, mantenendo unite la pesca
+                                                                 professionale e dilettantistica, si constata come
+                                                                 dal 2011 le catture di pesce persico, del lucioperca
+                                                                 e di altre specie subiscano delle oscillazioni, con un
+                                                                 leggero trend negativo generale, sempre dal 2011
+                                                                 in avanti. Solo le catture di coregone appaiono
+                                                                 leggermente in rialzo (Figura 3.34).
+
+
+
+
+Figura 3.31: Evoluzione delle catture di pesca cumulativa per
+i pescatori professionisti e dilettanti e considerando assieme
+tutte le specie (dati Canton Ticino; CISPP).
+
+Tenendo conto dello sforzo di pesca, è possibile
+calcolare la resa delle catture per i professionisti e
+i dilettanti (Figura 3.32). I rendimenti subiscono
+delle oscillazioni marcate sia per la pesca
+professionale sia per quella dilettantistica. Però, si
+conferma una tendenza negativa.                                  Figura 3.33: Evoluzione del rendimento di pesca
+                                                                 professionale e dilettantistica per le principali specie (dati
+                                                                 Canton Ticino; CISPP).
+
+
+
+
+                                                                 Figura 3.34: Evoluzione del rendimento di pesca
+Figura 3.32: Evoluzione del rendimento della pesca
+                                                                 professionale e dilettantistica per le principali specie (dati
+professionale e dilettantistica, mantenendo unite le diverse
+                                                                 Canton Ticino; CISPP).
+specie (dati Canton Ticino; CISPP).
+
+
+                                                                                                                   PAGINA | 34
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+       3.5.2 Confronto fra rendimento della pesca e indagini standardizzate
+Benché le stime ottenute mediante le indagini                                                                   A partire dal 2016 emergono le prime segnalazioni
+standardizzate, e tenendo conto del volume del                                                                  di pesce siluro nelle catture dei pescatori, le quali
+bacino lacustre, dimostrano che oltre il 90% dei                                                                tuttavia restano alquanto sporadiche nel periodo
+pesci presenti sia nel 2011 che nel 2020 sono                                                                   d’indagine (69 kg nel 2020 a fronte di un pescato
+gardon e persici, la composizione del pescato                                                                   totale di 30.1 ton/a, pescatori professionisti e
+proveniente dalle attività alieutiche è costituito                                                              dilettanti assieme). Questi dati confermano le
+principalmente da predatori (pesce persico,                                                                     densità relativamente ridotte della specie e la sua
+lucioperca) e da coregoni. L’orientamento dei                                                                   assenza        nell’inventario       standardizzato.
+pescatori verso specie sportivamente ed                                                                         È probabile che questa specie possa accrescere
+economicamente interessanti spiega le differenze                                                                fortemente nei prossimi anni, poiché essa ha un
+osservate. I pescatori, in particolare i                                                                        forte potenziale riproduttivo ed è in grado di
+professionisti agiscono in modo funzionalista e                                                                 tollerare l’inquinamento e le acque calde. Nelle
+cambiano modo di pescare in base all'offerta che                                                                statistiche di pesca sono inoltre presenti alcune
+ricevono.                                                                                                       segnalazioni recenti riguardanti il pigo.
+
+ 80%                                                                                                      80%
+
+                                   2011 Pesca standartizzata   2011 Pescatori professionali e diletanti                                     2020 Pesca standartizzata   2020 Pescatori professionali e diletanti
+ 70%                                                                                                      70%
+
+
+ 60%                                                                                                      60%
+
+
+ 50%                                                                                                      50%
+
+
+ 40%                                                                                                      40%
+
+
+ 30%                                                                                                      30%
+
+
+ 20%                                                                                                      20%
+
+
+ 10%                                                                                                      10%
+
+
+ 0%                                                                                                       0%
+       gardon   persico   lucioperca     coregone        cavedano         tinca            altri                gardon   persico   lucioperca     coregone        cavedano         tinca            altri
+
+
+
+
+Figura 3.35: Composizione del pescato ottenuto dalle attività alieutiche in verde [% delle principali specie catturate in Canton Ticino]
+rispetto al numero di pesci catturati dalle reti pelagiche in arancione e blu [% delle principali specie catturate] espresso in volume dei
+due bacini combinati bacino combinato e in funzione dell’ubicazione di ogni cattura. Per informazioni concernenti il metodo utilizzato
+si rimanda alla pubblicazione di Alexander et al. [19].
+
+
+       3.5.3 Effetti della gestione attuale della pesca sulla struttura delle popolazioni
+La dimensione dei pesci catturati nelle reti è                                                                  le reti da persico, la pesca professionale sembra
+proporzionale alla dimensione delle maglie: in                                                                  non influenzare la struttura in classi di taglia delle
+particolare, i pesci piccoli vengono catturati quasi                                                            popolazioni di pesce persico e gardon. Lo stesso
+esclusivamente con maglie di piccole dimensioni.                                                                vale per la pesca dilettante, dove la misura minima
+Grazie alla tecnica delle reti multimaglie è quindi                                                             legale è di 18 cm per il pesce persico (Figura 3.37)
+possibile determinare su quale percentuale della                                                                e le catture sono limitate a 50 individui per giorno,
+popolazione agiscono le reti dei pescatori                                                                      mentre che per il gardon invece non vige alcuna
+professionisti (Figura 3.30). In aggiunta, l’analisi                                                            misura minima o limitazione di cattura.
+della struttura in classi di taglia di ciascuna
+popolazione presente nel bacino lacustre                                                                        A parte l’effetto della pesca, va sottolineato che la
+permette di determinare se le attività alieutiche                                                               rappresentanza delle varie classi di età nei
+hanno un effetto sulle popolazioni presenti (Figura                                                             popolamenti di pesce persico non mostra più la
+3.36). Con un limite legale di 28 mm di maglia per                                                              sovra-rappresentanza dei giovani dell’anno
+
+
+                                                                                                                                                                                               PAGINA | 35
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+riscontrata nel 2011. Contemporaneamente si                               fattore recente avesse largamente favorito la
+riscontra questo fenomeno per il gardon:                                  riproduzione e la sopravvivenza dei giovani
+attualmente infatti, si nota una percentuale                              gardon. Tuttavia, per entrambe le specie, la
+elevata di classi d’età giovanili. È come se un                           densità di adulti permane bassa.
+
+
+
+
+Figura 3.36: Taglia di cattura in funzione della dimensione delle maglie delle reti per il gardon (a sinistra) e per il pesce persico (a
+destra).
+
+
+
+
+Figura 3.37: Struttura in classi di taglia dei popolamenti di gardon (a sinistra) e di pesce persico (a destra) determinato dalle indagini
+standardizzate del 2011 (in alto) e del 2020 (in basso).
+
+
+
+
+                                                                                                                              PAGINA | 36
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+4 Diagnosi ecologica del lago Ceresio
+
+                4.1 Qualità dell’acqua
+
+L’inquinamento delle acque di origine domestica, di                di sotto dei 50 m di profondità. Tra i 20 m e i 50 m di
+cui il fosfato è un forte indicatore, è diminuito negli            profondità, la presenza di pesci è ipotizzabile solo
+ultimi 50 anni. Gli sforzi compiuti per depurare                   per una parte dell'anno. In autunno la loro
+l’acqua e la riduzione dell’utilizzo di fosforo sono               sopravvivenza è possibile unicamente nello strato
+stati efficaci.                                                    superficiale.
+
+Allo stesso tempo, però, gli apporti di nutrienti dal              Parallelamente, è necessario stabilire la situazione in
+bacino idrografico sono rimasti elevati, soprattutto               termini di contaminazione da sostanze tossiche di
+in termini di carica azotata. Questo eccesso, unito a              sintesi: infatti, sebbene la contaminazione da
+inverni miti che limitano il rimescolamento delle                  inquinanti come i metalli pesanti, i PCB, ecc. sembri
+acque del lago, favorisce le fioriture planctoniche e              essersi ridotta sia su scala internazionale che in
+cianobatteriche       [12bis].       Di     conseguenza,           Svizzera [20,21], l’utilizzo di pesticidi e di prodotti di
+l'ossigenazione della colonna d'acqua alla fine del                sintesi di nuova generazione è aumentato
+periodo di stratificazione è problematica. Mentre                  costantemente negli ultimi decenni. La loro presenza
+nell'autunno 2011 nel bacino nord l'ossigenazione a                nelle acque del Ceresio è molto probabile e potrebbe
+20 m di profondità nella zona pelagica raggiungeva                 influenzare ulteriormente i delicati equilibri
+gli 8 mg/l O2, nel 2020 era di appena 6 mg/l O2 (Figura            biologici. La loro presenza effettiva e i possibili effetti
+4.1). Nel bacino sud, in questa prima fascia di                    sugli       ecosistemi        necessitano        ulteriori
+profondità, scende addirittura sotto i 4 mg/l O2                   approfondimenti. Un discorso simile andrebbe fatto
+(Figura 4.2). Pertanto, i livelli raggiunti nel 2020 sono          anche per le microplastiche.
+addirittura peggiori rispetto alla situazione di elevata
+eutrofia degli anni ‘80 (Figura 3.3).
+Le possibilità di sopravvivenza e di sviluppo dei pesci
+sia nel bacino nord sia in quello sud è quindi nulla al
+
+
+
+
+Figura 4.1: Confronto dell’andamento dell'ossigeno disciolto [mg/l] nel bacino nord del Lago Ceresio tra il 2011 e il 2020, misurato
+   ogni 50 cm grazie a una sonda multiparametrica (dati e grafici CIPAIS). La linea tratteggiata rappresenta la profondità di 20 m.
+
+
+
+
+                                                                                                                         PAGINA | 37
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+                                                                                      6                           20 m
+
+
+                                                                   Campionamento
+                                                           6
+                                                                           ittico
+                         6
+                                                                                                                2011
+
+
+                                                                                          6                       20 m
+
+
+                                                               6
+
+                             6
+                                                          Campionamento
+
+                                                                     ittico                                     2020
+
+ Figura 4.2: Confronto dell’andamento dell'ossigeno disciolto [mg/l] nel bacino sud del Lago Ceresio tra il 2011 e il 2020, misurato
+   ogni 50 cm grazie a una sonda multiparametrica (dati e grafici CIPAIS). La linea tratteggiata rappresenta la profondità di 20 m.
+
+
+                 4.2 Habitat litorali
+
+La situazione degli habitat litorali tra il 2011 e il 2020          degli hotspot di biodiversità che non solo dovrebbero
+è variata di poco. Si segnalano esclusivamente delle                essere protetti, ma soprattutto favoriti. D’altra
+differenze nella copertura della vegetazione                        parte, il lastricato e altri rinforzi spondali poco
+acquatica e nella presenza di ciottoli e ghiaia in                  funzionali dal punto di vista biologico dovrebbero
+prossimità delle foci. Le cause di questo aumento                   essere rimossi o, quantomeno, diversificati in quanto
+della vegetazione possono essere le stesse alla base                hanno un effetto negativo sulla diversità e sulla
+delle fioriture planctoniche, algali e cianobatteriche              quantità di pesci presenti (Figura 4.3).
+osservate (CIPAIS, 2021).
+                                                                    Infine, si dovrebbe prendere in considerazione la
+È degna di nota l'assenza, negli ultimi dieci anni, di              regolazione sistematica delle alluvioni di piccola e
+supplementari artificializzazioni del litorale.                     media entità. In effetti, la dinamica dei livelli
+Nondimeno, più di due terzi delle sponde del lago                   idrometrici di un bacino lacustre è una forza
+rimangono antropizzate e i progetti di ripristino della             trainante nella creazione e nel mantenimento di
+fascia litorale su larga scala non sono ancora stati                habitat attrattivi e funzionali. Una stabilizzazione
+realizzati.                                                         eccessiva del regime idrologico di un lago perturba il
+                                                                    contribuito alla creazione di zone rifugio, zone di
+Tuttavia, gli habitat naturali, in particolare le zone di           riproduzione e sviluppo della biocenosi.
+confluenza, la ramaglia e le elofite, costituiscono
+
+
+
+
+                                                                                                                          PAGINA | 38
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+
+Figura 4.3: Densità e diversità piscicola osservate in funzione della natura artificiale e naturale degli habitat litorali su 25 laghi svizzeri
+(dati “Projet Lac” [6]).
+
+
+
+                  4.3 Popolamento piscicolo
+
+Le principali specie originariamente presenti nella                         biodiversità, il Ceresio non può quindi essere
+zona pelagica del Ceresio erano l’agone, l’alborella                        considerato in un buono stato di conservazione.
+e la trota lacustre [15]. Nella zona litorale, invece,
+il pesce persico e il luccio erano accompagnate da                          Tra il 2011 e il 2020, la densità piscicola non è
+tutta una serie di specie di ciprinidi di acque                             variata. Tuttavia, il pesce persico registra una
+lentiche tipiche del bacino imbrifero del Po: pigo,                         diminuzione, in particolare lungo la zona litorale, a
+triotto, scardola, savetta, carpa, tinca (Figura 4.4).                      favore del gardon. Si ritiene che la proliferazione
+Fortemente legati alle zone di confluenza, erano                            vegetale osservata possa aver influenzato i
+presenti anche ciprinidi reofili quali: barbo,                              popolamenti ittici. In effetti, il regime alimentare
+cavedano, sanguinerola, strigione, ecc. Sul                                 del gardon sembra essere più adattato alle
+fondale, la bottatrice e lo scazzone colonizzavano                          fioriture planctoniche e algali rispetto a quello del
+le aree a maggiore profondità, mentre il ghiozzo e                          pesce persico.
+il cobite si limitavano alla fascia litorale. Si
+                                                                            Nonostante la stabilità del ripopolamento negli
+potevano inoltre trovare specie migratrici quali
+                                                                            ultimi dieci anni, il raccolto e la resa di pesca
+l’anguilla, lo storione e la cheppia.
+                                                                            tendono a diminuire nel tempo. I dati di pesca non
+A partire dagli anni ’60, lo stato trofico del Ceresio                      sono quindi necessariamente rappresentativi della
+è mutato e i pesci sono concentrati in superficie e                         situazione del popolamento ittico del lago. Infatti,
+lungo la zona litorale (Figura 4.4). Attualmente, le                        la densità di pesce persico si è semplicemente
+ultime specie autoctone ancora presenti con una                             ridotta nella zona litorale a favore del gardon. Le
+popolazione stabile sono il pesce persico, il luccio,                       diminuzioni delle catture alieutiche osservate
+il cavedano, la scardola, la carpa e la tinca. Tutte le                     possono quindi essere spiegate semplicemente
+altre specie risultano estinte o sono diventate                             dal minore interesse dei pescatori per i ciprinidi in
+estremamente rare.                                                          generale e non necessariamente da una
+                                                                            diminuzione della densità complessiva dei pesci
+Queste sono state sostituite da numerose specie                             nel bacino lacustre.
+alloctone: il gardon, il lucioperca, il coregone, il
+persico trota, il persico sole, ecc. In termini di
+
+
+
+
+                                                                                                                                   PAGINA | 39
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+Infine, non è stato riscontrato alcun effetto della                   gardon. L'impatto della pesca sul popolamento
+legislazione e delle pratiche di pesca sulle                          ittico del Ceresio sembra quindi essere limitato e
+strutture di popolazione del pesce persico e di                       dunque sostenibile.
+
+
+
+
+Figura 4.4: Figura rappresentativa dell’evoluzione del popolamento piscicolo del Ceresio tra il XIX Secolo (come descritto da Pavesi
+1870) e la situazione attuale (disegno di Sylvain Richard).
+
+
+
+
+                                                                                                                         PAGINA | 40
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+                 4.4 Confronto nel tempo e con altri laghi
+
+Il Ceresio, originariamente popolato da specie quali                Al contrario, le catture di coregoni sono leggermente
+l’agone, l’alborella e la trota lacustre, è attualmente             aumentate rispetto al 2011, seppur non in modo
+un lago popolato da ciprinidi e dal pesce persico.                  statisticamente significativo. Un’analisi approfondita
+Questo invecchiamento tipologico è da imputare                      dell’evoluzione delle pratiche di pesca, dell’efficacia
+essenzialmente alle perturbazioni della qualità                     della riproduzione naturale e delle pratiche di
+dell’acqua verificatesi all’inizio del XX Secolo. Con               ripopolamento di questa specie sarebbe necessaria
+riferimento alla situazione rilevata a l’autunno 2020,              per spiegare questa eccezione.
+le ultime zone in cui la vita dei popolamenti piscicoli
+è permanentemente possibile non superano i 24 m                     Nella zona bentonica del litorale, la produttività del
+di profondità. Si tratta quindi di aree in cui la                   Ceresio è tra le maggiori in Svizzera. L’eccesso di
+temperatura dell'acqua raggiunge livelli estremi e                  nutrienti rilevato dai monitoraggi CIPAIS spiega
+dove prosperano ciprinidi e percidi. Le ridotte                     verosimilmente questa situazione paradossale.
+densità di trote lacustri, alborelle o agoni pescate nel            Difatti se da un lato, il Ceresio è uno dei bacini
+2011 si spiegano con la forte riduzione del loro                    lacustri svizzeri meno ben conservati dal punto di
+habitat estivo-autunnale, caratterizzato da acque                   vista della biodiversità ittica, dall’altro è uno dei più
+fresche e ossigenate. Nell’autunno 2020, con un                     produttivi nella zona litorale fino a 20 m di
+limite di tolleranza dell’ossigenazione situato a 24 m              profondità.
+di profondità, non sono quasi più presenti le zone
+                                                                    Tuttavia, se l’attuale tendenza nella sostituzione del
+compatibili con la sopravvivenza di queste specie,
+                                                                    pesce persico a favore del gardon e in generale di
+che dipendono da acque pelagiche fresche e
+                                                                    impoverimento della diversità ittica dovesse
+ossigenate anche nel periodo di maggiore
+                                                                    proseguire, la presenza di specie indigene di
+stratificazione lacustre a fine estate e in autunno.
+                                                                    interesse per la pesca potrebbe anche ridursi
+(Figura 4.5). Appare quindi logica la loro presenza
+                                                                    drasticamente.
+aneddotica, se non la loro totale assenza
+dall’inventario standardizzato.
+
+
+
+
+Figura 4.5: Confronto della temperatura e del tenore di ossigeno della colonna d’acqua tra il 2011 e il 2020 (dati e grafici CIPAIS).
+Tratto rosso = limite delle catture di pesci in autunno.
+
+
+                                                                                                                         PAGINA | 41
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+5 Conclusioni
+
+Il Ceresio è un bacino lacustre oligotrofo alpino        Le cause di tale peggioramento sono da attribuire
+profondo che ha subito, e sta subendo tutt’ora le        agli apporti ancora eccessivi di nutrienti,
+conseguenze di un forte inquinamento nel corso           soprattutto di azoto, dal bacino idrografico.
+del XX Secolo. Prima dell’attuazione di misure di        Inoltre, anche i prodotti sintetici tossici, le
+depurazione, gli elevati carichi di fosforo hanno        microplastiche e altri microinquinanti possono
+provocato la deossigenazione delle acque                 aver ulteriormente influenzato il delicato
+profonde. Il popolamento piscicolo originale è           l’equilibrio biologico.
+quindi mutato: da un lago vocato a trote lacustri,
+agoni e alborelle, il Ceresio è diventato un bacino      Per quanto riguarda l’habitat ripariale, lo stato di
+lacustre a ciprinidi, pesci persici e lucioperca. Allo   conservazione         altamente      compromesso
+stesso tempo, è cambiata in modo considerevole           riscontrato nel 2011 (con il 62% del litorale
+l’organizzazione spaziale dei popolamenti ittici:        artificializzato) è rimasto stabile nel 2020. Nelle
+dapprima distribuiti su tutta la colonna d’acqua,        zone poco profonde si è osservato un aumento
+questi si sono successivamente concentrati in            significativo della vegetazione acquatica,
+superficie e lungo la fascia litorale.                   promosso probabilmente dall’eccessivo apporto
+                                                         di nutrienti, che influenza quindi anche il grado di
+Alla fine del XX Secolo, l’inquinamento di origine       copertura vegetale acquatica della fascia litorale.
+domestica è stato sensibilmente ridotto. La
+speranza di un migliore funzionamento                    Le conseguenze di queste disfunzioni sul
+limnologico era quindi fondata. Nell’autunno             rendimento della pesca non si sono fatte
+2011, durante le prime indagini standardizzate, si       attendere. Il totale delle catture di pesce dal
+sono visti i primi segni di miglioramento a livello di   Ceresio nel 2020 è stato uno dei più bassi mai
+popolamenti ittici, con catture di pesci nel periodo     registrati. L’interesse minore dei pescatori verso il
+di maggiore stratificazione lacustre oltre i 40 m di     gardon rispetto a quello per il pesce persico e per
+profondità.                                              gli altri predatori spiega probabilmente questo
+                                                         basso tasso di catture.
+Nell’autunno 2020, tuttavia, si è purtroppo
+constatato un peggioramento della situazione e le        Se non si interviene per ridurre ulteriormente i
+catture non hanno superato i 24 m di profondità.         fattori di disturbo tutt’ora presenti nel Ceresio, è
+La situazione dell’ossigenazione della colonna           possibile che, avendo perso gran parte del suo
+d’acqua è quindi nuovamente peggiorata. Sono             patrimonio ecologico, questo bacino lacustre
+state osservate fioriture planctoniche, algali e         finisca per perdere anche il suo interesse alieutico.
+cianobatteriche. Inoltre, il pesce persico è stato
+parzialmente sostituito dai popolamenti alloctoni
+di gardon.
+
+
+
+
+                                                                                                    PAGINA | 42
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+6 Raccomandazioni
+
+In primo luogo, è necessario proseguire gli sforzi in       durante gli eventi di piena di piccola e media entità.
+materia di lotta agli inquinamenti. La qualità della        Le variazioni naturali del livello dell’acqua, infatti,
+risorsa idrica deve rimanere una priorità assoluta,         sono la garanzia di habitat litorali funzionali. Un
+tanto più importante in quanto negli ultimi anni si         controllo e una stabilità eccessivi dell’idrologia
+sono osservate delle magre sempre più importanti,           trasformano e influenzano la capacità di carico e la
+che concentrano e aggravano le conseguenze delle            produttività delle zone poco profonde.
+contaminazioni. Gli apporti domestici e agricoli
+devono essere sistematicamente ridotti. Inoltre, è          In termini di pesca, si constata purtroppo che i
+necessario intensificare le indagini sul ciclo dell'azoto   pescatori causano più problemi con l’introduzione di
+e sulla presenza di tossine sintetiche e altri              specie non autoctone rispetto al loro impatto sulla
+microinquinanti.                                            struttura o la densità delle popolazioni
+                                                            economicamente interessanti. Appare quindi
+Parallelamente alla depurazione e alla limitazione          necessario dare priorità assoluta alle specie
+dell'apporto di inquinanti, è necessario proseguire o       autoctone ancora presenti (ghiozzo, agone,
+addirittura intensificare la politica di ripristino della   strigione, alborella, ...) e alla protezione degli habitat
+morfologia degli affluenti del sistema idrografico, al      a loro adatti. È inoltre necessario rafforzare i mezzi
+fine di ripristinare e rafforzare sia il potenziale         per contrastare l’arrivo di nuove specie e fermare i
+salmonicolo sia il loro ruolo per la biodiversità ittica    ripopolamenti inefficaci. In particolare, sarà
+in generale.                                                importante seguire l’evoluzione degli effettivi di
+                                                            siluro, la cui presenza nel Ceresio nel 2020 non
+Sul bacino lacustre in senso stretto, il litorale deve      raggiungeva densità tali da essere rilevata mediante
+essere preservato nel modo più naturale possibile e         il protocollo di campionamento standardizzato.
+devono essere avviati progetti di riqualifica su larga
+scala. In particolare, gli habitat con anfratti devono      Infine, riteniamo opportuno ripetere il rilevamento
+essere protetti e favoriti in quanto svolgono un            standardizzato dell’ittiofauna a intervalli regolari,
+innegabile e fondamentale ruolo quali zone rifugio. Il      idealmente ogni 5 o 10 anni. La maggior parte della
+legno morto trasportato dalle piene e gli alberi            popolazione ittica si rinnova quasi totalmente ogni 3-
+caduti non devono essere rimossi ma lasciati in loco        5 anni. Di conseguenza gli effetti sui popolamenti
+o ancorati lontani dalle vie di navigazione. Le aree        ittici dei cambiamenti e delle misure messe in atto,
+con lastricato artificiale e le sponde in beton devono      sia in ambito di protezione delle acque sia della
+essere rimosse o, quantomeno, diversificate. La             pesca, sono misurabili solamente ripetendo e
+pianificazione strategica cantonale per il recupero         confrontando le campagne di rilevamento. Questi
+delle rive dei laghi terminata a fine 2022 è                dati completano le statistiche di pesca e forniscono
+pienamente in linea con questo obiettivo.                   un quadro obiettivo del popolamento ittico presente
+                                                            nel Ceresio.
+Inoltre, a nostro avviso dovrebbe essere avviata una
+riflessione sulla gestione del livello idrometrico
+
+
+
+
+                                                                                                            PAGINA | 43
+STUDIO DELLA FAUNA ITTICA DEL LAGO CERESIO 2020
+
+
+
+7 Bibliografia
+
+1. Kottelat, M., and J. Freyhof. 2007. Handbook of European freshwater fishes.
+2. Vonlanthen, P., D. Bittner, A. Hudson, K.A. Young, R. Müller, B. Lundsgaard-Hansen, D. Roy, C.R.
+    Largiadèr, and O. Seehausen. 2012. Anthropogenic eutrophication drives extinction by speciation
+    reversal in adaptive radiations. Nature 482: 375–382.
+3. Alexander, T., and O. Seehausen. 2019. Diversity, distribution and community composition of fish in
+    perialpine lakes “Projet Lac” synthesis report. Bern.
+4. Karr, J. 1981. Assessment of biotic integrity using fish communities. Fisheries 6: 21–27.
+5. Degiorgi, F., and J.C. Raymond. 2000. Guide technique - Utilisation de l’ichtyofaune pour la détermination
+    de la qualité globale des écosestemes d’eau courante. Rapport CSP Agence de l’eau. Bron.
+6. Vonlanthen, P., and G. Periat. 2020. “Projet Lac“- Methode Bericht. Entwicklung und Anwendung einer
+    Methode zur Erfassung des Fischbestands in stehenden Gewässern. BAFU.
+7. Vonlanthen, P., and G Périat. 2021. Méthode pour l’inventaire standardisée des peuplements pisciaires
+    des plans d’eau en Suisse. OFEV.
+8. Barbieri, A, and B. Polli. 1992. Description of Lago di Lugano. Aquatic Sciences, 54 edition, sec. 3/4.
+9. Degiorgi, F, JP Grandmottet, JC Raymond, and J Rivier. 2001. Echantillonnage de l’ichtyofaune lacustre:
+    engin passifs et protocole de prospection. In Gestion piscicole des grands plans d’eau, 151–182. Paris:
+    INRA.
+10. CEN. 2005. Water quality - Sampling of fish with multi-mesh gillnets.
+11. Periat, Guy, Pascal Vonlanthen, and Diego Dagani. 2014. Studio della fauna ittica del Lago Ceresio.
+    EAWAG.
+12. Lepori, F., M. Schmidt, and J.J. Roberts. 2018. A paradox of warming in a deep peri-Alpine Lake (Lake
+    Lugano, Switzerland and Ita-ly). Hydrobiologia, 824 editions.
+12bis.Lepori, F., Capelli, C., Foresti, D. 2022. Changes in phytoplankton composition hinder the recovery from
+    eutrophication in a perialpine lake (Lake Lugano, Switzerland and Italy). Journal of Plankton Research,
+    Volume 44, Issue 1, January/February 2022, Page 22-35
+13. Barbieri, A, and R Mosello. 1992. Chemistry and trophic evolution of Lak Lugano in relation to nutrient
+    budget. Aquatic Sciences.
+14. Barbieri, A. 1982. Il Lago Ceresio, stato delle sue acque obiettivi misure d’intervento. Dipartimento
+    dell’ambiente.
+15. Pavesi, P. 1871. I pesci e la pesca nel Cantone Ticino. Lugano: Tipografia Veladini e comp.
+16. Zaugg, B. 2018. Fauna Helvetica - Pisces - Atlas. CSCF.
+17. Pedroli, JC, B Zaugg, and Kirchhofer A. 1991. Atlas de distribution des poissons et cyclostomes de Suisse.
+    Neuchatel: Centre suisse de cartographie de la faune, 207 p.
+18. Müller, R, and H-J Meng. 1992. Past and present state of ichtyofauna of Lake Lugano. Aquatic Sciences.
+19. Alexander, T. J., P. Vonlanthen, G. Périat, F. Degiorgi, J. C. Raymond, and O. Seehausen. 2015. Estimating
+    whole-lake fish catch per unit effort. Fisheries Research 172: 287–302.
+20. BAFU 2021. Suivi des métaux lourds dans les rivières. 2021.
+21. CIPAIS 2021. Pannello di controllo sullo stato e sull’evoluzione delle acque del Lago di Lugano. 42 p.2021
+
+
+
+
+                                                                                                    PAGINA | 44
+

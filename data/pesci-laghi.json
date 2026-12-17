@@ -1,0 +1,631 @@
+{
+ "titolo": "Pesci dei laghi Verbano e Ceresio da documenti del Cantone Ticino",
+ "avviso": "Specie catturate durante i campionamenti o dai pescatori negli anni indicati: dicono che il pesce c'era, non quanti ce ne sono oggi né dove si trovano nel lago.",
+ "generato_da": "scripts/build-pesci-laghi.js",
+ "laghi": {
+  "Verbano": {
+   "fonti": [
+    {
+     "id": "statistica-2024",
+     "titolo": "Statistica sul pescato nelle acque del Canton Ticino, anno 2024",
+     "url": "https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/Statistica_pesca_2024.pdf",
+     "anno": 2024,
+     "cosa": "Specie con un pescato nel 2024, con la lenza o con le reti (solo territorio svizzero)",
+     "specie": [
+      {
+       "it": "luccio",
+       "cit": "permane il luccio (1'437 kg, +2% rispetto al triennio precedente)"
+      },
+      {
+       "it": "pesce persico",
+       "cit": "seguono pesce persico (784 kg, -3%)"
+      },
+      {
+       "it": "trota",
+       "cit": "trota (328 kg, -23%)"
+      },
+      {
+       "it": "agone",
+       "cit": "agone (322kg, -35%)"
+      },
+      {
+       "it": "siluro",
+       "cit": "siluro (322kg, -17%)"
+      },
+      {
+       "it": "coregone",
+       "cit": "coregone (302 kg, -35%)"
+      },
+      {
+       "it": "lucioperca",
+       "cit": "un pescato di lucioperca in leggero calo"
+      },
+      {
+       "it": "acerina",
+       "cit": "le catture con la lenza di acerina (censita dal 2018) risultano ancora aneddotiche e oggetto di forti fluttuazioni da un anno all’altro (3kg nel 2024)"
+      },
+      {
+       "it": "gardon",
+       "cit": "gardon (3'132 kg, -20%)"
+      }
+     ]
+    }
+   ]
+  },
+  "Ceresio": {
+   "fonti": [
+    {
+     "id": "campagna-2020",
+     "titolo": "Studio della fauna ittica del lago Ceresio 2020 (Ufficio della caccia e della pesca, 2023), Tabella 3.1",
+     "url": "https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/RapportoLagoCeresio_11agosto2023.pdf",
+     "anno": 2020,
+     "cosa": "Specie catturate nel campionamento standardizzato del 2020",
+     "specie": [
+      {
+       "it": "barbo",
+       "lat": "Barbus plebejus"
+      },
+      {
+       "it": "carpa",
+       "lat": "Cyprinus carpio"
+      },
+      {
+       "it": "luccio",
+       "lat": "Esox sp."
+      },
+      {
+       "it": "bottatrice",
+       "lat": "Lota lota"
+      },
+      {
+       "it": "ghiozzo",
+       "lat": "Padogobius bonelli"
+      },
+      {
+       "it": "pesce persico",
+       "lat": "Perca fluviatilis"
+      },
+      {
+       "it": "cagnetta",
+       "lat": "Salaria fluviatilis"
+      },
+      {
+       "it": "trota",
+       "lat": "Salmo sp"
+      },
+      {
+       "it": "scardola italiana",
+       "lat": "Scardinius hesperidicus"
+      },
+      {
+       "it": "cavedano",
+       "lat": "Squalius squalus"
+      },
+      {
+       "it": "strigione",
+       "lat": "Telestes muticellus"
+      },
+      {
+       "it": "tinca",
+       "lat": "Tinca tinca"
+      },
+      {
+       "it": "carassio",
+       "lat": "Carassius carassius"
+      },
+      {
+       "it": "carassio di Prussa",
+       "lat": "Carassius gibelio"
+      },
+      {
+       "it": "lavarello, coregone",
+       "lat": "Coregonus sp"
+      },
+      {
+       "it": "persico sole",
+       "lat": "Lepomis gibbosus"
+      },
+      {
+       "it": "leucisco",
+       "lat": "Leuciscus leuciscus"
+      },
+      {
+       "it": "boccalone",
+       "lat": "Micropterus salmoides"
+      },
+      {
+       "it": "gardon",
+       "lat": "Rutilus rutilus"
+      },
+      {
+       "it": "lucioperca",
+       "lat": "Sander lucioperca"
+      }
+     ]
+    },
+    {
+     "id": "projet-lac-2011",
+     "titolo": "Projet Lac 2011, come riportato nella Tabella 3.1 dello stesso studio",
+     "url": "https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/RapportoLagoCeresio_11agosto2023.pdf",
+     "anno": 2011,
+     "cosa": "Specie catturate nel campionamento standardizzato del 2011",
+     "specie": [
+      {
+       "it": "alborella",
+       "lat": "Alburnus alborella"
+      },
+      {
+       "it": "agone",
+       "lat": "Alosa agone"
+      },
+      {
+       "it": "anguilla",
+       "lat": "Anguilla anguilla"
+      },
+      {
+       "it": "carpa",
+       "lat": "Cyprinus carpio"
+      },
+      {
+       "it": "luccio",
+       "lat": "Esox sp."
+      },
+      {
+       "it": "bottatrice",
+       "lat": "Lota lota"
+      },
+      {
+       "it": "ghiozzo",
+       "lat": "Padogobius bonelli"
+      },
+      {
+       "it": "pesce persico",
+       "lat": "Perca fluviatilis"
+      },
+      {
+       "it": "triotto",
+       "lat": "Rutilus aula",
+       "incerta": true
+      },
+      {
+       "it": "pigo",
+       "lat": "Rutilus pigus",
+       "incerta": true
+      },
+      {
+       "it": "cagnetta",
+       "lat": "Salaria fluviatilis"
+      },
+      {
+       "it": "trota",
+       "lat": "Salmo sp"
+      },
+      {
+       "it": "scardola italiana",
+       "lat": "Scardinius hesperidicus"
+      },
+      {
+       "it": "cavedano",
+       "lat": "Squalius squalus"
+      },
+      {
+       "it": "strigione",
+       "lat": "Telestes muticellus"
+      },
+      {
+       "it": "tinca",
+       "lat": "Tinca tinca"
+      },
+      {
+       "it": "alborella (origine Lario)",
+       "lat": "Alburnus sp"
+      },
+      {
+       "it": "carassio",
+       "lat": "Carassius carassius"
+      },
+      {
+       "it": "lavarello, coregone",
+       "lat": "Coregonus sp"
+      },
+      {
+       "it": "persico sole",
+       "lat": "Lepomis gibbosus"
+      },
+      {
+       "it": "boccalone",
+       "lat": "Micropterus salmoides"
+      },
+      {
+       "it": "rovella",
+       "lat": "Rutilus rubilio",
+       "incerta": true
+      },
+      {
+       "it": "gardon",
+       "lat": "Rutilus rutilus"
+      },
+      {
+       "it": "salmerino",
+       "lat": "Salvelinus umbla"
+      },
+      {
+       "it": "lucioperca",
+       "lat": "Sander lucioperca"
+      }
+     ]
+    },
+    {
+     "id": "statistica-2024",
+     "titolo": "Statistica sul pescato nelle acque del Canton Ticino, anno 2024",
+     "url": "https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/Statistica_pesca_2024.pdf",
+     "anno": 2024,
+     "cosa": "Specie con un pescato nel 2024, con la lenza o con le reti (solo territorio svizzero)",
+     "specie": [
+      {
+       "it": "pesce persico",
+       "cit": "pesce persico (5'892 kg, -13% rispetto al triennio precedente)"
+      },
+      {
+       "it": "lucioperca",
+       "cit": "lucioperca (1'734 kg, -16%)"
+      },
+      {
+       "it": "siluro",
+       "cit": "(256 kg nel 2024, +34% rispetto al triennio precedente)"
+      },
+      {
+       "it": "gardon",
+       "cit": "il gardon rappresenta la frazione più importante (4'550 kg, -3%)"
+      },
+      {
+       "it": "coregone",
+       "cit": "i coregoni (2'215 kg, +15%)"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "nomi": {
+  "Alburnus alborella": {
+   "it": "alborella",
+   "fonte": "ceresio"
+  },
+  "Alosa agone": {
+   "it": "Agone",
+   "fonte": "lista-rossa"
+  },
+  "Alosa fallax": {
+   "it": "Cheppia",
+   "fonte": "lista-rossa"
+  },
+  "Anguilla anguilla": {
+   "it": "Anguilla",
+   "fonte": "lista-rossa"
+  },
+  "Barbus caninus": {
+   "it": "Barbo canino",
+   "fonte": "lista-rossa"
+  },
+  "Barbus plebejus": {
+   "it": "Barbo",
+   "fonte": "lista-rossa"
+  },
+  "Chondrostoma soetta": {
+   "it": "Savetta",
+   "fonte": "lista-rossa"
+  },
+  "Cottus gobio": {
+   "it": "Scazzone",
+   "fonte": "lista-rossa"
+  },
+  "Cyprinus carpio": {
+   "it": "Carpa",
+   "fonte": "lista-rossa"
+  },
+  "Lampetra zanandreai": {
+   "it": "Piccola lampreda",
+   "fonte": "lista-rossa"
+  },
+  "Lota lota": {
+   "it": "Bottatrice",
+   "fonte": "lista-rossa"
+  },
+  "Padogobius bonelli": {
+   "it": "Ghiozzo",
+   "fonte": "lista-rossa"
+  },
+  "Perca fluviatilis": {
+   "it": "Pesce persico",
+   "fonte": "lista-rossa"
+  },
+  "Rutilus aula": {
+   "it": "Triotto",
+   "fonte": "lista-rossa"
+  },
+  "Rutilus pigus": {
+   "it": "Pigo",
+   "fonte": "lista-rossa"
+  },
+  "Salaria fluviatilis": {
+   "it": "Cagnetta",
+   "fonte": "lista-rossa"
+  },
+  "Scardinius hesperidicus": {
+   "it": "Scardola italiana",
+   "fonte": "lista-rossa"
+  },
+  "Squalius squalus": {
+   "it": "Cavedano italiano",
+   "fonte": "lista-rossa"
+  },
+  "Telestes muticellus": {
+   "it": "Strigione",
+   "fonte": "lista-rossa"
+  },
+  "Tinca tinca": {
+   "it": "Tinca",
+   "fonte": "lista-rossa"
+  },
+  "Aspius aspius": {
+   "it": "aspio",
+   "fonte": "ceresio"
+  },
+  "Carassius auratus": {
+   "it": "pesce rosso",
+   "fonte": "ceresio"
+  },
+  "Carassius carassius": {
+   "it": "carassio",
+   "fonte": "ceresio"
+  },
+  "Carassius gibelio": {
+   "it": "carassio di Prussa",
+   "fonte": "ceresio"
+  },
+  "Gobio gobio": {
+   "it": "Gobione",
+   "fonte": "lista-rossa"
+  },
+  "Ictalurus melas": {
+   "it": "pesce gatto",
+   "fonte": "ceresio"
+  },
+  "Lepomis gibbosus": {
+   "it": "persico sole",
+   "fonte": "ceresio"
+  },
+  "Leuciscus leuciscus": {
+   "it": "Leucisco",
+   "fonte": "lista-rossa"
+  },
+  "Micropterus salmoides": {
+   "it": "boccalone",
+   "fonte": "ceresio"
+  },
+  "Oncorhynchus mykiss": {
+   "it": "trota iridea",
+   "fonte": "ceresio"
+  },
+  "Rutilus rubilio": {
+   "it": "rovella",
+   "fonte": "ceresio"
+  },
+  "Rutilus rutilus": {
+   "it": "Gardon",
+   "fonte": "lista-rossa"
+  },
+  "Salvelinus umbla": {
+   "it": "Salmerino alpino",
+   "fonte": "lista-rossa"
+  },
+  "Sander lucioperca": {
+   "it": "lucioperca",
+   "fonte": "ceresio"
+  },
+  "Siluro glanis": {
+   "it": "siluro",
+   "fonte": "ceresio"
+  },
+  "Abramis brama": {
+   "it": "Abramide comune",
+   "fonte": "lista-rossa"
+  },
+  "Acipenser sturio": {
+   "it": "Storione comune",
+   "fonte": "lista-rossa"
+  },
+  "Alburnoides bipunctatus": {
+   "it": "Alburno di fiume",
+   "fonte": "lista-rossa"
+  },
+  "Alburnus alburnus": {
+   "it": "Alburno",
+   "fonte": "lista-rossa"
+  },
+  "Alburnus arborella": {
+   "it": "Alborella",
+   "fonte": "lista-rossa"
+  },
+  "Alosa alosa": {
+   "it": "Alosa",
+   "fonte": "lista-rossa"
+  },
+  "Barbatula barbatula": {
+   "it": "Cobite barbatello",
+   "fonte": "lista-rossa"
+  },
+  "Barbus barbus": {
+   "it": "Barbo comune",
+   "fonte": "lista-rossa"
+  },
+  "Blicca bjoerkna": {
+   "it": "Blicca",
+   "fonte": "lista-rossa"
+  },
+  "Chondrostoma nasus": {
+   "it": "Naso",
+   "fonte": "lista-rossa"
+  },
+  "Cobitis bilineata": {
+   "it": "Cobite italiano",
+   "fonte": "lista-rossa"
+  },
+  "Cobitis taenia": {
+   "it": "Cobite comune",
+   "fonte": "lista-rossa"
+  },
+  "Esox cisalpinus": {
+   "it": "Luccio cisalpino",
+   "fonte": "lista-rossa"
+  },
+  "Esox lucius": {
+   "it": "Luccio",
+   "fonte": "lista-rossa"
+  },
+  "Gasterosteus gymnurus": {
+   "it": "Spinarello",
+   "fonte": "lista-rossa"
+  },
+  "Gobio obtusirostris": {
+   "it": "Gobione del Danubio",
+   "fonte": "lista-rossa"
+  },
+  "Hucho hucho": {
+   "it": "Salmone del Danubio",
+   "fonte": "lista-rossa"
+  },
+  "Lampetra fluviatilis": {
+   "it": "Lampreda di fiume",
+   "fonte": "lista-rossa"
+  },
+  "Lampetra planeri": {
+   "it": "Lampreda comune",
+   "fonte": "lista-rossa"
+  },
+  "Leucaspius delineatus": {
+   "it": "Alburno di Heckel",
+   "fonte": "lista-rossa"
+  },
+  "Misgurnus fossilis": {
+   "it": "Cobite di stagno",
+   "fonte": "lista-rossa"
+  },
+  "Parachondrostoma toxostoma": {
+   "it": "Naso occidentale",
+   "fonte": "lista-rossa"
+  },
+  "Petromyzon marinus": {
+   "it": "Lampreda di mare",
+   "fonte": "lista-rossa"
+  },
+  "Phoxinus lumaireul": {
+   "it": "Sanguinerola italiana",
+   "fonte": "lista-rossa"
+  },
+  "Phoxinus phoxinus": {
+   "it": "Sanguinerola",
+   "fonte": "lista-rossa"
+  },
+  "Romanogobio benacensis": {
+   "it": "Gobione italiano",
+   "fonte": "lista-rossa"
+  },
+  "Rhodeus amarus": {
+   "it": "Rodeo amaro",
+   "fonte": "lista-rossa"
+  },
+  "Sabanejewia larvata": {
+   "it": "Cobite mascherato",
+   "fonte": "lista-rossa"
+  },
+  "Salmo cenerinus": {
+   "it": "Trota adriatica",
+   "fonte": "lista-rossa"
+  },
+  "Salmo labrax": {
+   "it": "Trota del Danubio",
+   "fonte": "lista-rossa"
+  },
+  "Salmo marmoratus": {
+   "it": "Trota marmorata",
+   "fonte": "lista-rossa"
+  },
+  "Salmo rhodanensis": {
+   "it": "Trota del Doubs",
+   "fonte": "lista-rossa"
+  },
+  "Salmo salar": {
+   "it": "Salmone",
+   "fonte": "lista-rossa"
+  },
+  "Salmo trutta": {
+   "forme": [
+    {
+     "forma": "f. fario",
+     "it": "Trota atlantica"
+    },
+    {
+     "forma": "f. fluviatilis",
+     "it": "Trota di fiume"
+    },
+    {
+     "forma": "f. lacustris",
+     "it": "Trota di lago"
+    },
+    {
+     "forma": "f. marinus",
+     "it": "Trota di mare"
+    }
+   ],
+   "fonte": "lista-rossa"
+  },
+  "Salvelinus neocomensis": {
+   "it": "Salmerino jaunet",
+   "fonte": "lista-rossa"
+  },
+  "Salvelinus profundus": {
+   "it": "Tiefseesaibling",
+   "fonte": "lista-rossa"
+  },
+  "Scardinius erythrophthalmus": {
+   "it": "Scardola",
+   "fonte": "lista-rossa"
+  },
+  "Silurus glanis": {
+   "it": "Siluro",
+   "fonte": "lista-rossa"
+  },
+  "Squalius cephalus": {
+   "it": "Cavedano",
+   "fonte": "lista-rossa"
+  },
+  "Telestes souffia": {
+   "it": "Vairone",
+   "fonte": "lista-rossa"
+  },
+  "Thymallus aeliani": {
+   "it": "Temolo adriatico",
+   "fonte": "lista-rossa"
+  },
+  "Thymallus thymallus": {
+   "it": "Temolo",
+   "fonte": "lista-rossa"
+  },
+  "Zingel asper": {
+   "it": "Apron",
+   "fonte": "lista-rossa"
+  }
+ },
+ "fonti_nomi": {
+  "lista-rossa": {
+   "titolo": "Lista Rossa dei Pesci e Ciclostomi, UFAM/CSCF 2022",
+   "url": "https://www.bafu.admin.ch/dam/it/sd-web/80BC52VzcO4p/rote_liste_der_gefaehrdetenartenderschweizfischeundrundmaeuler.pdf"
+  },
+  "ceresio": {
+   "titolo": "Studio della fauna ittica del lago Ceresio 2020, Tabella 3.1",
+   "url": "https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/RapportoLagoCeresio_11agosto2023.pdf"
+  }
+ }
+}

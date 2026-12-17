@@ -381,6 +381,14 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
             <div id="zlist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i punti del decreto che lo nominano.</p></div>
             </div>
           </div>
+          <!-- 0.65.0 (scelta di DaDo, 17.12.2026): banca dati dei pesci, pescabili o no, per ogni acqua -->
+          <div class="box rbox" id="pesbox">
+            <h2><button type="button" class="rtog" id="pestog" aria-expanded="false" aria-controls="pesbody"><span class="rtit">Pesci</span><span class="rval" id="pesval"></span></button></h2>
+            <div class="rbody" id="pesbody" hidden>
+            <p class="note">Pesci trovati in quest'acqua o nei dintorni, che si possano pescare o no.</p>
+            <div id="peslist"><p class="note">Tocca un fiume o un lago dell'elenco per vedere quali pesci sono stati trovati.</p></div>
+            </div>
+          </div>
           <div class="box rbox" id="ibox" hidden>
             <h2><button type="button" class="rtog" id="instog" aria-expanded="false" aria-controls="insbody"><span class="rtit">Insetti d'acqua</span><span class="rval" id="insval"></span></button></h2>
             <div class="rbody" id="insbody" hidden>
@@ -468,6 +476,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
         <details class="fon"><summary><h3>Attività della trota fario</h3></summary><p>Attività secondo la temperatura dell'acqua e la luce.</p><p class="note">Ovidio e altri (2002), Hydrobiologia 470.</p><a href="https://orbi.uliege.be/bitstream/2268/5837/1/Hydrobiologia2002-activity.pdf" target="_blank" rel="noopener">Studio (PDF)</a></details>
         <details class="fon"><summary><h3>Alba e tramonto</h3></summary><p>Calcolati sul telefono: la posizione non viene inviata a nessuno.</p></details>
         <details class="fon"><summary><h3>Insetti d'acqua</h3></summary><p>Effimere, plecotteri e tricotteri ritrovati in Ticino, vicino all'acqua scelta.</p><p class="note">GBIF.org, dati di musei e altri enti (licenze CC BY e simili, indicate per ogni raccolta). Aggiornati a mano.</p><a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a></details>
+        <details class="fon"><summary><h3>Pesci</h3></summary><p>Pesci trovati in Ticino vicino all'acqua scelta e specie dei laghi Verbano e Ceresio, pescabili o no.</p><p class="note">GBIF.org, soprattutto la banca dati nazionale dei pesci di info fauna (CC BY 4.0); Ufficio della caccia e della pesca: studio della fauna ittica del Ceresio 2020 e statistica del pescato 2024; nomi italiani dalla Lista Rossa dei pesci UFAM/CSCF 2022. Aggiornati a mano.</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/RapportoLagoCeresio_11agosto2023.pdf" target="_blank" rel="noopener">Studio del Ceresio (PDF)</a></details>
         <details class="fon"><summary><h3>Patente di pesca</h3></summary><p>Tipi, prezzi, corso SaNa e sportelli più vicini, nella guida «Come fare la patente di pesca», in cima alla pagina.</p><p class="note">Legge cantonale sulla pesca (RL 923.100), regolamento (RL 923.110), elenco dei punti di rilascio 2026 e volantino dell'app Pesca TI dell'Ufficio della caccia e della pesca. Corsi SaNa: Federazione Ticinese per l'Acquicoltura e la Pesca (FTAP). Distanze: confini dei Comuni (swissBOUNDARIES3D) e registro degli indirizzi degli edifici, swisstopo.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11102" target="_blank" rel="noopener">Legge sulla pesca</a></details>
         <details class="fon"><summary><h3>Tragitti verso gli sportelli</h3></summary><p>Ordine degli sportelli della patente per strada in auto, dal centro del Comune di partenza. Per le Cancellerie l'arrivo è il municipio su OpenStreetMap (che la Cancelleria sia lì è un'ipotesi) o, per 35 Comuni, l'indirizzo letto sul sito ufficiale del Comune il 17.12.2026 e ritrovato nel registro ufficiale degli indirizzi degli edifici.</p><p class="note">Dati © OpenStreetMap contributors, licenza ODbL; percorsi calcolati con OSRM una volta sola, non dal telefono.</p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></details>
         <details class="fon"><summary><h3>Rilascio del pesce</h3></summary><p>Come rilasciare i pesci sotto misura o protetti.</p><p class="note">Ufficio federale dell'ambiente (UFAM), «Informazioni pratiche sulla pesca» (2011), pubblicato sul sito della pesca del Cantone; obbligo di rilascio: Art. 21 del regolamento cantonale. Altri consigli: Keep Fish Wet, organizzazione senza scopo di lucro degli Stati Uniti (frasi brevi in inglese, con la traduzione dell'app).</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/IT_informazioni_pratichesullapesca.pdf" target="_blank" rel="noopener">Opuscolo (PDF)</a> <a href="https://www.keepfishwet.org/principles" target="_blank" rel="noopener">Keep Fish Wet</a></details>
@@ -1510,7 +1519,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.64.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.65.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1671,6 +1680,7 @@ const ICO={h:'<path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2Z"/>',
   m:'<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9.2 4.4 4.4 0 0 1 17.5 19Z"/>',
   p:'<path d="M4 6h16v14H4Z"/><path d="M4 10h16M8 3v5M16 3v5" fill="none"/>',
   z:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5Z"/>',
+  pes:'<path d="M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3Z"/>',
   ins:'<path d="M12 10C9 4 3.5 4.5 4.5 8.5 5.5 12 10 12 12 10ZM12 10c3-6 8.5-5.5 7.5-1.5-1 3.5-5.5 3.5-7.5 1.5Z"/><path d="M11 9h2v10h-2Z"/><path d="M11.5 19l-2.5 3.5M12.5 19l2.5 3.5" fill="none"/>'};
 const icona=(k,c)=>`<svg class="ricon" viewBox="0 0 24 24" aria-hidden="true" fill="${RV[c]}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${ICO[k]}</svg>`;
 const rPut=(k,c,t)=>{const n=$(k+"val");n.className="rval rv-"+c;n.innerHTML=icona(k,c)+`<span>${esc(t)}</span>`};
@@ -1851,7 +1861,7 @@ const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.d
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14})}
   HL.k=e.k;hlDraw();
   const se=e.k.startsWith("lago:")?settore(e):"";
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showInsetti(e);rVal(e);
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showPesci(e);showInsetti(e);rVal(e);
   // 0.30.0 (richiesta di DaDo): scelta un'acqua, i suoi dati vengono subito dopo la carta e l'elenco delle acque scende sotto.
   document.body.dataset.scelta="1";$("gbox").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
@@ -1972,6 +1982,65 @@ async function showInsetti(e){
       (L.length>INS_MAX?`<button type="button" class="btn alt itog" data-o="${esc(O.k)}" aria-expanded="${tutti}">${tutti?"Mostra solo le più trovate":"Mostra tutte le "+L.length+" specie"}</button>`:"")+`</details>`;
   }
   box.innerHTML=h+fonte;
+}
+/* ---------- Pesci (scelta di DaDo, 17.12.2026, 0.65.0: «Banca nazionale più liste laghi»). Ritrovamenti GBIF in data/pesci-ti.json
+   (scripts/build-pesci.js) con la stessa regola degli insetti: un ritrovamento conta per un'acqua se l'acqua passa entro la sua
+   precisione. Per Verbano e Ceresio anche le specie dei documenti del Cantone e i nomi italiani (Lista Rossa UFAM 2022 e studio del
+   Ceresio) in data/pesci-laghi.json (scripts/build-pesci-laghi.js). Pescabili o no: il riquadro non giudica, l'icona resta grigia. ---------- */
+const PES={d:undefined,l:undefined,p:null,c:new Map(),e:null,tutti:false},PES_MAX=8;
+async function getPesci(){
+  if(PES.d!==undefined)return PES.d;if(PES.p)return PES.p;
+  const js=async u=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);try{const r=await fetch(u,{signal:ac.signal});return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(to)}};
+  PES.p=(async()=>{const [d,l]=await Promise.all([js("data/pesci-ti.json"),js("data/pesci-laghi.json")]);
+    PES.l=l&&l.laghi&&l.nomi?l:null;PES.p=null;return PES.d=d&&Array.isArray(d.r)&&Array.isArray(d.dataset)?d:null})();
+  return PES.p;
+}
+function pesciDi(e,D){
+  if(PES.c.has(e.k))return PES.c.get(e.k);
+  const fs=(e.fs||[]).map(f=>f.geometry||f).filter(Boolean),sp={};
+  let b0=90,b1=-90,b2=180,b3=-180;const bb=c=>{if(typeof c[0]==="number"){b0=Math.min(b0,c[1]);b1=Math.max(b1,c[1]);b2=Math.min(b2,c[0]);b3=Math.max(b3,c[0])}else c.forEach(bb)};
+  fs.forEach(g=>g.coordinates&&bb(g.coordinates));
+  for(const [s,f,o,la,lo,u,a,m,d,nr] of D.r){
+    if(u==null)continue; // senza precisione non si assegna a nessuna acqua
+    const dl=u/1000/110.57+1e-4,dg=u/1000/(111.32*Math.cos(rad(la)))+1e-4;
+    if(la<b0-dl||la>b1+dl||lo<b2-dg||lo>b3+dg)continue;
+    let km=Infinity;for(const g of fs){km=Math.min(km,kmGeo(la,lo,g));if(km===0)break}
+    if(km>u/1000)continue;
+    const x=sp[s]||(sp[s]={s,f,n:0,a0:a,a1:a,km,u,ds:new Set()});
+    x.n+=nr||1;x.km=Math.min(x.km,km);x.u=Math.min(x.u,u);x.ds.add(d);
+    if(a){x.a0=x.a0?Math.min(x.a0,a):a;x.a1=x.a1?Math.max(x.a1,a):a}
+  }
+  const r=Object.values(sp).sort((a,b)=>b.n-a.n||a.s.localeCompare(b.s));PES.c.set(e.k,r);return r;
+}
+const maiu=t=>t.charAt(0).toUpperCase()+t.slice(1);
+// Lago del Cantone riconosciuto dal nome ufficiale, come per i settori e Alplakes.
+function pesLago(e){if(!e.k.startsWith("lago:"))return null;const n=nz(e.n);return ALIAS[n]||(/verbano|lago maggiore/.test(n)?"Verbano":/ceresio|lago di lugano/.test(n)?"Ceresio":null)}
+function pesNome(x){
+  const N=PES.l&&PES.l.nomi[x.s];
+  if(N&&N.it)return `<b>${esc(maiu(N.it))}</b> <i>${esc(x.s)}</i>`;
+  if(N&&N.forme)return `<b><i>${esc(x.s)}</i></b><br>Nella Lista Rossa UFAM: ${N.forme.map(f=>`${esc(f.it.toLowerCase())} (${esc(f.forma)})`).join(", ")}`;
+  return `<b><i>${esc(x.s)}</i></b>`;
+}
+$("peslist").addEventListener("click",ev=>{const b=ev.target.closest(".ptog");if(!b||!PES.e)return;PES.tutti=!PES.tutti;showPesci(PES.e).then(()=>{const n=$("peslist").querySelector(".ptog");if(n)n.focus()})});
+async function showPesci(e){
+  const box=$("peslist"),nome=esc(e.n.split(" | ")[0]);if(PES.e!==e)PES.tutti=false;PES.e=e;
+  if(PES.d===undefined)box.innerHTML=`<p class="note">Carico i ritrovamenti dei pesci…</p>`;
+  const D=await getPesci();if(MS.sel&&MS.sel.k!==e.k)return;
+  const lg=pesLago(e),L=lg&&PES.l?PES.l.laghi[lg]:null;
+  if(!D&&!L){rPut("pes","n","nessun dato");box.innerHTML=`<p class="note">${navigator.onLine?"I dati sui pesci non sono disponibili in questo momento.":"Sei offline: i dati sui pesci servono la connessione la prima volta."}</p>`;return}
+  const sp=D?pesciDi(e,D):[];
+  rPut("pes","n",sp.length?(sp.length===1?"1 specie trovata":sp.length+" specie trovate")+(L?" e liste del Cantone":""):L?"liste del Cantone":"nessun ritrovamento vicino");
+  let h="";
+  if(L){h+=`<div class="ical"><h3>Dai documenti del Cantone</h3>`+L.fonti.map(F=>`<p><b>${esc(F.cosa)}:</b> ${F.specie.map(x=>esc(x.it)+(x.incerta?" (determinazione incerta)":"")).join(", ")}.<br><span class="note">Fonte: <a href="${esc(F.url)}">${esc(F.titolo)}</a></span></p>`).join("")+`<p class="note">${esc(PES.l.avviso)}</p></div>`}
+  if(D){
+    const usati=[...new Set(sp.flatMap(x=>[...x.ds]))].sort((a,b)=>a-b).map(i=>D.dataset[i]).filter(Boolean);
+    const fonte=`<p class="note">${esc(D.avviso)} Fonte: <a href="${esc(D.fonte)}">GBIF.org</a>${usati.length?", dati di: ":""}${usati.map(x=>`<a href="${esc(x.url)}">${esc(x.titolo)}</a> (${esc(x.licenza)})`).join("; ")}. ${PES.l?`Nomi italiani: <a href="${esc(PES.l.fonti_nomi["lista-rossa"].url)}">Lista Rossa UFAM 2022</a> e studio del Ceresio 2020. `:""}Aggiornati il ${esc(new Date(D.generato).toLocaleDateString("it-IT",{dateStyle:"short",timeZone:"Europe/Zurich"}))}.</p>`;
+    if(!sp.length)h+=`<p><b>${nome}</b>: nei dati GBIF non ci sono ritrovamenti di pesci vicini a quest'acqua. Non vuol dire che non ci siano pesci: sono stati cercati solo in alcuni posti.</p>`+fonte;
+    else{const V=PES.tutti?sp:sp.slice(0,PES_MAX);
+      h+=`<p><b>${nome}</b>: ${sp.length===1?"1 specie trovata":sp.length+" specie trovate"} nei dintorni, dalle più trovate.</p><ul class="ins">`+V.map(x=>`<li>${pesNome(x)}<br>${x.n===1?"1 ritrovamento":x.n+" ritrovamenti"}${x.a0?`, ${x.a0===x.a1?x.a0:x.a0+"–"+x.a1}`:""}. Punto ${x.km<0.05?"a meno di 100 m":"a "+fmt(x.km,1)+" km"} dall'acqua, preciso entro ${fmt(x.u/1000,1)} km.</li>`).join("")+`</ul>`+
+        (sp.length>PES_MAX?`<button type="button" class="btn alt itog ptog" aria-expanded="${PES.tutti}">${PES.tutti?"Mostra solo le più trovate":"Mostra tutte le "+sp.length+" specie"}</button>`:"")+fonte}
+  }
+  box.innerHTML=h;
 }
 /* ---------- Popup con le regole di un'acqua dell'elenco (scelta di DaDo, 12.12.2026: titoli brevi + testo ufficiale da aprire).
    Dati in data/settori-regole.json (citazioni delle Normative di pesca 2026). Valgono solo per quell'acqua; i tratti li dice il testo. ---------- */

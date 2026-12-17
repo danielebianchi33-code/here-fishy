@@ -1,0 +1,21 @@
+Pesci dei laghi Verbano e Ceresio (0.63.0, scelta di DaDo del 17.12.2026: «Banca nazionale più liste laghi»).
+Testi estratti con pdftotext -layout, scaricati il 2026-12-17.
+
+data/fauna-ittica-ceresio-2020.txt
+Studio della fauna ittica del lago Ceresio 2020, versione definitiva dell'11 agosto 2023, Repubblica e Cantone Ticino, Ufficio della caccia e della pesca
+Fonte: https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/RapportoLagoCeresio_11agosto2023.pdf
+SHA-256 del PDF: 561bcad054f99ff998b050bddc6cb975dec941a99af2261571e9e6790485bbaa
+Usata la Tabella 3.1 (colonne «Projet Lac 2011» e «Campagna 2020»; «?» = determinazione incerta).
+
+data/statistica-pesca-2024.txt
+Statistica sul pescato nelle acque del Canton Ticino, anno 2024 (Dipartimento del territorio, 2025)
+Fonte: https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/Statistica_pesca_2024.pdf
+SHA-256 del PDF: 5f77621538b6d440f5f1d5db5d2f336bc83ceae41515ac3b772aef0ab7042c93
+Usate solo le specie che il testo nomina con un pescato nel 2024 (solo territorio svizzero).
+
+data/lista-rossa-pesci-2022.txt
+Lista Rossa dei Pesci e Ciclostomi. Specie minacciate in Svizzera. Stato 2022, UFAM/CSCF (ed.), Pratica ambientale n. 2217
+Fonte: https://www.bafu.admin.ch/dam/it/sd-web/80BC52VzcO4p/rote_liste_der_gefaehrdetenartenderschweizfischeundrundmaeuler.pdf
+SHA-256 del PDF: 144bad147a0a1accc0e955a59a0d9feaf750435c7d644df604fbce614a6f5024
+Usati solo i nomi italiani delle tabelle «Nome scientifico / Nome italiano» (capitolo 3). Nel testo estratto la riga del barbo
+inizia con «Cmv,» e la forma fario della trota con «f. fario)»: sono difetti dell'estrazione dal PDF, lo script li tratta così.

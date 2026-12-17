@@ -7,6 +7,19 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.65.0] - 2026-12-17
+
+### Aggiunto
+- Riquadro «Pesci» tra i risultati (scelta di DaDo, 17.12.2026: «Banca nazionale più liste laghi»): toccando un fiume o un lago mostra quali pesci sono stati trovati in quell'acqua o nei dintorni, pescabili o no, dalle specie più trovate (le prime 8, «Mostra tutte» per le altre), con numero di ritrovamenti, anni, distanza e precisione del punto. L'icona resta grigia: il riquadro non dà giudizi e non entra nella valutazione della giornata.
+- Fonte dei ritrovamenti: GBIF.org, soprattutto la «Swiss National Fish Databank» di info fauna (CC BY 4.0); `scripts/build-pesci.js` e l'automazione manuale «Dati pesci» scrivono `data/pesci-ti.json` (60 specie, 3933 ritrovamenti al 17.12.2026). Come per gli insetti, un ritrovamento vale per un'acqua solo se l'acqua passa entro la precisione del dato (di solito 3,5 km): per i fiumi vuol dire «nei dintorni», non «in questo tratto».
+- Lago Maggiore e Lago di Lugano: specie dai documenti dell'Ufficio della caccia e della pesca, letti con `scripts/build-pesci-laghi.js` in `data/pesci-laghi.json`: per il Ceresio la Tabella 3.1 dello «Studio della fauna ittica del lago Ceresio 2020» (campagne 2020 e Projet Lac 2011, con le determinazioni incerte segnate); per entrambi le specie con un pescato nel 2024 nella «Statistica sul pescato 2024», con citazione parola per parola.
+- Nomi italiani dalla «Lista Rossa dei Pesci e Ciclostomi» UFAM/CSCF 2022 e, per le specie che non valuta, dallo studio del Ceresio; le specie senza nome in queste fonti restano con il solo nome latino. Per la trota (Salmo trutta) si mostrano le forme della Lista Rossa.
+- «Da dove arrivano i dati»: nuova voce «Pesci». L'avviso «Cookie e dati» non cambia: nessun dato salvato in più e nessun servizio esterno nuovo (i file stanno sul sito dell'app).
+
+### Test
+- 13 test nuovi: specie entro la precisione e in ordine, nome italiano e forme della trota, specie senza nome italiano, Lago Maggiore con le liste del Cantone, file mancante, nessun ritrovamento, nomi come testo, «Mostra tutte» da tastiera, larghezze 360/720/1200 in tema chiaro e scuro, script dei ritrovamenti con GBIF simulato (anche chiave d'ordine cambiata), file dei laghi uguale a quello ricavato dai testi ufficiali (totali della tabella, citazioni, nomi), SHA-256 delle fonti.
+- Adattati: «Da dove arrivano i dati» e «Riquadri chiusi» (22 voci e 21 link, con lo studio del Ceresio tra i link noti), «Dettaglio della valutazione» (il riquadro «Pesci» sta lì, prima degli insetti).
+
 ## [0.63.0] - 2026-12-17
 
 ### Modificato
