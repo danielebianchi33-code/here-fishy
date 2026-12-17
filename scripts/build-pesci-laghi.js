@@ -12,6 +12,7 @@ const D = path.join(__dirname, "..", "data"), OUT = process.env.OUT || path.join
 const CER = fs.readFileSync(path.join(D, "fauna-ittica-ceresio-2020.txt"), "utf8");
 const STA = fs.readFileSync(path.join(D, "statistica-pesca-2024.txt"), "utf8");
 const LR = fs.readFileSync(path.join(D, "lista-rossa-pesci-2022.txt"), "utf8");
+const REG = fs.readFileSync(path.join(D, "regolamento-pesca-923.110.txt"), "utf8");
 const URL_LR = "https://www.bafu.admin.ch/dam/it/sd-web/80BC52VzcO4p/rote_liste_der_gefaehrdetenartenderschweizfischeundrundmaeuler.pdf";
 const piatto = s => s.replace(/\s+/g, " ");
 const URL_CER = "https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/RapportoLagoCeresio_11agosto2023.pdf";
@@ -62,6 +63,15 @@ function nomiListaRossa() {
   if (Object.keys(nomi).length < 60) throw new Error("Lista Rossa: troppo pochi nomi letti (" + Object.keys(nomi).length + ")");
   return nomi;
 }
+// «Siluro e altre specie esotiche» (scelta di DaDo, 17.12.2026: «cerca nella lista del Cantone»): le specie esotiche sono quelle
+// della nota del regolamento (RL 923.110, allegati di Verbano e Ceresio) che chiede di uccidere tutti gli esemplari catturati.
+function esotiche() {
+  const t = piatto(REG), m = t.match(/\(\d\) (Tutti gli esemplari di (siluro, .*?) devono essere uccisi al momento della cattura\.)/);
+  if (!m) throw new Error("Nota delle specie esotiche non trovata nel regolamento");
+  const nomi = m[2].split(/, | e /).map(x => x.trim().replace(/,$/, "")).filter(Boolean);
+  if (nomi.length < 10) throw new Error("Nota delle specie esotiche: troppo pochi nomi");
+  return { nomi, cit: m[1], fonte: "Regolamento di applicazione della legge cantonale sulla pesca (RL 923.110), allegati di Verbano e Ceresio" };
+}
 // Specie del pescato 2024: nome come nel testo e citazione parola per parola.
 const STAT = {
   Verbano: [
@@ -108,6 +118,7 @@ function main() {
     nomi: Object.assign(
       Object.fromEntries(T.filter(r => !/\ssp\.?$/.test(r.lat)).map(r => [r.lat, { it: r.it, fonte: "ceresio" }])),
       Object.fromEntries(Object.entries(nomiListaRossa()).map(([k, v]) => [k, { ...v, fonte: "lista-rossa" }]))),
+    gruppi: { "siluro e altre specie esotiche": esotiche() },
     fonti_nomi: { "lista-rossa": { titolo: "Lista Rossa dei Pesci e Ciclostomi, UFAM/CSCF 2022", url: URL_LR }, ceresio: { titolo: "Studio della fauna ittica del lago Ceresio 2020, Tabella 3.1", url: URL_CER } },
   };
   fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + "\n");

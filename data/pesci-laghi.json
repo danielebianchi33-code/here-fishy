@@ -618,6 +618,25 @@
    "fonte": "lista-rossa"
   }
  },
+ "gruppi": {
+  "siluro e altre specie esotiche": {
+   "nomi": [
+    "siluro",
+    "persico trota",
+    "pesce gatto",
+    "rodeo amaro",
+    "acerina",
+    "carassio",
+    "pesce rosso",
+    "carpa d’allevamento",
+    "persico sole",
+    "pseudorasbora",
+    "umbridi"
+   ],
+   "cit": "Tutti gli esemplari di siluro, persico trota, pesce gatto, rodeo amaro, acerina, carassio, pesce rosso, carpa d’allevamento, persico sole, pseudorasbora e umbridi, devono essere uccisi al momento della cattura.",
+   "fonte": "Regolamento di applicazione della legge cantonale sulla pesca (RL 923.110), allegati di Verbano e Ceresio"
+  }
+ },
  "fonti_nomi": {
   "lista-rossa": {
    "titolo": "Lista Rossa dei Pesci e Ciclostomi, UFAM/CSCF 2022",

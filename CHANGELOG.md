@@ -7,6 +7,17 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.67.0] - 2026-12-17
+
+### Aggiunto
+- Con un pesce scelto i settori sulla carta seguono anche le regole (conferma di DaDo, 17.12.2026): restano solo i settori delle acque ancora in elenco dopo i filtri di giorno, pesce e tecnica, e fra questi solo quelli dove il pesce è stato trovato. Se il pesce non ha ritrovamenti collegati, sulla carta restano comunque solo i settori delle acque in elenco.
+- Coregone bondella e coregone lavarello usano il «coregone» generico delle liste del Cantone (scelta di DaDo).
+- «Siluro e altre specie esotiche» usa le specie della nota del regolamento cantonale (RL 923.110, allegati di Verbano e Ceresio: siluro, persico trota, pesce gatto, rodeo amaro, acerina, carassio, pesce rosso, carpa d'allevamento, persico sole, pseudorasbora, umbridi), lette da `data/regolamento-pesca-923.110.txt` da `scripts/build-pesci-laghi.js` (campo `gruppi` di `data/pesci-laghi.json`).
+- Restano senza collegamento salmerino fontinalis, salmerino namaycush e carpa indigena: servono i nomi latini da DaDo.
+
+### Test
+- 6 test nuovi: settore della Verzasca tenuto a luglio e tolto a gennaio (fiumi chiusi), settori ridotti anche senza ritrovamenti collegati, coregone lavarello sul Lago Maggiore, persico sole sul Ticino per le specie esotiche, nomi delle specie esotiche confrontati con il regolamento. Adattato «i due conteggi sono separati» (il messaggio ora parla anche dei settori sulla carta).
+
 ## [0.66.0] - 2026-12-17
 
 ### Aggiunto

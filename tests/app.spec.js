@@ -2828,7 +2828,7 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
     await at(page, "2026-07-15");
     await page.locator("#specie").selectOption("Trota marmorata");
     await tec(page, "notte");
-    await expect(page.locator("#wst")).toHaveText('1 laghi e 0 fiumi entro 20 km da Bellinzona. Filtro "Trota marmorata": 3 acque tolte perché le regole non la ammettono o è in divieto. Tecnica "Pesca notturna dalla riva": 1 acqua tolta perché le regole non la ammettono. I dati sui pesci non sono disponibili in questo momento: le acque non sono filtrate per "Trota marmorata".'); // 0.66.0: in questo test il file dei ritrovamenti non c'è
+    await expect(page.locator("#wst")).toHaveText('1 laghi e 0 fiumi entro 20 km da Bellinzona. Filtro "Trota marmorata": 3 acque tolte perché le regole non la ammettono o è in divieto. Tecnica "Pesca notturna dalla riva": 1 acqua tolta perché le regole non la ammettono. I dati sui pesci non sono disponibili in questo momento: le acque non sono filtrate per "Trota marmorata". Sulla carta solo i settori delle acque in elenco.'); // 0.66.0: in questo test il file dei ritrovamenti non c'è; 0.67.0: settori delle acque in elenco
   });
 
   test("file delle tecniche assente: campo disattivato, messaggio chiaro, elenco intatto", async ({ page }) => {
@@ -5491,7 +5491,7 @@ test.describe("Solo settori e acque con il pesce scelto (0.66.0)", () => {
     await expect(page.locator("#nr")).toHaveText("(1)");
     await expect(page.locator("#tr .lnk")).toHaveText(["Verzasca"]);
     await expect(page.locator("#nl")).toHaveText("(0)");
-    await expect(page.locator("#wst")).toContainText('Pesce "Trota fario": 4 acque tolte perché lì non è mai stato trovato; non vuol dire che non ci sia. Sulla carta solo i settori dove è stato trovato. I ritrovamenti non distinguono la trota fario dalla trota lacustre.');
+    await expect(page.locator("#wst")).toContainText('Pesce "Trota fario": 4 acque tolte perché lì non è mai stato trovato; non vuol dire che non ci sia. Sulla carta solo i settori delle acque in elenco dove è stato trovato. I ritrovamenti non distinguono la trota fario dalla trota lacustre.');
     await page.locator("#specie").selectOption("");
     await expect(page.locator("#nr")).toHaveText("(3)");
     await expect(page.locator("#wst")).not.toContainText("Pesce");
@@ -5543,4 +5543,70 @@ test.describe("Solo settori e acque con il pesce scelto (0.66.0)", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
+});
+
+test.describe("Settori con le regole, coregoni e specie esotiche (0.67.0)", () => {
+  // Richiesta di DaDo (17.12.2026): con un pesce scelto i settori seguono anche le regole; coregoni = «coregone» generico;
+  // «siluro e altre specie esotiche» = specie della nota del regolamento.
+  const P = {
+    titolo: "x", fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-17T19:33:00Z",
+    dataset: [{ key: "ds1", titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/ds1" }],
+    r: [
+      ["Salmo trutta", "Salmonidae", "Salmoniformes", 46.24, 8.846, 500, 2015, 5, 0, 1],     // sulla Verzasca
+      ["Lepomis gibbosus", "Centrarchidae", "Perciformes", 46.17, 9.005, 500, 2015, 5, 0, 1], // persico sole sul Ticino
+    ],
+  };
+  const at = async (page, iso, opts = {}) => { await page.clock.setFixedTime(new Date(iso + "T10:00:00")); return open(page, { periodi: "reale", pesci: P, ...opts }); };
+  const sceglie = async (page, n) => { await expect(page.locator("#specie")).toBeEnabled(); await page.locator("#specie").selectOption(n); };
+  const tratti = page => page.locator('#map path[stroke-dasharray="10 6"]').count();
+  const sigle = page => page.locator("#map .sglab").allTextContents();
+
+  test("trota fario a luglio: la Verzasca è aperta e il suo settore resta sulla carta", async ({ page }) => {
+    const { errors } = await at(page, "2026-07-15");
+    await sceglie(page, "Trota fario");
+    await expect(page.locator("#tr .lnk")).toHaveText(["Verzasca"]);
+    await expect.poll(() => sigle(page)).toEqual(["VZ2"]);
+    expect(errors).toEqual([]);
+  });
+
+  test("trota fario a gennaio: i fiumi sono chiusi, quindi niente settori dei fiumi anche dove la trota è stata trovata", async ({ page }) => {
+    const { errors } = await at(page, "2027-01-15");
+    await sceglie(page, "Trota fario");
+    await expect(page.locator("#nr")).toHaveText("(0)");
+    await expect.poll(() => sigle(page)).not.toContain("VZ2");
+    expect(await tratti(page)).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("pesce non collegato: le acque restano, ma sulla carta solo i settori delle acque in elenco", async ({ page }) => {
+    await at(page, "2026-07-15");
+    const tutti = await tratti(page);
+    await sceglie(page, "Salmerino fontinalis");
+    await expect(page.locator("#wst")).toContainText("non ci sono ritrovamenti collegati: le acque non sono filtrate per questo pesce. Sulla carta solo i settori delle acque in elenco.");
+    await expect.poll(() => tratti(page)).toBeLessThan(tutti);
+    expect(await tratti(page)).toBeGreaterThan(0);
+  });
+
+  test("coregone lavarello: vale il «coregone» delle liste del Cantone per il Lago Maggiore", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await sceglie(page, "Coregone lavarello");
+    await expect(page.locator("#wst")).not.toContainText("non ci sono ritrovamenti collegati");
+    await expect(page.locator("#tl .lnk")).toHaveCount(1);
+    await expect(page.locator("#tl .lnk")).toContainText("Lago Maggiore");
+  });
+
+  test("siluro e altre specie esotiche: conta anche il persico sole trovato sul Ticino", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await sceglie(page, "Siluro e altre specie esotiche");
+    await expect(page.locator("#wst")).not.toContainText("non ci sono ritrovamenti collegati");
+    await expect(page.locator("#tr .lnk")).toHaveText(["Ticino"]);
+    await expect(page.locator("#tl .lnk")).toContainText("Lago Maggiore"); // siluro e acerina nella statistica del pescato 2024
+  });
+
+  test("le specie esotiche sono quelle della nota del regolamento, parola per parola", async () => {
+    const G = require("../data/pesci-laghi.json").gruppi["siluro e altre specie esotiche"];
+    const reg = require("fs").readFileSync(require("path").join(__dirname, "..", "data", "regolamento-pesca-923.110.txt"), "utf8").replace(/\s+/g, " ");
+    expect(reg).toContain(G.cit);
+    expect(G.nomi).toEqual(["siluro", "persico trota", "pesce gatto", "rodeo amaro", "acerina", "carassio", "pesce rosso", "carpa d’allevamento", "persico sole", "pseudorasbora", "umbridi"]);
+  });
 });

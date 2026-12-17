@@ -1519,12 +1519,12 @@ function showWaters(){
   }
   hlDraw();
   // Settori sulla carta: si ridisegnano solo se cambia il filtro del pesce o il raggio.
-  {const k=SG.on&&pf?pf.sp+"|"+st.lat+"|"+st.lon+"|"+st.r:"";if(k!==SG.pk){SG.pk=k;sgDraw()}}
+  {SG.acq=pf?sgDaAcque([...L1,...R1]):null;const k=SG.on&&pf?pf.sp+"|"+st.lat+"|"+st.lon+"|"+st.r+"|"+[...SG.acq].sort().join(","):"";if(k!==SG.pk){SG.pk=k;sgDraw()}}
   if(MS.sel&&document.body.dataset.scelta){showZone(MS.sel);rVal(MS.sel)}
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.66.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.67.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -2026,18 +2026,22 @@ const maiu=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const PES_FORME={"trota fario":"f. fario","trota lacustre":"f. lacustris"};
 // Solo nomi uguali o più precisi del pesce scelto: «trota» generica di una lista non dice che c'è la trota fario.
 const pesM=(f,n)=>{f=nz(f);n=nz(n);return n===f||n.startsWith(f+" ")};
+// 0.67.0 (scelte di DaDo, 17.12.2026): per i coregoni del regolamento vale il «coregone» generico; «siluro e altre specie esotiche»
+// sono le specie della nota del regolamento (campo gruppi di data/pesci-laghi.json).
+const PES_ALIAS={"coregone bondella":["coregone"],"coregone lavarello":["coregone"]};
+const pesNomi=sp=>{const k=nz(sp),G=PES.l&&PES.l.gruppi&&PES.l.gruppi[k];return [sp,...(PES_ALIAS[k]||[]),...(G?G.nomi:[])]};
 function pesFiltro(){
   if(!spSel)return null;
   if(PES.d===undefined){if(!PES.p)getPesci().then(()=>{if(spSel)showWaters()});return null}
   if(!PES.d)return {sp:spSel,lat:new Set(),laghi:{},rec:[],vuoto:true,assente:true,cache:new Map()}; // senza ritrovamenti non si toglie niente
   const k=nz(spSel);if(PES.f&&PES.f.sp===spSel)return PES.f;
-  const lat=new Set(),N=PES.l?PES.l.nomi:{};
+  const lat=new Set(),N=PES.l?PES.l.nomi:{},Q=pesNomi(spSel),qm=n=>Q.some(q=>pesM(q,n));
   for(const [la,v] of Object.entries(N)){
-    if(v.it&&pesM(spSel,v.it))lat.add(la);
-    for(const f of v.forme||[])if(pesM(spSel,f.it)||PES_FORME[k]===f.forma)lat.add(la);
+    if(v.it&&qm(v.it))lat.add(la);
+    for(const f of v.forme||[])if(qm(f.it)||PES_FORME[k]===f.forma)lat.add(la);
   }
   const laghi={};
-  if(PES.l)for(const [lg,X] of Object.entries(PES.l.laghi))if(X.fonti.some(F=>F.specie.some(x=>x.it.split(", ").some(n=>pesM(spSel,n)))))laghi[lg]=true;
+  if(PES.l)for(const [lg,X] of Object.entries(PES.l.laghi))if(X.fonti.some(F=>F.specie.some(x=>x.it.split(", ").some(qm))))laghi[lg]=true;
   const rec=PES.d?PES.d.r.filter(r=>lat.has(r[0])&&r[5]!=null):[];
   return PES.f={sp:spSel,lat,laghi,rec,vuoto:!rec.length&&!Object.keys(laghi).length,cache:new Map()};
 }
@@ -2051,17 +2055,35 @@ function pesHa(e,pf){
 }
 function pesTxt(pf,np){
   if(!pf)return "";
-  if(pf.assente)return ` I dati sui pesci non sono disponibili in questo momento: le acque non sono filtrate per "${spSel}".`;
-  if(pf.vuoto)return ` Per "${spSel}" non ci sono ritrovamenti collegati: le acque non sono filtrate per questo pesce.`;
-  return ` Pesce "${spSel}": ${np} ${np==1?"acqua tolta":"acque tolte"} perché lì non è mai stato trovato; non vuol dire che non ci sia. Sulla carta solo i settori dove è stato trovato.`+(PES_FORME[nz(spSel)]?" I ritrovamenti non distinguono la trota fario dalla trota lacustre.":"");
+  const sg=SG.d?" Sulla carta solo i settori delle acque in elenco.":"";
+  if(pf.assente)return ` I dati sui pesci non sono disponibili in questo momento: le acque non sono filtrate per "${spSel}".`+sg;
+  if(pf.vuoto)return ` Per "${spSel}" non ci sono ritrovamenti collegati: le acque non sono filtrate per questo pesce.`+sg;
+  return ` Pesce "${spSel}": ${np} ${np==1?"acqua tolta":"acque tolte"} perché lì non è mai stato trovato; non vuol dire che non ci sia.`+(SG.d?" Sulla carta solo i settori delle acque in elenco dove è stato trovato.":"")+(PES_FORME[nz(spSel)]?" I ritrovamenti non distinguono la trota fario dalla trota lacustre.":"");
 }
 // Settori della carta: con un pesce scelto solo quelli che toccano il raggio e dove un ritrovamento collegato cade entro la sua precisione
 // (per i settori di Verbano e Ceresio valgono anche le liste del Cantone).
+// 0.67.0 (richiesta di DaDo): con un pesce scelto i settori seguono anche le regole: restano solo quelli che contengono un'acqua
+// rimasta nell'elenco (acque chiuse nel giorno, pesce non ammesso o in divieto, tecnica vietata sono già tolte).
+function sgDaAcque(W){
+  const c=new Set();if(!SG.d)return c;
+  for(const e of W){
+    if(!e.k.startsWith("lago:")){settoriFiume(e).forEach(x=>c.add(x));continue}
+    const s=settore(e).split(" o ").filter(Boolean);
+    if(s.length){s.forEach(x=>c.add(x));continue}
+    // Lago senza settore dal nome: i settori che contengono i punti del suo contorno (calcolati una volta).
+    if(!SG.lc)SG.lc=new Map();
+    if(!SG.lc.has(e.k)){const z=new Set();for(const f of e.fs)for(const l of lines(f.geometry))for(const [x,y] of l){const t=SG.d.settori.find(t=>sgIn(x,y,t));if(t)z.add(t.codice)}SG.lc.set(e.k,z)}
+    SG.lc.get(e.k).forEach(x=>c.add(x));
+  }
+  return c;
+}
 function sgVisibili(){
-  const pf=pesFiltro();if(!SG.d)return [];if(!pf||pf.vuoto)return SG.d.settori;
+  const pf=pesFiltro();if(!SG.d)return [];if(!pf)return SG.d.settori;
+  const A=SG.acq||new Set();
+  if(pf.vuoto)return SG.d.settori.filter(s=>A.has(s.codice));
   const b=circle.getBounds(),W=b.getWest(),E=b.getEast(),S=b.getSouth(),N=b.getNorth();
   return SG.d.settori.filter(s=>{
-    if(s.bb[2]<W||s.bb[0]>E||s.bb[3]<S||s.bb[1]>N)return false;
+    if(s.bb[2]<W||s.bb[0]>E||s.bb[3]<S||s.bb[1]>N||!A.has(s.codice))return false;
     if(pf.cache.has("s:"+s.codice))return pf.cache.get("s:"+s.codice);
     let v=Object.keys(pf.laghi).some(lg=>(LSET[lg]||[]).includes(s.codice));
     if(!v){const g={type:"MultiPolygon",coordinates:s.p};
