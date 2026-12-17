@@ -182,7 +182,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
 .btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
 #riept{font-size:17px;line-height:1.5;margin:0 0 12px}
 /* 0.48.0 (richiesta di DaDo): i filtri raggruppati in «Dove andiamo a pescare?», comprimibile */
-#detcorpo{display:grid;gap:4px}#detcorpo[hidden]{display:none}#detbox .box{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 6px}#detbox .box[hidden]{display:none}
+#gbox #detbox{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 0;margin-top:12px}#detbox>h2{font-size:20px}#detcorpo{display:grid;gap:4px}#detcorpo[hidden]{display:none}#detbox .box{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 6px}#detbox .box[hidden]{display:none}
 #dovecorpo{display:grid;gap:18px}#dovecorpo[hidden]{display:none}#dovebox .box{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 0}
 @media(min-width:821px){body[data-fase=filtri] main{grid-template-columns:minmax(0,1fr);max-width:640px}}
 .pie{max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 28px;border-top:1px solid var(--line);color:var(--soft);font-size:15px;text-align:center}.pie p{margin:4px 0}.pie strong{color:var(--ink)}
@@ -340,54 +340,54 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
       <dialog id="gpop" class="gpop" aria-labelledby="gpt"><h3 id="gpt">Parametri della giornata</h3><p class="gtot" id="gtot" hidden></p><ul id="gpl"></ul>
         <p class="note">Ogni giudizio viene da una fonte citata in «Da dove arrivano i dati».</p>
         <button type="button" class="btn" id="gpx">Chiudi</button></dialog>
-      </div>
-    </div>
-    <!-- 0.57.0 (richiesta di DaDo): i sei riquadri dei dati dell'acqua dentro «Dettaglio della valutazione» -->
-    <div class="box rbox" id="detbox">
-      <h2><button type="button" class="rtog" id="dettog" aria-expanded="true" aria-controls="detcorpo"><span class="rtit">Dettaglio della valutazione</span></button></h2>
-      <div id="detcorpo" class="rbody">
-      <div class="box rbox" id="hbox">
-        <h2><button type="button" class="rtog" id="htog" aria-expanded="false" aria-controls="hbody"><span class="rtit">Livello e temperatura</span><span class="rval" id="hval"></span></button></h2>
-        <div class="rbody" id="hbody" hidden>
-        <p class="note" id="hsrc" aria-live="polite">Misure delle stazioni dell'Ufficio federale dell'ambiente (UFAM).</p>
-        <div id="hlist"><p class="note">Tocca un fiume o un lago con una stazione di misura per vedere gli ultimi dati e il confronto con le medie del mese.</p></div>
+        <!-- 0.57.0 (richiesta di DaDo): i sei riquadri dei dati dell'acqua dentro «Dettaglio della valutazione»; dalla 0.58.0 dentro «Valutazione della giornata» -->
+        <div class="box rbox" id="detbox">
+          <h2><button type="button" class="rtog" id="dettog" aria-expanded="true" aria-controls="detcorpo"><span class="rtit">Dettaglio della valutazione</span></button></h2>
+          <div id="detcorpo" class="rbody">
+          <div class="box rbox" id="hbox">
+            <h2><button type="button" class="rtog" id="htog" aria-expanded="false" aria-controls="hbody"><span class="rtit">Livello e temperatura</span><span class="rval" id="hval"></span></button></h2>
+            <div class="rbody" id="hbody" hidden>
+            <p class="note" id="hsrc" aria-live="polite">Misure delle stazioni dell'Ufficio federale dell'ambiente (UFAM).</p>
+            <div id="hlist"><p class="note">Tocca un fiume o un lago con una stazione di misura per vedere gli ultimi dati e il confronto con le medie del mese.</p></div>
+            </div>
+          </div>
+          <div class="box rbox" id="lbox">
+            <h2><button type="button" class="rtog" id="ltog" aria-expanded="false" aria-controls="lbody"><span class="rtit">Temperatura del lago</span><span class="rval" id="lval"></span></button></h2>
+            <div class="rbody" id="lbody" hidden>
+            <p class="note" id="lsrc">Modello Alplakes (Eawag) per il Lago Maggiore e il Lago di Lugano.</p>
+            <div id="llist"><p class="note">Tocca il Lago Maggiore o il Lago di Lugano per vedere la temperatura dell'acqua a diverse profondità nel giorno scelto.</p></div>
+            </div>
+          </div>
+          <div class="box rbox" id="mbox">
+            <h2><button type="button" class="rtog" id="mtog" aria-expanded="false" aria-controls="mbody"><span class="rtit">Meteo vicino all'acqua</span><span class="rval" id="mval"></span></button></h2>
+            <div class="rbody" id="mbody" hidden>
+            <p class="note" id="msrc" aria-live="polite">Fonte: MeteoSvizzera, stazioni meteorologiche automatiche.</p>
+            <div id="mlist"><p class="note">Tocca un fiume o un lago per vedere le misure della stazione meteo più vicina e la previsione per il giorno scelto.</p></div>
+            </div>
+          </div>
+          <div class="box rbox" id="pbox">
+            <h2><button type="button" class="rtog" id="ptog" aria-expanded="false" aria-controls="pbody"><span class="rtit">Periodi di pesca</span><span class="rval" id="pval"></span></button></h2>
+            <div class="rbody" id="pbody" hidden>
+            <p class="note" id="psrc">Regolamento cantonale sulla pesca (RL 923.110).</p>
+            <div id="plist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i periodi di pesca e i divieti per specie.</p></div>
+            </div>
+          </div>
+          <div class="box rbox" id="zbox">
+            <h2><button type="button" class="rtog" id="ztog" aria-expanded="false" aria-controls="zbody"><span class="rtit">Zone di protezione</span><span class="rval" id="zval"></span></button></h2>
+            <div class="rbody" id="zbody" hidden>
+            <p class="note" id="zsrc">Decreto esecutivo sulle zone di protezione pesca 2025–2030. Fanno stato le descrizioni ufficiali del decreto; questa app è solo un aiuto.</p>
+            <div id="zlist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i punti del decreto che lo nominano.</p></div>
+            </div>
+          </div>
+          <div class="box rbox" id="ibox" hidden>
+            <h2><button type="button" class="rtog" id="instog" aria-expanded="false" aria-controls="insbody"><span class="rtit">Insetti d'acqua</span><span class="rval" id="insval"></span></button></h2>
+            <div class="rbody" id="insbody" hidden>
+            <p class="note">Effimere, plecotteri e tricotteri ritrovati vicino all'acqua scelta, utili per la pesca a mosca.</p>
+            <div id="ilist"><p class="note">Tocca un fiume o un lago dell'elenco per vedere quali insetti d'acqua sono stati trovati nei dintorni.</p></div>
+            </div>
+          </div>
+          </div>
         </div>
-      </div>
-      <div class="box rbox" id="lbox">
-        <h2><button type="button" class="rtog" id="ltog" aria-expanded="false" aria-controls="lbody"><span class="rtit">Temperatura del lago</span><span class="rval" id="lval"></span></button></h2>
-        <div class="rbody" id="lbody" hidden>
-        <p class="note" id="lsrc">Modello Alplakes (Eawag) per il Lago Maggiore e il Lago di Lugano.</p>
-        <div id="llist"><p class="note">Tocca il Lago Maggiore o il Lago di Lugano per vedere la temperatura dell'acqua a diverse profondità nel giorno scelto.</p></div>
-        </div>
-      </div>
-      <div class="box rbox" id="mbox">
-        <h2><button type="button" class="rtog" id="mtog" aria-expanded="false" aria-controls="mbody"><span class="rtit">Meteo vicino all'acqua</span><span class="rval" id="mval"></span></button></h2>
-        <div class="rbody" id="mbody" hidden>
-        <p class="note" id="msrc" aria-live="polite">Fonte: MeteoSvizzera, stazioni meteorologiche automatiche.</p>
-        <div id="mlist"><p class="note">Tocca un fiume o un lago per vedere le misure della stazione meteo più vicina e la previsione per il giorno scelto.</p></div>
-        </div>
-      </div>
-      <div class="box rbox" id="pbox">
-        <h2><button type="button" class="rtog" id="ptog" aria-expanded="false" aria-controls="pbody"><span class="rtit">Periodi di pesca</span><span class="rval" id="pval"></span></button></h2>
-        <div class="rbody" id="pbody" hidden>
-        <p class="note" id="psrc">Regolamento cantonale sulla pesca (RL 923.110).</p>
-        <div id="plist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i periodi di pesca e i divieti per specie.</p></div>
-        </div>
-      </div>
-      <div class="box rbox" id="zbox">
-        <h2><button type="button" class="rtog" id="ztog" aria-expanded="false" aria-controls="zbody"><span class="rtit">Zone di protezione</span><span class="rval" id="zval"></span></button></h2>
-        <div class="rbody" id="zbody" hidden>
-        <p class="note" id="zsrc">Decreto esecutivo sulle zone di protezione pesca 2025–2030. Fanno stato le descrizioni ufficiali del decreto; questa app è solo un aiuto.</p>
-        <div id="zlist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i punti del decreto che lo nominano.</p></div>
-        </div>
-      </div>
-      <div class="box rbox" id="ibox" hidden>
-        <h2><button type="button" class="rtog" id="instog" aria-expanded="false" aria-controls="insbody"><span class="rtit">Insetti d'acqua</span><span class="rval" id="insval"></span></button></h2>
-        <div class="rbody" id="insbody" hidden>
-        <p class="note">Effimere, plecotteri e tricotteri ritrovati vicino all'acqua scelta, utili per la pesca a mosca.</p>
-        <div id="ilist"><p class="note">Tocca un fiume o un lago dell'elenco per vedere quali insetti d'acqua sono stati trovati nei dintorni.</p></div>
-        </div>
-      </div>
       </div>
     </div>
     <div class="box rbox" id="dbox">
@@ -1506,7 +1506,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.57.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.58.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}

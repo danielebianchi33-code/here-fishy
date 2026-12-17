@@ -7,6 +7,8 @@ const rg = async (page, box, nome) => { const b = nome ? page.locator(box + " tr
 const chiudi = async page => { await page.locator("#rdx").click(); await expect(page.locator("#rdlg")).toBeHidden(); };
 const area = r => (Math.PI * r * r).toLocaleString("it-IT", { maximumFractionDigits: 0 }) + " km²";
 const KEY = "herefishy.v1";
+// Dalla 0.58.0 «Insetti d'acqua» sta dentro «Valutazione della giornata», che compare scelta un'acqua: lo si apre se è chiuso.
+const apriIns = async page => { const t = page.locator("#instog"); await expect(t).toBeVisible(); if (await t.getAttribute("aria-expanded") !== "true") await t.click(); };
 
 test.describe("Avvio", () => {
   test("si apre senza errori con la partenza d'esempio a Bellinzona e raggio 20 km", async ({ page }) => {
@@ -1856,7 +1858,7 @@ test.describe("Valutazione della giornata (0.39.0)", () => {
     await open(page);
     await scegli(page, "Verzasca");
     await page.waitForTimeout(800);
-    await expect(page.locator("#gbox h2")).toBeInViewport();
+    await expect(page.locator("#gbox > h2")).toBeInViewport(); // dalla 0.58.0 il riquadro contiene altri titoli
   });
 
   for (const cs of ["light", "dark"]) {
@@ -1866,7 +1868,7 @@ test.describe("Valutazione della giornata (0.39.0)", () => {
       await scegli(page, "Verzasca");
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       // dalla 0.39.1 il giudizio scritto non si vede più: il titolo resta leggibile
-      expect(parseFloat(await page.locator("#gbox h2").evaluate(n => getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(16);
+      expect(parseFloat(await page.locator("#gbox > h2").evaluate(n => getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(16);
     });
   }
 });
@@ -1883,8 +1885,8 @@ test.describe("Valutazione della giornata solo con titolo e pesce (0.39.1)", () 
     }
     await expect(page.locator("#gtit")).not.toHaveText("");
     await expect(page.locator("#gfish")).toBeVisible();
-    const vis = await page.evaluate(() => [...document.querySelectorAll("#gbox *")].filter(n => !n.closest("#gtesto, .vh, #gpop") && !n.closest("svg") && n.childElementCount === 0 && n.textContent.trim()).map(n => n.textContent.trim()));
-    expect(vis).toEqual(["Valutazione della giornata"]);
+    const vis = await page.evaluate(() => [...document.querySelectorAll("#gbox *")].filter(n => !n.closest("#gtesto, .vh, #gpop, #detcorpo") && !n.closest("svg") && n.childElementCount === 0 && n.textContent.trim()).map(n => n.textContent.trim()));
+    expect(vis).toEqual(["Valutazione della giornata", "Dettaglio della valutazione"]); // dalla 0.58.0 il dettaglio sta nel riquadro
     expect(errors).toEqual([]);
   });
 });
@@ -3290,7 +3292,7 @@ test.describe("Dati dell'acqua prima dell'elenco (0.30.0)", () => {
       await expect(page.locator("#wst")).toContainText("entro 20 km");
       let o = Object.fromEntries(await ordine(page));
       expect(o.wbox).toBeGreaterThan(o.map);
-      expect(o.wbox).toBeLessThan(o.hbox);
+      await expect(page.locator("#hbox")).toBeHidden(); // dalla 0.58.0 i dati dell'acqua stanno nella valutazione, che compare scelta un'acqua
       await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
       await expect(page.locator("#msg")).toContainText("Verzasca");
       o = await ordine(page);
@@ -3557,8 +3559,9 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
   };
   // Dalla 0.26.1 il riquadro compare solo con la pesca a mosca.
   // Dalla 0.31.2 il riquadro è chiuso: si apre toccando il titolo.
-  const mosca = async page => { await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca"); await page.locator("#instog").click(); };
-  const tocca = async (page, sel, nome) => { await page.locator(sel + " .lnk", { hasText: nome }).click(); };
+  // Dalla 0.58.0 il riquadro sta dentro «Valutazione della giornata», che compare scelta un'acqua: si apre dopo la scelta.
+  const mosca = async page => { await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca"); };
+  const tocca = async (page, sel, nome) => { await page.locator(sel + " .lnk", { hasText: nome }).click(); await apriIns(page); };
 
   test("toccando un fiume mostra le specie trovate entro la precisione del dato, con mesi, stadi e fonte", async ({ page }) => {
     const { errors } = await open(page, { insetti: INS }); await mosca(page);
@@ -3632,7 +3635,7 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
   test("più di 5 specie: si vedono le più trovate e un pulsante mostra tutte, anche da tastiera", async ({ page }) => {
     const molti = { ...INS, r: Array.from({ length: 7 }, (_, i) => ["T", "Specie " + String.fromCharCode(65 + i), null, 46.24, 8.846, 500, 2020, 6, null, 0, 10 - i]) };
     const { errors } = await open(page, { insetti: molti }); await mosca(page);
-    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await tocca(page, "#tr", "Verzasca"); // dalla 0.58.0 il riquadro si apre dopo la scelta dell'acqua
     const b = page.locator("#ilist"), sp = b.locator("ul.ins:not(.ical ul) > li"); // dalla 0.27.0 il calendario ha una sua lista
     await expect(b.locator("h3:not(.ical h3)")).toHaveText("Tricotteri (7)");
     await expect(sp).toHaveCount(5);
@@ -3832,8 +3835,8 @@ test.describe("Temperatura accanto al calendario (0.29.0)", () => {
   };
   const vai = async (page, n) => {
     await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca");
-    await page.locator("#instog").click(); // dalla 0.31.2 il riquadro è chiuso
     await page.locator("#tr .lnk", { hasText: n }).click();
+    await apriIns(page); // dalla 0.31.2 il riquadro è chiuso; dalla 0.58.0 si apre dopo la scelta dell'acqua
     await expect(page.locator("#ilist .ical")).toBeVisible();
   };
 
@@ -4702,8 +4705,8 @@ test.describe("Riquadri chiusi: diario, fonti, insetti (0.53.0)", () => {
       dataset: [{ key: "ds1", titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/ds1" }],
       r: [["E", "Baetis rhodani", null, 46.24, 8.846, 500, 2001, 5, "a", 0, 3], ...Array.from({ length: 7 }, (_, i) => ["T", "Specie " + String.fromCharCode(65 + i), null, 46.24, 8.846, 500, 2020, 6, null, 0, 10 - i])] };
     const { errors } = await open(page, { insetti: molti });
-    await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca"); await page.locator("#instog").click();
-    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca");
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apriIns(page); // dalla 0.58.0 dopo la scelta dell'acqua
     const g = page.locator("#ilist details.insg");
     await expect(g.locator("> summary")).toHaveText(["Effimere (1)", "Tricotteri (7)"]);
     for (const x of await g.all()) expect(await x.getAttribute("open")).toBeNull();
@@ -4855,6 +4858,7 @@ test.describe("Dettaglio della valutazione (0.57.0)", () => {
   const SEI = ["#hbox", "#lbox", "#mbox", "#pbox", "#zbox", "#ibox"];
   test("i sei riquadri dei dati stanno dentro «Dettaglio della valutazione», aperto; si chiude e si riapre, anche da tastiera", async ({ page }) => {
     const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click(); // dalla 0.58.0 il dettaglio sta nella valutazione, che compare scelta un'acqua
     const t = page.locator("#dettog");
     await expect(t).toHaveText("Dettaglio della valutazione");
     await expect(t).toHaveAttribute("aria-expanded", "true");
@@ -4870,6 +4874,7 @@ test.describe("Dettaglio della valutazione (0.57.0)", () => {
 
   test("chiuso il dettaglio, scegliendo un'acqua si riapre con i giudizi aggiornati", async ({ page }) => {
     await open(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); // dalla 0.58.0 il dettaglio compare scelta un'acqua
     await page.locator("#dettog").click();
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
     await expect(page.locator("#dettog")).toHaveAttribute("aria-expanded", "true");
@@ -4888,9 +4893,52 @@ test.describe("Dettaglio della valutazione (0.57.0)", () => {
     test(`a ${w}px (${cs}): titolo grande, riquadri interni senza doppia cornice, niente scorrimento orizzontale`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
       await open(page);
+      await page.locator("#tr .lnk", { hasText: "Moesa" }).click(); // dalla 0.58.0 il dettaglio compare scelta un'acqua
       expect((await page.locator("#dettog").boundingBox()).height).toBeGreaterThanOrEqual(44);
       expect(await page.locator("#hbox").evaluate(e => getComputedStyle(e).borderLeftWidth)).toBe("0px");
       await page.locator("#htog").click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+});
+
+test.describe("Dettaglio dentro la valutazione della giornata (0.58.0)", () => {
+  test("«Dettaglio della valutazione» sta dentro «Valutazione della giornata», dopo il pesce; prima della scelta di un'acqua non si vede", async ({ page }) => {
+    const { errors } = await open(page);
+    expect(await page.locator("#giocorpo > #detbox").count()).toBe(1);
+    await expect(page.locator("#gbox")).toBeHidden();
+    await expect(page.locator("#dettog")).toBeHidden();
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#dettog")).toBeVisible();
+    const [f, d] = await page.evaluate(() => ["gbtn", "detbox"].map(i => document.getElementById(i).getBoundingClientRect().top));
+    expect(f).toBeLessThan(d);
+    expect(errors).toEqual([]);
+  });
+
+  test("chiudendo la valutazione si chiude anche il dettaglio; il dettaglio si chiude da solo lasciando il pesce", async ({ page }) => {
+    await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await page.locator("#dettog").click();
+    await expect(page.locator("#htog")).toBeHidden();
+    await expect(page.locator("#gbtn")).toBeVisible();
+    await page.locator("#dettog").click();
+    await page.locator("#giotog").click();
+    await expect(page.locator("#dettog")).toBeHidden();
+    await expect(page.locator("#gbtn")).toBeHidden();
+    await page.locator("#giotog").focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#htog")).toBeVisible();
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): il dettaglio sta nella cornice della valutazione, senza doppia cornice né scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await open(page);
+      await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+      const g = await page.locator("#gbox").boundingBox(), d = await page.locator("#detbox").boundingBox();
+      expect(d.x).toBeGreaterThanOrEqual(g.x); expect(d.x + d.width).toBeLessThanOrEqual(g.x + g.width + 0.5);
+      expect(await page.locator("#detbox").evaluate(e => getComputedStyle(e).borderLeftWidth)).toBe("0px");
+      expect(parseFloat(await page.locator("#detbox > h2").evaluate(n => getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(16);
+      expect((await page.locator("#dettog").boundingBox()).height).toBeGreaterThanOrEqual(44);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
