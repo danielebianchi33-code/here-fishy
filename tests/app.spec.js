@@ -4533,3 +4533,35 @@ test.describe("Guida alla patente come primo riquadro (0.49.0)", () => {
   });
 });
 
+
+test.describe("Solo lo store del telefono nella guida alla patente (0.50.0)", () => {
+  const P = require("../data/patente-pesca.json");
+  const UA = {
+    iPhone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    Android: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+    iPad: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+    Mac: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
+    Windows: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  };
+  const ATTESI = { iPhone: ["App Store (iPhone)"], Android: ["Google Play (Android)"], iPad: ["App Store (iPhone)"], Mac: ["App Store (iPhone)", "Google Play (Android)"], Windows: ["App Store (iPhone)", "Google Play (Android)"] };
+  for (const k of Object.keys(UA)) {
+    test(`${k}: ${ATTESI[k].join(" e ")}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ userAgent: UA[k], hasTouch: k === "iPad" || k === "iPhone" || k === "Android" });
+      const page = await ctx.newPage();
+      if (k === "iPad") await page.addInitScript(() => { Object.defineProperty(navigator, "platform", { get: () => "MacIntel" }); Object.defineProperty(navigator, "maxTouchPoints", { get: () => 5 }); });
+      if (k === "Mac") await page.addInitScript(() => { Object.defineProperty(navigator, "platform", { get: () => "MacIntel" }); Object.defineProperty(navigator, "maxTouchPoints", { get: () => 0 }); });
+      const { errors } = await open(page);
+      await page.locator("#pattog").click();
+      await page.locator('#patbox [data-pt="T"]').click();
+      await page.locator('#patbox [data-pf="online"]').click();
+      await expect(page.locator("#pat3 .patlnk a")).toHaveText(ATTESI[k]);
+      for (const a of await page.locator("#pat3 .patlnk a").all()) {
+        const t = await a.textContent();
+        expect(await a.getAttribute("href")).toBe(P.app.store.find(x => x[0] === t)[1]);
+      }
+      await expect(page.locator("#pat3 ol li").first()).toHaveText("Scarica l'app Pesca TI.");
+      expect(errors).toEqual([]);
+      await ctx.close();
+    });
+  }
+});

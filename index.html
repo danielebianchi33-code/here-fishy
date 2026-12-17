@@ -1485,7 +1485,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.49.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.50.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1712,6 +1712,9 @@ async function getCom(){
 const ptKm=d=>d<0.05?"qui":"a "+fmt(d,1)+" km";
 /* 0.43.0 (richiesta di DaDo): toccando uno sportello si apre l'app delle mappe con il tragitto in auto dalla posizione
    attuale (punto di partenza lasciato all'app). iPhone e iPad: Mappe di Apple; altrove: Google Maps (app o sito). */
+/* 0.50.0 (richiesta di DaDo): solo lo store del sistema del telefono; da computer (o se non si capisce) entrambi. */
+const ptAndroid=()=>/Android/i.test(navigator.userAgent);
+const ptStore=L=>{const k=ptIOS()?"apps.apple.com":ptAndroid()?"play.google.com":null;const f=k?L.filter(x=>x[1].includes(k)):L;return f.length?f:L};
 const ptIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const ptMappa=dest=>ptIOS()?`https://maps.apple.com/?daddr=${encodeURIComponent(dest)}&dirflg=d`:`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=driving`;
 const ptVai=(dest,t)=>`<a class="patmap" href="${esc(ptMappa(dest))}" target="_blank" rel="noopener">${t}<span class="vh"> (tragitto in auto nell'app delle mappe)</span></a>`;
@@ -1765,7 +1768,7 @@ function ptMostra(){
     :`<p><b>Serve:</b> avere almeno 14 anni e un attestato di competenza (${esc(d.dilettantistica.attestato)}).</p>${d.sana?ptSana(d.sana):""}<p>Vale un anno. Prezzi:</p>${d.dilettantistica.categorie.map(ptCat).join("")}<p class="note">In più una sovrattassa: ${d.dilettantistica.sovrattassa.map(esc).join("; ")}.</p>`;
   $("pat2").hidden=false;
   let h="";
-  if(PT.f==="online")h=`<h3 class="pq">3. Dove la compri: nell'app</h3><div class="patlnk">${d.app.store.map(x=>ptLnk(x[1],x[0])).join("")}</div>
+  if(PT.f==="online")h=`<h3 class="pq">3. Dove la compri: nell'app</h3><div class="patlnk">${ptStore(d.app.store).map(x=>ptLnk(x[1],x[0])).join("")}</div>
     <ol><li>Scarica l'app Pesca TI.</li><li>Registrati con la tua email. Ricevi un'email per attivare l'account.</li><li>Nell'app tocca ${esc(d.app.percorso)}.</li><li>Scegli ${PT.t==="T"?"la patente turistica":"la patente dilettantistica"} e la categoria, compila i campi e paga (${esc(d.app.pagamento)}). Usa la stessa email dell'app.</li><li>Controlla in ${esc(d.app.controllo)}. Se non c'è: ${esc(d.app.sincronizza)}.</li></ol>
     <p class="note">Funziona anche fuori orario e nei giorni festivi.</p>`;
   else if(PT.f==="carta"){

@@ -7,6 +7,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.50.0] - 2026-12-17
+### Modificato
+- Guida alla patente, acquisto nell'app (richiesta di DaDo): si vede solo lo store del sistema del telefono, App Store su iPhone e iPad, Google Play su Android. Da computer, o se il sistema non si riconosce, restano entrambi. Il riconoscimento usa l'identificativo del browser, lo stesso già usato per l'app delle mappe; niente viene inviato.
+### Test
+- 5 test nuovi (iPhone, Android, iPad, Mac, Windows). Nessun test esistente modificato.
+
 ## [0.49.0] - 2026-12-17
 ### Modificato
 - La guida «Come fare la patente di pesca» è il primo riquadro della pagina, sopra «Dove andiamo a pescare?» (richiesta di DaDo), e resta visibile anche dopo «Andiamo a pesca!». «Da dove arrivano i dati» resta l'ultima sezione; il suo testo ora dice che la guida è «in cima alla pagina».
