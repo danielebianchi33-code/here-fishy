@@ -7,6 +7,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.47.1] - 2026-12-17
+### Modificato
+- «Come rilasciare il pesce» (richiesta di DaDo, più facile da leggere): sotto le frasi tradotte da Keep Fish Wet non compaiono più la fonte e il testo originale inglese; una nota sola sotto i punti dice «Come maneggiare il pesce include dati da keepfishwet.org (in inglese, tradotti dall'app).». Gli originali restano in `data/rilascio-pesce.json` e nell'estratto.
+
+### Test
+- Modificato il test «chiuso all'avvio; aperto mostra l'obbligo…» (0.47.0): ora verifica che sotto le frasi di Keep Fish Wet non ci siano fonte e originale e che ci sia la nota sotto i punti.
+
 ## [0.47.0] - 2026-12-17
 ### Aggiunto
 - «Come rilasciare il pesce» (richiesta di DaDo): riquadro comprimibile prima della guida alla patente. Mostra l'obbligo di rilascio dell'Art. 21 cpv. 1 RALCSP e 10 punti con titoli brevi (scritti per l'app, da rivedere da DaDo). Toccando un punto si apre il testo della fonte parola per parola: opuscolo UFAM «Informazioni pratiche sulla pesca» (2011, sul sito della pesca del Cantone), Art. 21 cpv. 2 e 3 RALCSP e, su indicazione di DaDo, Keep Fish Wet (www.keepfishwet.org/principles, in inglese: frasi brevi originali con una traduzione scritta per l'app; nessuna licenza indicata dal sito; testo letto il 17.12.2026 in `data/rilascio-pesce-kfw.txt` con SHA-256). Da Keep Fish Wet vengono i punti «Il meno possibile fuori dall'acqua» e «Nuota via? Non vuol dire che stia bene» e una frase in più nei punti delle mani bagnate e dello slamare in acqua. I dati sono in `data/rilascio-pesce.json`, l'estratto in `data/rilascio-pesce-ufam.txt` e la fonte con lo SHA-256 in `data/rilascio-pesce.fonte.txt`. Se il file non si carica, c'è un messaggio con il link all'opuscolo.

@@ -4401,8 +4401,11 @@ test.describe("Come rilasciare il pesce (0.47.0)", () => {
     await kf.locator("summary").click();
     await expect(kf.locator("blockquote")).toHaveCount(2);
     await expect(kf.locator("blockquote").first()).toContainText("Anche pochi secondi all'aria");
-    await expect(kf.locator("blockquote small").first()).toContainText("Traduzione dell'app. Originale: “Even short durations of air exposure");
-    await expect(kf.locator("blockquote small").first()).toContainText("Keep Fish Wet");
+    // 0.47.1 (richiesta di DaDo): sotto le frasi di Keep Fish Wet niente fonte e originale; una nota sola sotto i punti
+    await expect(kf.locator("blockquote small")).toHaveCount(0);
+    await expect(kf).not.toContainText("Even short durations");
+    await expect(page.locator("#rilkfw")).toHaveText("Come maneggiare il pesce include dati da keepfishwet.org (in inglese, tradotti dall'app).");
+    await expect(page.locator("#rilc small", { hasText: "Traduzione dell'app" })).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 

@@ -1478,7 +1478,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.47.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.47.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1730,11 +1730,12 @@ function rilMostra(){
   const d=RIL.d,c=$("rilc");
   if(!d){c.innerHTML=`<p>Non riesco a caricare i consigli in questo momento. Li trovi nell'<a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/IT_informazioni_pratichesullapesca.pdf" target="_blank" rel="noopener">opuscolo dell'UFAM (PDF)</a>.</p>`;return}
   const cit=(t,f)=>`<blockquote>«${esc(t)}»<small>${esc(f)}</small></blockquote>`,F=k=>d.fonti[k]?d.fonti[k].testo:"";
-  // Keep Fish Wet (in inglese): traduzione scritta per l'app e frase originale.
-  const q=x=>x.traduzione?`<blockquote>«${esc(x.traduzione)}»<small>Traduzione dell'app. Originale: “${esc(x.testo)}” (${esc(F(x.fonte))})</small></blockquote>`:cit(x.testo,F(x.fonte));
+  // Keep Fish Wet (in inglese): solo la traduzione scritta per l'app; la fonte è detta una volta sola sotto i punti (0.47.1, richiesta di DaDo).
+  const q=x=>x.traduzione?`<blockquote>«${esc(x.traduzione)}»</blockquote>`:cit(x.testo,F(x.fonte));
   c.innerHTML=d.obbligo.map(o=>`<p id="rilobb">${esc(o.testo)}</p><p class="note">${esc(o.art)}</p>`).join("")
     +`<p>I punti principali, in ordine. Tocca un punto per il testo della fonte.</p><ol>`
     +d.passi.map(p=>`<li><details><summary>${esc(p.titolo)}</summary>${p.traduzione?q(p):cit(p.testo,p.art&&!p.art_testo?p.art:F(p.fonte))}${p.art_testo?cit(p.art_testo,p.art):""}${(p.altre||[]).map(q).join("")}</details></li>`).join("")+`</ol>`
+    +`<p class="note" id="rilkfw">Come maneggiare il pesce include dati da keepfishwet.org (in inglese, tradotti dall'app).</p>`
     +`<p class="note">Fonti: ${Object.values(d.fonti).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.testo)}</a>`).join(" · ")}.</p>`;
 }
 $("riltog").addEventListener("click",()=>{if(RIL.d===undefined&&!RIL.p)RIL.p=getRIL().then(j=>{RIL.d=j;rilMostra()})});
