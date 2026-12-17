@@ -20,6 +20,20 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - 13 test nuovi: specie entro la precisione e in ordine, nome italiano e forme della trota, specie senza nome italiano, Lago Maggiore con le liste del Cantone, file mancante, nessun ritrovamento, nomi come testo, «Mostra tutte» da tastiera, larghezze 360/720/1200 in tema chiaro e scuro, script dei ritrovamenti con GBIF simulato (anche chiave d'ordine cambiata), file dei laghi uguale a quello ricavato dai testi ufficiali (totali della tabella, citazioni, nomi), SHA-256 delle fonti.
 - Adattati: «Da dove arrivano i dati» e «Riquadri chiusi» (22 voci e 21 link, con lo studio del Ceresio tra i link noti), «Dettaglio della valutazione» (il riquadro «Pesci» sta lì, prima degli insetti).
 
+## [0.64.0] - 2026-12-17
+
+### Modificato
+- Sportelli della patente: anche le Cancellerie dei Comuni senza un municipio sicuro su OpenStreetMap sono ora in ordine di tragitto in auto (scelta di DaDo «Siti ufficiali dei Comuni»). Per 35 dei 41 Comuni l'arrivo è l'indirizzo della Cancelleria letto sul sito ufficiale del Comune il 17.12.2026 e ritrovato nel registro ufficiale degli indirizzi degli edifici (swisstopo); per Collina d'Oro e Tresa, che hanno due sedi, la sede elencata per prima. Gli stessi indirizzi servono da partenza per quei Comuni. Restano in linea d'aria Bedretto, Bosco/Gurin, Cerentino, Lavertezzo, Lavizzara e Linescio: il loro sito non dà via e numero.
+- local.ch non si usa: le condizioni d'uso di localsearch vietano robot ed estrazione di elenchi di indirizzi.
+
+### Aggiunto
+- `data/cancellerie-ti.json` (da `scripts/build-cancellerie.js`, a mano, con il file del registro da data.geo.admin.ch e il suo SHA-256): indirizzo, sito letto, identificativo dell'indirizzo e posizione; per i 6 Comuni senza indirizzo, il motivo.
+- `scripts/build-tragitti.js` usa questi indirizzi dove il municipio manca; `data/tragitti-ti.json` ricalcolato.
+
+### Test
+- 2 test nuovi: file degli indirizzi (ogni posizione dentro il territorio del suo Comune) e scelta dell'indirizzo nello script.
+- Test esistente dello script dei tragitti: ora gira senza gli indirizzi (variabile `CANCELLERIE=-`), così controlla ancora solo la scelta dei municipi di OpenStreetMap.
+
 ## [0.63.0] - 2026-12-17
 
 ### Modificato

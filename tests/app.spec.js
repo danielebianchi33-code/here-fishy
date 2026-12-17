@@ -5298,6 +5298,17 @@ test.describe("Cancellerie dai siti ufficiali dei Comuni (0.64.0)", () => {
     expect(Object.keys(D.municipi)).toHaveLength(1 + 35 - 1); // Biasca + gli indirizzi (Biasca ha già il municipio)
     expect(D.origini.find(o => o.bfs === 5073)).toEqual({ bfs: 5073, da: "municipio", pos: K.comuni[5073].pos });
   });
+
+  test("file reale dei tragitti: le 35 Cancellerie dei siti hanno il tragitto; restano senza solo i 6 Comuni senza indirizzo", async () => {
+    const T = require("../data/tragitti-ti.json");
+    expect(Object.keys(T.municipi)).toHaveLength(94);
+    for (const [b, x] of Object.entries(K.comuni)) {
+      expect(T.municipi[b], b).toEqual({ pos: x.pos, nome: x.indirizzo, sito: x.sito });
+      const i = T.dest.findIndex(d => d.t === "c" && String(d.bfs) === b); expect(i, b).toBeGreaterThanOrEqual(0);
+      expect(T.km[b][i], b).toBe(0);
+    }
+    for (const b of Object.keys(K.senza)) expect(T.municipi[b], b).toBeUndefined();
+  });
 });
 
 test.describe("Pesci (0.65.0)", () => {
