@@ -44,15 +44,15 @@ const NON_SEDE = new Set(["community_centre", "youth", "senior"]);
 async function main() {
   const feats = JSON.parse(fs.readFileSync(GJ, "utf8")).features || [];
   const th = feats.filter(f => f.properties && f.properties.amenity === "townhall" && !NON_SEDE.has(f.properties["townhall:type"]))
-    .map(f => ({ pos: punto(f.geometry), nome: f.properties.name || "", id: f.properties["@id"] || f.id || "" })).filter(t => t.pos);
-  const municipi = {}, scelta = {};
+    .map(f => ({ pos: punto(f.geometry), nome: f.properties.name || "", id: f.properties["@id"] || f.id || "", tipo: f.properties["townhall:type"] || "" })).filter(t => t.pos);
+  const municipi = {}, scelta = {}, dubbi = {};
   for (const c of C) {
     const dentro = th.filter(t => inCom(t.pos[0], t.pos[1], c));
     let m = null, come = "nessun municipio su OpenStreetMap";
     if (dentro.length === 1) { m = dentro[0]; come = "unico municipio nel territorio"; }
     else if (dentro.length > 1) {
       const n = dentro.filter(t => norm(t.nome).includes(norm(c.n)));
-      if (n.length === 1) { m = n[0]; come = "unico municipio con il nome del Comune"; } else come = dentro.length + " municipi nel territorio, nessuno sicuro";
+      if (n.length === 1) { m = n[0]; come = "unico municipio con il nome del Comune"; } else { come = dentro.length + " municipi nel territorio, nessuno sicuro"; dubbi[c.bfs] = dentro.map(t => ({ nome: t.nome, tipo: t.tipo, osm: String(t.id), pos: [round(t.pos[0], 5), round(t.pos[1], 5)] })); }
     }
     scelta[c.bfs] = come;
     if (m) municipi[c.bfs] = { pos: [round(m.pos[0], 5), round(m.pos[1], 5)], nome: m.nome, osm: String(m.id) };
@@ -79,7 +79,7 @@ async function main() {
     dati_osm: DATA_OSM || null,
     generato: new Date().toISOString(),
     nota: "Tragitti in auto dal municipio di ogni Comune (o dal baricentro del territorio, se il municipio manca) agli sportelli. Per le Cancellerie si usa il municipio di OpenStreetMap: che la Cancelleria stia nel municipio è un'ipotesi. Tempi senza traffico.",
-    origini: orig, municipi, scelta,
+    origini: orig, municipi, scelta, dubbi,
     dest: dest.map(d => d.t === "c" ? { t: "c", bfs: d.bfs } : { t: "u", i: d.i }),
     km, min,
   };
