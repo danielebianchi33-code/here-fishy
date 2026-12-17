@@ -5642,3 +5642,41 @@ test.describe("Dettaglio della valutazione chiuso all'avvio (0.68.0)", () => {
     });
   }
 });
+
+test.describe("Nomi latini confermati da DaDo (0.69.0)", () => {
+  // DaDo (17.12.2026) ha confermato: salmerino fontinalis = Salvelinus fontinalis, salmerino namaycush = Salvelinus namaycush,
+  // carpa indigena = Cyprinus carpio (nelle liste dei laghi vale solo il nome «carpa» della Lista Rossa, non «carpa d'allevamento»).
+  const P = {
+    titolo: "x", fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-17T19:33:00Z",
+    dataset: [{ key: "ds1", titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/ds1" }],
+    r: [
+      ["Salvelinus fontinalis", "Salmonidae", "Salmoniformes", 46.24, 8.846, 500, 2015, 5, 0, 1], // sulla Verzasca
+      ["Salvelinus namaycush", "Salmonidae", "Salmoniformes", 46.17, 9.005, 500, 2015, 5, 0, 1],  // sul Ticino
+    ],
+  };
+  const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-07-15T10:00:00")); return open(page, { periodi: "reale", pesci: P, ...opts }); };
+  const sceglie = async (page, n) => { await expect(page.locator("#specie")).toBeEnabled(); await page.locator("#specie").selectOption(n); };
+
+  test("salmerino fontinalis: resta solo la Verzasca dove è stato trovato", async ({ page }) => {
+    const { errors } = await at(page);
+    await sceglie(page, "Salmerino fontinalis");
+    await expect(page.locator("#wst")).not.toContainText("non ci sono ritrovamenti collegati");
+    await expect(page.locator("#tr .lnk")).toHaveText(["Verzasca"]);
+    expect(errors).toEqual([]);
+  });
+
+  test("salmerino namaycush: resta solo il Ticino", async ({ page }) => {
+    await at(page);
+    await sceglie(page, "Salmerino namaycush (trota canadese)");
+    await expect(page.locator("#tr .lnk")).toHaveText(["Ticino"]);
+  });
+
+  test("carpa indigena: resta il Lago di Lugano (carpa nello studio del Ceresio), non il Lago Maggiore (carpa assente dalla statistica 2024)", async ({ page }) => {
+    const lago = (n, x, y, g) => ({ t: "lago", n, g, p: [[[[x, y], [x + 0.005, y], [x + 0.005, y + 0.005], [x, y + 0.005], [x, y]]]] });
+    const tlm = { generato: "2026-12-11", acque: [lago("Lago di Lugano", 9.03, 46.20, "L1"), lago("Lago Maggiore", 8.80, 46.15, "M1")] };
+    await at(page, { tlm });
+    await sceglie(page, "Carpa indigena");
+    await expect(page.locator("#wst")).not.toContainText("non ci sono ritrovamenti collegati");
+    await expect(page.locator("#tl .lnk")).toHaveText(["Lago di Lugano"]);
+  });
+});

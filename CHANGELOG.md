@@ -7,6 +7,14 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.69.0] - 2026-12-17
+
+### Aggiunto
+- Con i nomi latini confermati da DaDo (17.12.2026) il filtro per pesce collega anche salmerino fontinalis (*Salvelinus fontinalis*), salmerino namaycush (*Salvelinus namaycush*) e carpa indigena (*Cyprinus carpio*) ai ritrovamenti. Per la carpa indigena nelle liste dei laghi vale solo il nome «carpa» della Lista Rossa (oggi nello studio del Ceresio; nella statistica del pescato 2024 la carpa non c'è).
+
+### Test
+- 3 test nuovi: salmerino fontinalis sulla Verzasca, salmerino namaycush sul Ticino, carpa indigena tiene il Lago di Lugano e toglie il Lago Maggiore.
+
 ## [0.68.0] - 2026-12-17
 
 ### Modificato

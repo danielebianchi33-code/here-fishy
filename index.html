@@ -1525,7 +1525,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.68.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.69.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -2030,6 +2030,8 @@ const pesM=(f,n)=>{f=nz(f);n=nz(n);return n===f||n.startsWith(f+" ")};
 // 0.67.0 (scelte di DaDo, 17.12.2026): per i coregoni del regolamento vale il «coregone» generico; «siluro e altre specie esotiche»
 // sono le specie della nota del regolamento (campo gruppi di data/pesci-laghi.json).
 const PES_ALIAS={"coregone bondella":["coregone"],"coregone lavarello":["coregone"]};
+// 0.69.0 (nomi latini confermati da DaDo, 17.12.2026): pesci del filtro senza nome nella Lista Rossa.
+const PES_LAT={"salmerino fontinalis":["Salvelinus fontinalis"],"salmerino namaycush (trota canadese)":["Salvelinus namaycush"],"carpa indigena":["Cyprinus carpio"]};
 const pesNomi=sp=>{const k=nz(sp),G=PES.l&&PES.l.gruppi&&PES.l.gruppi[k];return [sp,...(PES_ALIAS[k]||[]),...(G?G.nomi:[])]};
 function pesFiltro(){
   if(!spSel)return null;
@@ -2041,8 +2043,10 @@ function pesFiltro(){
     if(v.it&&qm(v.it))lat.add(la);
     for(const f of v.forme||[])if(qm(f.it)||PES_FORME[k]===f.forma)lat.add(la);
   }
+  const LT=PES_LAT[k]||[];LT.forEach(la=>lat.add(la));
+  const ex=new Set(LT.map(la=>N[la]&&N[la].it).filter(Boolean).map(nz)); // nelle liste dei laghi solo il nome italiano uguale (es. «carpa»)
   const laghi={};
-  if(PES.l)for(const [lg,X] of Object.entries(PES.l.laghi))if(X.fonti.some(F=>F.specie.some(x=>x.it.split(", ").some(qm))))laghi[lg]=true;
+  if(PES.l)for(const [lg,X] of Object.entries(PES.l.laghi))if(X.fonti.some(F=>F.specie.some(x=>x.it.split(", ").some(n=>qm(n)||ex.has(nz(n))))))laghi[lg]=true;
   const rec=PES.d?PES.d.r.filter(r=>lat.has(r[0])&&r[5]!=null):[];
   return PES.f={sp:spSel,lat,laghi,rec,vuoto:!rec.length&&!Object.keys(laghi).length,cache:new Map()};
 }
