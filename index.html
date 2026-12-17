@@ -65,6 +65,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .pre button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 .view{display:grid;gap:18px;align-content:start}
 .sonar{background:radial-gradient(circle at 50% 45%,#11414d,#0a2e38 70%,#06202a);border-radius:18px;padding:14px;color:#cfe9e6;display:grid;gap:12px}
+.sonar .ctog{margin:0;padding:0 6px;color:#fff}.sonar .ctog .rtog::before{color:#78d6ce}.carcorpo{display:grid;gap:12px}.carcorpo[hidden]{display:none}
 .sonar .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px;padding:2px 6px 0}
 .sonar .top b{font:700 22px/1.1 "Barlow Condensed",sans-serif;color:#fff}
 .seg{display:flex;gap:6px}
@@ -301,15 +302,20 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
   </section>
   <section class="view">
     <div class="sonar">
+      <h2 class="ctog"><button type="button" class="rtog" id="cartog" aria-expanded="true" aria-controls="carcorpo"><span class="rtit">Carta</span></button></h2>
+      <div id="carcorpo" class="carcorpo">
       <div class="top"><div><b id="pname">Bellinzona</b><br><span id="pco"></span> <span id="ptag"></span></div>
         <div class="seg" id="base" role="group" aria-label="Sfondo della carta"></div></div>
       <div id="map" role="application" aria-label="Carta swisstopo del raggio di pesca"></div>
       <div class="fig" id="fig"><svg id="s" role="img" aria-label="Disco radar del raggio di pesca"></svg></div>
       <p class="hint" id="hint">Tocca la carta o trascina il galleggiante per spostare la partenza.</p>
       <button type="button" class="btn alt sgbtn" id="sgbtn" aria-pressed="false" hidden>Mostra i settori della patente</button>
+      </div>
     </div>
-    <div class="box" id="wbox">
-      <h2>Acque nel raggio</h2>
+    <!-- 0.56.0 (richiesta di DaDo): anche i riquadri dei risultati si chiudono; aperti quando compaiono -->
+    <div class="box rbox" id="wbox">
+      <h2><button type="button" class="rtog" id="acqtog" aria-expanded="true" aria-controls="acqcorpo"><span class="rtit">Acque nel raggio</span></button></h2>
+      <div id="acqcorpo" class="rbody">
       <p class="note" id="wst" aria-live="polite">Carico i dati su laghi e fiumi…</p>
       <button class="btn" id="wretry" type="button" hidden>Riprova</button>
       <h3><button type="button" class="rtog wtog" id="tltog" aria-expanded="false" aria-controls="tlbody"><span class="rtit">Laghi <span id="nl"></span></span></button></h3>
@@ -319,11 +325,13 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
       <p class="note" id="rset">Fiumi: settori del tratto entro il raggio, dai confini ufficiali dei settori di pesca.</p>
       <p class="note" id="ssrc">Settore da marcare nella patente secondo la cartina ufficiale della pesca.</p>
       <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. Carte e ricerca: <a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg">© swisstopo</a>. <span id="wsrc">Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</span></p>
+      </div>
     </div>
     <!-- 0.32.2 (richiesta di DaDo): le regole compaiono sotto «Acque nel raggio», non più sotto la carta -->
     <section id="rdlg" class="rpop" aria-labelledby="rdt" tabindex="-1" hidden><div id="rdc"></div><button type="button" class="btn" id="rdx">Chiudi le regole</button></section>
-    <div class="box" id="gbox" hidden>
-      <h2>Valutazione della giornata</h2>
+    <div class="box rbox" id="gbox" hidden>
+      <h2><button type="button" class="rtog" id="giotog" aria-expanded="true" aria-controls="giocorpo"><span class="rtit">Valutazione della giornata</span></button></h2>
+      <div id="giocorpo" class="rbody">
       <div class="gday"><button type="button" class="gbtn" id="gbtn" aria-haspopup="dialog" aria-controls="gpop" aria-describedby="gtesto"><span class="vh">Mostra i parametri della valutazione</span><svg class="gfish" id="gfish" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 20c8-12 24-16 38-10l14-8-4 18 4 18-14-8C28 36 12 32 4 20Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="16" cy="18" r="2.5" fill="currentColor"/></svg></button>
         <!-- 0.39.1 (richiesta di DaDo): a schermo solo titolo e pesce; giudizio e motivi restano per i lettori di schermo -->
         <div class="vh" id="gtesto"><p class="gtit" id="gtit"></p><ul class="gmot" id="gmot"></ul></div></div>
@@ -331,6 +339,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
       <dialog id="gpop" class="gpop" aria-labelledby="gpt"><h3 id="gpt">Parametri della giornata</h3><p class="gtot" id="gtot" hidden></p><ul id="gpl"></ul>
         <p class="note">Ogni giudizio viene da una fonte citata in «Da dove arrivano i dati».</p>
         <button type="button" class="btn" id="gpx">Chiudi</button></dialog>
+      </div>
     </div>
     <div class="box rbox" id="hbox">
       <h2><button type="button" class="rtog" id="htog" aria-expanded="false" aria-controls="hbody"><span class="rtit">Livello e temperatura</span><span class="rval" id="hval"></span></button></h2>
@@ -374,8 +383,9 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
       <div id="ilist"><p class="note">Tocca un fiume o un lago dell'elenco per vedere quali insetti d'acqua sono stati trovati nei dintorni.</p></div>
       </div>
     </div>
-    <div class="box" id="dbox">
-      <h2>Diario delle uscite</h2>
+    <div class="box rbox" id="dbox">
+      <h2><button type="button" class="rtog" id="diatog" aria-expanded="true" aria-controls="diacorpo"><span class="rtit">Diario delle uscite</span></button></h2>
+      <div id="diacorpo" class="rbody">
       <p class="note">Le uscite restano solo su questo telefono: nessun dato viene inviato. Servono a capire, in futuro, con quali condizioni si prende di più. Salva anche le uscite senza catture.</p>
       <p class="note doff" id="doff" hidden>Il diario è spento: per usarlo accetta il salvataggio sul telefono in «Cookie e dati», in fondo alla pagina.</p>
       <!-- 0.53.0 (richiesta di DaDo): profilo chiuso con il riassunto; aperto solo se non c'è ancora un profilo -->
@@ -419,6 +429,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
       <p id="dmsg" aria-live="polite"></p>
       <div id="dlist"></div>
       <button class="btn alt" id="dexp" type="button" hidden>Esporta il diario (file)</button>
+      </div>
     </div>
     <!-- 0.41.0 (richiesta di DaDo): guida a bottoni per comprare la patente; prima la turistica, poi la dilettantistica; niente professionale -->
     <!-- 0.47.0 (richiesta di DaDo): come rilasciare il pesce, dai testi ufficiali (UFAM e Art. 21 RALCSP) -->
@@ -1488,7 +1499,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.55.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.56.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1799,6 +1810,9 @@ $("gpx").addEventListener("click",()=>$("gpop").close());
 $("gpop").addEventListener("click",ev=>{const r=$("gpop").getBoundingClientRect();if(ev.target===$("gpop")&&(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom))$("gpop").close()});
 // 0.31.0 (richiesta di DaDo): i riquadri dei dati dell'acqua sono chiusi; si aprono toccando il titolo.
 document.querySelectorAll(".rtog").forEach(b=>b.addEventListener("click",()=>{const o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));$(b.getAttribute("aria-controls")).hidden=!o}));
+// 0.56.0 (richiesta di DaDo): riquadri dei risultati comprimibili; la carta si ridisegna quando si riapre.
+function apri(i){const b=$(i+"tog");if(b.getAttribute("aria-expanded")==="true")return;b.setAttribute("aria-expanded","true");$(i+"corpo").hidden=false;if(i==="car"&&map&&useMap)map.invalidateSize()}
+$("cartog").addEventListener("click",()=>{if(!$("carcorpo").hidden&&map&&useMap)map.invalidateSize()});
 $("fbtn").addEventListener("click",()=>{const b=$("fbtn"),o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));$("fcorpo").hidden=!o});
 const chiudiRegole=()=>{const d=$("rdlg");if(d.hidden)return;d.hidden=true;const b=document.querySelector(`.rbtn[data-r="${CSS.escape(d.dataset.k||"")}"]`);if(b)b.focus()};
 $("rdx").addEventListener("click",chiudiRegole);
@@ -1806,6 +1820,7 @@ $("rdlg").addEventListener("keydown",ev=>{if(ev.key==="Escape")chiudiRegole()});
 const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.dataset.r];if(e){$("rdlg").dataset.k=rb.dataset.r;showRegole(e)}return}
   const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAll[m.dataset.m];showWaters();return}
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
+  apri("car");apri("gio"); // 0.56.0: scelta un'acqua, carta e valutazione si riaprono per mostrare il nuovo risultato
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14})}
   HL.k=e.k;hlDraw();
   const se=e.k.startsWith("lago:")?settore(e):"";

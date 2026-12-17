@@ -4786,3 +4786,67 @@ test.describe("Riepilogo dentro «Dove andiamo a pescare?» (0.55.0)", () => {
   }
 });
 
+
+test.describe("Riquadri dei risultati comprimibili (0.56.0)", () => {
+  const T = [["#cartog", "#carcorpo", "Carta"], ["#acqtog", "#acqcorpo", "Acque nel raggio"], ["#diatog", "#diacorpo", "Diario delle uscite"]];
+  test("dopo «Andiamo a pesca!» carta, acque e diario sono aperti e si chiudono e riaprono, anche da tastiera", async ({ page }) => {
+    const { errors } = await open(page, { soloFiltri: true });
+    await page.locator("#vai").click();
+    for (const [t, c, n] of T) {
+      await expect(page.locator(t)).toHaveText(n);
+      await expect(page.locator(t)).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(c)).toBeVisible();
+      await page.locator(t).click();
+      await expect(page.locator(c)).toBeHidden();
+      await expect(page.locator(t)).toBeVisible();
+      await page.locator(t).focus(); await page.keyboard.press("Enter");
+      await expect(page.locator(c)).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("carta chiusa e riaperta: ha la sua misura e le tessere", async ({ page }) => {
+    await open(page, { soloFiltri: true });
+    await page.locator("#vai").click();
+    await page.locator("#cartog").click();
+    await expect(page.locator("#map")).toBeHidden();
+    await page.locator("#cartog").click();
+    await expect(page.locator("#map")).toBeVisible();
+    expect((await page.locator("#map").boundingBox()).width).toBeGreaterThan(200);
+    await expect(page.locator(".leaflet-tile-loaded").first()).toBeVisible();
+  });
+
+  test("valutazione della giornata: si chiude; scegliendo un'altra acqua si riaprono valutazione e carta", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#giotog")).toHaveText("Valutazione della giornata");
+    await expect(page.locator("#giocorpo")).toBeVisible();
+    await page.locator("#giotog").click();
+    await expect(page.locator("#gfish")).toBeHidden();
+    await page.locator("#cartog").click();
+    await expect(page.locator("#map")).toBeHidden();
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).first().click();
+    await expect(page.locator("#giocorpo")).toBeVisible();
+    await expect(page.locator("#map")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("acque nel raggio chiuse: l'elenco resta com'era quando si riapre", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("#tr .lnk", { hasText: "Moesa" })).toBeVisible();
+    await page.locator("#acqtog").click();
+    await expect(page.locator("#trtog")).toBeHidden();
+    await page.locator("#acqtog").click();
+    await expect(page.locator("#tr .lnk", { hasText: "Moesa" })).toBeVisible();
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): titoli da toccare grandi, niente scorrimento orizzontale, anche con tutto chiuso`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await open(page, { soloFiltri: true });
+      await page.locator("#vai").click();
+      for (const [t] of T) { expect((await page.locator(t).boundingBox()).height, t).toBeGreaterThanOrEqual(44); await page.locator(t).click(); }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+});
