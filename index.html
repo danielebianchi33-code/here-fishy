@@ -1471,7 +1471,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.45.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.46.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1938,6 +1938,7 @@ function rgDividi(L,ctx,es){
     if(r.vale==="affluenti_1200"&&ctx.affl===false)w="Nessun lago alpino sopra i 1200 m nel settore";
     else if(r.vale==="lago_sopra_1200"&&ctx.quota==="sotto"||r.vale==="lago_sotto_1200"&&ctx.quota==="sopra")w="Vale per i laghi a un'altra quota";
     else if(r.tecniche&&tq&&!r.tecniche.includes(tq))w="Riguarda un'altra tecnica di pesca";
+    else if(r.specie&&spSel&&!r.specie.some(x=>spMatch(spSel,x)))w="Riguarda un altro pesce"; // 0.46.0
     else if(r.estiva_di&&es!==null)w="Già compresa nell'orario del giorno";
     if(w)piu.push({...r,perche:w});else vis.push(r)}
   const o=(a,b)=>(a.ordine??1e9)-(b.ordine??1e9);vis.sort(o);piu.sort(o);return {vis,piu};
@@ -1950,7 +1951,7 @@ function rgOrario(r,es){
   return `<details class="rgor"><summary>${esc(t)}</summary><blockquote>«${esc(r.testo)}»<small>${esc(r.art)}</small></blockquote>`
     +(es&&r.estiva_testo?`<blockquote>«${esc(r.estiva_testo)}»<small>${esc(r.estiva_art)}</small></blockquote>`:"")+`</details>`;
 }
-const rgPiu=L=>L.length?`<details class="rgpiu"><summary>Mostra di più (${L.length===1?"un'altra regola":"altre "+L.length+" regole"})</summary><p class="note">Regole che non valgono per il settore, il giorno o la tecnica scelti.</p>`
+const rgPiu=L=>L.length?`<details class="rgpiu"><summary>Mostra di più (${L.length===1?"un'altra regola":"altre "+L.length+" regole"})</summary><p class="note">Regole che non valgono per il settore, il giorno, la tecnica o il pesce scelti.</p>`
   +L.map(r=>`<details><summary>${esc(r.titolo)}<small>${esc(r.perche)}</small></summary><blockquote>«${esc(r.testo)}»<small>${esc(r.art)}</small></blockquote></details>`).join("")+`</details>`:"";
 const rgItem=r=>`<details><summary>${esc(r.titolo)}</summary><blockquote>«${esc(r.testo)}»<small>${esc(r.art)}</small></blockquote></details>`;
 function regoleHtml(e){
@@ -1961,7 +1962,7 @@ function regoleHtml(e){
   return `<h3>${esc(nome1(e.n))}</h3><p>${esc(g.tipo)}${se?` · settore ${esc(se)}`:""}</p>`
     +(g.nota?`<p class="tq dub">${esc(g.nota)}</p>`:"")
     +`<h4>Regole principali</h4>${A.vis.map(r=>rgOrario(r,es)).join("")}`
-    +`<h4>Regole speciali di quest'acqua</h4>`+(B.vis.length?`<p class="note">Valgono solo nei tratti indicati dal testo ufficiale.</p>${B.vis.map(rgItem).join("")}`:g.speciali.length?`<p class="note">Le regole speciali di quest'acqua non valgono per la tecnica scelta: sono in «Mostra di più».</p>`:`<p class="note">Nessuna regola speciale per quest'acqua nei testi usati dall'app.</p>`)
+    +`<h4>Regole speciali di quest'acqua</h4>`+(B.vis.length?`<p class="note">Valgono solo nei tratti indicati dal testo ufficiale.</p>${B.vis.map(rgItem).join("")}`:g.speciali.length?`<p class="note">Le regole speciali di quest'acqua non valgono per la tecnica o il pesce scelti: sono in «Mostra di più».</p>`:`<p class="note">Nessuna regola speciale per quest'acqua nei testi usati dall'app.</p>`)
     +rgPiu([...A.piu,...B.piu])
     +`<p class="note">${esc(RG.d.avviso)}</p><p class="rl">${RG.d.link.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.testo)}</a>`).join("")}</p>`;
 }
@@ -1981,7 +1982,7 @@ async function showRegoleSettore(c){
   if(!RG.d)h+=`<p>Le regole non sono disponibili in questo momento. Verifica sul <a href="https://www.ti.ch/pesca">sito della pesca del Cantone</a>.</p>`;
   else{const g=regoleSettore(s),es=rgEstiva(),A=rgDividi(g.principali,g.ctx,es),B=rgDividi(g.speciali,g.ctx,es);
     if(g.principali.length)h+=`<h4>Regole principali</h4>${A.vis.map(r=>rgOrario(r,es)).join("")}`;
-    if(s.tipo!=="Diritto privato")h+=`<h4>Regole speciali del settore</h4>`+(B.vis.length?`<p class="note">Valgono solo nelle acque e nei tratti indicati dal testo ufficiale.</p>${B.vis.map(rgItem).join("")}`:g.speciali.length?`<p class="note">Le regole speciali del settore non valgono per la tecnica scelta: sono in «Mostra di più».</p>`:`<p class="note">Nessuna regola speciale per questo settore nei testi usati dall'app.</p>`);
+    if(s.tipo!=="Diritto privato")h+=`<h4>Regole speciali del settore</h4>`+(B.vis.length?`<p class="note">Valgono solo nelle acque e nei tratti indicati dal testo ufficiale.</p>${B.vis.map(rgItem).join("")}`:g.speciali.length?`<p class="note">Le regole speciali del settore non valgono per la tecnica o il pesce scelti: sono in «Mostra di più».</p>`:`<p class="note">Nessuna regola speciale per questo settore nei testi usati dall'app.</p>`);
     h+=rgPiu([...A.piu,...B.piu]);
     h+=`<p class="note">${esc(RG.d.avviso)}</p><p class="rl">${RG.d.link.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.testo)}</a>`).join("")}</p>`}
   $("rdc").innerHTML=h;

@@ -3028,6 +3028,33 @@ test.describe("Regole che valgono per settore, giorno e tecnica (0.45.0)", () =>
     expect(errors).toEqual([]);
   });
 
+  test("pesce (0.46.0): le regole del solo temolo si vedono con il temolo o senza pesce, con un altro pesce vanno in «Mostra di più»", async ({ page }) => {
+    const sp = [...R.speciali_acque, ...Object.values(R.principali).flat()].filter(r => r.specie);
+    expect(sp.map(r => r.titolo)).toEqual(["Temolo: solo patente D3, ottobre e novembre", "Temolo: al massimo 2 al giorno e 10 a stagione"]);
+    for (const r of sp) { expect(r.specie).toEqual(["temolo"]); expect(r.testo.toLowerCase()).toContain("temolo"); }
+    const { errors } = await at(page, "2026-07-15");
+    await page.locator("#specie").selectOption("Trota fario");
+    await rg(page, "#tr", "Ticino");
+    let t = await vis(page);
+    for (const r of sp) expect(t).not.toContain(r.titolo);
+    expect(t).toContain("Temolo: solo pesca di superficie con tre moschette");
+    const p = await piu(page);
+    for (const r of sp) expect(p).toContain(r.titolo + "Riguarda un altro pesce");
+    await chiudi(page);
+    await page.locator("#specie").selectOption("");
+    await rg(page, "#tr", "Ticino");
+    t = await vis(page);
+    for (const r of sp) expect(t).toContain(r.titolo);
+    await chiudi(page);
+    await page.locator("#giorno").fill("2026-10-07");
+    await page.locator("#specie").selectOption("Temolo");
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toHaveCount(1);
+    await rg(page, "#tr", "Ticino");
+    t = await vis(page);
+    for (const r of sp) expect(t).toContain(r.titolo);
+    expect(errors).toEqual([]);
+  });
+
   for (const cs of ["light", "dark"]) {
     test(`a 360px (${cs}): «Mostra di più» aperto senza scorrimento orizzontale`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });

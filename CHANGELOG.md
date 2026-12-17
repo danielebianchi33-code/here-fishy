@@ -7,6 +7,14 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.46.0] - 2026-12-17
+### Modificato
+- Regole per pesce (scelta di DaDo): «Temolo: solo patente D3, ottobre e novembre» e «Temolo: al massimo 2 al giorno e 10 a stagione» si vedono con il temolo o senza un pesce scelto; con un altro pesce vanno in «Mostra di più» («Riguarda un altro pesce»). «Temolo: solo pesca di superficie con tre moschette» resta sempre visibile, perché nei periodi e tratti del temolo vieta ogni altra pesca. Il temolo era già nell'elenco dei pesci dalla 0.10.0.
+- `data/settori-regole.json`: nuovo campo `specie`, scritto da `scripts/build-regole-filtri.js`.
+
+### Test
+- 1 test nuovo (regole del temolo con trota fario, senza pesce e con il temolo in ottobre). Nessun test esistente modificato.
+
 ## [0.45.0] - 2026-12-17
 ### Modificato
 - Regole del settore e dell'acqua (richiesta di DaDo): si vedono solo le regole che valgono lì, nel giorno e per la tecnica scelti; le altre sono in «Mostra di più», ognuna con il motivo.

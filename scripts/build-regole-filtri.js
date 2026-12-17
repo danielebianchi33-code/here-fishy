@@ -4,7 +4,8 @@
 //  - orari: orario d'inizio e di fine per mese, ricopiato dal testo citato (Tresa: da marzo a ottobre quelli dell'art. 4 cpv. 1);
 //  - estiva_testo/estiva_art: la frase ufficiale sull'ora estiva che sposta gli orari di un'ora;
 //  - vale: per quali acque vale una regola che dipende dai 1200 m (art. 2 cpv. 1 lett. b, c, e);
-//  - tecniche: regole che riguardano solo alcune tecniche (stesse citazioni di data/tecniche-pesca.json).
+//  - tecniche: regole che riguardano solo alcune tecniche (stesse citazioni di data/tecniche-pesca.json);
+//  - specie: regole che riguardano solo un pesce (0.46.0: il temolo).
 // Un test confronta tutti i campi con i testi ufficiali. Uso: node scripts/build-regole-filtri.js
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -37,6 +38,9 @@ per(P.verbano_ceresio, "Traina: massimo 25 esche per barca").tecniche = ["traina
 per(P.tresa, "Pesca notturna solo a Ponte Tresa").tecniche = ["notte"];
 per(R.speciali_acque, "Fondo con moschette o camole vietato dal 15 marzo al 31 maggio").tecniche = ["fondo", "mosca"];
 per(R.speciali_acque, "Da giugno, al massimo tre fili laterali").tecniche = ["fondo", "mosca"];
+// 0.46.0 (scelta di DaDo): regole che riguardano solo il temolo. «Solo pesca di superficie con tre moschette» resta per tutti: vieta ogni altra pesca.
+per(R.speciali_acque, "Temolo: solo patente D3, ottobre e novembre").specie = ["temolo"];
+per(R.speciali_acque, "Temolo: al massimo 2 al giorno e 10 a stagione").specie = ["temolo"];
 
 const tutte = [...Object.values(P).flat(), ...R.speciali_settori, ...R.speciali_acque, ...R.speciali_laghi];
 for (const r of tutte) { const i = src.indexOf(N(r.testo)); if (i < 0) throw new Error("testo non trovato: " + r.titolo); r.ordine = i; }
