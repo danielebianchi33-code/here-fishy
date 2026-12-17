@@ -1,5 +1,5 @@
 # Genera data/tragitti-ti.json: tragitti in auto dai Comuni del Ticino agli sportelli della patente (0.63.0, scelta di DaDo).
-# Dati © OpenStreetMap contributors (ODbL) da Geofabrik, percorsi con OSRM. Si avvia a mano: Actions → "Dati tragitti" → Run workflow.
+# Dati © OpenStreetMap contributors (ODbL) da planet.osm.ch o Geofabrik, percorsi con OSRM. Si avvia a mano: Actions → "Dati tragitti" → Run workflow.
 name: Dati tragitti
 on:
   workflow_dispatch:
@@ -16,7 +16,13 @@ jobs:
           node-version: 20
       - name: Scarica i dati OpenStreetMap della Svizzera
         run: |
-          curl -fsSL -A "HereFishy-dati/1.0 (+https://github.com/danielebianchi33-code/here-fishy)" -o ch.osm.pbf https://download.geofabrik.de/europe/switzerland-latest.osm.pbf
+          # Prima l'estratto dell'associazione svizzera OpenStreetMap (con un margine oltre confine), poi Geofabrik.
+          UA="HereFishy-dati/1.0 (+https://github.com/danielebianchi33-code/here-fishy)"
+          ok=0
+          for u in https://planet.osm.ch/switzerland-padded.osm.pbf https://download.geofabrik.de/europe/switzerland-latest.osm.pbf; do
+            if curl -fsSL --retry 3 --retry-delay 10 -A "$UA" -o ch.osm.pbf "$u"; then echo "Fonte: $u"; ok=1; break; fi
+          done
+          test "$ok" = 1
           sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
           osmium fileinfo -g header.option.osmosis_replication_timestamp ch.osm.pbf | tee data-osm.txt
       - name: Estrae i municipi
