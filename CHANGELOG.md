@@ -7,6 +7,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.54.0] - 2026-12-17
+### Modificato
+- La carta parte con le foto aeree (swissimage) come sfondo (richiesta di DaDo); «Carta» e «Grigia» restano da scegliere. Lo sfondo salvato vale solo se l'ha scelto l'utente: prima si salvava sempre «Carta» anche senza sceglierlo, quindi chi aveva già usato l'app riparte anche lui dalle foto.
+### Test
+- 3 test nuovi (foto all'avvio, vecchio sfondo salvato ignorato, scelta dell'utente ricordata).
+- Modificato 1 test esistente: «mostra la carta swisstopo» (base) ora si aspetta le tessere delle foto aeree invece della carta a colori.
+
 ## [0.53.0] - 2026-12-17
 ### Modificato
 - Riquadri chiusi con un riassunto, aperti con un tocco (richiesta di DaDo):

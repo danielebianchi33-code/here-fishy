@@ -467,8 +467,8 @@ const $=id=>document.getElementById(id);
 const KEY="herefishy.v1";
 const PRE=[5,10,20,30,50];
 const BASES=[["carta","Carta","ch.swisstopo.pixelkarte-farbe","jpeg"],["foto","Foto","ch.swisstopo.swissimage","jpeg"],["grigia","Grigia","ch.swisstopo.pixelkarte-grau","jpeg"]];
-let st={name:"Bellinzona",lat:46.192,lon:9.017,r:20,src:"esempio",base:"carta"};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&isFinite(s.lat)&&isFinite(s.lon)){Object.assign(st,s);if(!inTI(st.lat,st.lon)){st.name="Bellinzona";st.lat=46.192;st.lon=9.017;st.src="esempio"}st.r=Math.min(st.r,60)}}catch(e){}
+let st={name:"Bellinzona",lat:46.192,lon:9.017,r:20,src:"esempio",base:"foto"}; // 0.54.0 (richiesta di DaDo): di base le foto aeree
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&isFinite(s.lat)&&isFinite(s.lon)){if(!s.baseScelta)delete s.base; /* 0.54.0: prima lo sfondo si salvava sempre; vale solo se scelto dall'utente */Object.assign(st,s);if(!inTI(st.lat,st.lon)){st.name="Bellinzona";st.lat=46.192;st.lon=9.017;st.src="esempio"}st.r=Math.min(st.r,60)}}catch(e){}
 /* Consenso al salvataggio sul telefono (scelta di DaDo, 0.25.0): senza "Accetta" l'app non scrive niente in localStorage,
    tranne la scelta stessa. "Rifiuta" cancella i dati già salvati (il diario solo dopo conferma). */
 const CKEY="herefishy-consenso";
@@ -1487,7 +1487,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.53.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.54.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -2061,7 +2061,7 @@ function setPos(name,lat,lon,src,fit=true){st.name=name;st.lat=+lat;st.lon=+lon;
 $("r").addEventListener("input",e=>{st.r=+e.target.value;render(false)});
 $("r").addEventListener("change",()=>syncMap(true));
 $("pre").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.r=+b.dataset.v;render(true)}});
-$("base").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.base=b.dataset.b;setBase();render(false)}});
+$("base").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.base=b.dataset.b;st.baseScelta=true;setBase();render(false)}});
 
 $("gps").addEventListener("click",()=>{
   if(!navigator.geolocation){msg("Questo browser non dà accesso al GPS: cerca una località.",1);return}

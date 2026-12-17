@@ -25,7 +25,7 @@ test.describe("Avvio", () => {
     await expect(page.locator("#fig")).toBeHidden();
     await expect(page.locator(".leaflet-control-attribution")).toContainText("swisstopo");
     await expect.poll(() => calls.tiles.length).toBeGreaterThan(0);
-    expect(calls.tiles[0]).toContain("ch.swisstopo.pixelkarte-farbe/default/current/3857/");
+    expect(calls.tiles[0]).toContain("ch.swisstopo.swissimage/default/current/3857/"); // 0.54.0 (richiesta di DaDo): di base le foto aeree; prima pixelkarte-farbe
   });
 });
 
@@ -4731,3 +4731,31 @@ test.describe("Riquadri chiusi: diario, fonti, insetti (0.53.0)", () => {
     });
   }
 });
+
+test.describe("Foto aeree come sfondo di base (0.54.0)", () => {
+  test("all'avvio è scelto «Foto» e si possono scegliere Carta e Grigia", async ({ page }) => {
+    const { calls, errors } = await open(page);
+    await expect(page.locator('#base button[data-b="foto"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#base button")).toHaveText(["Carta", "Foto", "Grigia"]);
+    await expect.poll(() => calls.tiles.some(u => u.includes("ch.swisstopo.swissimage"))).toBe(true);
+    expect(calls.tiles.some(u => u.includes("pixelkarte-farbe"))).toBe(false);
+    await page.locator('#base button[data-b="carta"]').click();
+    await expect.poll(() => calls.tiles.some(u => u.includes("ch.swisstopo.pixelkarte-farbe"))).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test("lo sfondo salvato dalle versioni precedenti (sempre «carta») non vale più: si parte dalle foto", async ({ page }) => {
+    await page.addInitScript(() => { if (!sessionStorage.getItem("x")) { localStorage.setItem("herefishy-consenso", "si"); localStorage.setItem("herefishy.v1", JSON.stringify({ name: "Biasca", lat: 46.359, lon: 8.97, r: 15, src: "ricerca", base: "carta" })); sessionStorage.setItem("x", "1"); } });
+    await open(page, { consenso: "si" });
+    await expect(page.locator("#pname")).toHaveText("Biasca");
+    await expect(page.locator('#base button[data-b="foto"]')).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("lo sfondo scelto dall'utente resta anche dopo aver riaperto l'app, anche «Carta»", async ({ page }) => {
+    await open(page, { consenso: "si" });
+    await page.locator('#base button[data-b="carta"]').click();
+    await page.reload();
+    await expect(page.locator('#base button[data-b="carta"]')).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
