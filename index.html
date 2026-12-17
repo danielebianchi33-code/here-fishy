@@ -469,6 +469,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
         <details class="fon"><summary><h3>Alba e tramonto</h3></summary><p>Calcolati sul telefono: la posizione non viene inviata a nessuno.</p></details>
         <details class="fon"><summary><h3>Insetti d'acqua</h3></summary><p>Effimere, plecotteri e tricotteri ritrovati in Ticino, vicino all'acqua scelta.</p><p class="note">GBIF.org, dati di musei e altri enti (licenze CC BY e simili, indicate per ogni raccolta). Aggiornati a mano.</p><a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a></details>
         <details class="fon"><summary><h3>Patente di pesca</h3></summary><p>Tipi, prezzi, corso SaNa e sportelli più vicini, nella guida «Come fare la patente di pesca», in cima alla pagina.</p><p class="note">Legge cantonale sulla pesca (RL 923.100), regolamento (RL 923.110), elenco dei punti di rilascio 2026 e volantino dell'app Pesca TI dell'Ufficio della caccia e della pesca. Corsi SaNa: Federazione Ticinese per l'Acquicoltura e la Pesca (FTAP). Distanze: confini dei Comuni (swissBOUNDARIES3D) e registro degli indirizzi degli edifici, swisstopo.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11102" target="_blank" rel="noopener">Legge sulla pesca</a></details>
+        <details class="fon"><summary><h3>Tragitti verso gli sportelli</h3></summary><p>Ordine degli sportelli della patente per strada in auto, dal centro del Comune di partenza. Per le Cancellerie l'arrivo è il municipio: che la Cancelleria sia lì è un'ipotesi.</p><p class="note">Dati © OpenStreetMap contributors, licenza ODbL; percorsi calcolati con OSRM una volta sola, non dal telefono.</p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></details>
         <details class="fon"><summary><h3>Rilascio del pesce</h3></summary><p>Come rilasciare i pesci sotto misura o protetti.</p><p class="note">Ufficio federale dell'ambiente (UFAM), «Informazioni pratiche sulla pesca» (2011), pubblicato sul sito della pesca del Cantone; obbligo di rilascio: Art. 21 del regolamento cantonale. Altri consigli: Keep Fish Wet, organizzazione senza scopo di lucro degli Stati Uniti (frasi brevi in inglese, con la traduzione dell'app).</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/IT_informazioni_pratichesullapesca.pdf" target="_blank" rel="noopener">Opuscolo (PDF)</a> <a href="https://www.keepfishwet.org/principles" target="_blank" rel="noopener">Keep Fish Wet</a></details>
         <details class="fon"><summary><h3>Diario delle uscite</h3></summary><p>Salvato solo sul telefono. Esce solo se scegli di esportarlo.</p></details>
       </div>
@@ -1509,7 +1510,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.62.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.63.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1736,6 +1737,14 @@ async function getCom(){
     return j&&Array.isArray(j.comuni)&&j.comuni.length?j:null}catch(e){return null}
 }
 const ptKm=d=>d<0.05?"qui":"a "+fmt(d,1)+" km";
+/* 0.63.0 (richiesta di DaDo): tragitti in auto già calcolati (data/tragitti-ti.json, OpenStreetMap + OSRM, scripts/build-tragitti.js).
+   Si usa la riga del Comune del punto di partenza: la posizione resta sul telefono. Senza tragitto vale la linea d'aria. */
+const TR={d:undefined};
+async function getTR(){
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/tragitti-ti.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&j.formato===1&&Array.isArray(j.dest)&&j.km&&typeof j.km==="object"?j:null}catch(e){return null}
+}
 /* 0.43.0 (richiesta di DaDo): toccando uno sportello si apre l'app delle mappe con il tragitto in auto dalla posizione
    attuale (punto di partenza lasciato all'app). iPhone e iPad: Mappe di Apple; altrove: Google Maps (app o sito). */
 /* 0.50.0 (richiesta di DaDo): solo lo store del sistema del telefono; da computer (o se non si capisce) entrambi. */
@@ -1746,11 +1755,19 @@ const ptMappa=dest=>ptIOS()?`https://maps.apple.com/?daddr=${encodeURIComponent(
 const ptVai=(dest,t)=>`<a class="patmap" href="${esc(ptMappa(dest))}" target="_blank" rel="noopener">${t}<span class="vh"> (tragitto in auto nell'app delle mappe)</span></a>`;
 // Sportelli in ordine di distanza: Cancellerie (dal territorio del Comune) e, per la turistica, gli uffici turistici.
 function ptSportelli(d,conUffici){
-  const L=[];
-  if(PT.c)for(const c of PT.c.comuni){let km=Infinity;for(const r of c.r)km=Math.min(km,kmGeo(st.lat,st.lon,{type:"Polygon",coordinates:[r]}));L.push({km,h:ptVai(`Cancelleria comunale, ${c.n}, Ticino`,`<b>Cancelleria comunale di ${esc(c.n)}</b>`)})}
-  if(conUffici)for(const x of d.sportello.punti){const km=x.pos?dist(st.lat,st.lon,x.pos[1],x.pos[0]):Infinity;L.push({km,h:ptVai(x.pos?x.pos[1]+","+x.pos[0]:x.indirizzo,`<b>Ufficio turistico, ${esc(x.luogo)}</b>: ${esc(x.indirizzo)}`)+`<a href="tel:${esc(x.tel.replace(/\s/g,""))}">${esc(x.tel)}</a>`})}
-  L.sort((a,b)=>a.km-b.km);const V=PT.tutti?L:L.slice(0,3);
-  return `<p>Dal più vicino al punto di partenza (${esc(st.name)}), in linea d'aria${PT.c?"":". Le Cancellerie non si sono caricate: vale qualsiasi Cancelleria comunale"}. Tocca uno sportello per il tragitto in auto:</p><ul class="patpt">${V.map(x=>`<li><span class="patn">${x.h}</span><span class="patkm">${isFinite(x.km)?esc(ptKm(x.km)):""}</span></li>`).join("")}</ul>`
+  const L=[];let mio=null,mk=Infinity;
+  if(PT.c)for(const c of PT.c.comuni){let km=Infinity;for(const r of c.r)km=Math.min(km,kmGeo(st.lat,st.lon,{type:"Polygon",coordinates:[r]}));if(km<mk){mk=km;mio=c}L.push({km,k:"c"+c.bfs,h:ptVai(`Cancelleria comunale, ${c.n}, Ticino`,`<b>Cancelleria comunale di ${esc(c.n)}</b>`)})}
+  if(conUffici)d.sportello.punti.forEach((x,i)=>{const km=x.pos?dist(st.lat,st.lon,x.pos[1],x.pos[0]):Infinity;L.push({km,k:"u"+i,h:ptVai(x.pos?x.pos[1]+","+x.pos[0]:x.indirizzo,`<b>Ufficio turistico, ${esc(x.luogo)}</b>: ${esc(x.indirizzo)}`)+`<a href="tel:${esc(x.tel.replace(/\s/g,""))}">${esc(x.tel)}</a>`})});
+  // 0.63.0: tragitto in auto dalla riga del Comune di partenza, se c'è; gli sportelli senza tragitto vengono dopo, in linea d'aria
+  const riga=TR.d&&mio&&Array.isArray(TR.d.km[mio.bfs])?TR.d.km[mio.bfs]:null;
+  if(riga){const ix=new Map(TR.d.dest.map((x,i)=>[x.t+(x.t==="c"?x.bfs:x.i),i]));for(const x of L){const i=ix.get(x.k),v=i===undefined?null:riga[i];x.auto=typeof v==="number"&&isFinite(v)?v:null}}
+  const conA=riga&&L.some(x=>x.auto!=null);
+  L.sort((a,b)=>conA&&(a.auto!=null)!==(b.auto!=null)?(a.auto!=null?-1:1):conA&&a.auto!=null?a.auto-b.auto||a.km-b.km:a.km-b.km);const V=PT.tutti?L:L.slice(0,3);
+  const quanto=x=>x.auto!=null?(x.k==="c"+mio.bfs?"nel tuo Comune":fmt(x.auto,1)+" km in auto"):isFinite(x.km)?ptKm(x.km)+(conA?" in linea d'aria":""):"";
+  return (conA?`<p>Dal più vicino al punto di partenza (${esc(st.name)}), per strada in auto dal centro del Comune di ${esc(mio.n)}. Tocca uno sportello per il tragitto esatto:</p>`
+      :`<p>Dal più vicino al punto di partenza (${esc(st.name)}), in linea d'aria${PT.c?"":". Le Cancellerie non si sono caricate: vale qualsiasi Cancelleria comunale"}. Tocca uno sportello per il tragitto in auto:</p>`)
+    +`<ul class="patpt">${V.map(x=>`<li><span class="patn">${x.h}</span><span class="patkm">${esc(quanto(x))}</span></li>`).join("")}</ul>`
+    +(conA?`<p class="note" id="pattr">Tragitti: dati © OpenStreetMap contributors (ODbL), calcolati con OSRM. Per le Cancellerie l'arrivo è il municipio del Comune: che la Cancelleria sia lì è un'ipotesi. Dove manca il tragitto vale la linea d'aria.</p>`:"")
     +(L.length>3?`<button type="button" class="lnkb" id="pattutti" aria-expanded="${PT.tutti}">${PT.tutti?"Mostra di meno":`Mostra di più (altri ${L.length-3})`}</button>`:"");
 }
 /* 0.52.0 (richiesta di DaDo): riquadro SaNa chiuso come le categorie, si apre con un tocco */
@@ -1803,7 +1820,7 @@ function ptMostra(){
     <ol><li>Scarica l'app Pesca TI.</li><li>Registrati con la tua email. Ricevi un'email per attivare l'account.</li><li>Nell'app tocca ${esc(d.app.percorso)}.</li><li>Scegli ${PT.t==="T"?"la patente turistica":"la patente dilettantistica"} e la categoria, compila i campi e paga (${esc(d.app.pagamento)}). Usa la stessa email dell'app.</li><li>Controlla in ${esc(d.app.controllo)}. Se non c'è: ${esc(d.app.sincronizza)}.</li></ol>
     <p class="note">Funziona anche fuori orario e nei giorni festivi.</p>`;
   else if(PT.f==="carta"){
-    if(PT.c===undefined&&!PT.cp)PT.cp=getCom().then(j=>{PT.c=j;ptMostra()});
+    if(PT.c===undefined&&!PT.cp)PT.cp=Promise.all([getCom(),getTR()]).then(([j,t])=>{PT.c=j;TR.d=t;ptMostra()}); // 0.63.0: anche i tragitti in auto
     h=`<h3 class="pq">3. Dove la compri: allo sportello</h3>`+(PT.c===undefined?"<p>Cerco gli sportelli più vicini…</p>":PT.t==="T"
     ?`<p>In qualsiasi Cancelleria comunale oppure in un ufficio turistico.</p>${ptSportelli(d,true)}`
     :`<ul><li>Se abiti in Ticino: alla Cancelleria del tuo Comune.</li><li>Se non abiti in Ticino: in qualsiasi Cancelleria comunale.</li></ul>${ptSportelli(d,false)}<p class="note">Regolamento: ${d.sportello.dilettantistica.map(esc).join("; ")}.</p>`)

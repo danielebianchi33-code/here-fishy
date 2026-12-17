@@ -7,6 +7,19 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.63.0] - 2026-12-17
+
+### Modificato
+- Nella guida alla patente gli sportelli sono in ordine di tragitto in auto e non più in linea d'aria (richiesta di DaDo, scelte «Tabella pronta da OpenStreetMap» e «Municipio da OpenStreetMap»). La partenza è il centro del Comune del punto scelto (il suo municipio, o il centro del territorio se manca): la posizione resta sul telefono. Gli sportelli senza tragitto vengono dopo, in linea d'aria, e lo dicono.
+
+### Aggiunto
+- `data/tragitti-ti.json`: tragitti in auto calcolati con OSRM sui dati © OpenStreetMap contributors (ODbL), dall'automazione «Dati tragitti» (`scripts/build-tragitti.js`, `.github/workflows/dati-tragitti.yml`, avvio a mano). Per le Cancellerie l'arrivo è il municipio di OpenStreetMap, solo se è sicuro: oggi 59 Comuni su 100; i municipi doppi contano una volta e si scartano quelli con il nome di un altro Comune, anche aggregato (elenco ufficiale del Registro di commercio in `data/elenco-comuni-ti.txt`, con SHA-256).
+- Fonte nuova nel riquadro «Da dove arrivano i dati»: «Tragitti verso gli sportelli». Il telefono non contatta nessun servizio nuovo: «Cookie e dati» non cambia.
+
+### Test
+- 9 test nuovi (ordine per tragitto, Comune senza riga, file assente o rovinato, valori non trasformati in HTML, scelta del municipio nello script con un OSRM finto, file reale, larghezze 360/1200 in tema chiaro e scuro).
+- `tests/helpers.js`: di base il file dei tragitti è assente, così i test esistenti degli sportelli restano in linea d'aria. Fonti: 21 riquadri e 20 link (0.22.0 e 0.53.0).
+
 ## [0.62.0] - 2026-12-17
 
 ### Modificato

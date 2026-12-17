@@ -3213,7 +3213,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await b.click();
     await expect(b).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#fcorpo")).toBeVisible();
-    await expect(page.locator("#fcorpo .fon")).toHaveCount(20); // 0.41.0: + patente di pesca; 0.47.0: + rilascio del pesce
+    await expect(page.locator("#fcorpo .fon")).toHaveCount(21); // 0.41.0: + patente di pesca; 0.47.0: + rilascio del pesce; 0.63.0: + tragitti
     await b.focus(); await page.keyboard.press("Enter");
     await expect(page.locator("#fcorpo")).toBeHidden();
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -3224,7 +3224,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const hrefs = await page.locator("#fcorpo .fon a").evaluateAll(a => a.map(x => x.getAttribute("href")));
-    expect(hrefs.length).toBe(19); // 0.41.0: + legge sulla pesca; 0.47.0: + opuscolo UFAM e Keep Fish Wet sul rilascio
+    expect(hrefs.length).toBe(20); // 0.41.0: + legge sulla pesca; 0.47.0: + opuscolo UFAM e Keep Fish Wet sul rilascio; 0.63.0: + OpenStreetMap
     const noti = [
       require("../data/periodi-pesca.json").fonte, require("../data/specie-pesca.json").fonte, require("../data/settori-pesca.json").fonte,
       require("../data/decreto-zone-protezione.json").fonte, require("../data/temperature-specie.json").fonti.bafu.url, require("../data/temperature-specie.json").fonti.st.url,
@@ -3234,6 +3234,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
       require("../data/settori-geo.json").condizioni, // confini dei settori (0.33.0): condizioni d'uso cantonali
       require("../data/patente-pesca.json").fonti.legge.url, // guida alla patente (0.41.0)
       require("../data/rilascio-pesce.json").fonti.ufam.url, require("../data/rilascio-pesce.json").fonti.kfw.url, // rilascio del pesce (0.47.0)
+      "https://www.openstreetmap.org/copyright", // tragitti verso gli sportelli (0.63.0): campo url di data/tragitti-ti.json
     ];
     for (const h of hrefs) expect(noti, h).toContain(h);
     for (const t of await page.locator("#fcorpo .fon h3").allTextContents()) expect(t.trim().length).toBeGreaterThan(3);
@@ -4699,7 +4700,7 @@ test.describe("Riquadri chiusi: diario, fonti, insetti (0.53.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const f = page.locator("#fcorpo details.fon");
-    await expect(f).toHaveCount(20);
+    await expect(f).toHaveCount(21); // 0.63.0: + tragitti verso gli sportelli
     for (const x of await f.all()) expect(await x.getAttribute("open")).toBeNull();
     const p = f.filter({ hasText: "Periodi di pesca" });
     await expect(p.locator("p").first()).toBeHidden();
@@ -5148,4 +5149,115 @@ test.describe("Settori accesi all'apertura della carta (0.62.0)", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
+});
+
+test.describe("Sportelli in ordine di tragitto in auto (0.63.0)", () => {
+  const P = require("../data/patente-pesca.json");
+  // Tabella finta: solo la riga del Comune di Bellinzona (5002); arrivi: Cancellerie di Bellinzona e Biasca, uffici di Biasca e Bellinzona
+  const iB = P.sportello.punti.findIndex(p => p.luogo === "Bellinzona"), iBi = P.sportello.punti.findIndex(p => p.luogo === "Biasca");
+  const TR = { formato: 1, fonte: "Dati © OpenStreetMap contributors (licenza ODbL), percorsi calcolati con OSRM, profilo auto", url: "https://www.openstreetmap.org/copyright",
+    dest: [{ t: "c", bfs: 5002 }, { t: "c", bfs: 5281 }, { t: "u", i: iBi }, { t: "u", i: iB }],
+    km: { 5002: [0, 24.7, 25.1, 0.9] }, min: { 5002: [0, 22, 23, 2] } };
+  const apri = async page => { await page.locator("#pattog").click(); await page.locator('#patbox [data-pt="T"]').click(); await page.locator('#patbox [data-pf="carta"]').click(); };
+
+  test("con la tabella dei tragitti: prima gli sportelli per strada in auto, poi gli altri in linea d'aria, con la fonte", async ({ page }) => {
+    const { errors } = await open(page, { tragitti: TR }); await apri(page);
+    await expect(page.locator("#pat3")).toContainText("Dal più vicino al punto di partenza (Bellinzona), per strada in auto dal centro del Comune di Bellinzona.");
+    const li = page.locator("#pat3 .patpt li");
+    await expect(li.nth(0)).toContainText("Cancelleria comunale di Bellinzona"); await expect(li.nth(0).locator(".patkm")).toHaveText("nel tuo Comune");
+    await expect(li.nth(1)).toContainText("Ufficio turistico, Bellinzona"); await expect(li.nth(1).locator(".patkm")).toHaveText("0,9 km in auto");
+    await expect(li.nth(2)).toContainText("Cancelleria comunale di Biasca"); await expect(li.nth(2).locator(".patkm")).toHaveText("24,7 km in auto");
+    await expect(page.locator("#pattr")).toContainText("© OpenStreetMap contributors (ODbL)");
+    await expect(page.locator("#pattr")).toContainText("che la Cancelleria sia lì è un'ipotesi");
+    await page.locator("#pattutti").click();
+    await expect(li.nth(3)).toContainText("Ufficio turistico, Biasca"); await expect(li.nth(3).locator(".patkm")).toHaveText("25,1 km in auto");
+    const resto = (await page.locator("#pat3 .patpt li .patkm").allTextContents()).slice(4);
+    expect(resto.length).toBe(109);
+    for (const t of resto) expect(t).toMatch(/^(a \d+(,\d)? km|qui) in linea d'aria$/);
+    const n = resto.map(t => parseFloat(t.replace("a ", "").replace(",", ".")));
+    for (let i = 1; i < n.length; i++) expect(n[i]).toBeGreaterThanOrEqual(n[i - 1]);
+    expect(errors).toEqual([]);
+  });
+
+  test("partenza in un Comune senza riga nella tabella: resta tutto in linea d'aria come prima", async ({ page }) => {
+    await open(page, { tragitti: TR }); await apri(page);
+    await page.evaluate(() => setPos("Airolo", 46.529, 8.610, "test", false));
+    await expect(page.locator("#pat3")).toContainText("punto di partenza (Airolo), in linea d'aria.");
+    await expect(page.locator("#pat3 .patpt li").first()).toContainText("Cancelleria comunale di Airolo");
+    await expect(page.locator("#pattr")).toHaveCount(0);
+  });
+
+  test("file dei tragitti assente o rovinato: ordine in linea d'aria, nessun errore", async ({ page }) => {
+    for (const t of [null, { formato: 2 }]) {
+      const { errors } = await open(page, { tragitti: t }); await apri(page);
+      await expect(page.locator("#pat3")).toContainText("Dal più vicino al punto di partenza (Bellinzona), in linea d'aria.");
+      await expect(page.locator("#pat3 .patpt li .patkm").first()).toHaveText("qui");
+      expect(errors).toEqual([]);
+    }
+  });
+
+  test("i nomi dei Comuni e i valori della tabella non diventano HTML", async ({ page }) => {
+    const brutto = { ...TR, km: { 5002: ["<b>x</b>", 24.7, null, 0.9] } };
+    const { errors } = await open(page, { tragitti: brutto }); await apri(page);
+    await expect(page.locator("#pat3 .patpt li").first()).toContainText("Ufficio turistico, Bellinzona");
+    await expect(page.locator("#pat3 b", { hasText: /^x$/ })).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("lo script sceglie il municipio solo quando è sicuro e scrive la tabella di OSRM", async () => {
+    const { spawn, execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), p = require("path");
+    const gj = p.join(os.tmpdir(), "municipi-test.geojson"), out = p.join(os.tmpdir(), "tragitti-test.json"), port = "4197";
+    const f = (id, nome, lo, la, tipo) => ({ type: "Feature", properties: { amenity: "townhall", name: nome, "@id": id, ...(tipo ? { "townhall:type": tipo } : {}) }, geometry: { type: "Point", coordinates: [lo, la] } });
+    fs.writeFileSync(gj, JSON.stringify({ type: "FeatureCollection", features: [
+      f("1", "Municipio di Biasca", 8.9714, 46.3596), f("4", "Centro diurno", 8.972, 46.358, "community_centre"), // Biasca: unico municipio vero
+      f("2", "Palazzo Civico di Bellinzona", 9.0231, 46.1925), f("3", "Ex municipio di Claro", 9.0247, 46.2589), // Bellinzona: due, uno con il nome
+      f("5", "Casa comunale", 8.95, 46.0), f("6", "Sala comunale", 8.952, 46.003), // Lugano: due senza il nome -> nessuno
+      f("7", "Municipio di Bodio", 8.91178, 46.37842), f("7", "Municipio di Bodio", 8.91178, 46.37842), // Giornico: unico, ma porta il nome del Comune aggregato di Bodio -> scartato
+      f("8", "Municipio di Ascona", 8.76747, 46.15477), f("9", "Municipio di Ascona", 8.76749, 46.15479), // Ascona: lo stesso edificio due volte -> uno solo
+    ] }));
+    const srv = spawn(process.execPath, [p.join(__dirname, "fixtures", "osrm-mock.js")], { env: { ...process.env, PORT: port } });
+    try {
+      await new Promise(r => srv.stdout.once("data", r));
+      execFileSync(process.execPath, [p.join(__dirname, "..", "scripts", "build-tragitti.js"), gj, "http://localhost:" + port, "2026-12-17T00:00:00Z"], { env: { ...process.env, OUT: out } });
+    } finally { srv.kill(); }
+    const D = JSON.parse(fs.readFileSync(out, "utf8"));
+    expect(Object.keys(D.municipi).sort()).toEqual(["5002", "5091", "5281"]);
+    expect(D.scelta[5091]).toBe("unico municipio nel territorio");
+    expect(D.scelta[5073]).toBe("unico municipio, ma con il nome di un altro Comune");
+    expect(D.municipi[5281].nome).toBe("Municipio di Biasca");
+    expect(D.municipi[5002].nome).toBe("Palazzo Civico di Bellinzona");
+    expect(D.scelta[5192]).toBe("2 municipi nel territorio, nessuno sicuro");
+    expect(D.origini.find(o => o.bfs === 5192).da).toBe("baricentro");
+    expect(D.dest.filter(d => d.t === "c").map(d => d.bfs).sort()).toEqual([5002, 5091, 5281]);
+    expect(D.dest.filter(d => d.t === "u")).toHaveLength(P.sportello.punti.filter(x => x.pos).length);
+    expect(D.km[5002][D.dest.findIndex(d => d.t === "c" && d.bfs === 5002)]).toBe(0);
+    expect(D.km[5002][D.dest.findIndex(d => d.bfs === 5281)]).toBeGreaterThan(20); expect(D.min[5281][D.dest.findIndex(d => d.bfs === 5281)]).toBe(0);
+    expect(D.url).toBe("https://www.openstreetmap.org/copyright");
+    expect(D.dati_osm).toBe("2026-12-17T00:00:00Z");
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): elenco con i km in auto senza scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await open(page, { tragitti: TR }); await apri(page);
+      await page.locator("#pattutti").click();
+      await expect(page.locator("#pat3 .patpt li").nth(3)).toContainText("Biasca");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+});
+
+test.describe("Tragitti reali verso gli sportelli (0.63.0)", () => {
+  test("file del repository: valido, con la fonte OpenStreetMap; da Bellinzona il primo sportello è la sua Cancelleria", async ({ page }) => {
+    const T = require("../data/tragitti-ti.json"), C = require("../data/comuni-ti.json");
+    expect(T.formato).toBe(1); expect(T.url).toBe("https://www.openstreetmap.org/copyright"); expect(T.fonte).toContain("OpenStreetMap");
+    expect(Object.keys(T.km)).toHaveLength(C.comuni.length);
+    for (const r of Object.values(T.km)) expect(r).toHaveLength(T.dest.length);
+    for (const [b, m] of Object.entries(T.municipi)) { const c = C.comuni.find(x => String(x.bfs) === b); expect(c, b).toBeTruthy(); }
+    const { errors } = await open(page, { tragitti: "reale" });
+    await page.locator("#pattog").click(); await page.locator('#patbox [data-pt="T"]').click(); await page.locator('#patbox [data-pf="carta"]').click();
+    await expect(page.locator("#pat3")).toContainText("per strada in auto dal centro del Comune di Bellinzona");
+    await expect(page.locator("#pat3 .patpt li").first()).toContainText("Cancelleria comunale di Bellinzona");
+    expect(errors).toEqual([]);
+  });
 });
