@@ -3287,7 +3287,8 @@ test.describe("Tocco su un'acqua (0.22.2)", () => {
 });
 
 test.describe("Dati dell'acqua prima dell'elenco (0.30.0)", () => {
-  const ordine = page => page.evaluate(() => ["map", "hbox", "mbox", "pbox", "zbox", "wbox", "dbox", "fonti"].map(id => [id, document.getElementById(id).getBoundingClientRect().top + scrollY]));
+  // dalla 0.60.0 (richiesta di DaDo) la valutazione, con i dati dell'acqua, viene dopo «Acque nel raggio»
+  const ordine = page => page.evaluate(() => ["map", "wbox", "hbox", "mbox", "pbox", "zbox", "dbox", "fonti"].map(id => [id, document.getElementById(id).getBoundingClientRect().top + scrollY]));
   for (const w of [360, 720, 1280]) {
     test(`a ${w}px: prima della scelta l'elenco viene dopo la carta; scelta un'acqua: carta, dati dell'acqua, elenco, diario, fonti`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: 900 });
@@ -4996,4 +4997,31 @@ test.describe("Carta dentro «Dove andiamo a pescare?» (0.59.0)", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
+});
+
+test.describe("Valutazione dopo «Acque nel raggio» (0.60.0)", () => {
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): scelta un'acqua, la valutazione viene subito dopo l'elenco e prima del diario; la pagina va alla valutazione`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      const { errors } = await open(page);
+      await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+      await expect(page.locator("#msg")).toContainText("Verzasca");
+      const [a, g, d] = await page.evaluate(() => ["wbox", "gbox", "dbox"].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return { t: b.top, b: b.bottom }; }));
+      expect(g.t).toBeGreaterThanOrEqual(a.b); expect(d.t).toBeGreaterThanOrEqual(g.b);
+      await page.waitForTimeout(800);
+      await expect(page.locator("#gbox > h2")).toBeInViewport();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("dopo la valutazione si può tornare all'elenco e scegliere un'altra acqua", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await open(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    const m = page.locator("#tr .lnk", { hasText: "Moesa" });
+    await m.scrollIntoViewIfNeeded(); await m.click();
+    await expect(page.locator("#msg")).toContainText("Moesa");
+    await expect(page.locator("#gbox")).toBeVisible();
+  });
 });
