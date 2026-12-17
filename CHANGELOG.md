@@ -7,6 +7,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.52.0] - 2026-12-17
+### Modificato
+- Guida alla patente (richiesta di DaDo): anche il riquadro «Non hai ancora l'attestato SaNa?» è chiuso come le categorie; toccandolo si aprono corso, iscrizione, prezzi e contatti. Resta aperto quando si sceglie come comprare la patente.
+### Test
+- 1 test nuovo (chiuso, apertura anche da tastiera, resta aperto).
+- Modificati 3 test esistenti perché il SaNa ora è chiuso: riquadro SaNa a 360 px (0.42.0) lo apre prima di misurare i link; dilettantistica (0.51.0) esclude il SaNa dalle categorie e controlla il suo titolo invece del vecchio `h4`.
+
 ## [0.51.0] - 2026-12-17
 ### Modificato
 - Guida alla patente (richiesta di DaDo): le categorie T1, T2, D1, D2, D3 sono chiuse, con il codice e una descrizione corta («tutte le acque pubbliche», «Verbano e Ceresio», «pesca del temolo»). Toccandone una si aprono le acque complete e i prezzi. Le categorie aperte restano aperte quando si sceglie come comprare la patente. Il riquadro del corso SaNa non cambia.

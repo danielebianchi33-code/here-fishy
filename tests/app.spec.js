@@ -2226,6 +2226,7 @@ test.describe("Corso SaNa e sportelli in ordine di distanza (0.42.0)", () => {
       await page.locator('#patbox [data-pt="D"]').click();
       await page.locator('#patbox [data-pf="carta"]').click();
       await page.locator("#pattutti").click();
+      await page.locator("#patsana > summary").click(); // 0.52.0: riquadro SaNa chiuso, si apre con un tocco
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       for (const b of await page.locator("#patsana a, #pattutti").all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
     });
@@ -4582,13 +4583,13 @@ test.describe("Categorie della patente chiuse con una descrizione corta (0.51.0)
     expect(errors).toEqual([]);
   });
 
-  test("dilettantistica: D1, D2, D3 chiuse con la descrizione corta; il riquadro SaNa resta com'era", async ({ page }) => {
+  test("dilettantistica: D1, D2, D3 chiuse con la descrizione corta; il riquadro SaNa c'è", async ({ page }) => {
     await open(page); await page.locator("#pattog").click();
     await page.locator('#patbox [data-pt="D"]').click();
-    await expect(page.locator("#patinfo details.patcat > summary")).toHaveText(["D1– tutte le acque pubbliche", "D2– Verbano e Ceresio", "D3– pesca del temolo"]);
-    await expect(page.locator("#patsana h4")).toBeVisible();
-    await page.locator("#patinfo details.patcat > summary").nth(2).click();
-    await expect(page.locator("#patinfo details.patcat").nth(2)).toContainText("Solo se hai già la patente D1 dello stesso anno.");
+    await expect(page.locator("#patinfo details.patcat:not(#patsana) > summary")).toHaveText(["D1– tutte le acque pubbliche", "D2– Verbano e Ceresio", "D3– pesca del temolo"]); // 0.52.0: escluso il SaNa, ora chiuso anche lui
+    await expect(page.locator("#patsana > summary")).toBeVisible(); // 0.52.0: anche il SaNa è chiuso con il suo titolo
+    await page.locator("#patinfo details.patcat:not(#patsana) > summary").nth(2).click();
+    await expect(page.locator("#patinfo details.patcat:not(#patsana)").nth(2)).toContainText("Solo se hai già la patente D1 dello stesso anno.");
   });
 
   test("da tastiera si apre con Invio; scegliendo come comprarla la categoria aperta resta aperta", async ({ page }) => {
@@ -4612,5 +4613,23 @@ test.describe("Categorie della patente chiuse con una descrizione corta (0.51.0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
+});
+
+test.describe("Riquadro SaNa chiuso (0.52.0)", () => {
+  test("chiuso con il titolo; toccandolo si aprono corso, iscrizione e contatti; resta aperto scegliendo come comprarla", async ({ page }) => {
+    const { errors } = await open(page); await page.locator("#pattog").click();
+    await page.locator('#patbox [data-pt="D"]').click();
+    const s = page.locator("#patsana"), t = s.locator("> summary");
+    await expect(t).toHaveText("Non hai ancora l'attestato SaNa?");
+    expect(await s.getAttribute("open")).toBeNull();
+    await expect(s.locator("a").first()).toBeHidden();
+    expect((await t.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await t.focus(); await page.keyboard.press("Enter");
+    await expect(s.locator("a")).toHaveText(["Iscriviti sul sito", "Chiama 079 250 63 37", "Scrivi una email"]);
+    await expect(s.locator("a").first()).toBeVisible();
+    await page.locator('#patbox [data-pf="carta"]').click();
+    await expect(page.locator("#patsana")).toHaveAttribute("open", "");
+    expect(errors).toEqual([]);
+  });
 });
 

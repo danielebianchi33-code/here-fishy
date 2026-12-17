@@ -1486,7 +1486,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.51.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.52.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1728,7 +1728,8 @@ function ptSportelli(d,conUffici){
   return `<p>Dal più vicino al punto di partenza (${esc(st.name)}), in linea d'aria${PT.c?"":". Le Cancellerie non si sono caricate: vale qualsiasi Cancelleria comunale"}. Tocca uno sportello per il tragitto in auto:</p><ul class="patpt">${V.map(x=>`<li><span class="patn">${x.h}</span><span class="patkm">${isFinite(x.km)?esc(ptKm(x.km)):""}</span></li>`).join("")}</ul>`
     +(L.length>3?`<button type="button" class="lnkb" id="pattutti" aria-expanded="${PT.tutti}">${PT.tutti?"Mostra di meno":`Mostra di più (altri ${L.length-3})`}</button>`:"");
 }
-const ptSana=s=>`<div class="patcat" id="patsana"><h4>Non hai ancora l'attestato SaNa?</h4><p>${esc(s.corso)} della ${esc(s.organizzatore)}, a ${esc(s.luogo.split(", ").pop())} (${esc(s.luogo.split(", ")[0])}), in ${esc(s.lingua)}.</p><p>${esc(s.iscrizione)}</p><table>${s.tasse.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table><div class="patlnk"><a href="${esc(s.url)}" target="_blank" rel="noopener">Iscriviti sul sito</a><a href="tel:${esc(s.tel.replace(/\s/g,""))}">Chiama ${esc(s.tel)}</a><a href="mailto:${esc(s.email)}">Scrivi una email</a></div><p class="note">Telefono: ${esc(s.orari)}. Email: ${esc(s.email)}. Date e posti liberi sul sito.</p></div>`;
+/* 0.52.0 (richiesta di DaDo): riquadro SaNa chiuso come le categorie, si apre con un tocco */
+const ptSana=s=>`<details class="patcat" id="patsana" data-cat="sana"${PT.ap&&PT.ap.includes("sana")?" open":""}><summary><b>Non hai ancora l'attestato SaNa?</b></summary><p>${esc(s.corso)} della ${esc(s.organizzatore)}, a ${esc(s.luogo.split(", ").pop())} (${esc(s.luogo.split(", ")[0])}), in ${esc(s.lingua)}.</p><p>${esc(s.iscrizione)}</p><table>${s.tasse.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table><div class="patlnk"><a href="${esc(s.url)}" target="_blank" rel="noopener">Iscriviti sul sito</a><a href="tel:${esc(s.tel.replace(/\s/g,""))}">Chiama ${esc(s.tel)}</a><a href="mailto:${esc(s.email)}">Scrivi una email</a></div><p class="note">Telefono: ${esc(s.orari)}. Email: ${esc(s.email)}. Date e posti liberi sul sito.</p></details>`;
 /* ---------- Come rilasciare il pesce (0.47.0, richiesta di DaDo): data/rilascio-pesce.json, citazioni dell'opuscolo UFAM
    «Informazioni pratiche sulla pesca», dell'Art. 21 RALCSP e di Keep Fish Wet (fonte indicata da DaDo). Si carica alla prima apertura del riquadro. ---------- */
 const RIL={d:undefined,p:null};
