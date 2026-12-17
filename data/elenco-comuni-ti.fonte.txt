@@ -1,0 +1,6 @@
+Fonte: Repubblica e Cantone Ticino, Divisione della giustizia, Ufficio del Registro di Commercio, «Elenco comuni prima e dopo le aggregazioni»
+URL: https://www4.ti.ch/fileadmin/DI/DG/RC/Documentazione/Elenco_Comuni_01.pdf
+PDF del 7 aprile 2025 (data di creazione), scaricato il 17.12.2026
+SHA-256 del PDF: 29b98030443373eb71f3b02ee5019dda2e9f84190c6eb406208810adcc46adaf
+Estratto con: pdftotext -layout
+Uso: scripts/build-tragitti.js scarta i municipi di OpenStreetMap che portano il nome di un altro Comune o di un Comune aggregato.

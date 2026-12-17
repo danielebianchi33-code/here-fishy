@@ -4,6 +4,8 @@
 // - Arrivo alle Cancellerie: il municipio del Comune su OpenStreetMap (amenity=townhall). Che la Cancelleria stia nel
 //   municipio è un'ipotesi, e il file lo dice. Un municipio vale solo se è l'unico nel territorio del Comune
 //   (data/comuni-ti.json) o l'unico il cui nome contiene il nome del Comune; altrimenti il Comune non ha punto d'arrivo.
+//   Lo stesso edificio presente più volte (stesso elemento, o a meno di 100 m) conta una volta. Un municipio unico che
+//   porta il nome di un altro Comune, anche aggregato (data/elenco-comuni-ti.txt, Registro di commercio), si scarta.
 // - Arrivo agli uffici turistici: la posizione già in data/patente-pesca.json (registro ufficiale degli indirizzi).
 // - Partenza: per ogni Comune il suo municipio; se manca, il baricentro del territorio. Il telefono usa la riga del
 //   Comune in cui sta il punto di partenza: la posizione non lascia mai il telefono.
@@ -18,6 +20,10 @@ const ROOT = path.join(__dirname, "..");
 const OUT = process.env.OUT || path.join(ROOT, "data", "tragitti-ti.json");
 const C = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "comuni-ti.json"), "utf8")).comuni;
 const P = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "patente-pesca.json"), "utf8")).sportello.punti;
+// Nomi dei Comuni di oggi e di prima delle aggregazioni (celle "Nome" o "Nome (COMUNE ATTUALE)").
+const NOMI = new Set(C.map(c => c.n));
+for (const l of fs.readFileSync(path.join(ROOT, "data", "elenco-comuni-ti.txt"), "utf8").split("\n"))
+  for (const cell of l.trim().split(/\s{2,}/)) { const m = cell.match(/^(.+?) \(([^)]+)\)$/); if (m) NOMI.add(m[1]); }
 
 const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const inRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -38,6 +44,11 @@ function baricentro(c) {
     if (Math.abs(A) > ba) { ba = Math.abs(A); best = [X / (3 * A), Y / (3 * A)]; } }
   return best;
 }
+const parole = s => " " + norm(s) + " ";
+const nomina = (testo, nome) => parole(testo).includes(parole(nome));
+const altroComune = (t, c) => [...NOMI].some(n => norm(n) !== norm(c.n) && !nomina(c.n, n) && nomina(t.nome, n));
+const metri = (a, b) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos(a[1] * Math.PI / 180), (a[1] - b[1]) * 110570);
+const unici = L => L.filter((t, i) => !L.slice(0, i).some(u => (t.id && u.id === t.id) || metri(u.pos, t.pos) < 100));
 // Tipi di municipio che non sono la sede del Comune (OSM wiki, townhall:type).
 const NON_SEDE = new Set(["community_centre", "youth", "senior"]);
 
@@ -47,11 +58,12 @@ async function main() {
     .map(f => ({ pos: punto(f.geometry), nome: f.properties.name || "", id: f.properties["@id"] || f.id || "", tipo: f.properties["townhall:type"] || "" })).filter(t => t.pos);
   const municipi = {}, scelta = {}, dubbi = {};
   for (const c of C) {
-    const dentro = th.filter(t => inCom(t.pos[0], t.pos[1], c));
+    const dentro = unici(th.filter(t => inCom(t.pos[0], t.pos[1], c)));
     let m = null, come = "nessun municipio su OpenStreetMap";
-    if (dentro.length === 1) { m = dentro[0]; come = "unico municipio nel territorio"; }
+    if (dentro.length === 1 && altroComune(dentro[0], c)) { come = "unico municipio, ma con il nome di un altro Comune"; dubbi[c.bfs] = dentro.map(t => ({ nome: t.nome, tipo: t.tipo, osm: String(t.id) })); }
+    else if (dentro.length === 1) { m = dentro[0]; come = "unico municipio nel territorio"; }
     else if (dentro.length > 1) {
-      const n = dentro.filter(t => norm(t.nome).includes(norm(c.n)));
+      const n = unici(dentro.filter(t => nomina(t.nome, c.n)));
       if (n.length === 1) { m = n[0]; come = "unico municipio con il nome del Comune"; } else { come = dentro.length + " municipi nel territorio, nessuno sicuro"; dubbi[c.bfs] = dentro.map(t => ({ nome: t.nome, tipo: t.tipo, osm: String(t.id), pos: [round(t.pos[0], 5), round(t.pos[1], 5)] })); }
     }
     scelta[c.bfs] = come;
