@@ -4443,3 +4443,63 @@ test.describe("Come rilasciare il pesce (0.47.0)", () => {
     });
   }
 });
+
+test.describe("Filtri raggruppati in «Dove andiamo a pescare?» (0.48.0)", () => {
+  const FILTRI = ["Quando vai a pescare?", "Punto di partenza", "Raggio d'azione", "Che pesce cerchi?", "Come vuoi pescare?"];
+  test("all'avvio il gruppo è aperto e contiene i cinque filtri e il pulsante, nell'ordine", async ({ page }) => {
+    const { errors } = await open(page, { soloFiltri: true });
+    const t = page.locator("#dovetog");
+    await expect(t).toHaveText("Dove andiamo a pescare?");
+    await expect(t).toHaveAttribute("aria-expanded", "true");
+    const h = await page.locator("#dovecorpo h2").allTextContents();
+    expect(h).toEqual(FILTRI);
+    expect(await page.locator("#dovecorpo > :last-child").getAttribute("id")).toBe("vai");
+    await expect(page.locator("#vai")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("si chiude e si riapre, anche da tastiera", async ({ page }) => {
+    await open(page, { soloFiltri: true });
+    await page.locator("#dovetog").click();
+    await expect(page.locator("#dovetog")).toHaveAttribute("aria-expanded", "false");
+    for (const id of ["#giorno", "#q", "#r", "#specie", "#tecnica", "#vai"]) await expect(page.locator(id)).toBeHidden();
+    await expect(page.locator("#dovetog")).toBeVisible();
+    await page.locator("#dovetog").focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#dovetog")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#vai")).toBeVisible();
+  });
+
+  test("dopo «Andiamo a pesca!» il gruppo lascia il posto al riepilogo; «Cambia i filtri» lo riapre anche se era chiuso", async ({ page }) => {
+    const { errors } = await open(page, { soloFiltri: true });
+    await page.locator("#vai").click();
+    await expect(page.locator("#dovebox")).toBeHidden();
+    await expect(page.locator("#riep")).toBeVisible();
+    await page.locator("#cambia").click();
+    await expect(page.locator("#dovebox")).toBeVisible();
+    await page.locator("#dovetog").click();
+    await expect(page.locator("#vai")).toBeHidden();
+    // con il gruppo chiuso si torna ai risultati: «Cambia i filtri» deve riaprirlo
+    await page.locator("#dovetog").click(); await page.locator("#vai").click();
+    await page.evaluate(() => { const b = document.getElementById("dovetog"); b.setAttribute("aria-expanded", "false"); document.getElementById("dovecorpo").hidden = true; });
+    await page.locator("#cambia").click();
+    await expect(page.locator("#dovetog")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#fprimo")).toBeFocused();
+    await expect(page.locator("#giorno")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): titolo grande, niente scorrimento orizzontale, filtri senza doppia cornice`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs });
+      await page.setViewportSize({ width: w, height: 900 });
+      await open(page, { soloFiltri: true });
+      const b = await page.locator("#dovetog").boundingBox();
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await page.locator("#dovecorpo .box").first().evaluate(e => getComputedStyle(e).borderLeftWidth)).toBe("0px");
+      const g = await page.locator("#giorno").boundingBox(), d = await page.locator("#dovebox").boundingBox();
+      expect(g.x + g.width).toBeLessThanOrEqual(d.x + d.width);
+    });
+  }
+});
+

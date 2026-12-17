@@ -7,6 +7,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.48.0] - 2026-12-17
+### Aggiunto
+- I filtri («Quando vai a pescare?», «Punto di partenza», «Raggio d'azione», «Che pesce cerchi?», «Come vuoi pescare?») e il pulsante «Andiamo a pesca!» sono raggruppati nel riquadro comprimibile «Dove andiamo a pescare?» (richiesta di DaDo). All'apertura è aperto; dopo «Andiamo a pesca!» lascia il posto al riepilogo come prima, e «Cambia i filtri» lo riapre sempre aperto.
+### Test
+- 7 test nuovi (gruppo aperto all'avvio con i filtri in ordine, chiusura e apertura anche da tastiera, riepilogo e «Cambia i filtri», 360/720/1200 px in tema chiaro e scuro). Nessun test esistente modificato.
+
 ## [0.47.1] - 2026-12-17
 ### Modificato
 - «Come rilasciare il pesce» (richiesta di DaDo, più facile da leggere): sotto le frasi tradotte da Keep Fish Wet non compaiono più la fonte e il testo originale inglese; una nota sola sotto i punti dice «Come maneggiare il pesce include dati da keepfishwet.org (in inglese, tradotti dall'app).». Gli originali restano in `data/rilascio-pesce.json` e nell'estratto.
