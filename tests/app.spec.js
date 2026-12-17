@@ -2878,6 +2878,168 @@ test.describe("Regole per il popup dei settori (dati, non ancora nell'app)", () 
   });
 });
 
+test.describe("Regole che valgono per settore, giorno e tecnica (0.45.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const R = require("../data/settori-regole.json"), TQ = require("../data/tecniche-pesca.json");
+  const at = async (page, iso, opts = {}) => { await page.clock.setFixedTime(new Date(iso + "T10:00:00")); return open(page, { periodi: "reale", ...opts }); };
+  const settoreApri = async (page, c) => { await page.locator("#sgbtn").click(); await page.evaluate(c => { const b = document.createElement("button"); b.className = "sgreg"; b.dataset.c = c; document.body.append(b); b.click(); b.remove(); }, c); await expect(page.locator("#rdt")).toContainText("Settore " + c); };
+  const vis = page => page.locator("#rdc > details:not(.rgpiu) > summary").allTextContents();
+  const piu = page => page.locator("#rdc .rgpiu details > summary").allTextContents();
+
+  test("dati: ordine, orari, ora estiva e tecniche corrispondono ai testi ufficiali", async () => {
+    const N = s => s.replace(/[’‘]/g, "'").replace(/[-­]\s*\n\s*/g, "").replace(/\s+/g, " ");
+    const src = N(fs.readFileSync(path.join(__dirname, "..", "data", "normative-pesca-ti.txt"), "utf8")).replace(/ \d (?=[A-Z])/g, " ");
+    const all = [...Object.values(R.principali).flat(), ...R.speciali_settori, ...R.speciali_acque, ...R.speciali_laghi];
+    for (const r of all) expect(r.ordine, r.titolo).toBe(src.indexOf(N(r.testo)));
+    const P = R.principali, mesi = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+    const conOrari = all.filter(r => r.orari);
+    expect(conOrari.map(r => r.titolo)).toEqual(["Orari", "Orari", "Orari con barca, bilancino e traina", "Orari"]);
+    for (const r of conOrari) {
+      expect(src, r.titolo).toContain(N(r.estiva_testo));
+      for (const [m, [a, b]] of Object.entries(r.orari)) expect(a < b || a.length < b.length, r.titolo + " " + m).toBe(true);
+    }
+    // art. 4 cpv. 1 (fiumi e laghi alpini): ogni mese con il suo orario, nella frase del testo
+    for (const r of [P.corsi, P.laghi_alpini].map(L => L.find(x => x.orari))) {
+      expect(Object.keys(r.orari).map(Number)).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11]);
+      for (const [m, [a, b]] of Object.entries(r.orari)) expect(new RegExp(`dalle ore ${a} alle ${b} ne[il] mes[ei] di [^d]*${mesi[m - 1]}`).test(r.testo), mesi[m - 1]).toBe(true);
+    }
+    const lago = P.verbano_ceresio.find(x => x.orari);
+    for (const [m, [a, b]] of Object.entries(lago.orari)) expect(new RegExp(`${mesi[m - 1]}\\*?(, [a-z]+\\*?)*( e [a-z]+\\*?)?: dalle ore ${a} alle ore ${b}`).test(lago.testo) || new RegExp(`[a-z]+\\*?, [a-z]+\\*? e ${mesi[m - 1]}\\*?: dalle ore ${a} alle ore ${b}`).test(lago.testo) || new RegExp(`${mesi[m - 1]}\\*?, [a-z]+\\*? e [a-z]+\\*?: dalle ore ${a} alle ore ${b}`).test(lago.testo), mesi[m - 1]).toBe(true);
+    const tresa = P.tresa.find(x => x.orari), art4 = P.corsi.find(x => x.orari).orari;
+    expect(tresa.testo).toContain("per i mesi da marzo a ottobre, quelli previsti dall'art. 4 cpv.1 del Regolamento; per i mesi da novembre a febbraio, dalle ore 08.00 alle 17.00.");
+    for (let m = 1; m <= 12; m++) expect(tresa.orari[m], String(m)).toEqual(m >= 3 && m <= 10 ? art4[m] : ["08.00", "17.00"]);
+    // tecniche: id esistenti; il testo della regola è una citazione delle tecniche o parla della pesca di fondo con moschette
+    const ids = TQ.tecniche.map(t => t.id);
+    for (const r of all.filter(r => r.tecniche)) {
+      for (const t of r.tecniche) expect(ids, r.titolo).toContain(t);
+      const cit = Object.entries(TQ.citazioni).filter(([, c]) => N(c.testo).includes(N(r.testo)) || N(r.testo).includes(N(c.testo))).map(([k]) => k);
+      const da = [...new Set(TQ.tecniche.filter(t => t.cit.some(k => cit.includes(k))).map(t => t.id))].sort();
+      if (cit.length) expect(da, r.titolo).toEqual([...r.tecniche].sort());
+      else expect(r.testo, r.titolo).toContain("la pesca di fondo con moschette o con camole naturali o artificiali");
+    }
+    expect(all.filter(r => r.vale).map(r => r.vale).sort()).toEqual(["affluenti_1200", "lago_sopra_1200", "lago_sotto_1200"]);
+  });
+
+  test("luglio (ora estiva): orario del giorno spostato di un'ora; «Ora estiva» e regole che non valgono in «Mostra di più»", async ({ page }) => {
+    const { errors } = await at(page, "2026-07-15");
+    const d = await rg(page, "#tr", "Ticino");
+    const t = await vis(page);
+    expect(t).toContain("Orari oggi: dalle 05.00 alle 22.00 (ora estiva)");
+    expect(t).not.toContain("Ora estiva");
+    expect(t).not.toContain("Affluenti dei laghi alpini sopra i 1200 m");
+    const o = d.locator("details.rgor");
+    await o.locator("summary").click();
+    await expect(o.locator("blockquote")).toHaveCount(2);
+    await expect(o.locator("blockquote").nth(1)).toContainText("sono posticipati di un’ora");
+    const g = d.locator(".rgpiu");
+    await expect(g.locator("> summary")).toHaveText(/^Mostra di più \(altre \d+ regole\)$/);
+    await expect(g.locator("details").first()).toBeHidden();
+    await g.locator("> summary").click();
+    const p = await piu(page);
+    expect(p).toContain("Ora estivaGià compresa nell'orario del giorno");
+    expect(p).toContain("Affluenti dei laghi alpini sopra i 1200 mNessun lago alpino sopra i 1200 m nel settore");
+    expect((await g.locator("> summary").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(errors).toEqual([]);
+  });
+
+  test("ottobre dopo il cambio d'ora, novembre e dicembre: orario senza ora estiva o nessun orario nel testo", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await page.locator("#giorno").fill("2026-10-28");
+    await expect(page.locator("#wst")).toContainText("fiumi entro");
+    await rg(page, "#tr", "Ticino");
+    expect(await vis(page)).toContain("Orari il 28 ottobre 2026: dalle 06.30 alle 18.30");
+    await chiudi(page);
+    await page.locator("#giorno").fill("2026-10-20");
+    await expect(page.locator("#wst")).toContainText("fiumi entro");
+    await rg(page, "#tr", "Ticino");
+    expect(await vis(page)).toContain("Orari il 20 ottobre 2026: dalle 07.30 alle 19.30 (ora estiva)");
+    await chiudi(page);
+    await page.locator("#giorno").fill("2026-12-01");
+    await expect(page.locator("#wst")).toContainText("fiumi entro");
+    await settoreApri(page, "BN2"); // a dicembre i fiumi sono chiusi e non sono nell'elenco: si guarda la scheda del settore
+    expect(await vis(page)).toContain("Orari: per dicembre il testo non indica orari");
+  });
+
+  test("Lago Maggiore a gennaio: orario con barca del giorno; la traina va in «Mostra di più» con lo spinning", async ({ page }) => {
+    await at(page, "2027-01-12");
+    await page.locator("#tecnica").selectOption("spinning");
+    await rg(page, "#tl", "Lago Maggiore");
+    const t = await vis(page);
+    expect(t).toContain("Orari con barca, bilancino e traina oggi: dalle 07.00 alle 18.00");
+    expect(t).toContain("Dalla riva con la canna a ogni ora");
+    expect(t).not.toContain("Traina: massimo 25 esche per barca");
+    expect(await piu(page)).toContain("Traina: massimo 25 esche per baraRiguarda un'altra tecnica di pesca".replace("bara", "barca"));
+  });
+
+  test("tecnica: con lo spinning le regole della pesca di fondo vanno in «Mostra di più», con il fondo restano", async ({ page }) => {
+    await at(page, "2026-04-15");
+    await page.locator("#tecnica").selectOption("spinning");
+    await rg(page, "#tr", "Ticino");
+    expect(await vis(page)).not.toContain("Fondo con moschette o camole vietato dal 15 marzo al 31 maggio");
+    expect(await piu(page)).toContain("Fondo con moschette o camole vietato dal 15 marzo al 31 maggioRiguarda un'altra tecnica di pesca");
+    expect(await vis(page)).not.toContain("Pesciolino vivo vietato");
+    await chiudi(page);
+    await page.locator("#tecnica").selectOption("fondo");
+    await rg(page, "#tr", "Ticino");
+    expect(await vis(page)).toContain("Fondo con moschette o camole vietato dal 15 marzo al 31 maggio");
+    expect(await vis(page)).toContain("Da giugno, al massimo tre fili laterali");
+    await chiudi(page);
+    await page.locator("#tecnica").selectOption("");
+    await rg(page, "#tr", "Ticino");
+    expect(await vis(page)).toContain("Pesciolino vivo vietato");
+    expect(await vis(page)).toContain("Fondo con moschette o camole vietato dal 15 marzo al 31 maggio");
+  });
+
+  test("settori: la regola degli affluenti sopra i 1200 m solo dove c'è un lago alpino sopra i 1200 m; laghi alpini con la loro quota", async ({ page }) => {
+    const { errors } = await at(page, "2026-07-15");
+    await settoreApri(page, "BN2");
+    expect(await vis(page)).not.toContain("Affluenti dei laghi alpini sopra i 1200 m");
+    await chiudi(page);
+    await settoreApri(page, "BE");
+    expect(await vis(page)).toContain("Affluenti dei laghi alpini sopra i 1200 m");
+    await chiudi(page);
+    await settoreApri(page, "20");
+    expect(await vis(page)).toContain("Quando si pesca sopra i 1200 m");
+    expect(await vis(page)).not.toContain("Quando si pesca sotto i 1200 m");
+    expect(await piu(page)).toContain("Quando si pesca sotto i 1200 mVale per i laghi a un'altra quota");
+    await chiudi(page);
+    await settoreApri(page, "93");
+    expect(await vis(page)).toContain("Quando si pesca sotto i 1200 m");
+    expect(await vis(page)).not.toContain("Quando si pesca sopra i 1200 m");
+    expect(errors).toEqual([]);
+  });
+
+  test("le regole visibili seguono l'ordine delle Normative", async ({ page }) => {
+    await at(page, "2026-07-15");
+    await settoreApri(page, "BE");
+    const tit = await page.locator("#rdc > details:not(.rgpiu)").evaluateAll(d => d.map(x => x.querySelector("summary").textContent));
+    const ord = tit.map(t => { const r = [...Object.values(R.principali).flat(), ...R.speciali_settori].find(r => r.titolo === t || t.startsWith(r.titolo + " ")); return r.ordine; });
+    const principali = ord.slice(0, ord.length);
+    expect(principali).toEqual([...principali].sort((a, b) => a - b));
+  });
+
+  test("se il telefono non sa dire l'ora estiva: testo completo degli orari e regola dell'ora estiva visibile", async ({ page }) => {
+    await page.addInitScript(() => { const F = Intl.DateTimeFormat; Intl.DateTimeFormat = function (l, o) { if (o && o.timeZoneName) throw new Error("no"); return new F(l, o); }; });
+    const { errors } = await at(page, "2026-07-15");
+    await rg(page, "#tr", "Ticino");
+    const t = await vis(page);
+    expect(t).toContain("Orari");
+    expect(t).toContain("Ora estiva");
+    expect(errors).toEqual([]);
+  });
+
+  for (const cs of ["light", "dark"]) {
+    test(`a 360px (${cs}): «Mostra di più» aperto senza scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
+      await at(page, "2026-07-15");
+      await rg(page, "#tr", "Ticino");
+      await page.locator(".rgpiu > summary").click();
+      for (const x of await page.locator(".rgpiu details > summary").all()) await x.click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    });
+  }
+});
+
 test.describe("Pulsante Regole con finestra (0.21.0, 0.21.1)", () => {
   const R = require("../data/settori-regole.json");
   const at = async (page, opts = {}, iso = "2026-07-15") => { await page.clock.setFixedTime(new Date(iso + "T10:00:00")); return open(page, { periodi: "reale", ...opts }); };
@@ -2908,7 +3070,9 @@ test.describe("Pulsante Regole con finestra (0.21.0, 0.21.1)", () => {
     await expect(d.locator(".rdo .sp")).toContainText("Trota fario: misura minima");
     await expect(d.locator(".rdo .zp")).toContainText("decreto sulle zone di protezione");
     const tit = await d.locator("summary").allTextContents();
-    expect(tit.slice(0, R.principali.corsi.length)).toEqual(R.principali.corsi.map(r => r.titolo));
+    // 0.45.0: nell'ordine delle Normative, senza le regole che non valgono qui (in «Mostra di più») e con l'orario del giorno
+    const vis = [...R.principali.corsi, ...R.principali.tutte].filter(r => !r.vale && !r.estiva_di).sort((a, b) => a.ordine - b.ordine).map(r => r.titolo === "Orari" ? "Orari oggi: dalle 05.00 alle 22.00 (ora estiva)" : r.titolo);
+    expect(tit.slice(0, vis.length)).toEqual(vis);
     expect(tit).toContain("Trota fario da 30 cm");
     expect(tit).toContain("Massimo 3 trote e salmerini al giorno nell'asta principale");
     expect(tit).not.toContain("Pesce persico da 15 cm");

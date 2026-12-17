@@ -7,6 +7,19 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.45.0] - 2026-12-17
+### Modificato
+- Regole del settore e dell'acqua (richiesta di DaDo): si vedono solo le regole che valgono lì, nel giorno e per la tecnica scelti; le altre sono in «Mostra di più», ognuna con il motivo.
+  - Settore: la regola degli affluenti dei laghi alpini sopra i 1200 m compare solo se nel settore (o a meno di 60 m dal confine) c'è un lago alpino numerato da 1 a 83, cioè sopra i 1200 m secondo l'art. 2 cpv. 1 lett. c RALCSP. Nei laghi alpini compare solo il periodo della loro quota (numeri 1–83 sopra, 84–93 sotto i 1200 m).
+  - Orario: si vede solo quello del mese del giorno scelto, spostato di un'ora se quel giorno vige l'ora estiva (fuso orario svizzero del telefono); se il telefono non lo sa dire resta il testo completo.
+  - Tecnica: le regole che parlano solo di pesciolino vivo, traina («cane», 25 esche), pesca notturna nella Tresa e pesca di fondo con moschette o camole (anche per la mosca) compaiono solo con quelle tecniche, come in `data/tecniche-pesca.json`.
+  - Ordine: quello delle Normative di pesca 2026 (capitoli del libretto). L'importanza chiesta da DaDo non ha una fonte su cui basarsi.
+- `data/settori-regole.json`: nuovi campi `ordine`, `orari`, `estiva_testo`, `estiva_art`, `estiva_di`, `vale`, `tecniche`, scritti da `scripts/build-regole-filtri.js`.
+
+### Test
+- 10 test nuovi (dati confrontati con le Normative, ora estiva e cambio d'ora, dicembre senza orari, Lago Maggiore a gennaio, tecniche, settori con e senza laghi sopra i 1200 m, laghi alpini sopra e sotto, ordine, telefono senza fuso orario, 360 px chiaro e scuro).
+- Modificato: il test «fiume: stato del giorno, regole principali…» (0.21.0) ora si aspetta le regole nell'ordine delle Normative, senza quelle in «Mostra di più» e con l'orario del giorno.
+
 ## [0.44.0] - 2026-12-16
 ### Modificato
 - Guida alla patente (richiesta di DaDo): il riquadro «Come fare la patente di pesca» è chiuso all'avvio e si apre toccando il titolo, come gli altri riquadri. Sta subito prima di «Da dove arrivano i dati», che torna a essere sempre l'ultima sezione. Le scelte fatte restano quando si richiude.

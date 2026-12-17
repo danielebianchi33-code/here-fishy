@@ -118,6 +118,7 @@ h3 span{color:var(--soft);font-weight:600}
 .rpop{font-size:15px;line-height:1.4}.rpop h3{margin:0 0 4px;font-size:18px}.rpop h4{margin:12px 0 4px;font-size:16px}
 .rpop details{border-top:1px solid var(--line)}.rpop summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .rpop blockquote{margin:0 0 8px;padding-left:8px;border-left:3px solid var(--line)}.rpop small{display:block;color:var(--soft)}
+.rgpiu{margin-top:12px;border-bottom:1px solid var(--line)}.rgpiu>summary{color:var(--acc)}.rgpiu .note{margin:4px 0 8px}.rgpiu details summary{flex-wrap:wrap}.rgpiu details summary small{flex-basis:100%;font-weight:400}
 .rpop .rl a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}
 /* Informativa, non parte dell'app: riquadro discreto (0.25.1, richiesta di DaDo) */
 #fonti{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:6px 2px 0}#fonti h2{margin:0;font-size:16px;font-weight:600;color:var(--soft)}#fbtn{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;width:100%;display:flex;align-items:center;gap:10px;font:inherit}
@@ -1470,7 +1471,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.44.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.45.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1899,23 +1900,69 @@ function regoleDi(e){
   if(lago){
     if(al)return {tipo:al==="Verbano"?"Lago Maggiore (Verbano)":"Lago di Lugano (Ceresio)",principali:[...P.verbano_ceresio,...P.tutte],speciali:[]};
     const num=settore(e),k=lagoKey(n),sp=R.speciali_laghi.filter(r=>r.laghi.some(x=>nz(x)===k||nz(x)===n));
-    return num?{tipo:"Lago alpino o bacino numerato nella cartina",principali:[...P.laghi_alpini,...P.tutte],speciali:sp}
+    return num?{tipo:"Lago alpino o bacino numerato nella cartina",principali:[...P.laghi_alpini,...P.tutte],speciali:sp,ctx:{quota:rgQuota(num.split(" o ").map(Number))}}
       :{tipo:"Lago",principali:P.tutte,speciali:sp,nota:"Questo lago non è numerato nella cartina della pesca: le regole dei laghi alpini e dei bacini non si applicano di sicuro. Verifica sulle normative."};
   }
   if(n==="tresa")return {tipo:"Fiume Tresa",principali:[...P.tresa,...P.tutte],speciali:[]};
   // 0.33.0: le regole di settore valgono solo se il tratto nel raggio è in uno di quei settori (confini ufficiali); senza confini restano tutte.
   const sec=settoriFiume(e);
-  return {tipo:"Corso d'acqua",principali:[...P.corsi,...P.tutte],speciali:[...R.speciali_acque,...R.speciali_settori.filter(r=>!sec.length||!r.settori||r.settori.some(x=>sec.includes(x)))].filter(r=>(r.acque||[]).includes(n))};
+  return {tipo:"Corso d'acqua",principali:[...P.corsi,...P.tutte],speciali:[...R.speciali_acque,...R.speciali_settori.filter(r=>!sec.length||!r.settori||r.settori.some(x=>sec.includes(x)))].filter(r=>(r.acque||[]).includes(n)),
+    ctx:{affl:sec.length?sec.some(c=>{const s=SG.d.settori.find(x=>x.codice===c);return !s||s.tipo!=="Fiume"||sgAffl(s)}):null}};
 }
+/* 0.45.0 (richiesta di DaDo, 17.12.2026): regole che valgono per il settore o l'acqua, per il giorno e per la tecnica scelti,
+   nell'ordine delle Normative di pesca (campo «ordine»: DaDo ha chiesto l'importanza, ma non c'è una fonte per stabilirla).
+   Le altre restano in «Mostra di più». Campi aggiunti da scripts/build-regole-filtri.js e confrontati con i testi da un test. */
+// Lago alpino: i numeri da 1 a 83 sono sopra i 1200 m, da 84 a 93 sotto (art. 2 cpv. 1 lett. b e c RALCSP).
+const rgQuota=L=>L.length&&L.every(x=>x>=1&&x<=83)?"sopra":L.length&&L.every(x=>x>=84&&x<=93)?"sotto":null;
+// Fiume: c'è un lago alpino numerato da 1 a 83 (sopra i 1200 m) dentro il settore o a meno di 60 m dal confine?
+// Se no, nel settore non ci sono affluenti di laghi alpini sopra i 1200 m (art. 2 cpv. 1 lett. e).
+const SGA=new Map();
+function sgAffl(s){
+  if(SGA.has(s.codice))return SGA.get(s.codice);
+  const g={type:"MultiPolygon",coordinates:s.p},m=0.001;
+  const r=SG.d.settori.some(l=>l.tipo==="Lago alpino"&&+l.codice>=1&&+l.codice<=83&&l.bb[0]<=s.bb[2]+m&&l.bb[2]>=s.bb[0]-m&&l.bb[1]<=s.bb[3]+m&&l.bb[3]>=s.bb[1]-m
+    &&l.p.some(pl=>pl[0].some(([x,y])=>kmGeo(y,x,g)<=0.06)));
+  SGA.set(s.codice,r);return r;
+}
+// Ora estiva nel giorno scelto (fuso orario della Svizzera, a mezzogiorno); null se il telefono non lo sa dire.
+function rgEstiva(){
+  try{const d=selDate(),z=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),11));
+    const p=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Zurich",timeZoneName:"shortOffset"}).formatToParts(z).find(x=>x.type==="timeZoneName");
+    return p&&p.value==="GMT+2"?true:p&&p.value==="GMT+1"?false:null}catch(e){return null}
+}
+const rgOra=(t,piu)=>{const [h,m]=t.split(".").map(Number),x=h*60+m+(piu?60:0);return String(Math.floor(x/60)).padStart(2,"0")+"."+String(x%60).padStart(2,"0")};
+// Divide le regole: {vis, piu}; ogni regola tolta ha il motivo.
+function rgDividi(L,ctx,es){
+  const vis=[],piu=[],tq=tqSel||"";ctx=ctx||{};
+  for(const r of L){let w="";
+    if(r.vale==="affluenti_1200"&&ctx.affl===false)w="Nessun lago alpino sopra i 1200 m nel settore";
+    else if(r.vale==="lago_sopra_1200"&&ctx.quota==="sotto"||r.vale==="lago_sotto_1200"&&ctx.quota==="sopra")w="Vale per i laghi a un'altra quota";
+    else if(r.tecniche&&tq&&!r.tecniche.includes(tq))w="Riguarda un'altra tecnica di pesca";
+    else if(r.estiva_di&&es!==null)w="Già compresa nell'orario del giorno";
+    if(w)piu.push({...r,perche:w});else vis.push(r)}
+  const o=(a,b)=>(a.ordine??1e9)-(b.ordine??1e9);vis.sort(o);piu.sort(o);return {vis,piu};
+}
+// Orario del giorno scelto, dal testo ufficiale (con l'ora estiva se vige quel giorno).
+function rgOrario(r,es){
+  if(!r.orari||es===null)return rgItem(r);
+  const m=selDate().getMonth()+1,h=r.orari[m];
+  const t=h?`${r.titolo} ${dLbl()}: dalle ${rgOra(h[0],es)} alle ${rgOra(h[1],es)}${es?" (ora estiva)":""}`:`${r.titolo}: per ${MESI[m-1]} il testo non indica orari`;
+  return `<details class="rgor"><summary>${esc(t)}</summary><blockquote>«${esc(r.testo)}»<small>${esc(r.art)}</small></blockquote>`
+    +(es&&r.estiva_testo?`<blockquote>«${esc(r.estiva_testo)}»<small>${esc(r.estiva_art)}</small></blockquote>`:"")+`</details>`;
+}
+const rgPiu=L=>L.length?`<details class="rgpiu"><summary>Mostra di più (${L.length===1?"un'altra regola":"altre "+L.length+" regole"})</summary><p class="note">Regole che non valgono per il settore, il giorno o la tecnica scelti.</p>`
+  +L.map(r=>`<details><summary>${esc(r.titolo)}<small>${esc(r.perche)}</small></summary><blockquote>«${esc(r.testo)}»<small>${esc(r.art)}</small></blockquote></details>`).join("")+`</details>`:"";
 const rgItem=r=>`<details><summary>${esc(r.titolo)}</summary><blockquote>«${esc(r.testo)}»<small>${esc(r.art)}</small></blockquote></details>`;
 function regoleHtml(e){
   const g=regoleDi(e);
   if(!g)return `<h3>${esc(nome1(e.n))}</h3><p>Le regole non sono disponibili in questo momento. Verifica sul <a href="https://www.ti.ch/pesca">sito della pesca del Cantone</a>.</p>`;
   const se=e.k.startsWith("lago:")?settore(e):settoriFiume(e).join(" o ");
+  const es=rgEstiva(),A=rgDividi(g.principali,g.ctx,es),B=rgDividi(g.speciali,g.ctx,es);
   return `<h3>${esc(nome1(e.n))}</h3><p>${esc(g.tipo)}${se?` · settore ${esc(se)}`:""}</p>`
     +(g.nota?`<p class="tq dub">${esc(g.nota)}</p>`:"")
-    +`<h4>Regole principali</h4>${g.principali.map(rgItem).join("")}`
-    +`<h4>Regole speciali di quest'acqua</h4>`+(g.speciali.length?`<p class="note">Valgono solo nei tratti indicati dal testo ufficiale.</p>${g.speciali.map(rgItem).join("")}`:`<p class="note">Nessuna regola speciale per quest'acqua nei testi usati dall'app.</p>`)
+    +`<h4>Regole principali</h4>${A.vis.map(r=>rgOrario(r,es)).join("")}`
+    +`<h4>Regole speciali di quest'acqua</h4>`+(B.vis.length?`<p class="note">Valgono solo nei tratti indicati dal testo ufficiale.</p>${B.vis.map(rgItem).join("")}`:g.speciali.length?`<p class="note">Le regole speciali di quest'acqua non valgono per la tecnica scelta: sono in «Mostra di più».</p>`:`<p class="note">Nessuna regola speciale per quest'acqua nei testi usati dall'app.</p>`)
+    +rgPiu([...A.piu,...B.piu])
     +`<p class="note">${esc(RG.d.avviso)}</p><p class="rl">${RG.d.link.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.testo)}</a>`).join("")}</p>`;
 }
 // Regole di un settore toccato sulla carta (0.33.0): principali secondo il tipo ufficiale del settore, speciali per sigla o nome del lago.
@@ -1924,17 +1971,18 @@ function regoleSettore(s){
   if(s.tipo==="Diritto privato")return {principali:[],speciali:[]};
   if(s.codice==="T")return {principali:[...P.tresa,...P.tutte],speciali:[]};
   if(s.tipo==="Lago")return {principali:[...P.verbano_ceresio,...P.tutte],speciali:[]};
-  if(s.tipo==="Lago alpino"){const k=lagoKey(nz(s.nome||""));return {principali:[...P.laghi_alpini,...P.tutte],speciali:R.speciali_laghi.filter(r=>r.laghi.some(x=>nz(x)===k))}}
-  return {principali:[...P.corsi,...P.tutte],speciali:sp};
+  if(s.tipo==="Lago alpino"){const k=lagoKey(nz(s.nome||""));return {principali:[...P.laghi_alpini,...P.tutte],speciali:R.speciali_laghi.filter(r=>r.laghi.some(x=>nz(x)===k)),ctx:{quota:rgQuota([+s.codice])}}}
+  return {principali:[...P.corsi,...P.tutte],speciali:sp,ctx:{affl:s.tipo==="Fiume"?sgAffl(s):null}};
 }
 async function showRegoleSettore(c){
   if(RG.d===undefined)RG.d=await getRG();
   const s=SG.d&&SG.d.settori.find(x=>x.codice===c);if(!s)return;
   let h=`<h3 id="rdt">Settore ${esc(s.codice)}${s.nome?` · ${esc(s.nome)}`:""}</h3><p>${esc(sgTipo(s))} · Fonte: Amministrazione cantonale – Canton Ticino</p>`+(s.osservazioni?`<p class="tq dub">${esc(s.osservazioni)}</p>`:"");
   if(!RG.d)h+=`<p>Le regole non sono disponibili in questo momento. Verifica sul <a href="https://www.ti.ch/pesca">sito della pesca del Cantone</a>.</p>`;
-  else{const g=regoleSettore(s);
-    if(g.principali.length)h+=`<h4>Regole principali</h4>${g.principali.map(rgItem).join("")}`;
-    if(s.tipo!=="Diritto privato")h+=`<h4>Regole speciali del settore</h4>`+(g.speciali.length?`<p class="note">Valgono solo nelle acque e nei tratti indicati dal testo ufficiale.</p>${g.speciali.map(rgItem).join("")}`:`<p class="note">Nessuna regola speciale per questo settore nei testi usati dall'app.</p>`);
+  else{const g=regoleSettore(s),es=rgEstiva(),A=rgDividi(g.principali,g.ctx,es),B=rgDividi(g.speciali,g.ctx,es);
+    if(g.principali.length)h+=`<h4>Regole principali</h4>${A.vis.map(r=>rgOrario(r,es)).join("")}`;
+    if(s.tipo!=="Diritto privato")h+=`<h4>Regole speciali del settore</h4>`+(B.vis.length?`<p class="note">Valgono solo nelle acque e nei tratti indicati dal testo ufficiale.</p>${B.vis.map(rgItem).join("")}`:g.speciali.length?`<p class="note">Le regole speciali del settore non valgono per la tecnica scelta: sono in «Mostra di più».</p>`:`<p class="note">Nessuna regola speciale per questo settore nei testi usati dall'app.</p>`);
+    h+=rgPiu([...A.piu,...B.piu]);
     h+=`<p class="note">${esc(RG.d.avviso)}</p><p class="rl">${RG.d.link.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.testo)}</a>`).join("")}</p>`}
   $("rdc").innerHTML=h;
   const d=$("rdlg");d.dataset.k="";d.hidden=false;d.focus({preventScroll:true});d.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
