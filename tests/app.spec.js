@@ -5095,7 +5095,9 @@ test.describe("Pulsante dei settori leggibile sulla carta (0.61.1)", () => {
       expect(contrasto(await b.evaluate(e => getComputedStyle(e).color), "rgb(17, 65, 77)")).toBeGreaterThanOrEqual(4.5);
       await b.click();
       await expect(b).toHaveAttribute("aria-pressed", "true");
+      await page.mouse.move(0, 0); // dalla 0.62.0: senza il puntatore sopra, come sul telefono (prima il test misurava il colore al passaggio del mouse)
       const [c, bg] = await b.evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
+      expect(bg).toBe("rgb(120, 214, 206)");
       expect(contrasto(c, bg)).toBeGreaterThanOrEqual(4.5);
     });
   }
@@ -5142,6 +5144,7 @@ test.describe("Settori accesi all'apertura della carta (0.62.0)", () => {
       await open(page);
       await expect(page.locator("#sgbtn")).toHaveAttribute("aria-pressed", "true");
       expect((await page.locator("#sgbtn").boundingBox()).height).toBeGreaterThanOrEqual(44);
+      expect(await page.locator("#sgbtn").evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor])).toEqual(["rgb(10, 46, 56)", "rgb(120, 214, 206)"]); // acceso: testo scuro su verde sonar
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }

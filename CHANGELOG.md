@@ -11,6 +11,7 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ### Modificato
 - I settori della patente sono accesi all'apertura della carta; il pulsante «Nascondi i settori della patente» li toglie e li rimette come prima (richiesta di DaDo). Con i settori accesi, toccare la carta apre la scheda del settore: per spostare la partenza si trascina il galleggiante, come già diceva il suggerimento sotto la carta.
+- Corretto: in tema chiaro il pulsante acceso aveva il testo scuro su fondo trasparente e non si leggeva; ora è verde sonar con testo scuro. Il test della 0.61.1 misurava il colore con il mouse sopra il pulsante e non se ne accorgeva: ora lo misura senza.
 
 ### Test
 - 7 test nuovi (accesi all'apertura, spegni e riaccendi anche da tastiera, restano spenti cambiando acqua, senza file dei confini, larghezze 360/720/1200 in tema chiaro e scuro).
