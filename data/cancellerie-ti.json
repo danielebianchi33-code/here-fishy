@@ -1,0 +1,355 @@
+{
+ "formato": 1,
+ "nota": "Indirizzi delle Cancellerie letti sui siti ufficiali dei Comuni il 17.12.2026, solo per i Comuni senza un municipio sicuro su OpenStreetMap. Posizione dal registro ufficiale degli indirizzi degli edifici.",
+ "letto": "2026-12-17",
+ "posizioni": {
+  "titolo": "Registro ufficiale degli indirizzi degli edifici (swisstopo, data.geo.admin.ch, file del 17.12.2026)",
+  "url": "https://www.swisstopo.admin.ch/",
+  "sha256_zip": "ff464fc316bcc36f2e5d5613c40ed2ae61f456ae48686bfb67ff2a12fe95faaa"
+ },
+ "comuni": {
+  "5010": {
+   "indirizzo": "Via Giuseppe Pronzini 1, CH-6533 Lumino",
+   "sito": "https://www.lumino.ch/",
+   "egaid": "101173537",
+   "pos": [
+    9.06628,
+    46.22972
+   ]
+  },
+  "5050": {
+   "indirizzo": "Via Orino 11, 6713 Malvaglia",
+   "sito": "https://www.serravalle.ch/",
+   "egaid": "101329721",
+   "pos": [
+    8.98272,
+    46.40401
+   ]
+  },
+  "5071": {
+   "indirizzo": "Via Cantonale 25, CH-6774 Dalpe",
+   "sito": "https://www.dalpe.ch/",
+   "egaid": "101328027",
+   "pos": [
+    8.77526,
+    46.47421
+   ]
+  },
+  "5072": {
+   "indirizzo": "Piazza Stefano Franscini 1, CH-6760 Faido",
+   "sito": "https://www.faido.ch/Richiesta-di-informazioni-28875800",
+   "egaid": "101615025",
+   "pos": [
+    8.80126,
+    46.47777
+   ]
+  },
+  "5073": {
+   "indirizzo": "Piazza del Municipio 1, 6743 Bodio",
+   "sito": "https://www.giornico.ch/",
+   "egaid": "101327990",
+   "pos": [
+    8.91182,
+    46.37839
+   ]
+  },
+  "5077": {
+   "indirizzo": "Piazza Croce Bianca 36, CH-6742 Pollegio",
+   "sito": "https://www.pollegio.ch/",
+   "egaid": "101626795",
+   "pos": [
+    8.94365,
+    46.36443
+   ]
+  },
+  "5096": {
+   "indirizzo": "Via Orselina 1, 6645 Brione s/Minusio",
+   "sito": "https://www.brione.ch/",
+   "egaid": "101390814",
+   "pos": [
+    8.81465,
+    46.18282
+   ]
+  },
+  "5108": {
+   "indirizzo": "Via San Gottardo 44, 6596 Gordola",
+   "sito": "https://www.gordola.ch/",
+   "egaid": "102184525",
+   "pos": [
+    8.8597,
+    46.18092
+   ]
+  },
+  "5117": {
+   "indirizzo": "Via alla Chiesa 7, CH-6647 Mergoscia",
+   "sito": "http://www.comune-mergoscia.ch/",
+   "egaid": "101630904",
+   "pos": [
+    8.84812,
+    46.21076
+   ]
+  },
+  "5120": {
+   "indirizzo": "Via Municipio 3, 6600 Muralto",
+   "sito": "https://www.muralto.ch/",
+   "egaid": "101335170",
+   "pos": [
+    8.80584,
+    46.17314
+   ]
+  },
+  "5121": {
+   "indirizzo": "Via al Parco 18, 6644 Orselina",
+   "sito": "https://www.orselina.ch/",
+   "egaid": "101322959",
+   "pos": [
+    8.79932,
+    46.17905
+   ]
+  },
+  "5138": {
+   "indirizzo": "Via Locarno 7, CH-6516 Cugnasco",
+   "sito": "https://www.cugnasco-gerra.ch/",
+   "egaid": "101317740",
+   "pos": [
+    8.91785,
+    46.17551
+   ]
+  },
+  "5161": {
+   "indirizzo": "Via Cantonale 63, 6936 Cademario",
+   "sito": "https://www.cademario.ch/",
+   "egaid": "101270725",
+   "pos": [
+    8.89258,
+    46.01996
+   ]
+  },
+  "5162": {
+   "indirizzo": "Via Strécia 3, CH-6814 Cadempino",
+   "sito": "https://www.cadempino.ch/",
+   "egaid": "102369732",
+   "pos": [
+    8.93518,
+    46.03603
+   ]
+  },
+  "5186": {
+   "indirizzo": "Via del Miglio 9, CH-6916 Grancia",
+   "sito": "https://www.grancia.ch/",
+   "egaid": "101336699",
+   "pos": [
+    8.92762,
+    45.96576
+   ]
+  },
+  "5187": {
+   "indirizzo": "Via Cantonale 30, CH-6929 Gravesano",
+   "sito": "https://www.gravesano.ch/",
+   "egaid": "101336707",
+   "pos": [
+    8.91808,
+    46.04255
+   ]
+  },
+  "5189": {
+   "indirizzo": "Via al Casello 3, CH-6814 Lamone",
+   "sito": "https://www.lamone.ch/",
+   "egaid": "102190356",
+   "pos": [
+    8.92806,
+    46.04421
+   ]
+  },
+  "5193": {
+   "indirizzo": "Via Cantonale 25, 6983 Magliaso",
+   "sito": "https://www.magliaso.ch/",
+   "egaid": "101306490",
+   "pos": [
+    8.88845,
+    45.98324
+   ]
+  },
+  "5205": {
+   "indirizzo": "Piazza delle Scuole 3, CH-6933 Muzzano",
+   "sito": "https://www.muzzano.ch/",
+   "egaid": "102179632",
+   "pos": [
+    8.92225,
+    45.99846
+   ]
+  },
+  "5214": {
+   "indirizzo": "Via Cantonale 22, CH-6948 Porza",
+   "sito": "https://www.porza.ch/",
+   "egaid": "102374519",
+   "pos": [
+    8.95239,
+    46.02596
+   ]
+  },
+  "5216": {
+   "indirizzo": "Contrada Vecchia Cantonale 42, 6984 Pura",
+   "sito": "https://www.pura.ch/",
+   "egaid": "102049965",
+   "pos": [
+    8.86965,
+    45.98657
+   ]
+  },
+  "5221": {
+   "indirizzo": "Via Cantonale 10, 6942 Savosa",
+   "sito": "https://www.savosa.ch/",
+   "egaid": "101261071",
+   "pos": [
+    8.94237,
+    46.01892
+   ]
+  },
+  "5230": {
+   "indirizzo": "Piazzetta Municipio 6, 6992 Vernate",
+   "sito": "https://www.vernate.ch/servizi/cancelleria-comunale/",
+   "egaid": "101326386",
+   "pos": [
+    8.88777,
+    45.9954
+   ]
+  },
+  "5231": {
+   "indirizzo": "via A. Daldini 13, CH-6943 Vezia",
+   "sito": "https://www.vezia.ch/",
+   "egaid": "100852202",
+   "pos": [
+    8.9366,
+    46.02281
+   ]
+  },
+  "5236": {
+   "indirizzo": "Piazza Brocchi 2, 6926 Montagnola",
+   "sito": "https://www.collinadoro.swiss/Home",
+   "egaid": "101246402",
+   "pos": [
+    8.91719,
+    45.98196
+   ],
+   "nota": "Il sito dà due sedi dell'amministrazione: Montagnola (Piazza Brocchi 2, scelta qui perché elencata per prima e con più ore di sportello) e Gentilino (Via Chioso 1)."
+  },
+  "5238": {
+   "indirizzo": "Via Cantonale 65, 6804 Bironico",
+   "sito": "https://www.monteceneri.ch/",
+   "egaid": "101851673",
+   "pos": [
+    8.9298,
+    46.11709
+   ]
+  },
+  "5239": {
+   "indirizzo": "Via Lugano 23, 6988 Ponte Tresa",
+   "sito": "https://www.tresa.ch/",
+   "egaid": "101335149",
+   "pos": [
+    8.85987,
+    45.96902
+   ],
+   "nota": "Il sito dà due sportelli: Ponte Tresa (Via Lugano 23, indirizzo del Comune nei contatti, scelto qui) e Sessa (Via Santa Maria 18, solo il martedì)."
+  },
+  "5240": {
+   "indirizzo": "Via Cantonale 89, CH-6818 Melano",
+   "sito": "https://www.valmara.ch/",
+   "egaid": "102166281",
+   "pos": [
+    8.98543,
+    45.91924
+   ]
+  },
+  "5269": {
+   "indirizzo": "Piazza dal Cumün 1, 6835 Morbio Superiore",
+   "sito": "https://www.comunebreggia.ch/",
+   "egaid": "102155052",
+   "pos": [
+    9.02169,
+    45.86071
+   ]
+  },
+  "5281": {
+   "indirizzo": "Via Lucomagno 14, CH-6710 Biasca",
+   "sito": "https://www.biasca.ch/",
+   "egaid": "101335188",
+   "pos": [
+    8.97094,
+    46.36121
+   ]
+  },
+  "5307": {
+   "indirizzo": "Stradómm 90, 6684 Campo Vallemaggia",
+   "sito": "https://www.campo-vallemaggia.ch/",
+   "egaid": "101247254",
+   "pos": [
+    8.49691,
+    46.28889
+   ]
+  },
+  "5310": {
+   "indirizzo": "Via Pretorio 4, 6675 Cevio",
+   "sito": "https://www.cevio.ch/",
+   "egaid": "102970469",
+   "pos": [
+    8.6015,
+    46.31616
+   ]
+  },
+  "5324": {
+   "indirizzo": "Via Vallemaggia 74, 6672 Gordevio",
+   "sito": "https://www.avegnogordevio.ch/",
+   "egaid": "102444193",
+   "pos": [
+    8.74406,
+    46.22365
+   ]
+  },
+  "5395": {
+   "indirizzo": "Via Alice Meyer 8, CH-6986 Novaggio",
+   "sito": "https://www.lema.ch/",
+   "egaid": "102125555",
+   "pos": [
+    8.85577,
+    46.00955
+   ]
+  },
+  "5399": {
+   "indirizzo": "Via S. Antonio 5, CH-6632 Vogorno",
+   "sito": "https://www.verzasca.swiss/",
+   "egaid": "101343467",
+   "pos": [
+    8.85875,
+    46.22216
+   ]
+  }
+ },
+ "senza": {
+  "5063": {
+   "sito": "https://www.bedretto.ch/",
+   "motivo": "Il sito dà solo «Villa, CH-6781 Bedretto», senza via e numero."
+  },
+  "5112": {
+   "sito": "https://www.lavertezzo.ch/contatti-mail-e-no-telefonici/2-cancelleria",
+   "motivo": "Il sito dà solo «Riazzino, CH-6595», senza via e numero."
+  },
+  "5304": {
+   "sito": "https://www.bosco-gurin.ch/",
+   "motivo": "Il sito non dà l'indirizzo della Cancelleria."
+  },
+  "5309": {
+   "sito": "https://www.cerentino.ch/",
+   "motivo": "Il sito dà solo «CH - 6683 Cerentino TI», senza via e numero."
+  },
+  "5315": {
+   "sito": "https://www.linescio.ch/",
+   "motivo": "Il sito dà solo «CH - 6682 Linescio TI», senza via e numero."
+  },
+  "5323": {
+   "sito": "https://www.lavizzara.ch/",
+   "motivo": "Il sito dà solo «6694 Prato Sornico», senza via e numero."
+  }
+ }
+}

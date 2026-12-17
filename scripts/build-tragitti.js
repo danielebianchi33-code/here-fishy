@@ -7,7 +7,8 @@
 //   Lo stesso edificio presente più volte (stesso elemento, o a meno di 100 m) conta una volta. Un municipio unico che
 //   porta il nome di un altro Comune, anche aggregato (data/elenco-comuni-ti.txt, Registro di commercio), si scarta.
 // - Arrivo agli uffici turistici: la posizione già in data/patente-pesca.json (registro ufficiale degli indirizzi).
-// - Partenza: per ogni Comune il suo municipio; se manca, il baricentro del territorio. Il telefono usa la riga del
+// - 0.64.0: dove il municipio manca, l'indirizzo della Cancelleria dal sito del Comune (data/cancellerie-ti.json).
+// - Partenza: per ogni Comune il suo municipio (o l'indirizzo della Cancelleria); se manca, il baricentro del territorio. Il telefono usa la riga del
 //   Comune in cui sta il punto di partenza: la posizione non lascia mai il telefono.
 // - Percorsi: OSRM (profilo auto) sui dati OpenStreetMap della Svizzera, © OpenStreetMap contributors, licenza ODbL.
 // Uso (dall'automazione .github/workflows/dati-tragitti.yml):
@@ -20,6 +21,8 @@ const ROOT = path.join(__dirname, "..");
 const OUT = process.env.OUT || path.join(ROOT, "data", "tragitti-ti.json");
 const C = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "comuni-ti.json"), "utf8")).comuni;
 const P = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "patente-pesca.json"), "utf8")).sportello.punti;
+// CANCELLERIE: altro file degli indirizzi; "-" = nessuno (per i test).
+const FC = process.env.CANCELLERIE || path.join(ROOT, "data", "cancellerie-ti.json"), CANC = FC !== "-" && fs.existsSync(FC) ? JSON.parse(fs.readFileSync(FC, "utf8")).comuni : {};
 // Nomi dei Comuni di oggi e di prima delle aggregazioni (celle "Nome" o "Nome (COMUNE ATTUALE)").
 const NOMI = new Set(C.map(c => c.n));
 for (const l of fs.readFileSync(path.join(ROOT, "data", "elenco-comuni-ti.txt"), "utf8").split("\n"))
@@ -68,6 +71,9 @@ async function main() {
     }
     scelta[c.bfs] = come;
     if (m) municipi[c.bfs] = { pos: [round(m.pos[0], 5), round(m.pos[1], 5)], nome: m.nome, osm: String(m.id) };
+    // 0.64.0 (scelta di DaDo «Siti ufficiali dei Comuni»): senza municipio sicuro, l'indirizzo della Cancelleria dal sito
+    // del Comune (data/cancellerie-ti.json), con la posizione dal registro ufficiale degli indirizzi.
+    else if (CANC[c.bfs]) { municipi[c.bfs] = { pos: CANC[c.bfs].pos, nome: CANC[c.bfs].indirizzo, sito: CANC[c.bfs].sito }; scelta[c.bfs] = "indirizzo dal sito del Comune (" + come + ")"; }
   }
   const orig = C.map(c => ({ bfs: c.bfs, da: municipi[c.bfs] ? "municipio" : "baricentro", pos: municipi[c.bfs] ? municipi[c.bfs].pos : baricentro(c).map(v => round(v, 5)) }));
   const dest = [...C.filter(c => municipi[c.bfs]).map(c => ({ t: "c", bfs: c.bfs, pos: municipi[c.bfs].pos })),
@@ -90,7 +96,7 @@ async function main() {
     url: "https://www.openstreetmap.org/copyright",
     dati_osm: DATA_OSM || null,
     generato: new Date().toISOString(),
-    nota: "Tragitti in auto dal municipio di ogni Comune (o dal baricentro del territorio, se il municipio manca) agli sportelli. Per le Cancellerie si usa il municipio di OpenStreetMap: che la Cancelleria stia nel municipio è un'ipotesi. Tempi senza traffico.",
+    nota: "Tragitti in auto dal municipio di ogni Comune (o dal baricentro del territorio, se il municipio manca) agli sportelli. Per le Cancellerie si usa il municipio di OpenStreetMap (che la Cancelleria stia nel municipio è un'ipotesi) o, dove manca, l'indirizzo dal sito ufficiale del Comune (campo «sito»). Tempi senza traffico.",
     origini: orig, municipi, scelta, dubbi,
     dest: dest.map(d => d.t === "c" ? { t: "c", bfs: d.bfs } : { t: "u", i: d.i }),
     km, min,

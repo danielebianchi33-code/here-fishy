@@ -5218,7 +5218,7 @@ test.describe("Sportelli in ordine di tragitto in auto (0.63.0)", () => {
     const srv = spawn(process.execPath, [p.join(__dirname, "fixtures", "osrm-mock.js")], { env: { ...process.env, PORT: port } });
     try {
       await new Promise(r => srv.stdout.once("data", r));
-      execFileSync(process.execPath, [p.join(__dirname, "..", "scripts", "build-tragitti.js"), gj, "http://localhost:" + port, "2026-12-17T00:00:00Z"], { env: { ...process.env, OUT: out } });
+      execFileSync(process.execPath, [p.join(__dirname, "..", "scripts", "build-tragitti.js"), gj, "http://localhost:" + port, "2026-12-17T00:00:00Z"], { env: { ...process.env, OUT: out, CANCELLERIE: "-" } }); // 0.64.0: senza gli indirizzi dei siti dei Comuni
     } finally { srv.kill(); }
     const D = JSON.parse(fs.readFileSync(out, "utf8"));
     expect(Object.keys(D.municipi).sort()).toEqual(["5002", "5091", "5281"]);
@@ -5259,5 +5259,42 @@ test.describe("Tragitti reali verso gli sportelli (0.63.0)", () => {
     await expect(page.locator("#pat3")).toContainText("per strada in auto dal centro del Comune di Bellinzona");
     await expect(page.locator("#pat3 .patpt li").first()).toContainText("Cancelleria comunale di Bellinzona");
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Cancellerie dai siti ufficiali dei Comuni (0.64.0)", () => {
+  const K = require("../data/cancellerie-ti.json"), C = require("../data/comuni-ti.json").comuni;
+  const inRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  test("file valido: ogni indirizzo ha il sito del Comune e una posizione dentro il territorio del suo Comune", async () => {
+    expect(K.formato).toBe(1); expect(K.posizioni.url).toBe("https://www.swisstopo.admin.ch/");
+    expect(Object.keys(K.comuni)).toHaveLength(35); expect(Object.keys(K.senza)).toHaveLength(6);
+    for (const [b, x] of Object.entries(K.comuni)) {
+      const c = C.find(z => String(z.bfs) === b); expect(c, b).toBeTruthy();
+      expect(x.sito, b).toMatch(/^https?:\/\/[a-z0-9.-]+\.(ch|swiss)\//); expect(x.indirizzo, b).toMatch(/\d{4} /); expect(x.egaid, b).toMatch(/^\d+$/);
+      expect(c.r.some(r => inRing(x.pos[0], x.pos[1], r)), b + " " + x.indirizzo).toBe(true);
+      expect(Object.keys(K.senza)).not.toContain(b);
+    }
+    for (const x of Object.values(K.senza)) { expect(x.sito).toMatch(/^https:\/\//); expect(x.motivo.length).toBeGreaterThan(10); }
+  });
+
+  test("lo script dei tragitti usa l'indirizzo del sito dove il municipio di OpenStreetMap non è sicuro", async () => {
+    const { spawn, execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), p = require("path");
+    const gj = p.join(os.tmpdir(), "municipi-test2.geojson"), out = p.join(os.tmpdir(), "tragitti-test2.json"), port = "4198";
+    fs.writeFileSync(gj, JSON.stringify({ type: "FeatureCollection", features: [
+      { type: "Feature", properties: { amenity: "townhall", name: "Municipio di Bodio", "@id": "7" }, geometry: { type: "Point", coordinates: [8.91178, 46.37842] } },
+      { type: "Feature", properties: { amenity: "townhall", name: "Municipio di Biasca", "@id": "1" }, geometry: { type: "Point", coordinates: [8.9714, 46.3596] } },
+    ] }));
+    const srv = spawn(process.execPath, [p.join(__dirname, "fixtures", "osrm-mock.js")], { env: { ...process.env, PORT: port } });
+    try {
+      await new Promise(r => srv.stdout.once("data", r));
+      execFileSync(process.execPath, [p.join(__dirname, "..", "scripts", "build-tragitti.js"), gj, "http://localhost:" + port], { env: { ...process.env, OUT: out } });
+    } finally { srv.kill(); }
+    const D = JSON.parse(fs.readFileSync(out, "utf8"));
+    expect(D.municipi[5073]).toEqual({ pos: K.comuni[5073].pos, nome: "Piazza del Municipio 1, 6743 Bodio", sito: "https://www.giornico.ch/" });
+    expect(D.scelta[5073]).toBe("indirizzo dal sito del Comune (unico municipio, ma con il nome di un altro Comune)");
+    expect(D.municipi[5281].nome).toBe("Municipio di Biasca"); // il municipio sicuro di OpenStreetMap resta
+    expect(D.municipi[5063]).toBeUndefined(); // Bedretto: il sito non dà via e numero
+    expect(Object.keys(D.municipi)).toHaveLength(1 + 35 - 1); // Biasca + gli indirizzi (Biasca ha già il municipio)
+    expect(D.origini.find(o => o.bfs === 5073)).toEqual({ bfs: 5073, da: "municipio", pos: K.comuni[5073].pos });
   });
 });
