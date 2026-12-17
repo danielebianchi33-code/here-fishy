@@ -1,0 +1,12 @@
+Rilascio del pesce (0.47.0, richiesta di DaDo, 17.12.2026). Testo estratto con pdftotext -layout, scaricato il 2026-12-17.
+
+data/rilascio-pesce-ufam.txt
+Informazioni pratiche sulla pesca, Ufficio federale dell'ambiente UFAM, edizione 2011 (consulenza: Rete svizzera di formazione per pescatori), pubblicato sul sito della pesca del Cantone Ticino
+Fonte: https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/IT_informazioni_pratichesullapesca.pdf
+SHA-256 del PDF: 1e75abc8cef670c440a35d05bb13c165b165857b2dd5ba165f79dee92c353a36
+
+Obbligo di rilascio: Art. 21 RALCSP nelle Normative di pesca 2026 (data/normative-pesca-ti.txt, già in uso).
+
+data/rilascio-pesce-kfw.txt
+Keep Fish Wet, «Principles» (indicato da DaDo il 17.12.2026); testo della pagina con lo SHA-256 nell'intestazione del file
+Fonte: https://www.keepfishwet.org/principles

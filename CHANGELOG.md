@@ -7,6 +7,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.47.0] - 2026-12-17
+### Aggiunto
+- «Come rilasciare il pesce» (richiesta di DaDo): riquadro comprimibile prima della guida alla patente. Mostra l'obbligo di rilascio dell'Art. 21 cpv. 1 RALCSP e 10 punti con titoli brevi (scritti per l'app, da rivedere da DaDo). Toccando un punto si apre il testo della fonte parola per parola: opuscolo UFAM «Informazioni pratiche sulla pesca» (2011, sul sito della pesca del Cantone), Art. 21 cpv. 2 e 3 RALCSP e, su indicazione di DaDo, Keep Fish Wet (www.keepfishwet.org/principles, in inglese: frasi brevi originali con una traduzione scritta per l'app; nessuna licenza indicata dal sito; testo letto il 17.12.2026 in `data/rilascio-pesce-kfw.txt` con SHA-256). Da Keep Fish Wet vengono i punti «Il meno possibile fuori dall'acqua» e «Nuota via? Non vuol dire che stia bene» e una frase in più nei punti delle mani bagnate e dello slamare in acqua. I dati sono in `data/rilascio-pesce.json`, l'estratto in `data/rilascio-pesce-ufam.txt` e la fonte con lo SHA-256 in `data/rilascio-pesce.fonte.txt`. Se il file non si carica, c'è un messaggio con il link all'opuscolo.
+- Nuova voce «Rilascio del pesce» in «Da dove arrivano i dati», con i link all'opuscolo e a Keep Fish Wet.
+- Video: nessun video ufficiale trovato (UFAM, Cantone, rete di formazione SaNa, anche in tedesco e francese); per scelta di DaDo per ora solo i testi.
+
+### Test
+- 11 test nuovi (citazioni e fonte, riquadro chiuso e aperto, posizione, schermata dei filtri, file non raggiungibile, tastiera, 360 e 1200 px chiaro e scuro).
+- Modificato: il test delle fonti (0.22.0) conta 20 voci e 19 link, con i link dell'opuscolo UFAM e di Keep Fish Wet tra quelli noti.
+
 ## [0.46.0] - 2026-12-17
 ### Modificato
 - Regole per pesce (scelta di DaDo): «Temolo: solo patente D3, ottobre e novembre» e «Temolo: al massimo 2 al giorno e 10 a stagione» si vedono con il temolo o senza un pesce scelto; con un altro pesce vanno in «Mostra di più» («Riguarda un altro pesce»). «Temolo: solo pesca di superficie con tre moschette» resta sempre visibile, perché nei periodi e tratti del temolo vieta ogni altra pesca. Il temolo era già nell'elenco dei pesci dalla 0.10.0.

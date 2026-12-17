@@ -3202,7 +3202,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await b.click();
     await expect(b).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#fcorpo")).toBeVisible();
-    await expect(page.locator("#fcorpo .fon")).toHaveCount(19); // 0.41.0: + patente di pesca
+    await expect(page.locator("#fcorpo .fon")).toHaveCount(20); // 0.41.0: + patente di pesca; 0.47.0: + rilascio del pesce
     await b.focus(); await page.keyboard.press("Enter");
     await expect(page.locator("#fcorpo")).toBeHidden();
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -3213,7 +3213,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const hrefs = await page.locator("#fcorpo .fon a").evaluateAll(a => a.map(x => x.getAttribute("href")));
-    expect(hrefs.length).toBe(17); // 0.41.0: + legge sulla pesca
+    expect(hrefs.length).toBe(19); // 0.41.0: + legge sulla pesca; 0.47.0: + opuscolo UFAM e Keep Fish Wet sul rilascio
     const noti = [
       require("../data/periodi-pesca.json").fonte, require("../data/specie-pesca.json").fonte, require("../data/settori-pesca.json").fonte,
       require("../data/decreto-zone-protezione.json").fonte, require("../data/temperature-specie.json").fonti.bafu.url, require("../data/temperature-specie.json").fonti.st.url,
@@ -3222,6 +3222,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
       "https://www.gbif.org", // insetti d'acqua (0.26.0): stesso link del campo fonte di data/insetti-ti.json
       require("../data/settori-geo.json").condizioni, // confini dei settori (0.33.0): condizioni d'uso cantonali
       require("../data/patente-pesca.json").fonti.legge.url, // guida alla patente (0.41.0)
+      require("../data/rilascio-pesce.json").fonti.ufam.url, require("../data/rilascio-pesce.json").fonti.kfw.url, // rilascio del pesce (0.47.0)
     ];
     for (const h of hrefs) expect(noti, h).toContain(h);
     for (const t of await page.locator("#fcorpo .fon h3").allTextContents()) expect(t.trim().length).toBeGreaterThan(3);
@@ -4343,6 +4344,99 @@ test.describe("Tratti ufficiali delle zone di protezione (0.34.0)", () => {
       await page.locator("#ztog").click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       expect(errors).toEqual([]);
+    });
+  }
+});
+
+test.describe("Come rilasciare il pesce (0.47.0)", () => {
+  const fs = require("fs"), path = require("path"), crypto = require("crypto");
+  const R = require("../data/rilascio-pesce.json");
+  const N = s => s.replace(/[’‘]/g, "'").replace(/[-­]\s*\n\s*/g, "").replace(/\s+/g, " ");
+  const testo = f => N(fs.readFileSync(path.join(__dirname, "..", "data", f), "utf8"));
+
+  test("ogni testo è una citazione parola per parola dell'opuscolo UFAM, delle Normative o di Keep Fish Wet; fonti", () => {
+    const u = testo("rilascio-pesce-ufam.txt"), n = testo("normative-pesca-ti.txt").replace(/ \d (?=[A-Z])/g, " "), k = testo("rilascio-pesce-kfw.txt");
+    const src = f => ({ ufam: u, ralcsp: n, kfw: k })[f];
+    expect(R.passi.length).toBe(10);
+    for (const p of R.passi) for (const x of [p, ...(p.altre || [])]) {
+      expect(src(x.fonte), x.testo).toContain(N(x.testo));
+      expect(!!x.traduzione, x.testo).toBe(x.fonte === "kfw"); // solo Keep Fish Wet è in inglese
+    }
+    const kt = fs.readFileSync(path.join(__dirname, "..", "data", "rilascio-pesce-kfw.txt"), "utf8"), [testa, corpo] = [kt.split("\n\n")[0], kt.slice(kt.indexOf("\n\n") + 2)];
+    expect(testa).toContain(R.fonti.kfw.url);
+    expect(testa).toContain(crypto.createHash("sha256").update(corpo).digest("hex"));
+    for (const p of [...R.obbligo, ...R.passi]) {
+      expect(src(p.fonte), p.titolo || p.art).toContain(N(p.testo));
+      if (p.fonte === "ralcsp") expect(p.art).toMatch(/^Art\. 21 cpv\. \d RALCSP$/);
+      if (p.art_testo) expect(n).toContain(N(p.art_testo));
+      if (p.titolo) expect(p.titolo.length).toBeLessThanOrEqual(50);
+    }
+    expect(R.fonti.ufam.url).toMatch(/^https:\/\/www4\.ti\.ch\//);
+    expect(R.fonti.ralcsp.url).toBe(require("../data/specie-pesca.json").fonte);
+    const f = fs.readFileSync(path.join(__dirname, "..", "data", "rilascio-pesce.fonte.txt"), "utf8");
+    expect(f).toContain(R.fonti.ufam.url);
+    expect(f).toMatch(/SHA-256 del PDF: [0-9a-f]{64}/);
+  });
+
+  test("chiuso all'avvio; aperto mostra l'obbligo, gli 8 punti e il testo ufficiale da aprire; sta prima della guida alla patente", async ({ page }) => {
+    const { errors } = await open(page);
+    const t = page.locator("#riltog");
+    await expect(t).toHaveText("Come rilasciare il pesce");
+    await expect(t).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#rilcorpo")).toBeHidden();
+    const a = await page.locator("#rilbox").boundingBox(), b = await page.locator("#patbox").boundingBox(), c = await page.locator("#fonti").boundingBox();
+    expect(a.y + a.height).toBeLessThanOrEqual(b.y + 1); expect(b.y).toBeLessThan(c.y);
+    await t.click();
+    await expect(page.locator("#rilobb")).toHaveText(R.obbligo[0].testo);
+    await expect(page.locator("#rilc ol > li summary")).toHaveText(R.passi.map(p => p.titolo));
+    const d = page.locator("#rilc details").nth(6);
+    await expect(d.locator("blockquote").first()).toBeHidden();
+    await d.locator("summary").click();
+    await expect(d.locator("blockquote")).toHaveCount(2);
+    await expect(d.locator("blockquote").nth(1)).toContainText("il filo deve essere reciso vicino alle labbra del pesce");
+    await expect(d.locator("blockquote").nth(1).locator("small")).toHaveText("Art. 21 cpv. 2 RALCSP");
+    expect(await page.locator("#rilc .note a").evaluateAll(x => x.map(a => a.href))).toEqual([R.fonti.ufam.url, R.fonti.ralcsp.url, R.fonti.kfw.url]);
+    // Keep Fish Wet: traduzione dell'app e frase originale con la fonte
+    const kf = page.locator("#rilc details", { hasText: "Il meno possibile fuori dall'acqua" });
+    await kf.locator("summary").click();
+    await expect(kf.locator("blockquote")).toHaveCount(2);
+    await expect(kf.locator("blockquote").first()).toContainText("Anche pochi secondi all'aria");
+    await expect(kf.locator("blockquote small").first()).toContainText("Traduzione dell'app. Originale: “Even short durations of air exposure");
+    await expect(kf.locator("blockquote small").first()).toContainText("Keep Fish Wet");
+    expect(errors).toEqual([]);
+  });
+
+  test("anche nella schermata dei filtri si vede, chiuso, sopra la guida alla patente", async ({ page }) => {
+    await open(page, { soloFiltri: true });
+    await expect(page.locator("#riltog")).toBeVisible();
+    await expect(page.locator("#rilcorpo")).toBeHidden();
+  });
+
+  test("file non raggiungibile: messaggio chiaro con il link all'opuscolo, nessun errore", async ({ page }) => {
+    await page.route("**/data/rilascio-pesce.json", r => r.fulfill({ status: 500, body: "" }));
+    const { errors } = await open(page);
+    await page.locator("#riltog").click();
+    await expect(page.locator("#rilc")).toContainText("Non riesco a caricare i consigli");
+    await expect(page.locator("#rilc a")).toHaveAttribute("href", R.fonti.ufam.url);
+    expect(errors).toEqual([]);
+  });
+
+  test("tastiera: si apre con Invio e i punti si aprono con Invio", async ({ page }) => {
+    await open(page);
+    await page.locator("#riltog").focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#rilc ol > li")).toHaveCount(10);
+    await page.locator("#rilc summary").first().focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#rilc details").first().locator("blockquote")).toBeVisible();
+  });
+
+  for (const cs of ["light", "dark"]) for (const w of [360, 1200]) {
+    test(`a ${w}px (${cs}): comandi grandi, niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 800 });
+      await open(page);
+      await page.locator("#riltog").click();
+      for (const x of await page.locator("#rilc summary").all()) { await x.click(); expect((await x.boundingBox()).height).toBeGreaterThanOrEqual(44); }
+      expect((await page.locator("#riltog").boundingBox()).height).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
 });

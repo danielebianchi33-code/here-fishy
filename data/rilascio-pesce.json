@@ -1,0 +1,103 @@
+{
+  "titolo": "Come rilasciare il pesce",
+  "nota_interna": "Titoli brevi scritti per l'app (da rivedere da DaDo); i testi sono citazioni parola per parola: obbligo dall'Art. 21 RALCSP (Normative di pesca 2026), passi dall'opuscolo UFAM «Informazioni pratiche sulla pesca» (2011). Un test li confronta con data/normative-pesca-ti.txt e data/rilascio-pesce-ufam.txt. Dalla 0.47.0 anche Keep Fish Wet (indicato da DaDo): frasi brevi in inglese, parola per parola, con una traduzione scritta per l'app (data/rilascio-pesce-kfw.txt).",
+  "fonti": {
+    "ufam": {
+      "testo": "UFAM, «Informazioni pratiche sulla pesca» (2011), sul sito della pesca del Cantone Ticino",
+      "url": "https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/IT_informazioni_pratichesullapesca.pdf"
+    },
+    "ralcsp": {
+      "testo": "Normative di pesca del Cantone Ticino (gennaio 2026)",
+      "url": "https://www4.ti.ch/fileadmin/DT/temi/pesca/documentiApp/Normative_Pesca_TI.pdf"
+    },
+    "kfw": {
+      "testo": "Keep Fish Wet, «Principles» (in inglese)",
+      "url": "https://www.keepfishwet.org/principles"
+    }
+  },
+  "obbligo": [
+    {
+      "fonte": "ralcsp",
+      "art": "Art. 21 cpv. 1 RALCSP",
+      "testo": "Pesci e gamberi protetti o che non raggiungono la misura minima devono essere rilasciati in acqua nel luogo di cattura con la massima cura."
+    }
+  ],
+  "passi": [
+    {
+      "titolo": "Tieni pronti guadino, pinza e forbici",
+      "fonte": "ufam",
+      "testo": "Per salpare e maneggiare il pesce con delicatezza un bravo pescatore tiene sempre a portata di mano i seguenti strumenti: 1) guadino, 2) misurapesci, 3) annoccatore, 4) coltello, 5) pinza/slamatore e 6) forbici."
+    },
+    {
+      "titolo": "Recupero breve",
+      "fonte": "ufam",
+      "testo": "Limita la durata del recupero allo stretto necessario per assicurare la cattura del pesce (sottoponendolo così a un livello minimo di stress)."
+    },
+    {
+      "titolo": "Mani bagnate, niente branchie e occhi",
+      "fonte": "ufam",
+      "testo": "Bagnati sempre le mani prima di toccare il pesce vivo. In questo modo eviti di danneggiare la mucosa protettiva e il pesce non perderà squame (rischio di micosi). Non toccare branchie e occhi!",
+      "altre": [
+        {
+          "fonte": "kfw",
+          "testo": "holding them with clean, wet hands or a soft rubber net will help keep their slime layer and scales intact",
+          "traduzione": "tenerli con mani pulite e bagnate o con un guadino di gomma morbida aiuta a conservare intatti il muco e le squame"
+        }
+      ]
+    },
+    {
+      "titolo": "Slama in acqua, senza toccarlo",
+      "fonte": "ufam",
+      "testo": "Rimuovi cautamente l’amo con la pinza o lo slamatore. L’ideale è slamare il pesce ancora in acqua senza toccarlo.",
+      "altre": [
+        {
+          "fonte": "kfw",
+          "testo": "consider releasing the fish without touching or netting them.  Run your hand down the line and remove the hook – something made even easier if the hook is barbless.",
+          "traduzione": "valuta di rilasciare il pesce senza toccarlo e senza guadino. Fai scorrere la mano lungo il filo e togli l'amo: è ancora più facile con l'amo senza ardiglione."
+        }
+      ]
+    },
+    {
+      "titolo": "Il meno possibile fuori dall'acqua",
+      "fonte": "kfw",
+      "testo": "Even short durations of air exposure (as little as 10-20 seconds for some species) can harm fish.",
+      "traduzione": "Anche pochi secondi all'aria (per alcune specie appena 10–20 secondi) possono fare male al pesce.",
+      "altre": [
+        {
+          "fonte": "kfw",
+          "testo": "You can reduce negative impacts by keeping a fish’s mouth and gills fully submerged in water as much as possible.",
+          "traduzione": "Puoi ridurre i danni tenendo la bocca e le branchie del pesce completamente sott'acqua il più possibile."
+        }
+      ]
+    },
+    {
+      "titolo": "Se lo prendi in mano, non stringere la pancia",
+      "fonte": "ufam",
+      "testo": "Se l’amo si è conficcato molto in profondità, afferra il pesce con la mano bagnata senza esercitare pressione sugli organi interni (ventre nell’incavo della mano, dita sul dorso)."
+    },
+    {
+      "titolo": "Amo profondo: taglia il filo",
+      "fonte": "ufam",
+      "testo": "Se non riesci a rimuovere subito l’amo taglia il terminale poco sopra quest’ultimo e libera il pesce lasciando l’amo all’interno.",
+      "art_testo": "Nel caso in cui non fosse possibile sfilare facilmente l'esca, il filo deve essere reciso vicino alle labbra del pesce.",
+      "art": "Art. 21 cpv. 2 RALCSP"
+    },
+    {
+      "titolo": "Fai in fretta e lascialo scivolare in acqua",
+      "fonte": "ufam",
+      "testo": "I pesci possono sopravvivere solo se le branchie rimangono a contatto con acqua ricca di ossigeno. Quindi lavora con la massima rapidità e libera il pesce lasciandolo scivolare nell’acqua (non gettarlo, rischi di provocargli lesioni interne!)."
+    },
+    {
+      "titolo": "Da dighe e muri alti: calalo con cura",
+      "fonte": "ralcsp",
+      "art": "Art. 21 cpv. 3 RALCSP",
+      "testo": "Chi pesca dalla corona delle dighe o da luoghi sopraelevati rispetto le acque, deve munirsi del necessario per calare con cura il pesce in acqua."
+    },
+    {
+      "titolo": "Nuota via? Non vuol dire che stia bene",
+      "fonte": "kfw",
+      "testo": "Don’t confuse seeing a fish ‘swim away just fine’ as a sign that it has completely recovered.",
+      "traduzione": "Se il pesce si allontana nuotando, non vuol dire che si sia ripreso del tutto."
+    }
+  ]
+}

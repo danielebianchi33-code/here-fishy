@@ -167,14 +167,15 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .hs b{color:var(--ink)}
 .pt tr.on td{font-weight:700;color:light-dark(#a3261a,#ffb4a6)}
 /* Prima i filtri, poi i risultati con "Andiamo a pesca!" (0.24.0) */
-body[data-fase=filtri] .view>:not(#fonti):not(#patbox){display:none}
+body[data-fase=filtri] .view>:not(#fonti):not(#patbox):not(#rilbox){display:none}
+#rilbox ol{padding-left:26px;margin:8px 0}#rilbox li{margin:0}#rilbox li::marker{font-weight:700;color:var(--acc)}#rilbox summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}#rilbox blockquote{margin:0 0 10px;padding-left:8px;border-left:3px solid var(--line)}#rilbox blockquote small{display:block;color:var(--soft)}#rilobb{font-weight:600}
 #patbox h3.pq{margin:16px 0 8px;font-size:18px}.patsc button{white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px;min-height:56px;font-size:18px}.patsc button small{font-weight:400;font-size:14px}.patsc button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #patbox ol,#patbox ul{padding-left:22px;margin:6px 0}#patbox li{margin:6px 0}.patcat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.patcat h4{margin:0 0 4px;font-size:17px}.patcat table{width:100%;border-collapse:collapse}.patcat td{padding:4px 0;border-top:1px solid var(--line);vertical-align:top}.patcat td+td{text-align:right;white-space:nowrap;font-weight:700;padding-left:10px}
 .patlnk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.patlnk a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);font-weight:600;text-decoration:none}.patpt a{display:inline-flex;align-items:center;min-height:44px}#patbox ul.patpt{list-style:none;padding:0}.patpt li{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;margin:0}.patn{flex:1;min-width:0}.patkm{font-weight:700;white-space:nowrap}#pattutti{margin-top:6px;min-height:44px}.patpt a.patmap{display:block;min-height:44px;padding:4px 0;color:inherit;text-decoration:underline;text-underline-offset:3px}.patmap b{color:var(--acc)}
 #gbox[hidden]{display:none}.gday{display:flex;align-items:center;gap:14px}.gfish{width:72px;height:45px;flex:none}.gtit{margin:0;font:700 20px Barlow,sans-serif}.gmot{margin:4px 0 0;padding-left:18px}
 .gbtn{all:unset;box-sizing:border-box;cursor:pointer;min-width:88px;min-height:56px;display:flex;align-items:center;justify-content:center;border-radius:10px}.gbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .gpop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(92vw,420px);box-sizing:border-box}.gpop::backdrop{background:rgba(10,46,56,.55)}.gpop h3{margin:0 0 8px;font-size:20px}.gpop ul{list-style:none;margin:0;padding:0}.gpop li{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);font-size:16px}.gpop li b{flex:1}.gpop .gpc{font-weight:700;min-width:3.2em;text-align:right}.gtot{margin:0 0 8px;font:700 18px Barlow,sans-serif}.gtot[hidden]{display:none}.gpop .btn{width:100%;margin-top:12px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);border-color:light-dark(#0a2e38,#78d6ce)}
-body[data-scelta] #wbox,body[data-scelta] #rdlg{order:1}body[data-scelta] #dbox,body[data-scelta] #patbox{order:2}body[data-scelta] #fonti{order:3}
+body[data-scelta] #wbox,body[data-scelta] #rdlg{order:1}body[data-scelta] #dbox,body[data-scelta] #rilbox,body[data-scelta] #patbox{order:2}body[data-scelta] #fonti{order:3}
 body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{display:none}
 .btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
 #riept{font-size:17px;line-height:1.5;margin:0 0 12px}
@@ -388,6 +389,11 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
       <button class="btn alt" id="dexp" type="button" hidden>Esporta il diario (file)</button>
     </div>
     <!-- 0.41.0 (richiesta di DaDo): guida a bottoni per comprare la patente; prima la turistica, poi la dilettantistica; niente professionale -->
+    <!-- 0.47.0 (richiesta di DaDo): come rilasciare il pesce, dai testi ufficiali (UFAM e Art. 21 RALCSP) -->
+    <div class="box rbox" id="rilbox">
+      <h2><button type="button" class="rtog" id="riltog" aria-expanded="false" aria-controls="rilcorpo"><span class="rtit">Come rilasciare il pesce</span></button></h2>
+      <div id="rilcorpo" class="rbody" hidden><div id="rilc" aria-live="polite"><p class="note">Caricamento…</p></div></div>
+    </div>
     <!-- 0.44.0 (richiesta di DaDo): guida comprimibile, prima delle fonti (le fonti restano l'ultima sezione) -->
     <div class="box rbox" id="patbox">
       <h2><button type="button" class="rtog" id="pattog" aria-expanded="false" aria-controls="patcorpo"><span class="rtit">Come fare la patente di pesca</span></button></h2>
@@ -433,6 +439,7 @@ body[data-fase=risultati] .panel>.box:not(#riep),body[data-fase=risultati] #vai{
         <div class="fon"><h3>Alba e tramonto</h3><p>Calcolati sul telefono: la posizione non viene inviata a nessuno.</p></div>
         <div class="fon"><h3>Insetti d'acqua</h3><p>Effimere, plecotteri e tricotteri ritrovati in Ticino, vicino all'acqua scelta.</p><p class="note">GBIF.org, dati di musei e altri enti (licenze CC BY e simili, indicate per ogni raccolta). Aggiornati a mano.</p><a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a></div>
         <div class="fon"><h3>Patente di pesca</h3><p>Tipi, prezzi, corso SaNa e sportelli più vicini, nella guida «Come fare la patente di pesca», sopra queste fonti.</p><p class="note">Legge cantonale sulla pesca (RL 923.100), regolamento (RL 923.110), elenco dei punti di rilascio 2026 e volantino dell'app Pesca TI dell'Ufficio della caccia e della pesca. Corsi SaNa: Federazione Ticinese per l'Acquicoltura e la Pesca (FTAP). Distanze: confini dei Comuni (swissBOUNDARIES3D) e registro degli indirizzi degli edifici, swisstopo.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11102" target="_blank" rel="noopener">Legge sulla pesca</a></div>
+        <div class="fon"><h3>Rilascio del pesce</h3><p>Come rilasciare i pesci sotto misura o protetti.</p><p class="note">Ufficio federale dell'ambiente (UFAM), «Informazioni pratiche sulla pesca» (2011), pubblicato sul sito della pesca del Cantone; obbligo di rilascio: Art. 21 del regolamento cantonale. Altri consigli: Keep Fish Wet, organizzazione senza scopo di lucro degli Stati Uniti (frasi brevi in inglese, con la traduzione dell'app).</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/IT_informazioni_pratichesullapesca.pdf" target="_blank" rel="noopener">Opuscolo (PDF)</a> <a href="https://www.keepfishwet.org/principles" target="_blank" rel="noopener">Keep Fish Wet</a></div>
         <div class="fon"><h3>Diario delle uscite</h3><p>Salvato solo sul telefono. Esce solo se scegli di esportarlo.</p></div>
       </div>
       </div>
@@ -1471,7 +1478,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.46.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.47.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1711,6 +1718,26 @@ function ptSportelli(d,conUffici){
     +(L.length>3?`<button type="button" class="lnkb" id="pattutti" aria-expanded="${PT.tutti}">${PT.tutti?"Mostra di meno":`Mostra di più (altri ${L.length-3})`}</button>`:"");
 }
 const ptSana=s=>`<div class="patcat" id="patsana"><h4>Non hai ancora l'attestato SaNa?</h4><p>${esc(s.corso)} della ${esc(s.organizzatore)}, a ${esc(s.luogo.split(", ").pop())} (${esc(s.luogo.split(", ")[0])}), in ${esc(s.lingua)}.</p><p>${esc(s.iscrizione)}</p><table>${s.tasse.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table><div class="patlnk"><a href="${esc(s.url)}" target="_blank" rel="noopener">Iscriviti sul sito</a><a href="tel:${esc(s.tel.replace(/\s/g,""))}">Chiama ${esc(s.tel)}</a><a href="mailto:${esc(s.email)}">Scrivi una email</a></div><p class="note">Telefono: ${esc(s.orari)}. Email: ${esc(s.email)}. Date e posti liberi sul sito.</p></div>`;
+/* ---------- Come rilasciare il pesce (0.47.0, richiesta di DaDo): data/rilascio-pesce.json, citazioni dell'opuscolo UFAM
+   «Informazioni pratiche sulla pesca», dell'Art. 21 RALCSP e di Keep Fish Wet (fonte indicata da DaDo). Si carica alla prima apertura del riquadro. ---------- */
+const RIL={d:undefined,p:null};
+async function getRIL(){
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/rilascio-pesce.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&Array.isArray(j.passi)&&j.passi.length&&j.fonti?j:null}catch(e){return null}
+}
+function rilMostra(){
+  const d=RIL.d,c=$("rilc");
+  if(!d){c.innerHTML=`<p>Non riesco a caricare i consigli in questo momento. Li trovi nell'<a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/IT_informazioni_pratichesullapesca.pdf" target="_blank" rel="noopener">opuscolo dell'UFAM (PDF)</a>.</p>`;return}
+  const cit=(t,f)=>`<blockquote>«${esc(t)}»<small>${esc(f)}</small></blockquote>`,F=k=>d.fonti[k]?d.fonti[k].testo:"";
+  // Keep Fish Wet (in inglese): traduzione scritta per l'app e frase originale.
+  const q=x=>x.traduzione?`<blockquote>«${esc(x.traduzione)}»<small>Traduzione dell'app. Originale: “${esc(x.testo)}” (${esc(F(x.fonte))})</small></blockquote>`:cit(x.testo,F(x.fonte));
+  c.innerHTML=d.obbligo.map(o=>`<p id="rilobb">${esc(o.testo)}</p><p class="note">${esc(o.art)}</p>`).join("")
+    +`<p>I punti principali, in ordine. Tocca un punto per il testo della fonte.</p><ol>`
+    +d.passi.map(p=>`<li><details><summary>${esc(p.titolo)}</summary>${p.traduzione?q(p):cit(p.testo,p.art&&!p.art_testo?p.art:F(p.fonte))}${p.art_testo?cit(p.art_testo,p.art):""}${(p.altre||[]).map(q).join("")}</details></li>`).join("")+`</ol>`
+    +`<p class="note">Fonti: ${Object.values(d.fonti).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.testo)}</a>`).join(" · ")}.</p>`;
+}
+$("riltog").addEventListener("click",()=>{if(RIL.d===undefined&&!RIL.p)RIL.p=getRIL().then(j=>{RIL.d=j;rilMostra()})});
 async function getPT(){
   try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
     let j;try{const r=await fetch("data/patente-pesca.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
