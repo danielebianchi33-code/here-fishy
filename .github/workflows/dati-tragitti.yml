@@ -1,0 +1,41 @@
+# Genera data/tragitti-ti.json: tragitti in auto dai Comuni del Ticino agli sportelli della patente (0.63.0, scelta di DaDo).
+# Dati © OpenStreetMap contributors (ODbL) da Geofabrik, percorsi con OSRM. Si avvia a mano: Actions → "Dati tragitti" → Run workflow.
+name: Dati tragitti
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Scarica i dati OpenStreetMap della Svizzera
+        run: |
+          curl -fsSL -A "HereFishy-dati/1.0 (+https://github.com/danielebianchi33-code/here-fishy)" -o ch.osm.pbf https://download.geofabrik.de/europe/switzerland-latest.osm.pbf
+          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+          osmium fileinfo -g header.option.osmosis_replication_timestamp ch.osm.pbf | tee data-osm.txt
+      - name: Estrae i municipi
+        run: |
+          osmium tags-filter ch.osm.pbf nwr/amenity=townhall -o th.osm.pbf
+          osmium export th.osm.pbf -f geojson --add-unique-id=type_id -a type,id -o th.geojson
+      - name: Prepara i percorsi in auto (OSRM)
+        run: |
+          IMG=ghcr.io/project-osrm/osrm-backend:v5.27.1
+          docker run --rm -v "$PWD:/data" $IMG osrm-extract -p /opt/car.lua /data/ch.osm.pbf
+          docker run --rm -v "$PWD:/data" $IMG osrm-partition /data/ch.osrm
+          docker run --rm -v "$PWD:/data" $IMG osrm-customize /data/ch.osrm
+          docker run -d --name osrm -p 5000:5000 -v "$PWD:/data" $IMG osrm-routed --algorithm mld --max-table-size 1000 /data/ch.osrm
+          for i in $(seq 1 30); do curl -fs "http://localhost:5000/nearest/v1/driving/9.02,46.19" >/dev/null && break; sleep 2; done
+      - name: Calcola i tragitti
+        run: node scripts/build-tragitti.js th.geojson http://localhost:5000 "$(cat data-osm.txt)"
+      - name: Pubblica il file aggiornato
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tragitti-ti.json
+          git diff --cached --quiet && echo "Nessuna modifica" || (git commit -m "Dati: tragitti in auto verso gli sportelli della patente" && git pull --rebase && git push)
