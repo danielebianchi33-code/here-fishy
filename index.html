@@ -126,7 +126,7 @@ h3 span{color:var(--soft);font-weight:600}
 #fbtn::before{content:"▸";font-size:20px;color:var(--acc)}#fbtn[aria-expanded="true"]::before{content:"▾"}#fbtn:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
 #fcorpo[hidden]{display:none}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
-.fon{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.fon h3{margin:0 0 4px;font-size:17px}.fon p{margin:4px 0}
+.fon{border:1px solid var(--line);border-radius:12px;padding:4px 14px}.fon h3{margin:0;font-size:17px}.fon>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}.fon>summary::-webkit-details-marker{display:none}.fon>summary::before{content:"▸";font-size:20px;color:var(--acc)}.fon[open]>summary::before{content:"▾"}.fon>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}.fon[open]{padding-bottom:10px}.fon p{margin:4px 0}
 .fon a{display:inline-flex;align-items:center;min-height:44px;color:var(--acc);font-weight:600}
 .rbtn{display:inline-flex;margin:4px 0 6px;min-height:44px;padding:0 16px}
 #rdlg{margin:10px 0 0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left}
@@ -149,7 +149,7 @@ input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .drow{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.drow>div{flex:1 1 160px;min-width:0}.drow input[type=date]{display:block;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}.drow .btn{width:auto;flex:none}
 .btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn.alt:hover{background:var(--line)}
 #dform{display:grid;gap:12px;margin-top:14px}#dbox [hidden]{display:none!important}
-#pfbox{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}#pfbox h3{margin:6px 0}#pfform{display:grid;gap:12px;margin-top:10px}
+#pfbox{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}#pfbox>summary{list-style:none;cursor:pointer;min-height:44px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;padding:4px 0}#pfbox>summary::-webkit-details-marker{display:none}#pfbox>summary::before{content:"▸";font-size:20px;color:var(--acc);grid-row:span 2}#pfbox[open]>summary::before{content:"▾"}#pfbox>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}.pft{font:700 18px Barlow,sans-serif}#pfsum{margin:0}#pfbox[open]>summary{margin-bottom:8px}#pfform{display:grid;gap:12px;margin-top:10px}
 #dform fieldset{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;display:grid;gap:10px}
 #dform legend{font-weight:600;font-size:15px;padding:0 4px}
 #dform textarea{width:100%;min-height:88px;font:16px Barlow,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -192,6 +192,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox),body[data-fase=ris
 .consw{color:var(--ink);font-weight:600;border-left:4px solid var(--red);padding-left:10px}
 .doff{font-weight:600}
 .ical{border-left:4px solid var(--acc);padding:2px 0 2px 12px;margin:8px 0 14px}.iadu{display:inline-block;font-size:14px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--acc);color:var(--bg)}
+#dusc>summary,.insg>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}#dusc>summary::-webkit-details-marker,.insg>summary::-webkit-details-marker{display:none}#dusc>summary::before,.insg>summary::before{content:"▸";font-size:20px;color:var(--acc)}#dusc[open]>summary::before,.insg[open]>summary::before{content:"▾"}#dusc>summary h3,.insg>summary h3{margin:0}#dusc>summary:focus-visible,.insg>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
 .ins{margin:4px 0 10px;padding-left:20px}.itog{margin:0 0 12px}.ins li{margin:0 0 8px;line-height:1.45}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.view{display:contents}}
 </style>
@@ -376,9 +377,9 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox),body[data-fase=ris
       <h2>Diario delle uscite</h2>
       <p class="note">Le uscite restano solo su questo telefono: nessun dato viene inviato. Servono a capire, in futuro, con quali condizioni si prende di più. Salva anche le uscite senza catture.</p>
       <p class="note doff" id="doff" hidden>Il diario è spento: per usarlo accetta il salvataggio sul telefono in «Cookie e dati», in fondo alla pagina.</p>
-      <div id="pfbox">
-        <h3>Il tuo profilo di pescatore</h3>
-        <p id="pfsum" class="note">Nessun profilo: dicci cosa preferisci pescare.</p>
+      <!-- 0.53.0 (richiesta di DaDo): profilo chiuso con il riassunto; aperto solo se non c'è ancora un profilo -->
+      <details id="pfbox">
+        <summary><span class="pft">Il tuo profilo di pescatore</span><span id="pfsum" class="note">Nessun profilo: dicci cosa preferisci pescare.</span></summary>
         <button class="btn alt" id="pfmod" type="button">Crea il tuo profilo</button>
         <form id="pfform" hidden novalidate>
           <div><label for="pfsp">Pesce preferito</label><select id="pfsp"></select></div>
@@ -388,7 +389,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox),body[data-fase=ris
           <button class="btn" type="submit">Salva il profilo</button>
           <button class="btn alt" type="button" id="pfann">Annulla</button>
         </form>
-      </div>
+      </details>
       <button class="btn" id="dnew" type="button">Registra un'uscita</button>
       <form id="dform" hidden novalidate>
         <div><label for="dacq">Acqua</label><select id="dacq"></select></div>
@@ -429,26 +430,26 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox),body[data-fase=ris
       <div id="fcorpo" hidden>
       <p class="note">Tutte le fonti usate dall'app. Le regole di pesca vanno sempre verificate sui testi ufficiali in vigore.</p>
       <div class="fgrid">
-        <div class="fon"><h3>Carta e ricerca dei luoghi</h3><p>Carta nazionale, foto aeree e ricerca di località, laghi e fiumi.</p><p class="note">swisstopo, geo.admin.ch. Gratuito, con attribuzione «© swisstopo».</p><a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg" target="_blank" rel="noopener">Condizioni d'uso</a></div>
-        <div class="fon"><h3>Laghi e fiumi nel raggio</h3><p>Contorni dei laghi, corsi d'acqua e confine del Ticino.</p><p class="note">swisstopo (swissTLM3D, swissBOUNDARIES3D) e UFAM (laghi VEC25), geo.admin.ch.</p><a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a></div>
-        <div class="fon"><h3>Livello, portata e temperatura dell'acqua</h3><p>Misure delle stazioni idrologiche, ultime ore e medie.</p><p class="note">Ufficio federale dell'ambiente (UFAM), servizio dati data.bafu.admin.ch. Licenza «Open use. Must provide the source».</p><a href="https://www.hydrodaten.admin.ch/" target="_blank" rel="noopener">hydrodaten.admin.ch</a></div>
-        <div class="fon"><h3>Torbidità, pericolo di piena e previsioni dei fiumi</h3><p>Usati nel giudizio dell'acqua. Aggiornati ogni ora.</p><p class="note">UFAM, hydrodaten.admin.ch. Testi dei gradi di pericolo dalla pagina ufficiale dei 5 gradi di pericolo.</p><a href="https://www.hydrodaten.admin.ch/it/die-5-gefahrenstufen-fuer-hochwasser" target="_blank" rel="noopener">I 5 gradi di pericolo</a></div>
-        <div class="fon"><h3>Soglia di torbidità (20 NTU)</h3><p>Da quando la torbidità diventa un'attenzione nel giudizio.</p><p class="note">Oregon Department of Environmental Quality, Turbidity Technical Review (2014).</p><a href="https://www.oregon.gov/deq/FilterDocs/TurbidityTechRev.pdf" target="_blank" rel="noopener">Documento (PDF)</a></div>
-        <div class="fon"><h3>Meteo e previsioni</h3><p>Misure ogni 10 minuti delle stazioni automatiche e previsioni locali fino a 7 giorni.</p><p class="note">MeteoSvizzera, dati aperti (CC BY 4.0). Aggiornate ogni 3 ore.</p><a href="https://www.meteosvizzera.admin.ch/" target="_blank" rel="noopener">MeteoSvizzera</a></div>
-        <div class="fon"><h3>Temperatura dei laghi</h3><p>Temperature del Lago Maggiore e del Lago di Lugano a diverse profondità. Sono valori di un modello, non misure.</p><p class="note">Alplakes, Eawag (CC BY 4.0), modello Simstrat. Aggiornate ogni 6 ore.</p><a href="https://www.alplakes.eawag.ch/" target="_blank" rel="noopener">Alplakes</a></div>
-        <div class="fon"><h3>Periodi di pesca</h3><p>Quando le acque sono aperte o chiuse nel giorno scelto.</p><p class="note">Regolamento di applicazione della legge cantonale sulla pesca (RL 923.110), Cantone Ticino.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11581" target="_blank" rel="noopener">Regolamento (PDF)</a></div>
-        <div class="fon"><h3>Specie, misure minime, catture, tecniche e regole</h3><p>Filtro per specie, tecniche di pesca e regole di ogni acqua.</p><p class="note">Normative di pesca del Cantone Ticino, Ufficio della caccia e della pesca (gennaio 2026).</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documentiApp/Normative_Pesca_TI.pdf" target="_blank" rel="noopener">Normative (PDF)</a></div>
-        <div class="fon"><h3>Settori della patente</h3><p>Settore da marcare nella patente per i laghi.</p><p class="note">Cartina della pesca del Cantone Ticino (ottobre 2024).</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/Cartina_pesca_TI.pdf" target="_blank" rel="noopener">Cartina (PDF)</a></div>
-        <div class="fon"><h3>Confini dei settori di pesca</h3><p>Settore dei fiumi nell'elenco e settori sulla carta con le loro regole.</p><p class="note">Fonte: Amministrazione cantonale – Canton Ticino, geodato «Settori di pesca» (TI-035.1), uso concesso dall'Ufficio della geomatica. Aggiornati a mano.</p><a href="https://m4.ti.ch/fileadmin/DT/temi/geoportale_ticino/documenti/Condizioni_utilizzo_igdac_generali_24.05.2022.pdf" target="_blank" rel="noopener">Condizioni d'uso (PDF)</a></div>
-        <div class="fon"><h3>Zone di protezione</h3><p>Zone dove la pesca è vietata e loro tratti sulla carta.</p><p class="note">Decreto esecutivo sulle zone di protezione 2025–2030 (RL 923.250), Cantone Ticino. Tratti: Fonte: Amministrazione cantonale – Canton Ticino, geodato «Zone di protezione ittica» (AC-064.1), indicativi; fanno stato le descrizioni del decreto.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/10543" target="_blank" rel="noopener">Decreto (PDF)</a></div>
-        <div class="fon"><h3>Temperature adatte alle specie</h3><p>Soglie di stress per trote, coregoni e temolo.</p><p class="note">UFAM, «Temperaturen in Schweizer Fliessgewässern» (gwa 3/2010).</p><a href="https://www.bafu.admin.ch/dam/fr/sd-web/MTjVICnAkFHk/temperaturen_in_schweizerfliessgewaessern.pdf" target="_blank" rel="noopener">Articolo (PDF)</a></div>
-        <div class="fon"><h3>Temperature adatte alle specie (altre specie)</h3><p>Intervalli per luccio, pesce persico, lucioperca e barbo.</p><p class="note">Souchon e Tissot (2012), Knowledge and Management of Aquatic Ecosystems.</p><a href="https://www.kmae-journal.org/10.1051/kmae/2012008" target="_blank" rel="noopener">Studio</a></div>
-        <div class="fon"><h3>Attività della trota fario</h3><p>Attività secondo la temperatura dell'acqua e la luce.</p><p class="note">Ovidio e altri (2002), Hydrobiologia 470.</p><a href="https://orbi.uliege.be/bitstream/2268/5837/1/Hydrobiologia2002-activity.pdf" target="_blank" rel="noopener">Studio (PDF)</a></div>
-        <div class="fon"><h3>Alba e tramonto</h3><p>Calcolati sul telefono: la posizione non viene inviata a nessuno.</p></div>
-        <div class="fon"><h3>Insetti d'acqua</h3><p>Effimere, plecotteri e tricotteri ritrovati in Ticino, vicino all'acqua scelta.</p><p class="note">GBIF.org, dati di musei e altri enti (licenze CC BY e simili, indicate per ogni raccolta). Aggiornati a mano.</p><a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a></div>
-        <div class="fon"><h3>Patente di pesca</h3><p>Tipi, prezzi, corso SaNa e sportelli più vicini, nella guida «Come fare la patente di pesca», in cima alla pagina.</p><p class="note">Legge cantonale sulla pesca (RL 923.100), regolamento (RL 923.110), elenco dei punti di rilascio 2026 e volantino dell'app Pesca TI dell'Ufficio della caccia e della pesca. Corsi SaNa: Federazione Ticinese per l'Acquicoltura e la Pesca (FTAP). Distanze: confini dei Comuni (swissBOUNDARIES3D) e registro degli indirizzi degli edifici, swisstopo.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11102" target="_blank" rel="noopener">Legge sulla pesca</a></div>
-        <div class="fon"><h3>Rilascio del pesce</h3><p>Come rilasciare i pesci sotto misura o protetti.</p><p class="note">Ufficio federale dell'ambiente (UFAM), «Informazioni pratiche sulla pesca» (2011), pubblicato sul sito della pesca del Cantone; obbligo di rilascio: Art. 21 del regolamento cantonale. Altri consigli: Keep Fish Wet, organizzazione senza scopo di lucro degli Stati Uniti (frasi brevi in inglese, con la traduzione dell'app).</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/IT_informazioni_pratichesullapesca.pdf" target="_blank" rel="noopener">Opuscolo (PDF)</a> <a href="https://www.keepfishwet.org/principles" target="_blank" rel="noopener">Keep Fish Wet</a></div>
-        <div class="fon"><h3>Diario delle uscite</h3><p>Salvato solo sul telefono. Esce solo se scegli di esportarlo.</p></div>
+        <details class="fon"><summary><h3>Carta e ricerca dei luoghi</h3></summary><p>Carta nazionale, foto aeree e ricerca di località, laghi e fiumi.</p><p class="note">swisstopo, geo.admin.ch. Gratuito, con attribuzione «© swisstopo».</p><a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg" target="_blank" rel="noopener">Condizioni d'uso</a></details>
+        <details class="fon"><summary><h3>Laghi e fiumi nel raggio</h3></summary><p>Contorni dei laghi, corsi d'acqua e confine del Ticino.</p><p class="note">swisstopo (swissTLM3D, swissBOUNDARIES3D) e UFAM (laghi VEC25), geo.admin.ch.</p><a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a></details>
+        <details class="fon"><summary><h3>Livello, portata e temperatura dell'acqua</h3></summary><p>Misure delle stazioni idrologiche, ultime ore e medie.</p><p class="note">Ufficio federale dell'ambiente (UFAM), servizio dati data.bafu.admin.ch. Licenza «Open use. Must provide the source».</p><a href="https://www.hydrodaten.admin.ch/" target="_blank" rel="noopener">hydrodaten.admin.ch</a></details>
+        <details class="fon"><summary><h3>Torbidità, pericolo di piena e previsioni dei fiumi</h3></summary><p>Usati nel giudizio dell'acqua. Aggiornati ogni ora.</p><p class="note">UFAM, hydrodaten.admin.ch. Testi dei gradi di pericolo dalla pagina ufficiale dei 5 gradi di pericolo.</p><a href="https://www.hydrodaten.admin.ch/it/die-5-gefahrenstufen-fuer-hochwasser" target="_blank" rel="noopener">I 5 gradi di pericolo</a></details>
+        <details class="fon"><summary><h3>Soglia di torbidità (20 NTU)</h3></summary><p>Da quando la torbidità diventa un'attenzione nel giudizio.</p><p class="note">Oregon Department of Environmental Quality, Turbidity Technical Review (2014).</p><a href="https://www.oregon.gov/deq/FilterDocs/TurbidityTechRev.pdf" target="_blank" rel="noopener">Documento (PDF)</a></details>
+        <details class="fon"><summary><h3>Meteo e previsioni</h3></summary><p>Misure ogni 10 minuti delle stazioni automatiche e previsioni locali fino a 7 giorni.</p><p class="note">MeteoSvizzera, dati aperti (CC BY 4.0). Aggiornate ogni 3 ore.</p><a href="https://www.meteosvizzera.admin.ch/" target="_blank" rel="noopener">MeteoSvizzera</a></details>
+        <details class="fon"><summary><h3>Temperatura dei laghi</h3></summary><p>Temperature del Lago Maggiore e del Lago di Lugano a diverse profondità. Sono valori di un modello, non misure.</p><p class="note">Alplakes, Eawag (CC BY 4.0), modello Simstrat. Aggiornate ogni 6 ore.</p><a href="https://www.alplakes.eawag.ch/" target="_blank" rel="noopener">Alplakes</a></details>
+        <details class="fon"><summary><h3>Periodi di pesca</h3></summary><p>Quando le acque sono aperte o chiuse nel giorno scelto.</p><p class="note">Regolamento di applicazione della legge cantonale sulla pesca (RL 923.110), Cantone Ticino.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11581" target="_blank" rel="noopener">Regolamento (PDF)</a></details>
+        <details class="fon"><summary><h3>Specie, misure minime, catture, tecniche e regole</h3></summary><p>Filtro per specie, tecniche di pesca e regole di ogni acqua.</p><p class="note">Normative di pesca del Cantone Ticino, Ufficio della caccia e della pesca (gennaio 2026).</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documentiApp/Normative_Pesca_TI.pdf" target="_blank" rel="noopener">Normative (PDF)</a></details>
+        <details class="fon"><summary><h3>Settori della patente</h3></summary><p>Settore da marcare nella patente per i laghi.</p><p class="note">Cartina della pesca del Cantone Ticino (ottobre 2024).</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/Cartina_pesca_TI.pdf" target="_blank" rel="noopener">Cartina (PDF)</a></details>
+        <details class="fon"><summary><h3>Confini dei settori di pesca</h3></summary><p>Settore dei fiumi nell'elenco e settori sulla carta con le loro regole.</p><p class="note">Fonte: Amministrazione cantonale – Canton Ticino, geodato «Settori di pesca» (TI-035.1), uso concesso dall'Ufficio della geomatica. Aggiornati a mano.</p><a href="https://m4.ti.ch/fileadmin/DT/temi/geoportale_ticino/documenti/Condizioni_utilizzo_igdac_generali_24.05.2022.pdf" target="_blank" rel="noopener">Condizioni d'uso (PDF)</a></details>
+        <details class="fon"><summary><h3>Zone di protezione</h3></summary><p>Zone dove la pesca è vietata e loro tratti sulla carta.</p><p class="note">Decreto esecutivo sulle zone di protezione 2025–2030 (RL 923.250), Cantone Ticino. Tratti: Fonte: Amministrazione cantonale – Canton Ticino, geodato «Zone di protezione ittica» (AC-064.1), indicativi; fanno stato le descrizioni del decreto.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/10543" target="_blank" rel="noopener">Decreto (PDF)</a></details>
+        <details class="fon"><summary><h3>Temperature adatte alle specie</h3></summary><p>Soglie di stress per trote, coregoni e temolo.</p><p class="note">UFAM, «Temperaturen in Schweizer Fliessgewässern» (gwa 3/2010).</p><a href="https://www.bafu.admin.ch/dam/fr/sd-web/MTjVICnAkFHk/temperaturen_in_schweizerfliessgewaessern.pdf" target="_blank" rel="noopener">Articolo (PDF)</a></details>
+        <details class="fon"><summary><h3>Temperature adatte alle specie (altre specie)</h3></summary><p>Intervalli per luccio, pesce persico, lucioperca e barbo.</p><p class="note">Souchon e Tissot (2012), Knowledge and Management of Aquatic Ecosystems.</p><a href="https://www.kmae-journal.org/10.1051/kmae/2012008" target="_blank" rel="noopener">Studio</a></details>
+        <details class="fon"><summary><h3>Attività della trota fario</h3></summary><p>Attività secondo la temperatura dell'acqua e la luce.</p><p class="note">Ovidio e altri (2002), Hydrobiologia 470.</p><a href="https://orbi.uliege.be/bitstream/2268/5837/1/Hydrobiologia2002-activity.pdf" target="_blank" rel="noopener">Studio (PDF)</a></details>
+        <details class="fon"><summary><h3>Alba e tramonto</h3></summary><p>Calcolati sul telefono: la posizione non viene inviata a nessuno.</p></details>
+        <details class="fon"><summary><h3>Insetti d'acqua</h3></summary><p>Effimere, plecotteri e tricotteri ritrovati in Ticino, vicino all'acqua scelta.</p><p class="note">GBIF.org, dati di musei e altri enti (licenze CC BY e simili, indicate per ogni raccolta). Aggiornati a mano.</p><a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a></details>
+        <details class="fon"><summary><h3>Patente di pesca</h3></summary><p>Tipi, prezzi, corso SaNa e sportelli più vicini, nella guida «Come fare la patente di pesca», in cima alla pagina.</p><p class="note">Legge cantonale sulla pesca (RL 923.100), regolamento (RL 923.110), elenco dei punti di rilascio 2026 e volantino dell'app Pesca TI dell'Ufficio della caccia e della pesca. Corsi SaNa: Federazione Ticinese per l'Acquicoltura e la Pesca (FTAP). Distanze: confini dei Comuni (swissBOUNDARIES3D) e registro degli indirizzi degli edifici, swisstopo.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11102" target="_blank" rel="noopener">Legge sulla pesca</a></details>
+        <details class="fon"><summary><h3>Rilascio del pesce</h3></summary><p>Come rilasciare i pesci sotto misura o protetti.</p><p class="note">Ufficio federale dell'ambiente (UFAM), «Informazioni pratiche sulla pesca» (2011), pubblicato sul sito della pesca del Cantone; obbligo di rilascio: Art. 21 del regolamento cantonale. Altri consigli: Keep Fish Wet, organizzazione senza scopo di lucro degli Stati Uniti (frasi brevi in inglese, con la traduzione dell'app).</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/documenti/IT_informazioni_pratichesullapesca.pdf" target="_blank" rel="noopener">Opuscolo (PDF)</a> <a href="https://www.keepfishwet.org/principles" target="_blank" rel="noopener">Keep Fish Wet</a></details>
+        <details class="fon"><summary><h3>Diario delle uscite</h3></summary><p>Salvato solo sul telefono. Esce solo se scegli di esportarlo.</p></details>
       </div>
       </div>
     </div>
@@ -1486,7 +1487,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.52.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.53.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1558,7 +1559,7 @@ function dSalva(ev){
     // 0.36.0 (scelta di DaDo): osservazione della schiusa; null = non ha fatto caso (diverso da "no").
     schiusa:dSchiusa()});
   if(!dScrivi(A))return err("Non riesco a salvare sul telefono (memoria piena o navigazione privata).");
-  dChiudi();$("dmsg").textContent="Uscita salvata.";dMostra();return true;
+  dChiudi();$("dmsg").textContent="Uscita salvata.";DI.uo=true;dMostra();return true; // 0.53.0: dopo il salvataggio l'elenco si apre
 }
 const dData=g=>{const [y,m,d]=g.split("-");return `${d}.${m}.${y}`};
 function dMostra(){
@@ -1566,14 +1567,14 @@ function dMostra(){
   if(A===null){box.innerHTML=`<p class="note">Il diario salvato non si legge (dati danneggiati).</p>`;$("dexp").hidden=true;return}
   $("dexp").hidden=!A.length;
   if(!A.length){box.innerHTML="";return}
-  box.innerHTML=`<h3>Uscite salvate (${A.length})</h3>`+[...A].sort((x,y)=>(y.giorno+y.inizio).localeCompare(x.giorno+x.inizio)).map(u=>{
+  box.innerHTML=`<details id="dusc"${DI.uo?" open":""}><summary><h3>Uscite salvate (${A.length})</h3></summary>`+[...A].sort((x,y)=>(y.giorno+y.inizio).localeCompare(x.giorno+x.inizio)).map(u=>{
     const tot=(u.catture||[]).reduce((s,c)=>s+c.numero,0);
     const ct=tot?(u.catture||[]).map(c=>`${c.specie==="altra"?"altra specie":c.specie}: ${c.numero}${c.misure_cm&&c.misure_cm.length?" ("+c.misure_cm.map(x=>x.toLocaleString("it-IT",{maximumFractionDigits:1})).join("; ")+" cm)":""}`).join(" · "):"nessuna cattura";
     return `<div class="dent"><p><b>${esc(dData(u.giorno))}, ${esc(u.inizio)}–${esc(u.fine)} · ${esc(u.acqua&&u.acqua.nome||"")}</b></p>
       <p>${u.specie_cercata?"Cercavi "+esc(u.specie_cercata.toLowerCase())+". ":""}${esc(ct)}</p>
       ${u.esca?`<p>Esca o tecnica: ${esc(u.esca)}</p>`:""}${u.schiusa?`<p>Schiusa: ${u.schiusa.vista?"vista"+(u.schiusa.insetti?" ("+esc(u.schiusa.insetti)+")":"")+(u.schiusa.ora?" alle "+esc(u.schiusa.ora):""):"non c'era"}</p>`:""}${u.note?`<p>Note: ${esc(u.note)}</p>`:""}
       <p class="note">${u.dati?"Con i dati del giorno salvati dall'app.":"Senza dati del giorno: l'uscita non è stata registrata il giorno stesso."}</p>
-      <button type="button" class="btn alt ddel" data-id="${esc(u.id)}">${DI.del===u.id?"Conferma: elimina definitivamente":"Elimina"}</button></div>`}).join("");
+      <button type="button" class="btn alt ddel" data-id="${esc(u.id)}">${DI.del===u.id?"Conferma: elimina definitivamente":"Elimina"}</button></div>`}).join("")+`</details>`;
 }
 function dEsporta(){
   const A=dLeggi();if(!A||!A.length)return;
@@ -1581,6 +1582,7 @@ function dEsporta(){
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`here-fishy-diario-${todayISO()}.json`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$("dmsg").textContent="File del diario creato: lo trovi tra gli scaricamenti.";
 }
+$("dlist").addEventListener("toggle",ev=>{if(ev.target.id==="dusc")DI.uo=ev.target.open},true); // 0.53.0: l'elenco resta come l'ha lasciato l'utente
 $("dnew").addEventListener("click",dApri);$("dann").addEventListener("click",dChiudi);$("dform").addEventListener("submit",dSalva);$("dexp").addEventListener("click",dEsporta);
 $("dadd").addEventListener("click",()=>dRiga($("dsp").value));
 $("dschv").addEventListener("change",()=>{$("dschd").hidden=$("dschv").value!=="si"});
@@ -1598,6 +1600,7 @@ const selTxt=(id,v)=>{const o=[...$(id).options].find(x=>x.value===v);return o?o
 function pfMostra(){
   const p=consenso()==="si"&&pfLeggi();
   $("pfmod").textContent=p?"Modifica il profilo":"Crea il tuo profilo";
+  if(!p)$("pfbox").open=true; // 0.53.0: senza profilo resta aperto per invitare a crearlo
   $("pfsum").textContent=p?[p.specie?"Pesce: "+p.specie:"",p.tecnica?"Tecnica: "+(p.tecnica_nome||p.tecnica):"",p.acqua?"Acqua: "+p.acqua:""].filter(Boolean).join(" · ")||"Profilo senza preferenze.":"Nessun profilo: dicci cosa preferisci pescare.";
 }
 function pfApri(){
@@ -1820,7 +1823,7 @@ function hlDraw(){
 /* ---------- Insetti d'acqua da GBIF (scelta di DaDo, 12.12.2026, 0.26.0). File preparato da scripts/build-insetti.js.
    Un ritrovamento conta per un'acqua se l'acqua passa entro la precisione del dato (coordinateUncertaintyInMeters):
    nessuna soglia inventata; i ritrovamenti senza precisione non si assegnano a nessuna acqua. ---------- */
-const INS={d:undefined,p:null,aperti:new Set(),e:null},INS_MAX=5;
+const INS={d:undefined,p:null,aperti:new Set(),gop:new Set(),e:null},INS_MAX=5;
 async function getIns(){
   if(INS.d!==undefined)return INS.d;if(INS.p)return INS.p;
   INS.p=(async()=>{try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
@@ -1864,6 +1867,7 @@ function insettiDi(e,D){
   }
   return {sp:Object.values(sp),senza};
 }
+$("ilist").addEventListener("toggle",ev=>{const d=ev.target;if(!d.classList||!d.classList.contains("insg"))return;d.open?INS.gop.add(d.dataset.o):INS.gop.delete(d.dataset.o)},true); // 0.53.0: gruppi chiusi, restano come li lascia l'utente
 $("ilist").addEventListener("click",ev=>{const b=ev.target.closest(".itog");if(!b||!INS.e)return;const k=b.dataset.o;
   INS.aperti.has(k)?INS.aperti.delete(k):INS.aperti.add(k);showInsetti(INS.e).then(()=>{const n=$("ilist").querySelector(`.itog[data-o="${k}"]`);if(n)n.focus()})});
 // Il riquadro degli insetti compare solo con la pesca a mosca (richiesta di DaDo, 0.26.1).
@@ -1895,8 +1899,8 @@ function insTemp(e){
 }
 const mesiTxt=S=>{const a=[...S].sort((x,y)=>x-y);return a.map(m=>MESI[m-1]).join(", ")};
 async function showInsetti(e){
-  if(tqSel!=="mosca"){if(INS.e!==e)INS.aperti.clear();INS.e=e;return}
-  const box=$("ilist"),nome=esc(e.n.split(" | ")[0]);if(INS.e!==e)INS.aperti.clear();INS.e=e;
+  if(tqSel!=="mosca"){if(INS.e!==e){INS.aperti.clear();INS.gop.clear()}INS.e=e;return}
+  const box=$("ilist"),nome=esc(e.n.split(" | ")[0]);if(INS.e!==e){INS.aperti.clear();INS.gop.clear()}INS.e=e;
   if(INS.d===undefined)box.innerHTML=`<p class="note">Carico i ritrovamenti degli insetti…</p>`;
   const D=await getIns();if(MS.sel&&MS.sel.k!==e.k)return;
   if(!D){rPut("ins","n","nessun dato");box.innerHTML=`<p class="note">${navigator.onLine?"I dati sugli insetti d'acqua non sono disponibili in questo momento.":"Sei offline: i dati sugli insetti d'acqua servono la connessione la prima volta."}</p>`;return}
@@ -1918,11 +1922,11 @@ async function showInsetti(e){
   for(const O of D.filtro.ordini){
     const L=sp.filter(x=>x.o===O.k).sort((a,b)=>inM(b)-inM(a)||b.n-a.n||a.s.localeCompare(b.s));if(!L.length)continue;
     const tutti=INS.aperti.has(O.k),V=tutti?L:L.slice(0,INS_MAX);
-    h+=`<h3>${esc(O.it)} (${L.length})</h3><ul class="ins">`+V.map(x=>{
+    h+=`<details class="insg" data-o="${esc(O.k)}"${INS.gop.has(O.k)?" open":""}><summary><h3>${esc(O.it)} (${L.length})</h3></summary><ul class="ins">`+V.map(x=>{
       const per=Object.entries(x.mesi).map(([k,S])=>`${k==="x"?"stadio non indicato":esc(ST[k]||k)}: ${esc(mesiTxt(S))}`).join("; ");
       const am=C.sp[x.s]?Object.keys(C.sp[x.s]).map(Number):[];
       return `<li><i>${esc(x.s)}</i>${x.f?` <small>(${esc(x.f)})</small>`:""}${inM(x)?` <span class="iadu">adulti a ${esc(MN)}</span>`:""}<br>${am.length?`Adulti raccolti in Ticino: ${esc(mesiTxt(new Set(am)))}.<br>`:""}${x.n===1?"1 ritrovamento":x.n+" ritrovamenti"}${x.a0?`, ${x.a0===x.a1?x.a0:x.a0+"–"+x.a1}`:""}${per?`. Mesi — ${per}`:""}. Punto ${x.km<0.05?"a meno di 100 m":"a "+fmt(x.km,1)+" km"} dall'acqua, preciso entro ${fmt(x.u/1000,1)} km.</li>`}).join("")+`</ul>`+
-      (L.length>INS_MAX?`<button type="button" class="btn alt itog" data-o="${esc(O.k)}" aria-expanded="${tutti}">${tutti?"Mostra solo le più trovate":"Mostra tutte le "+L.length+" specie"}</button>`:"");
+      (L.length>INS_MAX?`<button type="button" class="btn alt itog" data-o="${esc(O.k)}" aria-expanded="${tutti}">${tutti?"Mostra solo le più trovate":"Mostra tutte le "+L.length+" specie"}</button>`:"")+`</details>`;
   }
   box.innerHTML=h+fonte;
 }

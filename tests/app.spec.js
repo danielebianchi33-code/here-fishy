@@ -116,7 +116,7 @@ test.describe("Ricerca", () => {
 test.describe("Coordinate manuali", () => {
   test("accetta coordinate in Ticino", async ({ page }) => {
     await open(page);
-    await page.locator("summary").click();
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click(); // 0.53.0: ora nella pagina ci sono altri riquadri da aprire
     await page.locator("#lat").fill("46.17");
     await page.locator("#lon").fill("8.8");
     await page.locator("#setc").click();
@@ -126,7 +126,7 @@ test.describe("Coordinate manuali", () => {
 
   test("rifiuta coordinate fuori dal Ticino o non valide", async ({ page }) => {
     await open(page);
-    await page.locator("summary").click();
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click(); // 0.53.0: ora nella pagina ci sono altri riquadri da aprire
     await page.locator("#lat").fill("47.37");
     await page.locator("#lon").fill("8.54");
     await page.locator("#setc").click();
@@ -268,7 +268,7 @@ test.describe("Layout e accessibilità", () => {
   test("i comandi principali hanno aree di tocco di almeno 44 px", async ({ page }) => {
     await open(page);
     for (const sel of ["#gps", "#q", "#pre button", "#setc"]) {
-      if (sel === "#setc") await page.locator("summary").click();
+      if (sel === "#setc") await page.locator("summary", { hasText: "Inserisci coordinate" }).click(); // 0.53.0: ora nella pagina ci sono altri riquadri da aprire
       const b = await page.locator(sel).first().boundingBox();
       expect(b.height, sel).toBeGreaterThanOrEqual(44);
     }
@@ -368,7 +368,7 @@ test.describe("Acque nel raggio (0.3.0)", () => {
 
   test("dentro un lago la distanza è 'qui'", async ({ page }) => {
     await open(page);
-    await page.locator("summary").click();
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click(); // 0.53.0: ora nella pagina ci sono altri riquadri da aprire
     await page.locator("#lat").fill("46.12");
     await page.locator("#lon").fill("8.80");
     await page.locator("#setc").click();
@@ -458,7 +458,7 @@ test.describe("Solo acque ticinesi (0.4.0)", () => {
 
   test("accetta partenze nel Ticino occidentale (oltre il vecchio limite 8,38°)", async ({ page }) => {
     await open(page);
-    await page.locator("summary").click();
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click(); // 0.53.0: ora nella pagina ci sono altri riquadri da aprire
     await page.locator("#lat").fill("46.45");
     await page.locator("#lon").fill("8.375");
     await page.locator("#setc").click();
@@ -682,7 +682,7 @@ test.describe("Periodi di pesca per data (0.7.0)", () => {
 
   test("lago senza quota nota: tolto solo se chiuso a ogni quota", async ({ page }) => {
     await at(page, "2026-04-15");
-    await page.locator("summary").click();
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click(); // 0.53.0: ora nella pagina ci sono altri riquadri da aprire
     await page.locator("#lat").fill("46.53");
     await page.locator("#lon").fill("8.69");
     await page.locator("#setc").click();
@@ -757,7 +757,7 @@ test.describe("Settore della patente per i laghi (0.8.0)", () => {
 
   test("lago alpino con il nome della cartina (Ritom = 20)", async ({ page }) => {
     await open(page);
-    await page.locator("summary").click();
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click(); // 0.53.0: ora nella pagina ci sono altri riquadri da aprire
     await page.locator("#lat").fill("46.53");
     await page.locator("#lon").fill("8.69");
     await page.locator("#setc").click();
@@ -827,7 +827,7 @@ test.describe("Livello e temperatura dalle stazioni UFAM (0.9.0)", () => {
 
   test("spostando la partenza cambia la stazione più vicina", async ({ page }) => {
     await at(page);
-    await page.locator("summary").click();
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click(); // 0.53.0: ora nella pagina ci sono altri riquadri da aprire
     await page.locator("#lat").fill("46.17");
     await page.locator("#lon").fill("8.92");
     await page.locator("#setc").click();
@@ -2441,6 +2441,7 @@ test.describe("Profilo del pescatore (0.37.0)", () => {
     await page.reload(); await avvia(page); await page.locator("#pname").waitFor();
     await expect(page.locator("#pfsum")).toContainText("Pesce: Trota fario");
     await expect(page.locator("#pfmod")).toHaveText("Modifica il profilo");
+    await page.locator("#pfbox > summary").click(); // 0.53.0: con un profilo salvato il riquadro si apre con un tocco
     await page.locator("#pfmod").click();
     await expect(page.locator("#pfsp")).toHaveValue("Trota fario");
     await expect(page.locator("#pftq")).toHaveValue("spinning");
@@ -3637,6 +3638,7 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
     await expect(sp).toHaveCount(5);
     await expect(sp.first()).toContainText("Specie A");
     await expect(sp.first()).toContainText("10 ritrovamenti, 2020. Mesi — stadio non indicato: giugno.");
+    await b.locator("details.insg > summary").click(); // 0.53.0: gruppi chiusi, si aprono con un tocco
     const t = b.locator(".itog");
     await expect(t).toHaveText("Mostra tutte le 7 specie");
     await expect(t).toHaveAttribute("aria-expanded", "false");
@@ -4633,3 +4635,99 @@ test.describe("Riquadro SaNa chiuso (0.52.0)", () => {
   });
 });
 
+
+test.describe("Riquadri chiusi: diario, fonti, insetti (0.53.0)", () => {
+  const KEY = "herefishy-diario-v1", PK = "herefishy-profilo-v1";
+  const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00")); const r = await open(page, opts); await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible(); return r; };
+  const uscita = { id: "u1", giorno: "2026-12-10", inizio: "07:00", fine: "09:00", acqua: { nome: "Ticino" }, catture: [], schiusa: null };
+
+  test("profilo: senza profilo è aperto e invita a crearlo; con un profilo è chiuso e mostra il riassunto", async ({ page }) => {
+    const { errors } = await at(page);
+    await expect(page.locator("#pfbox")).toHaveAttribute("open", "");
+    await expect(page.locator("#pfmod")).toBeVisible();
+    await page.locator("#pfmod").click();
+    await page.locator("#pfsp").selectOption("Trota fario"); await page.locator("#pftq").selectOption("mosca");
+    await page.locator("#pfform button[type=submit]").click();
+    await page.reload(); await avvia(page); await page.locator("#pname").waitFor();
+    await expect(page.locator("#pfsum")).toContainText("Pesce: Trota fario");
+    expect(await page.locator("#pfbox").getAttribute("open")).toBeNull();
+    await expect(page.locator("#pfbox > summary")).toContainText("Il tuo profilo di pescatore");
+    await expect(page.locator("#pfsum")).toBeVisible();
+    await expect(page.locator("#pfsum")).toContainText("Pesce: Trota fario");
+    await expect(page.locator("#pfmod")).toBeHidden();
+    await page.locator("#pfbox > summary").focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#pfmod")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("uscite salvate: chiuse con il numero; si aprono con un tocco; dopo un salvataggio l'elenco è aperto", async ({ page }) => {
+    await page.addInitScript(([k, u]) => { if (!sessionStorage.getItem("x")) { localStorage.setItem(k, JSON.stringify([u])); sessionStorage.setItem("x", "1"); } }, [KEY, uscita]);
+    const { errors } = await at(page);
+    const d = page.locator("#dusc");
+    await expect(d.locator("> summary")).toHaveText("Uscite salvate (1)");
+    expect(await d.getAttribute("open")).toBeNull();
+    await expect(page.locator("#dlist .ddel")).toBeHidden();
+    await expect(page.locator("#dexp")).toBeVisible(); // l'esportazione resta a vista
+    await d.locator("> summary").click();
+    await expect(page.locator("#dlist .ddel")).toBeVisible();
+    await page.locator("#dlist .ddel").click(); // la conferma ridisegna l'elenco: deve restare aperto
+    await expect(page.locator("#dlist .ddel")).toHaveText("Conferma: elimina definitivamente");
+    await expect(page.locator("#dlist .ddel")).toBeVisible();
+    await d.locator("> summary").click();
+    await page.locator("#dnew").click(); await page.locator("#dini").fill("07:00"); await page.locator("#dfin").fill("08:00");
+    await page.locator("#dform button[type=submit]").click();
+    await expect(page.locator("#dusc > summary")).toHaveText("Uscite salvate (2)");
+    await expect(page.locator("#dusc")).toHaveAttribute("open", "");
+    expect(errors).toEqual([]);
+  });
+
+  test("fonti: si vedono solo i titoli; toccandone uno si apre il dettaglio con il link", async ({ page }) => {
+    await open(page);
+    await page.locator("#fbtn").click();
+    const f = page.locator("#fcorpo details.fon");
+    await expect(f).toHaveCount(20);
+    for (const x of await f.all()) expect(await x.getAttribute("open")).toBeNull();
+    const p = f.filter({ hasText: "Periodi di pesca" });
+    await expect(p.locator("p").first()).toBeHidden();
+    await p.locator("> summary").click();
+    await expect(p.locator("p").first()).toBeVisible();
+    await expect(p.locator("a")).toBeVisible();
+    for (const s of await page.locator("#fcorpo .fon > summary").all()) expect((await s.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("insetti: ogni gruppo chiuso con il numero di specie; resta aperto toccando «Mostra tutte»; cambiando acqua si richiude", async ({ page }) => {
+    const molti = { titolo: "x", fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-12T17:00:00Z",
+      filtro: { ordini: [{ k: "E", it: "Effimere" }, { k: "T", it: "Tricotteri" }] }, stadi: { a: "adulto" },
+      dataset: [{ key: "ds1", titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/ds1" }],
+      r: [["E", "Baetis rhodani", null, 46.24, 8.846, 500, 2001, 5, "a", 0, 3], ...Array.from({ length: 7 }, (_, i) => ["T", "Specie " + String.fromCharCode(65 + i), null, 46.24, 8.846, 500, 2020, 6, null, 0, 10 - i])] };
+    const { errors } = await open(page, { insetti: molti });
+    await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca"); await page.locator("#instog").click();
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    const g = page.locator("#ilist details.insg");
+    await expect(g.locator("> summary")).toHaveText(["Effimere (1)", "Tricotteri (7)"]);
+    for (const x of await g.all()) expect(await x.getAttribute("open")).toBeNull();
+    await expect(page.locator("#ilist .ical")).toBeVisible(); // il calendario degli adulti resta a vista
+    await g.nth(1).locator("> summary").click();
+    await page.locator("#ilist .itog").click();
+    await expect(page.locator("#ilist details.insg").nth(1)).toHaveAttribute("open", "");
+    await expect(page.locator("#ilist details.insg").nth(1).locator("ul.ins > li")).toHaveCount(7);
+    expect(await page.locator("#ilist details.insg").first().getAttribute("open")).toBeNull();
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await expect(page.locator("#ilist details.insg > summary")).toHaveText(["Effimere (1)", "Tricotteri (7)"]);
+    expect(await page.locator("#ilist details.insg").nth(1).getAttribute("open")).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): diario e fonti con titoli grandi e niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await page.addInitScript(([k, u]) => localStorage.setItem(k, JSON.stringify([u])), [KEY, uscita]);
+      await at(page);
+      for (const s of ["#pfbox > summary", "#dusc > summary"]) expect((await page.locator(s).boundingBox()).height, s).toBeGreaterThanOrEqual(44);
+      await page.locator("#dusc > summary").click();
+      await page.locator("#fbtn").click(); await page.locator("#fcorpo .fon > summary").first().click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+});

@@ -7,6 +7,17 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.53.0] - 2026-12-17
+### Modificato
+- Riquadri chiusi con un riassunto, aperti con un tocco (richiesta di DaDo):
+  - Diario: «Il tuo profilo di pescatore» è chiuso e mostra il riassunto (pesce, tecnica, acqua); senza profilo resta aperto per invitare a crearlo. «Uscite salvate (N)» è chiuso; dopo aver salvato un'uscita si apre, e resta come l'ha lasciato l'utente quando l'elenco si ridisegna. «Esporta il diario» resta a vista.
+  - «Da dove arrivano i dati»: di ogni fonte si vede solo il titolo; toccandolo si aprono descrizione e link.
+  - Insetti d'acqua: ogni gruppo (effimere, plecotteri, tricotteri) è chiuso con il numero di specie; il calendario degli adulti resta a vista. Cambiando acqua i gruppi si richiudono.
+### Test
+- 8 test nuovi (profilo, uscite salvate, fonti, insetti, 360/720/1200 px in tema chiaro e scuro).
+- Modificati 2 test esistenti per aprire il riquadro prima di usarlo: profilo che si modifica dopo aver riaperto l'app (0.37.0) e «più di 5 specie» degli insetti (0.26.0).
+- Modificati 8 test esistenti (coordinate manuali e altri che le usano) solo nel selettore: cliccavano «il» `summary` della pagina, che ora non è più l'unico; ora cliccano quello di «Inserisci coordinate». Il comportamento verificato non cambia.
+
 ## [0.52.0] - 2026-12-17
 ### Modificato
 - Guida alla patente (richiesta di DaDo): anche il riquadro «Non hai ancora l'attestato SaNa?» è chiuso come le categorie; toccandolo si aprono corso, iscrizione, prezzi e contatti. Resta aperto quando si sceglie come comprare la patente.
