@@ -5073,3 +5073,25 @@ test.describe("«Acque nel raggio» dentro «Dove andiamo a pescare?» (0.61.0)"
     });
   }
 });
+
+test.describe("Pulsante dei settori leggibile sulla carta (0.61.1)", () => {
+  const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const contrasto = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const cs of ["light", "dark"]) {
+    test(`tema ${cs === "dark" ? "scuro" : "chiaro"}: «Mostra i settori della patente» si legge sul fondo scuro, spento e acceso`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 390, height: 900 });
+      await open(page, { soloFiltri: true });
+      await page.locator("#vai").click();
+      const b = page.locator("#sgbtn");
+      await expect(b).toBeVisible();
+      await expect(b).toHaveText("Mostra i settori della patente");
+      const fondo = "rgb(10, 46, 56)"; // acqua profonda, il colore più chiaro del fondo della carta è più scuro di #11414d
+      expect(contrasto(await b.evaluate(e => getComputedStyle(e).color), fondo)).toBeGreaterThanOrEqual(4.5);
+      expect(contrasto(await b.evaluate(e => getComputedStyle(e).color), "rgb(17, 65, 77)")).toBeGreaterThanOrEqual(4.5);
+      await b.click();
+      await expect(b).toHaveAttribute("aria-pressed", "true");
+      const [c, bg] = await b.evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
+      expect(contrasto(c, bg)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+});
