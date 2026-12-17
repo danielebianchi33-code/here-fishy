@@ -170,6 +170,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 body[data-fase=filtri] .view>:not(#fonti):not(#rilbox){display:none}
 #rilbox ol{padding-left:26px;margin:8px 0}#rilbox li{margin:0}#rilbox li::marker{font-weight:700;color:var(--acc)}#rilbox summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}#rilbox blockquote{margin:0 0 10px;padding-left:8px;border-left:3px solid var(--line)}#rilbox blockquote small{display:block;color:var(--soft)}#rilobb{font-weight:600}
 #patbox h3.pq{margin:16px 0 8px;font-size:18px}.patsc button{white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px;min-height:56px;font-size:18px}.patsc button small{font-weight:400;font-size:14px}.patsc button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.patcat>summary{list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:17px}.patcat>summary::-webkit-details-marker{display:none}.patcat>summary::before{content:"▸";font-size:20px;color:var(--acc)}.patcat[open]>summary::before{content:"▾"}.patcat>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}.patcat[open]>summary{margin-bottom:4px}
 #patbox ol,#patbox ul{padding-left:22px;margin:6px 0}#patbox li{margin:6px 0}.patcat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.patcat h4{margin:0 0 4px;font-size:17px}.patcat table{width:100%;border-collapse:collapse}.patcat td{padding:4px 0;border-top:1px solid var(--line);vertical-align:top}.patcat td+td{text-align:right;white-space:nowrap;font-weight:700;padding-left:10px}
 .patlnk{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.patlnk a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);font-weight:600;text-decoration:none}.patpt a{display:inline-flex;align-items:center;min-height:44px}#patbox ul.patpt{list-style:none;padding:0}.patpt li{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;margin:0}.patn{flex:1;min-width:0}.patkm{font-weight:700;white-space:nowrap}#pattutti{margin-top:6px;min-height:44px}.patpt a.patmap{display:block;min-height:44px;padding:4px 0;color:inherit;text-decoration:underline;text-underline-offset:3px}.patmap b{color:var(--acc)}
 #gbox[hidden]{display:none}.gday{display:flex;align-items:center;gap:14px}.gfish{width:72px;height:45px;flex:none}.gtit{margin:0;font:700 20px Barlow,sans-serif}.gmot{margin:4px 0 0;padding-left:18px}
@@ -1485,7 +1486,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.50.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
+const APP_VER="0.51.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1755,7 +1756,10 @@ async function getPT(){
     return j&&j.turistica&&j.dilettantistica?j:null}catch(e){return null}
 }
 const ptLnk=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
-const ptCat=c=>`<div class="patcat"><h4>${esc(c.cat)}</h4><p>${esc(c.acque[0].toUpperCase()+c.acque.slice(1))}${c.escluso?", "+esc(c.escluso):""}.</p><table>${c.prezzi.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}${c.giovani.map(r=>`<tr><td>${esc(r[0].includes("anni")?r[0]:r[0]+", 14–17 anni")}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>${c.nota?`<p class="note">Solo se hai già la patente D1 dello stesso anno.</p>`:""}</div>`;
+/* 0.51.0 (richiesta di DaDo): ogni categoria chiusa con una descrizione corta; toccandola si apre con acque e prezzi.
+   Le descrizioni corte sono quelle date da DaDo (T1, T2) e, per le dilettantistiche, le stesse parole della legge accorciate. */
+const PT_BREVE={T1:"tutte le acque pubbliche",T2:"Verbano e Ceresio",D1:"tutte le acque pubbliche",D2:"Verbano e Ceresio",D3:"pesca del temolo"};
+const ptCat=c=>`<details class="patcat" data-cat="${esc(c.cat)}"${PT.ap&&PT.ap.includes(c.cat)?" open":""}><summary><b>${esc(c.cat)}</b>${PT_BREVE[c.cat]?`<span>– ${esc(PT_BREVE[c.cat])}</span>`:""}</summary><p>${esc(c.acque[0].toUpperCase()+c.acque.slice(1))}${c.escluso?", "+esc(c.escluso):""}.</p><table>${c.prezzi.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}${c.giovani.map(r=>`<tr><td>${esc(r[0].includes("anni")?r[0]:r[0]+", 14–17 anni")}</td><td>${esc(r[1])}</td></tr>`).join("")}</table>${c.nota?`<p class="note">Solo se hai già la patente D1 dello stesso anno.</p>`:""}</details>`;
 function ptMostra(){
   const d=PT.d;document.querySelectorAll("#patbox [data-pt]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pt===PT.t)));
   document.querySelectorAll("#patbox [data-pf]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pf===PT.f)));
@@ -1763,9 +1767,10 @@ function ptMostra(){
   if(d===null){$("patinfo").innerHTML=`<p>Non riesco a caricare la guida. Controlla la connessione e riprova, oppure guarda le informazioni del Cantone: ${ptLnk("https://www4.ti.ch/fileadmin/DT/temi/pesca/documentiApp/IT_Flyer_Promo_PESCA_TI.pdf","app Pesca TI")}.</p>`;$("pat2").hidden=true;$("pat3").innerHTML="";return}
   if(!d){$("patinfo").innerHTML="<p>Carico la guida…</p>";return}
   const F=d.fonti;
+  PT.ap=[...document.querySelectorAll("#patinfo details.patcat[open]")].map(x=>x.dataset.cat); // le categorie aperte restano aperte quando la guida si ridisegna
   $("patinfo").innerHTML=PT.t==="T"
-    ?`<p>Per chi pesca qualche giorno. Prezzi:</p>${d.turistica.categorie.map(ptCat).join("")}`
-    :`<p><b>Serve:</b> avere almeno 14 anni e un attestato di competenza (${esc(d.dilettantistica.attestato)}).</p>${d.sana?ptSana(d.sana):""}<p>Vale un anno. Prezzi:</p>${d.dilettantistica.categorie.map(ptCat).join("")}<p class="note">In più una sovrattassa: ${d.dilettantistica.sovrattassa.map(esc).join("; ")}.</p>`;
+    ?`<p>Per chi pesca qualche giorno. Tocca una categoria per acque e prezzi:</p>${d.turistica.categorie.map(ptCat).join("")}`
+    :`<p><b>Serve:</b> avere almeno 14 anni e un attestato di competenza (${esc(d.dilettantistica.attestato)}).</p>${d.sana?ptSana(d.sana):""}<p>Vale un anno. Tocca una categoria per acque e prezzi:</p>${d.dilettantistica.categorie.map(ptCat).join("")}<p class="note">In più una sovrattassa: ${d.dilettantistica.sovrattassa.map(esc).join("; ")}.</p>`;
   $("pat2").hidden=false;
   let h="";
   if(PT.f==="online")h=`<h3 class="pq">3. Dove la compri: nell'app</h3><div class="patlnk">${ptStore(d.app.store).map(x=>ptLnk(x[1],x[0])).join("")}</div>

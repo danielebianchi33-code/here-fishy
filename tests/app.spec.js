@@ -2057,7 +2057,7 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
     await expect(page.locator("#pat2")).toBeHidden();
     await box.locator('[data-pt="T"]').click();
     await expect(box.locator('[data-pt="T"]')).toHaveAttribute("aria-pressed", "true");
-    await expect(box.locator(".patcat h4")).toHaveText(["T1", "T2"]);
+    await expect(box.locator(".patcat summary b")).toHaveText(["T1", "T2"]); // 0.51.0: categorie chiuse, codice nel titolo da toccare
     await expect(box.locator(".patcat").first()).toContainText("fr. 60.–");
     await expect(page.locator("#pat2")).toBeVisible();
     await box.locator('[data-pf="carta"]').click();
@@ -2089,7 +2089,7 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
     await page.locator('#patbox [data-pf="online"]').click();
     await page.locator('#patbox [data-pt="D"]').click();
     await expect(page.locator("#patinfo")).toContainText("certificato SaNa o equipollente");
-    await expect(page.locator("#patbox .patcat:not(#patsana) h4")).toHaveText(["D1", "D2", "D3"]); // 0.42.0: escluso il riquadro SaNa
+    await expect(page.locator("#patbox .patcat:not(#patsana) summary b")).toHaveText(["D1", "D2", "D3"]); // 0.42.0: escluso il riquadro SaNa; 0.51.0: codice nel titolo da toccare
     await expect(page.locator('#patbox [data-pf][aria-pressed="true"]')).toHaveCount(0);
     await expect(page.locator("#pat3")).toBeEmpty();
     await page.locator('#patbox [data-pf="carta"]').click();
@@ -2324,7 +2324,7 @@ test.describe("Guida alla patente comprimibile, prima delle fonti (0.44.0)", () 
     await page.locator('#patbox [data-pt="T"]').click();
     await page.locator("#pattog").click(); await page.locator("#pattog").click();
     await expect(page.locator('#patbox [data-pt="T"]')).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#patinfo .patcat h4")).toHaveText(["T1", "T2"]);
+    await expect(page.locator("#patinfo .patcat summary b")).toHaveText(["T1", "T2"]); // 0.51.0: codice nel titolo da toccare
   });
 
   test("anche all'avvio (solo filtri) la guida è chiusa e sta sopra le fonti", async ({ page }) => {
@@ -4565,3 +4565,52 @@ test.describe("Solo lo store del telefono nella guida alla patente (0.50.0)", ()
     });
   }
 });
+
+test.describe("Categorie della patente chiuse con una descrizione corta (0.51.0)", () => {
+  const P = require("../data/patente-pesca.json");
+  test("turistica: T1 e T2 chiuse con la descrizione di DaDo; toccandone una si aprono acque e prezzi", async ({ page }) => {
+    const { errors } = await open(page); await page.locator("#pattog").click();
+    await page.locator('#patbox [data-pt="T"]').click();
+    const s = page.locator("#patinfo .patcat > summary");
+    await expect(s).toHaveText(["T1– tutte le acque pubbliche", "T2– Verbano e Ceresio"]);
+    for (const d of await page.locator("#patinfo details.patcat").all()) expect(await d.getAttribute("open")).toBeNull();
+    await expect(page.locator("#patinfo .patcat table").first()).toBeHidden();
+    await s.first().click();
+    await expect(page.locator("#patinfo .patcat").first()).toContainText(P.turistica.categorie[0].acque.slice(1));
+    await expect(page.locator("#patinfo .patcat table").first()).toBeVisible();
+    await expect(page.locator("#patinfo .patcat table").nth(1)).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("dilettantistica: D1, D2, D3 chiuse con la descrizione corta; il riquadro SaNa resta com'era", async ({ page }) => {
+    await open(page); await page.locator("#pattog").click();
+    await page.locator('#patbox [data-pt="D"]').click();
+    await expect(page.locator("#patinfo details.patcat > summary")).toHaveText(["D1– tutte le acque pubbliche", "D2– Verbano e Ceresio", "D3– pesca del temolo"]);
+    await expect(page.locator("#patsana h4")).toBeVisible();
+    await page.locator("#patinfo details.patcat > summary").nth(2).click();
+    await expect(page.locator("#patinfo details.patcat").nth(2)).toContainText("Solo se hai già la patente D1 dello stesso anno.");
+  });
+
+  test("da tastiera si apre con Invio; scegliendo come comprarla la categoria aperta resta aperta", async ({ page }) => {
+    await open(page); await page.locator("#pattog").click();
+    await page.locator('#patbox [data-pt="T"]').click();
+    await page.locator("#patinfo .patcat > summary").nth(1).focus(); await page.keyboard.press("Enter");
+    await expect(page.locator("#patinfo details.patcat").nth(1)).toHaveAttribute("open", "");
+    await page.locator('#patbox [data-pf="online"]').click();
+    await expect(page.locator("#patinfo details.patcat").nth(1)).toHaveAttribute("open", "");
+    expect(await page.locator("#patinfo details.patcat").first().getAttribute("open")).toBeNull();
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): titoli da toccare grandi, niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs });
+      await page.setViewportSize({ width: w, height: 900 });
+      await open(page); await page.locator("#pattog").click();
+      await page.locator('#patbox [data-pt="D"]').click();
+      for (const x of await page.locator("#patinfo .patcat > summary").all()) expect((await x.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await page.locator("#patinfo .patcat > summary").first().click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+});
+

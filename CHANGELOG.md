@@ -7,6 +7,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.51.0] - 2026-12-17
+### Modificato
+- Guida alla patente (richiesta di DaDo): le categorie T1, T2, D1, D2, D3 sono chiuse, con il codice e una descrizione corta («tutte le acque pubbliche», «Verbano e Ceresio», «pesca del temolo»). Toccandone una si aprono le acque complete e i prezzi. Le categorie aperte restano aperte quando si sceglie come comprare la patente. Il riquadro del corso SaNa non cambia.
+### Test
+- 7 test nuovi (turistica, dilettantistica, tastiera, 360/720/1200 px in tema chiaro e scuro).
+- Modificati 3 test esistenti perché il codice della categoria ora è nel titolo da toccare e non più in un titolo `h4`: turistica allo sportello (0.41.0), dilettantistica (0.41.0), apertura da tastiera della guida (0.44.0).
+
 ## [0.50.0] - 2026-12-17
 ### Modificato
 - Guida alla patente, acquisto nell'app (richiesta di DaDo): si vede solo lo store del sistema del telefono, App Store su iPhone e iPad, Google Play su Android. Da computer, o se il sistema non si riconosce, restano entrambi. Il riconoscimento usa l'identificativo del browser, lo stesso già usato per l'app delle mappe; niente viene inviato.
