@@ -10,7 +10,9 @@ const KEY = "herefishy.v1";
 // Dalla 0.58.0 «Insetti d'acqua» sta dentro «Valutazione della giornata», che compare scelta un'acqua: lo si apre se è chiuso.
 // Dalla 0.62.0 (richiesta di DaDo) i settori della patente sono accesi all'apertura della carta: si accendono o si spengono solo se serve.
 const settori = async (page, on) => { const b = page.locator("#sgbtn"); await expect(b).toBeVisible(); await b.scrollIntoViewIfNeeded(); /* come faceva il tocco sul pulsante: la carta sullo schermo */ if ((await b.getAttribute("aria-pressed")) !== String(on)) await b.click(); await expect(b).toHaveAttribute("aria-pressed", String(on)); };
-const apriIns = async page => { const t = page.locator("#instog"); await expect(t).toBeVisible(); if (await t.getAttribute("aria-expanded") !== "true") await t.click(); };
+// 0.68.0 (richiesta di DaDo): «Dettaglio della valutazione» è chiuso all'avvio; i test che guardano i riquadri interni lo aprono prima.
+const apriDet = async page => { const t = page.locator("#dettog"); await expect(t).toBeVisible(); if (await t.getAttribute("aria-expanded") !== "true") await t.click(); };
+const apriIns = async page => { await apriDet(page); const t = page.locator("#instog"); await expect(t).toBeVisible(); if (await t.getAttribute("aria-expanded") !== "true") await t.click(); };
 
 test.describe("Avvio", () => {
   test("si apre senza errori con la partenza d'esempio a Bellinzona e raggio 20 km", async ({ page }) => {
@@ -3304,7 +3306,7 @@ test.describe("Dati dell'acqua prima dell'elenco (0.30.0)", () => {
       if (w <= 820) expect(o.wbox).toBeGreaterThan(o.map); // dalla 0.59.0 sul computer la carta è nella colonna dei filtri
       await expect(page.locator("#hbox")).toBeHidden(); // dalla 0.58.0 i dati dell'acqua stanno nella valutazione, che compare scelta un'acqua
       await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
-      await expect(page.locator("#msg")).toContainText("Verzasca");
+      await expect(page.locator("#msg")).toContainText("Verzasca"); await apriDet(page); // 0.68.0: il dettaglio è chiuso all'avvio
       o = await ordine(page);
       if (w > 820) o = o.filter(x => x[0] !== "map" && x[0] !== "wbox"); // sul computer la carta (0.59.0) e l'elenco (0.61.0) sono nella colonna dei filtri
       const ys = o.map(x => x[1]);
@@ -3317,7 +3319,7 @@ test.describe("Dati dell'acqua prima dell'elenco (0.30.0)", () => {
   test("dopo la scelta si può toccare un'altra acqua dell'elenco e la pagina torna ai suoi dati", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await open(page);
-    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apriDet(page); // 0.68.0: il dettaglio è chiuso all'avvio
     const m = page.locator("#tr .lnk", { hasText: "Moesa" });
     await m.scrollIntoViewIfNeeded();
     await m.click();
@@ -3694,6 +3696,7 @@ test.describe("Insetti solo con la pesca a mosca (0.26.1)", () => {
     await expect(page.locator("#ibox")).toBeHidden();
     expect(scaricato).toBe(0);
     await page.locator("#tecnica").selectOption("mosca");
+    await apriDet(page); // 0.68.0: il dettaglio è chiuso all'avvio
     await expect(page.locator("#ibox")).toBeVisible();
     await expect(page.locator("#ilist")).toContainText("Verzasca: 1 specie trovata nei dintorni.");
     await page.locator("#tecnica").selectOption("");
@@ -3896,7 +3899,7 @@ test.describe("Riquadri compressi con il pesce colorato (0.31.0)", () => {
       await expect(val(page, k)).toBeEmpty(); // nessun pesce prima di scegliere un'acqua
     }
     await tocca(page, "#tr", "Verzasca");
-    await page.locator("#ptog").click();
+    await apriDet(page); await page.locator("#ptog").click();
     await expect(page.locator("#pbody")).toBeVisible();
     await expect(page.locator("#ptog")).toHaveAttribute("aria-expanded", "true");
     await page.locator("#ztog").focus(); await page.keyboard.press("Enter");
@@ -3976,7 +3979,7 @@ test.describe("Insetti compressi con il pesce colorato (0.31.2)", () => {
     await mosca(page);
     await expect(page.locator("#instog")).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator("#insbody")).toBeHidden();
-    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apriDet(page); // 0.68.0: il dettaglio è chiuso all'avvio
     await expect(v(page)).toHaveText("adulti a maggio: 1 specie");
     await expect(v(page)).toHaveClass(/rv-v\b/);
     await page.locator("#giorno").fill("2026-06-15");
@@ -4005,7 +4008,7 @@ test.describe("Icone a tema nei riquadri (0.31.3)", () => {
   test("ogni riquadro ha la sua icona, diversa dalle altre, decorativa e con la parola accanto", async ({ page }) => {
     const { errors } = await open(page, { insetti: { fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-12T17:00:00Z", filtro: { ordini: [] }, stadi: {}, dataset: [], r: [] } });
     await page.locator("#tecnica").selectOption("mosca");
-    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apriDet(page); // 0.68.0: il dettaglio è chiuso all'avvio
     await expect(page.locator("#insval")).toHaveText("nessun ritrovamento vicino");
     const forme = [];
     for (const k of ["h", "l", "m", "p", "z", "ins"]) {
@@ -4301,7 +4304,7 @@ test.describe("Tratti ufficiali delle zone di protezione (0.34.0)", () => {
     const { errors } = await open(page, { waters: W });
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
     await expect(page.locator("#zval")).toContainText("tratto vietato nel raggio");
-    await page.locator("#ztog").click();
+    await apriDet(page); await page.locator("#ztog").click();
     await expect(page.locator("#zlist")).toContainText("1 zona tocca quest'acqua secondo i tratti ufficiali del Cantone");
     await expect(zona(page, "Fiume Moesa a Lumino")).toContainText("Nel raggio");
     await expect(page.locator("#zsrc")).toContainText("Fonte: Amministrazione cantonale – Canton Ticino");
@@ -4319,7 +4322,7 @@ test.describe("Tratti ufficiali delle zone di protezione (0.34.0)", () => {
     const { errors } = await open(page, { waters: W });
     await page.locator("#r").fill("3"); await page.locator("#r").dispatchEvent("change");
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
-    await page.locator("#ztog").click();
+    await apriDet(page); await page.locator("#ztog").click();
     await expect(zona(page, "Fiume Moesa a Lumino")).toContainText("Fuori dal raggio");
     await expect(page.locator("#zval")).toContainText("nessuna zona nel raggio");
     expect(errors).toEqual([]);
@@ -4328,7 +4331,7 @@ test.describe("Tratti ufficiali delle zone di protezione (0.34.0)", () => {
   test("lago con la foce protetta: la zona del Verbano compare e un fiume lontano non ne ha", async ({ page }) => {
     const { errors } = await open(page, { waters: W });
     await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
-    await page.locator("#ztog").click();
+    await apriDet(page); await page.locator("#ztog").click();
     await expect(zona(page, "Foce fiume Ticino")).toContainText("Nel raggio");
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
     await expect(page.locator("#zval")).toContainText("nessuna zona nel raggio");
@@ -4341,7 +4344,7 @@ test.describe("Tratti ufficiali delle zone di protezione (0.34.0)", () => {
     const W2 = { ...W, "ch.bafu.vec25-seen": [[f(18, "Lago Maggiore", { type: "Polygon", coordinates: [[[8.70, 46.10], [8.90, 46.10], [8.90, 46.20], [8.70, 46.20], [8.70, 46.10]]] })]] };
     const { errors } = await open(page, { waters: W2 });
     await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
-    await page.locator("#ztog").click();
+    await apriDet(page); await page.locator("#ztog").click();
     await expect(zona(page, "Golfo di Locarno").first()).toContainText("In vigore");
     expect(errors).toEqual([]);
   });
@@ -4359,7 +4362,7 @@ test.describe("Tratti ufficiali delle zone di protezione (0.34.0)", () => {
       await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
       const { errors } = await open(page, { waters: W });
       await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
-      await page.locator("#ztog").click();
+      await apriDet(page); await page.locator("#ztog").click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       expect(errors).toEqual([]);
     });
@@ -4868,27 +4871,31 @@ test.describe("Riquadri dei risultati comprimibili (0.56.0)", () => {
 
 test.describe("Dettaglio della valutazione (0.57.0)", () => {
   const SEI = ["#hbox", "#lbox", "#mbox", "#pbox", "#zbox", "#pesbox", "#ibox"]; // 0.65.0: + pesci, prima degli insetti
-  test("i sei riquadri dei dati stanno dentro «Dettaglio della valutazione», aperto; si chiude e si riapre, anche da tastiera", async ({ page }) => {
+  test("i sei riquadri dei dati stanno dentro «Dettaglio della valutazione», chiuso (0.68.0); si apre e si richiude, anche da tastiera", async ({ page }) => {
     const { errors } = await open(page);
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click(); // dalla 0.58.0 il dettaglio sta nella valutazione, che compare scelta un'acqua
     const t = page.locator("#dettog");
     await expect(t).toHaveText("Dettaglio della valutazione");
-    await expect(t).toHaveAttribute("aria-expanded", "true");
+    await expect(t).toHaveAttribute("aria-expanded", "false"); // 0.68.0 (richiesta di DaDo): chiuso all'avvio
     for (const id of SEI) expect(await page.locator(`#detcorpo > ${id}`).count(), id).toBe(1);
     expect(await page.locator("#detcorpo > .box").evaluateAll(n => n.map(x => x.id))).toEqual(SEI.map(x => x.slice(1)));
-    await t.click();
     for (const id of ["#htog", "#ltog", "#mtog", "#ptog", "#ztog"]) await expect(page.locator(id)).toBeHidden();
-    await t.focus(); await page.keyboard.press("Enter");
+    await t.click();
+    await expect(t).toHaveAttribute("aria-expanded", "true");
     for (const id of ["#htog", "#ltog", "#mtog", "#ptog", "#ztog"]) await expect(page.locator(id)).toBeVisible();
+    await t.focus(); await page.keyboard.press("Enter");
+    for (const id of ["#htog", "#ltog", "#mtog", "#ptog", "#ztog"]) await expect(page.locator(id)).toBeHidden();
     await expect(page.locator("#ibox")).toBeHidden(); // gli insetti restano solo con la mosca
     expect(errors).toEqual([]);
   });
 
-  test("chiuso il dettaglio, scegliendo un'acqua si riapre con i giudizi aggiornati", async ({ page }) => {
+  test("scegliendo un'altra acqua il dettaglio resta come l'ha lasciato l'utente, con i giudizi aggiornati (0.68.0)", async ({ page }) => {
     await open(page);
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); // dalla 0.58.0 il dettaglio compare scelta un'acqua
-    await page.locator("#dettog").click();
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#dettog")).toHaveAttribute("aria-expanded", "false"); // 0.68.0: prima si riapriva da solo
+    await page.locator("#dettog").click();
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
     await expect(page.locator("#dettog")).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#pval")).toBeVisible();
     await expect(page.locator("#pval")).not.toBeEmpty();
@@ -4908,7 +4915,7 @@ test.describe("Dettaglio della valutazione (0.57.0)", () => {
       await page.locator("#tr .lnk", { hasText: "Moesa" }).click(); // dalla 0.58.0 il dettaglio compare scelta un'acqua
       expect((await page.locator("#dettog").boundingBox()).height).toBeGreaterThanOrEqual(44);
       expect(await page.locator("#hbox").evaluate(e => getComputedStyle(e).borderLeftWidth)).toBe("0px");
-      await page.locator("#htog").click();
+      await apriDet(page); await page.locator("#htog").click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
@@ -4930,8 +4937,7 @@ test.describe("Dettaglio dentro la valutazione della giornata (0.58.0)", () => {
   test("chiudendo la valutazione si chiude anche il dettaglio; il dettaglio si chiude da solo lasciando il pesce", async ({ page }) => {
     await open(page);
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
-    await page.locator("#dettog").click();
-    await expect(page.locator("#htog")).toBeHidden();
+    await expect(page.locator("#htog")).toBeHidden(); // 0.68.0: il dettaglio è chiuso all'avvio
     await expect(page.locator("#gbtn")).toBeVisible();
     await page.locator("#dettog").click();
     await page.locator("#giotog").click();
@@ -5328,7 +5334,7 @@ test.describe("Pesci (0.65.0)", () => {
     ],
   };
   const pesci = async () => {}; // dalla 0.66.0 il file si passa a open() con l'opzione pesci
-  const apri = async page => { const t = page.locator("#pestog"); await expect(t).toBeVisible(); if (await t.getAttribute("aria-expanded") !== "true") await t.click(); };
+  const apri = async page => { await apriDet(page); /* 0.68.0: il dettaglio è chiuso all'avvio */ const t = page.locator("#pestog"); await expect(t).toBeVisible(); if (await t.getAttribute("aria-expanded") !== "true") await t.click(); };
 
   test("toccando un fiume mostra le specie trovate entro la precisione, dalle più trovate, con nome italiano e fonti", async ({ page }) => {
     const { errors } = await open(page, { pesci: PESCI });
@@ -5609,4 +5615,30 @@ test.describe("Settori con le regole, coregoni e specie esotiche (0.67.0)", () =
     expect(reg).toContain(G.cit);
     expect(G.nomi).toEqual(["siluro", "persico trota", "pesce gatto", "rodeo amaro", "acerina", "carassio", "pesce rosso", "carpa d’allevamento", "persico sole", "pseudorasbora", "umbridi"]);
   });
+});
+
+test.describe("Dettaglio della valutazione chiuso all'avvio (0.68.0)", () => {
+  test("scelta un'acqua si vedono il pesce e il titolo del dettaglio chiuso; i riquadri interni si vedono solo aprendolo", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#gbtn")).toBeVisible();
+    const t = page.locator("#dettog");
+    await expect(t).toBeVisible(); await expect(t).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#detcorpo")).toBeHidden();
+    await expect(page.locator("#hval")).not.toBeEmpty(); // i giudizi ci sono anche a dettaglio chiuso
+    await t.focus(); await page.keyboard.press("Enter");
+    await expect(t).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#htog")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): dettaglio chiuso, tocco grande, niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await open(page);
+      await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+      await expect(page.locator("#detcorpo")).toBeHidden();
+      expect((await page.locator("#dettog").boundingBox()).height).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
 });

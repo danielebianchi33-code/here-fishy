@@ -343,9 +343,10 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
         <p class="note">Ogni giudizio viene da una fonte citata in «Da dove arrivano i dati».</p>
         <button type="button" class="btn" id="gpx">Chiudi</button></dialog>
         <!-- 0.57.0 (richiesta di DaDo): i sei riquadri dei dati dell'acqua dentro «Dettaglio della valutazione»; dalla 0.58.0 dentro «Valutazione della giornata» -->
+        <!-- 0.68.0 (richiesta di DaDo): «Dettaglio della valutazione» chiuso all'avvio -->
         <div class="box rbox" id="detbox">
-          <h2><button type="button" class="rtog" id="dettog" aria-expanded="true" aria-controls="detcorpo"><span class="rtit">Dettaglio della valutazione</span></button></h2>
-          <div id="detcorpo" class="rbody">
+          <h2><button type="button" class="rtog" id="dettog" aria-expanded="false" aria-controls="detcorpo"><span class="rtit">Dettaglio della valutazione</span></button></h2>
+          <div id="detcorpo" class="rbody" hidden>
           <div class="box rbox" id="hbox">
             <h2><button type="button" class="rtog" id="htog" aria-expanded="false" aria-controls="hbody"><span class="rtit">Livello e temperatura</span><span class="rval" id="hval"></span></button></h2>
             <div class="rbody" id="hbody" hidden>
@@ -1524,7 +1525,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.67.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.68.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1862,7 +1863,7 @@ $("rdlg").addEventListener("keydown",ev=>{if(ev.key==="Escape")chiudiRegole()});
 const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.dataset.r];if(e){$("rdlg").dataset.k=rb.dataset.r;showRegole(e)}return}
   const m=ev.target.closest(".more");if(m){wAll[m.dataset.m]=!wAll[m.dataset.m];showWaters();return}
   const b=ev.target.closest(".lnk");if(!b)return;const e=wGroups[b.dataset.k];if(!e)return;
-  apri("car");apri("gio");apri("det"); // 0.56.0: scelta un'acqua, carta e valutazione si riaprono per mostrare il nuovo risultato
+  apri("car");apri("gio"); // 0.56.0: scelta un'acqua, carta e valutazione si riaprono per mostrare il nuovo risultato; 0.68.0 (richiesta di DaDo): il dettaglio no, lo apre l'utente
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14})}
   HL.k=e.k;hlDraw();
   const se=e.k.startsWith("lago:")?settore(e):"";
