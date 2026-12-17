@@ -4455,7 +4455,7 @@ test.describe("Filtri raggruppati in «Dove andiamo a pescare?» (0.48.0)", () =
     const t = page.locator("#dovetog");
     await expect(t).toHaveText("Dove andiamo a pescare?");
     await expect(t).toHaveAttribute("aria-expanded", "true");
-    const h = await page.locator("#dovecorpo h2").allTextContents();
+    const h = await page.locator("#dovecorpo .box:not(#riep) h2").allTextContents(); // 0.55.0: escluso il riepilogo, nascosto all'avvio
     expect(h).toEqual(FILTRI);
     expect(await page.locator("#dovecorpo > :last-child").getAttribute("id")).toBe("vai");
     await expect(page.locator("#vai")).toBeVisible();
@@ -4473,18 +4473,19 @@ test.describe("Filtri raggruppati in «Dove andiamo a pescare?» (0.48.0)", () =
     await expect(page.locator("#vai")).toBeVisible();
   });
 
-  test("dopo «Andiamo a pesca!» il gruppo lascia il posto al riepilogo; «Cambia i filtri» lo riapre anche se era chiuso", async ({ page }) => {
+  test("dopo «Andiamo a pesca!» il gruppo mostra il riepilogo; «Cambia i filtri» lo riapre anche se era chiuso", async ({ page }) => {
     const { errors } = await open(page, { soloFiltri: true });
     await page.locator("#vai").click();
-    await expect(page.locator("#dovebox")).toBeHidden();
-    await expect(page.locator("#riep")).toBeVisible();
+    await expect(page.locator("#dovebox")).toBeVisible(); // 0.55.0 (richiesta di DaDo): il riepilogo resta dentro il gruppo; prima il gruppo spariva
+    await expect(page.locator("#dovecorpo #riep")).toBeVisible();
     await page.locator("#cambia").click();
     await expect(page.locator("#dovebox")).toBeVisible();
     await page.locator("#dovetog").click();
     await expect(page.locator("#vai")).toBeHidden();
-    // con il gruppo chiuso si torna ai risultati: «Cambia i filtri» deve riaprirlo
+    // 0.55.0: con il gruppo chiuso si torna ai risultati; riaperto mostra il riepilogo e «Cambia i filtri» riapre i filtri
     await page.locator("#dovetog").click(); await page.locator("#vai").click();
-    await page.evaluate(() => { const b = document.getElementById("dovetog"); b.setAttribute("aria-expanded", "false"); document.getElementById("dovecorpo").hidden = true; });
+    await page.locator("#dovetog").click(); await expect(page.locator("#riep")).toBeHidden();
+    await page.locator("#dovetog").click();
     await page.locator("#cambia").click();
     await expect(page.locator("#dovetog")).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#fprimo")).toBeFocused();
@@ -4757,5 +4758,31 @@ test.describe("Foto aeree come sfondo di base (0.54.0)", () => {
     await page.reload();
     await expect(page.locator('#base button[data-b="carta"]')).toHaveAttribute("aria-pressed", "true");
   });
+});
+
+test.describe("Riepilogo dentro «Dove andiamo a pescare?» (0.55.0)", () => {
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): dopo la ricerca il gruppo resta con solo il riepilogo; si chiude e si riapre; niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      const { errors } = await open(page, { soloFiltri: true });
+      await page.locator("#vai").click();
+      await expect(page.locator("#dovetog")).toBeVisible();
+      await expect(page.locator("#dovetog")).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator("#dovecorpo > *:visible")).toHaveCount(1);
+      await expect(page.locator("#dovecorpo > *:visible")).toHaveId("riep");
+      await expect(page.locator("#riept")).toHaveText("Oggi · da Bellinzona · entro 20 km · Tutti i pesci · Qualsiasi tecnica");
+      const [d, r] = await page.evaluate(() => ["dovebox", "riep"].map(i => { const b = document.getElementById(i).getBoundingClientRect(); return { y: b.y, h: b.height }; })); // una sola lettura: lo scorrimento dolce sposta la pagina
+      expect(r.y).toBeGreaterThan(d.y); expect(r.y + r.h).toBeLessThanOrEqual(d.y + d.h + 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.locator("#dovetog").click();
+      await expect(page.locator("#riep")).toBeHidden();
+      await page.locator("#dovetog").click();
+      await expect(page.locator("#cambia")).toBeVisible();
+      await page.locator("#cambia").click();
+      await expect(page.locator("#giorno")).toBeVisible();
+      await expect(page.locator("#riep")).toBeHidden();
+      expect(errors).toEqual([]);
+    });
+  }
 });
 

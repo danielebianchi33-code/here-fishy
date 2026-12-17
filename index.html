@@ -177,7 +177,7 @@ body[data-fase=filtri] .view>:not(#fonti):not(#rilbox){display:none}
 .gbtn{all:unset;box-sizing:border-box;cursor:pointer;min-width:88px;min-height:56px;display:flex;align-items:center;justify-content:center;border-radius:10px}.gbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .gpop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(92vw,420px);box-sizing:border-box}.gpop::backdrop{background:rgba(10,46,56,.55)}.gpop h3{margin:0 0 8px;font-size:20px}.gpop ul{list-style:none;margin:0;padding:0}.gpop li{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);font-size:16px}.gpop li b{flex:1}.gpop .gpc{font-weight:700;min-width:3.2em;text-align:right}.gtot{margin:0 0 8px;font:700 18px Barlow,sans-serif}.gtot[hidden]{display:none}.gpop .btn{width:100%;margin-top:12px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);border-color:light-dark(#0a2e38,#78d6ce)}
 body[data-scelta] #wbox,body[data-scelta] #rdlg{order:1}body[data-scelta] #dbox,body[data-scelta] #rilbox{order:2}body[data-scelta] #fonti{order:3}
-body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox),body[data-fase=risultati] #vai{display:none}
+body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body[data-fase=risultati] #dovecorpo>.box:not(#riep),body[data-fase=risultati] #vai{display:none}
 .btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
 #riept{font-size:17px;line-height:1.5;margin:0 0 12px}
 /* 0.48.0 (richiesta di DaDo): i filtri raggruppati in «Dove andiamo a pescare?», comprimibile */
@@ -237,14 +237,15 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox),body[data-fase=ris
       <p class="note" id="patfon"></p>
       </div>
     </div>
+    <div class="box rbox" id="dovebox">
+      <h2><button type="button" class="rtog" id="dovetog" aria-expanded="true" aria-controls="dovecorpo"><span class="rtit">Dove andiamo a pescare?</span></button></h2>
+      <div id="dovecorpo" class="rbody">
+    <!-- 0.55.0 (richiesta di DaDo): dopo la ricerca il riepilogo resta dentro «Dove andiamo a pescare?» -->
     <div class="box" id="riep" tabindex="-1" hidden>
       <h2>I tuoi filtri</h2>
       <p id="riept"></p>
       <button class="btn alt" id="cambia" type="button">Cambia i filtri</button>
     </div>
-    <div class="box rbox" id="dovebox">
-      <h2><button type="button" class="rtog" id="dovetog" aria-expanded="true" aria-controls="dovecorpo"><span class="rtit">Dove andiamo a pescare?</span></button></h2>
-      <div id="dovecorpo" class="rbody">
     <div class="box">
       <h2 id="fprimo" tabindex="-1">Quando vai a pescare?</h2>
       <div class="drow">
@@ -1487,7 +1488,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.54.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.55.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1634,7 +1635,7 @@ function schedWaters(){clearTimeout(wTmr);wTmr=setTimeout(showWaters,200)}
 
 const riepTxt=()=>{const o=id=>{const x=$(id);return x.selectedIndex>=0?x.options[x.selectedIndex].text:""};
   const g=dLbl();return [g.charAt(0).toUpperCase()+g.slice(1),"da "+st.name,"entro "+st.r+" km",o("specie"),o("tecnica")].filter(Boolean).join(" · ")};
-const mostraRisultati=()=>{document.body.dataset.fase="risultati";$("riept").textContent=riepTxt();$("riep").hidden=false;
+const mostraRisultati=()=>{document.body.dataset.fase="risultati";$("riept").textContent=riepTxt();$("riep").hidden=false;$("dovetog").setAttribute("aria-expanded","true");$("dovecorpo").hidden=false;
   if(map&&useMap){map.invalidateSize();syncMap(true)}else draw();
   const r=$("riep");r.focus({preventScroll:true});r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
 $("vai").addEventListener("click",mostraRisultati);
