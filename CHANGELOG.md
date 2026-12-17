@@ -7,6 +7,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.59.0] - 2026-12-17
+
+### Modificato
+- La carta sta dentro «Dove andiamo a pescare?», sotto il pulsante «Andiamo a pesca!» e fuori da «I tuoi filtri» (richiesta di DaDo). Dopo la ricerca viene subito sotto il riepilogo; sul computer sta quindi nella colonna di sinistra.
+- Il titolo «Carta» è come quello degli altri riquadri: da chiuso non ha più il fondo scuro e ha la stessa freccia e lo stesso colore (segnalazione di DaDo). Il fondo scuro della carta resta solo da aperta.
+
+### Test
+- 6 test nuovi (posizione nel gruppo, nascosta prima della ricerca, chiusura annidata anche da tastiera, titolo chiuso uguale agli altri a 360/720/1200 in tema chiaro e scuro).
+- Adattati alla nuova posizione: Carta (si scorre fino alla carta prima di toccarla), 0.22.1 e 0.30.0 (sul computer la carta è nella colonna dei filtri), 0.48.0 (dopo il pulsante c'è la carta), 0.55.0 (dopo la ricerca nel gruppo si vedono riepilogo e carta).
+
 ## [0.58.0] - 2026-12-17
 
 ### Modificato

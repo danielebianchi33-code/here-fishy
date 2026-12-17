@@ -168,7 +168,7 @@ input[type=time]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-he
 .hs b{color:var(--ink)}
 .pt tr.on td{font-weight:700;color:light-dark(#a3261a,#ffb4a6)}
 /* Prima i filtri, poi i risultati con "Andiamo a pesca!" (0.24.0) */
-body[data-fase=filtri] .view>:not(#fonti):not(#rilbox){display:none}
+body[data-fase=filtri] .view>:not(#fonti):not(#rilbox){display:none}body[data-fase=filtri] #carbox{display:none}
 #rilbox ol{padding-left:26px;margin:8px 0}#rilbox li{margin:0}#rilbox li::marker{font-weight:700;color:var(--acc)}#rilbox summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}#rilbox blockquote{margin:0 0 10px;padding-left:8px;border-left:3px solid var(--line)}#rilbox blockquote small{display:block;color:var(--soft)}#rilobb{font-weight:600}
 #patbox h3.pq{margin:16px 0 8px;font-size:18px}.patsc button{white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px;min-height:56px;font-size:18px}.patsc button small{font-weight:400;font-size:14px}.patsc button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .patcat>summary{list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:17px}.patcat>summary::-webkit-details-marker{display:none}.patcat>summary::before{content:"▸";font-size:20px;color:var(--acc)}.patcat[open]>summary::before{content:"▾"}.patcat>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}.patcat[open]>summary{margin-bottom:4px}
@@ -178,12 +178,12 @@ body[data-fase=filtri] .view>:not(#fonti):not(#rilbox){display:none}
 .gbtn{all:unset;box-sizing:border-box;cursor:pointer;min-width:88px;min-height:56px;display:flex;align-items:center;justify-content:center;border-radius:10px}.gbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .gpop{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(92vw,420px);box-sizing:border-box}.gpop::backdrop{background:rgba(10,46,56,.55)}.gpop h3{margin:0 0 8px;font-size:20px}.gpop ul{list-style:none;margin:0;padding:0}.gpop li{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);font-size:16px}.gpop li b{flex:1}.gpop .gpc{font-weight:700;min-width:3.2em;text-align:right}.gtot{margin:0 0 8px;font:700 18px Barlow,sans-serif}.gtot[hidden]{display:none}.gpop .btn{width:100%;margin-top:12px;background:light-dark(#0a2e38,#78d6ce);color:light-dark(#fff,#0a2e38);border-color:light-dark(#0a2e38,#78d6ce)}
 body[data-scelta] #wbox,body[data-scelta] #rdlg{order:1}body[data-scelta] #dbox,body[data-scelta] #rilbox{order:2}body[data-scelta] #fonti{order:3}
-body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body[data-fase=risultati] #dovecorpo>.box:not(#riep),body[data-fase=risultati] #vai{display:none}
+body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body[data-fase=risultati] #dovecorpo>.box:not(#riep):not(#carbox),body[data-fase=risultati] #vai{display:none}
 .btn.vai{background:var(--red);font:700 20px Barlow,sans-serif;min-height:56px}
 #riept{font-size:17px;line-height:1.5;margin:0 0 12px}
 /* 0.48.0 (richiesta di DaDo): i filtri raggruppati in «Dove andiamo a pescare?», comprimibile */
 #gbox #detbox{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 0;margin-top:12px}#detbox>h2{font-size:20px}#detcorpo{display:grid;gap:4px}#detcorpo[hidden]{display:none}#detbox .box{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 6px}#detbox .box[hidden]{display:none}
-#dovecorpo{display:grid;gap:18px}#dovecorpo[hidden]{display:none}#dovebox .box{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 0}
+#dovecorpo{display:grid;gap:18px}#dovecorpo[hidden]{display:none}#dovebox .box{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 0}#carbox .carcorpo{margin-top:10px}
 @media(min-width:821px){body[data-fase=filtri] main{grid-template-columns:minmax(0,1fr);max-width:640px}}
 .pie{max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 28px;border-top:1px solid var(--line);color:var(--soft);font-size:15px;text-align:center}.pie p{margin:4px 0}.pie strong{color:var(--ink)}
 .lnkb{background:none;border:0;color:var(--acc);font:600 16px Barlow,sans-serif;text-decoration:underline;min-height:44px;padding:0 8px;cursor:pointer}
@@ -298,21 +298,22 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
       <p class="note" id="tqsrc">Il filtro toglie solo le acque dove la tecnica è vietata di sicuro.</p>
     </div>
     <button class="btn vai" id="vai" type="button">Andiamo a pesca!</button>
+    <!-- 0.59.0 (richiesta di DaDo): la carta sta in «Dove andiamo a pescare?», fuori da «I tuoi filtri», con il titolo come gli altri riquadri -->
+    <div class="box rbox" id="carbox">
+      <h2><button type="button" class="rtog" id="cartog" aria-expanded="true" aria-controls="carcorpo"><span class="rtit">Carta</span></button></h2>
+      <div id="carcorpo" class="carcorpo sonar">
+        <div class="top"><div><b id="pname">Bellinzona</b><br><span id="pco"></span> <span id="ptag"></span></div>
+          <div class="seg" id="base" role="group" aria-label="Sfondo della carta"></div></div>
+        <div id="map" role="application" aria-label="Carta swisstopo del raggio di pesca"></div>
+        <div class="fig" id="fig"><svg id="s" role="img" aria-label="Disco radar del raggio di pesca"></svg></div>
+        <p class="hint" id="hint">Tocca la carta o trascina il galleggiante per spostare la partenza.</p>
+        <button type="button" class="btn alt sgbtn" id="sgbtn" aria-pressed="false" hidden>Mostra i settori della patente</button>
+      </div>
+    </div>
       </div>
     </div>
   </section>
   <section class="view">
-    <div class="sonar">
-      <h2 class="ctog"><button type="button" class="rtog" id="cartog" aria-expanded="true" aria-controls="carcorpo"><span class="rtit">Carta</span></button></h2>
-      <div id="carcorpo" class="carcorpo">
-      <div class="top"><div><b id="pname">Bellinzona</b><br><span id="pco"></span> <span id="ptag"></span></div>
-        <div class="seg" id="base" role="group" aria-label="Sfondo della carta"></div></div>
-      <div id="map" role="application" aria-label="Carta swisstopo del raggio di pesca"></div>
-      <div class="fig" id="fig"><svg id="s" role="img" aria-label="Disco radar del raggio di pesca"></svg></div>
-      <p class="hint" id="hint">Tocca la carta o trascina il galleggiante per spostare la partenza.</p>
-      <button type="button" class="btn alt sgbtn" id="sgbtn" aria-pressed="false" hidden>Mostra i settori della patente</button>
-      </div>
-    </div>
     <!-- 0.56.0 (richiesta di DaDo): anche i riquadri dei risultati si chiudono; aperti quando compaiono -->
     <div class="box rbox" id="wbox">
       <h2><button type="button" class="rtog" id="acqtog" aria-expanded="true" aria-controls="acqcorpo"><span class="rtit">Acque nel raggio</span></button></h2>
@@ -1506,7 +1507,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.58.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.59.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
