@@ -308,6 +308,8 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
         <div class="fig" id="fig"><svg id="s" role="img" aria-label="Disco radar del raggio di pesca"></svg></div>
         <p class="hint" id="hint">Tocca la carta o trascina il galleggiante per spostare la partenza.</p>
         <button type="button" class="btn alt sgbtn" id="sgbtn" aria-pressed="false" hidden>Mostra i settori della patente</button>
+        <!-- 0.70.0 (richiesta di DaDo): con un pesce scelto, tasto per vedere tutti i settori o solo quelli pescabili -->
+        <button type="button" class="btn alt sgbtn" id="sgtutti" aria-pressed="false" hidden>Mostra tutti i settori</button>
       </div>
     </div>
     <!-- 0.61.0 (richiesta di DaDo): «Acque nel raggio» in «Dove andiamo a pescare?», dopo la carta; il popup delle regole resta subito sotto l'elenco -->
@@ -1179,10 +1181,10 @@ function sgDraw(){
   if(SG.lay){map.removeLayer(SG.lay);SG.lay=null}
   if(SG.halo){map.removeLayer(SG.halo);SG.halo=null}
   if(SG.lab){map.removeLayer(SG.lab);SG.lab=null}
-  SG.sel=null;
+  SG.sel=null;sgTuttiAgg();
   if(!SG.on)return;
   const ll=s=>s.p.map(pl=>pl.map(r=>r.map(([x,y])=>[y,x])));
-  const SET=sgVisibili();
+  const SET=sgSet();
   SG.halo=L.layerGroup(SET.map(s=>L.polygon(ll(s),{color:"#ffffff",weight:sgW()+3,opacity:.85,fill:false,interactive:false}))).addTo(map);
   SG.lay=L.layerGroup(SET.map(s=>{
     const g=L.polygon(ll(s),sgSt());
@@ -1199,7 +1201,7 @@ function sgLabels(){
   const b=circle.getBounds(),W=b.getWest(),E=b.getEast(),S=b.getSouth(),N=b.getNorth();
   // Laghi alpini e acque private sono piccoli: la sigla compare solo da vicino.
   const z=map.getZoom(),vis=s=>s.bb[2]>=W&&s.bb[0]<=E&&s.bb[3]>=S&&s.bb[1]<=N&&((s.tipo!=="Lago alpino"&&s.tipo!=="Diritto privato")||z>=13);
-  SG.lab=L.layerGroup(sgVisibili().filter(vis).map(s=>{const c=sgCentro(s);return c&&
+  SG.lab=L.layerGroup(sgSet().filter(vis).map(s=>{const c=sgCentro(s);return c&&
     L.tooltip({permanent:true,direction:"center",className:"sglab",interactive:false}).setLatLng([c[1],c[0]]).setContent(esc(s.codice))}).filter(Boolean)).addTo(map);
 }
 // Baricentro dell'anello esterno più grande; se cade fuori dal settore la sigla non si mette.
@@ -1218,6 +1220,17 @@ function sgImposta(v){
   sgDraw();
 }
 $("sgbtn").addEventListener("click",()=>sgImposta(!SG.on));
+// 0.70.0 (richiesta di DaDo): i settori pescabili sono quelli di sgVisibili() (con un pesce scelto: acque rimaste in elenco dopo
+// le regole e con il pesce trovato); «Mostra tutti i settori» li disegna tutti, toccandolo di nuovo si torna ai pescabili.
+// Senza pesce scelto la carta li mostra già tutti e il tasto non c'è.
+const sgSet=()=>SG.tutti&&SG.d?SG.d.settori:sgVisibili();
+function sgTuttiAgg(){
+  const b=$("sgtutti"),pf=SG.d?pesFiltro():null;if(!pf)SG.tutti=false;
+  b.hidden=!SG.on||!pf||!map||!useMap;
+  b.setAttribute("aria-pressed",String(!!SG.tutti));
+  b.textContent=SG.tutti?"Mostra solo i settori pescabili":"Mostra tutti i settori";
+}
+$("sgtutti").addEventListener("click",()=>{SG.tutti=!SG.tutti;if(map)map.closePopup();sgDraw()});
 
 // Nomi swissTLM3D plurilingui ("Ticino | Le Tessin | Tessin"): si mostra il primo, il nome locale.
 const nome1=n=>String(n).split(" | ")[0].trim();
@@ -1525,7 +1538,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.69.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.70.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}

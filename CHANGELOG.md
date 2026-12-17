@@ -7,6 +7,14 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.70.0] - 2026-12-17
+
+### Aggiunto
+- Sulla carta, con un pesce scelto, il tasto «Mostra tutti i settori» disegna tutti i settori della patente; toccato di nuovo («Mostra solo i settori pescabili») torna ai soli settori delle acque in elenco dove il pesce è stato trovato (richiesta di DaDo). Senza pesce scelto la carta mostra già tutti i settori e il tasto non c'è; si nasconde anche con i settori spenti.
+
+### Test
+- 6 test nuovi: tasto assente senza pesce, tutti e pescabili anche da tastiera, tasto nascosto con i settori spenti e stato di base togliendo il pesce, larghezze 360 e 1200 px in tema chiaro e scuro con il contrasto sul fondo della carta. Nessun test esistente modificato.
+
 ## [0.69.0] - 2026-12-17
 
 ### Aggiunto

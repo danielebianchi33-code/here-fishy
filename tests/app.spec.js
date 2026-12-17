@@ -5680,3 +5680,78 @@ test.describe("Nomi latini confermati da DaDo (0.69.0)", () => {
     await expect(page.locator("#tl .lnk")).toHaveText(["Lago di Lugano"]);
   });
 });
+
+test.describe("Tasto «Mostra tutti i settori» (0.70.0)", () => {
+  // Richiesta di DaDo (17.12.2026): con i settori filtrati, un tasto mostra tutti i settori; toccato di nuovo torna ai soli pescabili.
+  const P = {
+    titolo: "x", fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-17T19:33:00Z",
+    dataset: [{ key: "ds1", titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/ds1" }],
+    r: [["Salmo trutta", "Salmonidae", "Salmoniformes", 46.24, 8.846, 500, 2015, 5, 0, 1]], // sulla Verzasca
+  };
+  const at = page => { page.clock.setFixedTime(new Date("2026-07-15T10:00:00")); return open(page, { periodi: "reale", pesci: P }); };
+  const sceglie = async (page, n) => { await expect(page.locator("#specie")).toBeEnabled(); await page.locator("#specie").selectOption(n); };
+  const tratti = page => page.locator('#map path[stroke-dasharray="10 6"]').count();
+  const sigle = page => page.locator("#map .sglab").allTextContents();
+  const b = page => page.locator("#sgtutti");
+
+  test("senza pesce scelto il tasto non c'è: la carta mostra già tutti i settori", async ({ page }) => {
+    const { errors } = await at(page);
+    await expect(page.locator("#sgbtn")).toHaveAttribute("aria-pressed", "true");
+    await expect(b(page)).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("con un pesce: «Mostra tutti i settori» li mostra tutti; toccato di nuovo torna ai soli pescabili, anche da tastiera", async ({ page }) => {
+    const { errors } = await at(page);
+    const tutti = await tratti(page);
+    await sceglie(page, "Trota fario");
+    await expect.poll(() => sigle(page)).toEqual(["VZ2"]);
+    const pescabili = await tratti(page);
+    expect(pescabili).toBeLessThan(tutti);
+    await expect(b(page)).toBeVisible();
+    await expect(b(page)).toHaveText("Mostra tutti i settori"); await expect(b(page)).toHaveAttribute("aria-pressed", "false");
+    await b(page).click();
+    await expect.poll(() => tratti(page)).toBe(tutti);
+    await expect.poll(() => sigle(page)).toContain("BN1");
+    await expect(b(page)).toHaveText("Mostra solo i settori pescabili"); await expect(b(page)).toHaveAttribute("aria-pressed", "true");
+    await b(page).focus(); await page.keyboard.press("Enter");
+    await expect.poll(() => tratti(page)).toBe(pescabili);
+    await expect(b(page)).toHaveText("Mostra tutti i settori");
+    expect(errors).toEqual([]);
+  });
+
+  test("con i settori nascosti il tasto sparisce; togliendo il pesce torna allo stato di base", async ({ page }) => {
+    await at(page);
+    const tutti = await tratti(page);
+    await sceglie(page, "Trota fario");
+    await b(page).click();
+    await page.locator("#sgbtn").click();
+    await expect(b(page)).toBeHidden();
+    expect(await tratti(page)).toBe(0);
+    await page.locator("#sgbtn").click();
+    await expect(b(page)).toHaveText("Mostra solo i settori pescabili");
+    await expect.poll(() => tratti(page)).toBe(tutti);
+    await page.locator("#specie").selectOption("");
+    await expect(b(page)).toBeHidden();
+    await sceglie(page, "Trota fario");
+    await expect(b(page)).toHaveText("Mostra tutti i settori");
+    await expect.poll(() => sigle(page)).toEqual(["VZ2"]);
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): tasto leggibile, alto almeno 44 px, niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await at(page); await sceglie(page, "Trota fario");
+      await expect(b(page)).toBeVisible();
+      const r = await b(page).boundingBox(); expect(r.height).toBeGreaterThanOrEqual(44);
+      // come il tasto dei settori (0.61.1): sul fondo scuro della carta, spento e acceso
+      const lum = c => { const [r, g, x] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * x; };
+      const contrasto = (a, z) => { const [x, y] = [lum(a), lum(z)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+      expect(contrasto(await b(page).evaluate(e => getComputedStyle(e).color), "rgb(17, 65, 77)")).toBeGreaterThanOrEqual(4.5);
+      await b(page).click(); await page.mouse.move(0, 0);
+      const [c, bg] = await b(page).evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
+      expect(bg).toBe("rgb(120, 214, 206)"); expect(contrasto(c, bg)).toBeGreaterThanOrEqual(4.5);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+});
