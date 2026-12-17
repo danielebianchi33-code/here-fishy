@@ -2828,7 +2828,7 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
     await at(page, "2026-07-15");
     await page.locator("#specie").selectOption("Trota marmorata");
     await tec(page, "notte");
-    await expect(page.locator("#wst")).toHaveText('1 laghi e 0 fiumi entro 20 km da Bellinzona. Filtro "Trota marmorata": 3 acque tolte perché le regole non la ammettono o è in divieto. Tecnica "Pesca notturna dalla riva": 1 acqua tolta perché le regole non la ammettono.');
+    await expect(page.locator("#wst")).toHaveText('1 laghi e 0 fiumi entro 20 km da Bellinzona. Filtro "Trota marmorata": 3 acque tolte perché le regole non la ammettono o è in divieto. Tecnica "Pesca notturna dalla riva": 1 acqua tolta perché le regole non la ammettono. I dati sui pesci non sono disponibili in questo momento: le acque non sono filtrate per "Trota marmorata".'); // 0.66.0: in questo test il file dei ritrovamenti non c'è
   });
 
   test("file delle tecniche assente: campo disattivato, messaggio chiaro, elenco intatto", async ({ page }) => {
@@ -5327,11 +5327,11 @@ test.describe("Pesci (0.65.0)", () => {
       ["Esox lucius", "Esocidae", "Esociformes", 46.12, 8.80, 3535, 2005, 4, 0, 2],                // nel Lago Maggiore
     ],
   };
-  const pesci = async (page, d = PESCI) => { await page.route("**/data/pesci-ti.json", r => d === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: d })); };
+  const pesci = async () => {}; // dalla 0.66.0 il file si passa a open() con l'opzione pesci
   const apri = async page => { const t = page.locator("#pestog"); await expect(t).toBeVisible(); if (await t.getAttribute("aria-expanded") !== "true") await t.click(); };
 
   test("toccando un fiume mostra le specie trovate entro la precisione, dalle più trovate, con nome italiano e fonti", async ({ page }) => {
-    await pesci(page); const { errors } = await open(page);
+    const { errors } = await open(page, { pesci: PESCI });
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apri(page);
     const b = page.locator("#peslist"), li = b.locator("ul.ins > li");
     await expect(b).toContainText("Verzasca: 3 specie trovate nei dintorni, dalle più trovate.");
@@ -5352,7 +5352,7 @@ test.describe("Pesci (0.65.0)", () => {
   });
 
   test("Lago Maggiore: specie del pescato 2024 dalla statistica del Cantone, poi i ritrovamenti", async ({ page }) => {
-    await pesci(page); const { errors } = await open(page);
+    const { errors } = await open(page, { pesci: PESCI });
     await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click(); await apri(page);
     const b = page.locator("#peslist");
     await expect(b.locator(".ical h3")).toHaveText("Dai documenti del Cantone");
@@ -5365,7 +5365,7 @@ test.describe("Pesci (0.65.0)", () => {
   });
 
   test("senza il file dei ritrovamenti: messaggio chiaro, e per il lago restano le liste del Cantone", async ({ page }) => {
-    await pesci(page, null); const { errors } = await open(page);
+    const { errors } = await open(page, { pesci: null });
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apri(page);
     await expect(page.locator("#peslist")).toHaveText("I dati sui pesci non sono disponibili in questo momento.");
     await expect(page.locator("#pesval")).toHaveText("nessun dato");
@@ -5376,14 +5376,14 @@ test.describe("Pesci (0.65.0)", () => {
   });
 
   test("nessun ritrovamento vicino: lo dice senza concludere che non ci sono pesci", async ({ page }) => {
-    await pesci(page, { ...PESCI, r: [] }); await open(page);
+    await open(page, { pesci: { ...PESCI, r: [] } });
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apri(page);
     await expect(page.locator("#peslist")).toContainText("Verzasca: nei dati GBIF non ci sono ritrovamenti di pesci vicini a quest'acqua. Non vuol dire che non ci siano pesci");
     await expect(page.locator("#pesval")).toHaveText("nessun ritrovamento vicino");
   });
 
   test("i nomi ricevuti sono trattati come testo", async ({ page }) => {
-    await pesci(page, { ...PESCI, r: [["<img src=x onerror=alert(1)>", null, "x", 46.24, 8.846, 200, 2015, 9, 0, 1]] }); const { errors } = await open(page);
+    const { errors } = await open(page, { pesci: { ...PESCI, r: [["<img src=x onerror=alert(1)>", null, "x", 46.24, 8.846, 200, 2015, 9, 0, 1]] } });
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apri(page);
     await expect(page.locator("#peslist")).toContainText("<img src=x onerror=alert(1)>");
     await expect(page.locator("#peslist img")).toHaveCount(0);
@@ -5391,7 +5391,7 @@ test.describe("Pesci (0.65.0)", () => {
   });
 
   test("più di 8 specie: si vedono le più trovate e un pulsante mostra tutte, anche da tastiera", async ({ page }) => {
-    await pesci(page, { ...PESCI, r: Array.from({ length: 10 }, (_, i) => ["Specie " + String.fromCharCode(65 + i), null, "x", 46.24, 8.846, 500, 2020, 6, 0, 20 - i]) }); await open(page);
+    await open(page, { pesci: { ...PESCI, r: Array.from({ length: 10 }, (_, i) => ["Specie " + String.fromCharCode(65 + i), null, "x", 46.24, 8.846, 500, 2020, 6, 0, 20 - i]) } });
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apri(page);
     const li = page.locator("#peslist ul.ins > li"), t = page.locator("#peslist .ptog");
     await expect(li).toHaveCount(8);
@@ -5407,7 +5407,7 @@ test.describe("Pesci (0.65.0)", () => {
   for (const [w, sch] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
     test(`aperto a ${w}px in tema ${sch === "dark" ? "scuro" : "chiaro"}: niente scorrimento orizzontale`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: 900 }); await page.emulateMedia({ colorScheme: sch });
-      await pesci(page); await open(page);
+      await open(page, { pesci: PESCI });
       await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click(); await apri(page);
       await expect(page.locator("#peslist ul.ins > li")).toHaveCount(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -5466,4 +5466,81 @@ test.describe("Pesci (0.65.0)", () => {
     const t = require("fs").readFileSync(require("path").join(__dirname, "..", "data", "pesci-laghi.fonte.txt"), "utf8");
     expect(t.match(/SHA-256 del PDF: [0-9a-f]{64}/g)).toHaveLength(3);
   });
+});
+
+test.describe("Solo settori e acque con il pesce scelto (0.66.0)", () => {
+  // Scelta di DaDo (17.12.2026, «Settori e acque dell'elenco»): con un pesce scelto restano acque e settori dove è stato trovato.
+  const P = {
+    titolo: "x", fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-17T19:33:00Z",
+    dataset: [{ key: "ds1", titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/ds1" }],
+    r: [
+      ["Salmo trutta", "Salmonidae", "Salmoniformes", 46.24, 8.846, 500, 2015, 5, 0, 1], // sulla Verzasca
+      ["Salmo trutta", "Salmonidae", "Salmoniformes", 46.40, 8.70, null, 2015, 5, 0, 1],  // senza precisione: non conta
+      ["Telestes muticellus", null, "x", 46.17, 9.005, 3535, 2015, 5, 0, 1],               // sul Ticino, altra specie
+    ],
+  };
+  const pesci = async () => {};
+  const sceglie = async (page, n) => { await expect(page.locator("#specie")).toBeEnabled(); await page.locator("#specie").selectOption(n); };
+  const tratti = page => page.locator('#map path[stroke-dasharray="10 6"]').count(); // contorni dei settori (0.35.0)
+  const sigle = page => page.locator("#map .sglab").allTextContents();
+
+  test("trota fario: resta solo la Verzasca, le altre acque sono tolte e contate; senza pesce tornano tutte", async ({ page }) => {
+    const { errors } = await open(page, { pesci: P });
+    await expect(page.locator("#nr")).toHaveText("(3)");
+    await sceglie(page, "Trota fario");
+    await expect(page.locator("#nr")).toHaveText("(1)");
+    await expect(page.locator("#tr .lnk")).toHaveText(["Verzasca"]);
+    await expect(page.locator("#nl")).toHaveText("(0)");
+    await expect(page.locator("#wst")).toContainText('Pesce "Trota fario": 4 acque tolte perché lì non è mai stato trovato; non vuol dire che non ci sia. Sulla carta solo i settori dove è stato trovato. I ritrovamenti non distinguono la trota fario dalla trota lacustre.');
+    await page.locator("#specie").selectOption("");
+    await expect(page.locator("#nr")).toHaveText("(3)");
+    await expect(page.locator("#wst")).not.toContainText("Pesce");
+    expect(errors).toEqual([]);
+  });
+
+  test("pesce persico: il Lago Maggiore resta grazie alla statistica del pescato 2024 del Cantone", async ({ page }) => {
+    await open(page, { pesci: P });
+    await sceglie(page, "Pesce persico");
+    await expect(page.locator("#tl .lnk")).toHaveCount(1);
+    await expect(page.locator("#tl .lnk")).toContainText("Lago Maggiore");
+  });
+
+  test("sulla carta restano solo i settori nel raggio dove il pesce è stato trovato", async ({ page }) => {
+    const { errors } = await open(page, { pesci: P });
+    await expect(page.locator("#sgbtn")).toHaveAttribute("aria-pressed", "true"); // dalla 0.62.0 accesi all'apertura
+    const tutti = await tratti(page);
+    expect(await sigle(page)).toContain("BN1");
+    await sceglie(page, "Trota fario");
+    await expect.poll(() => tratti(page)).toBeLessThan(tutti);
+    expect(await tratti(page)).toBeGreaterThan(0);
+    await expect.poll(() => sigle(page)).not.toContain("BN1");
+    expect(await sigle(page)).toContain("VZ2");
+    await page.locator("#specie").selectOption("");
+    await expect.poll(() => tratti(page)).toBe(tutti);
+    expect(errors).toEqual([]);
+  });
+
+  test("pesce senza ritrovamenti collegati: niente acque tolte e lo dice", async ({ page }) => {
+    await open(page, { pesci: P });
+    await sceglie(page, "Salmerino fontinalis");
+    await expect(page.locator("#wst")).toContainText('Per "Salmerino fontinalis" non ci sono ritrovamenti collegati: le acque non sono filtrate per questo pesce.');
+  });
+
+  test("senza il file dei ritrovamenti: niente acque tolte e lo dice", async ({ page }) => {
+    const { errors } = await open(page, { pesci: null });
+    await sceglie(page, "Trota fario");
+    await expect(page.locator("#wst")).toContainText('I dati sui pesci non sono disponibili in questo momento: le acque non sono filtrate per "Trota fario".');
+    await expect(page.locator("#nr")).toHaveText("(3)");
+    expect(errors).toEqual([]);
+  });
+
+  for (const [w, sch] of [[360, "dark"], [1200, "light"]]) {
+    test(`a ${w}px in tema ${sch === "dark" ? "scuro" : "chiaro"}: messaggio leggibile, niente scorrimento orizzontale`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 }); await page.emulateMedia({ colorScheme: sch });
+      await open(page, { pesci: P });
+      await sceglie(page, "Trota fario");
+      await expect(page.locator("#wst")).toContainText("Pesce");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
 });

@@ -41,7 +41,7 @@ const TI_FEATURE = { feature: { type: "Feature", featureId: 21, id: 21, layerBod
 ]] } } };
 const WATERS = { "ch.bafu.vec25-seen": [LAKES], "ch.bafu.vec25-gewaessernetz_2000": [RIVERS_P1, RIVERS_P2] };
 
-async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale", hydro = null, hd = null, specie = "reale", meteo = null, prev = null, laghi = null, consenso = "si", insetti = null, sgeo = "reale", zgeo = "reale", tragitti = null } = {}) {
+async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale", hydro = null, hd = null, specie = "reale", meteo = null, prev = null, laghi = null, consenso = "si", insetti = null, sgeo = "reale", zgeo = "reale", tragitti = null, pesci = null } = {}) {
   // Dalla 0.25.0 l'app salva sul telefono solo dopo "Accetta": di norma i test partono con la scelta già fatta (consenso = "si");
   // null = nessuna scelta (compare l'avviso). Se il test cambia la scelta, al ricaricamento resta quella nuova.
   if (consenso) await page.addInitScript(v => { if (!localStorage.getItem("herefishy-consenso")) localStorage.setItem("herefishy-consenso", v); }, consenso);
@@ -85,6 +85,8 @@ async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, 
   await page.route("**/raw.githubusercontent.com/**/previsioni-ti.json", r => { calls.prev.push(r.request().url()); return prev === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: prev, headers: { "access-control-allow-origin": "*" } }); });
   // Insetti d'acqua da GBIF (0.26.0): assenti salvo richiesta; "reale" = file del repository; oggetto = file simulato.
   // 0.63.0: tragitti in auto verso gli sportelli; di norma assenti (ordine in linea d'aria), "reale" = file del repository
+  // 0.66.0: ritrovamenti dei pesci; di norma assenti (niente filtro per presenza), "reale" = file del repository
+  await page.route("**/data/pesci-ti.json", r => pesci === "reale" ? r.fallback() : pesci === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: pesci }));
   await page.route("**/data/tragitti-ti.json", r => tragitti === "reale" ? r.fallback() : tragitti === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: tragitti }));
   await page.route("**/data/insetti-ti.json", r => insetti === "reale" ? r.fallback() : insetti === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: insetti }));
   await page.route("**/data/acque-ti.json", r => tlm === null ? r.fulfill({ status: 404, body: "" }) : typeof tlm === "string" ? r.fulfill({ body: tlm, contentType: "application/json" }) : r.fulfill({ json: tlm }));

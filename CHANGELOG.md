@@ -7,6 +7,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.66.0] - 2026-12-17
+
+### Aggiunto
+- Con un pesce scelto in «Che pesce cerchi?» l'elenco delle acque e i settori sulla carta mostrano solo dove quel pesce è stato trovato (scelta di DaDo, 17.12.2026: «Settori e acque dell'elenco»). Un'acqua resta se un ritrovamento del pesce la tocca entro la sua precisione (stessa regola del riquadro «Pesci»), o se è il Lago Maggiore o il Lago di Lugano con il pesce nelle liste del Cantone. Sulla carta restano i settori che toccano il raggio e dove cade un ritrovamento entro la sua precisione. Il messaggio sotto l'elenco conta le acque tolte e ricorda che «non vuol dire che non ci sia».
+- Collegamento tra i nomi del filtro e i ritrovamenti: nomi italiani della Lista Rossa UFAM e dello studio del Ceresio, solo se uguali o più precisi del pesce scelto (una «trota» generica non vale per la trota fario). Trota fario e trota lacustre sono forme di *Salmo trutta* nella Lista Rossa (f. fario, f. lacustris), che i ritrovamenti non distinguono: l'app lo dice. Se il pesce non si collega a nessun ritrovamento (oggi salmerino fontinalis, salmerino namaycush, carpa indigena, coregone bondella e lavarello, siluro e altre specie esotiche), o se il file dei ritrovamenti manca, le acque non vengono filtrate e il messaggio lo spiega.
+
+### Test
+- 8 test nuovi: trota fario con acque tolte e contate e ritorno all'elenco completo, Lago Maggiore tenuto dalla statistica del pescato, settori sulla carta filtrati e ripristinati, pesce senza collegamento, file mancante, larghezze 360 e 1200 in tema scuro e chiaro.
+- `tests/helpers.js`: di base il file dei ritrovamenti dei pesci è assente (opzione `pesci`, come insetti e tragitti), così i test esistenti del filtro per specie non dipendono dai dati reali; i test dei pesci (0.65.0) lo passano con l'opzione. Adattato «Tecnica di pesca: i due conteggi sono separati» (il messaggio ora dice anche che i ritrovamenti non ci sono).
+
 ## [0.65.0] - 2026-12-17
 
 ### Aggiunto

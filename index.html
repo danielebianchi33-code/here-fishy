@@ -1181,8 +1181,9 @@ function sgDraw(){
   SG.sel=null;
   if(!SG.on)return;
   const ll=s=>s.p.map(pl=>pl.map(r=>r.map(([x,y])=>[y,x])));
-  SG.halo=L.layerGroup(SG.d.settori.map(s=>L.polygon(ll(s),{color:"#ffffff",weight:sgW()+3,opacity:.85,fill:false,interactive:false}))).addTo(map);
-  SG.lay=L.layerGroup(SG.d.settori.map(s=>{
+  const SET=sgVisibili();
+  SG.halo=L.layerGroup(SET.map(s=>L.polygon(ll(s),{color:"#ffffff",weight:sgW()+3,opacity:.85,fill:false,interactive:false}))).addTo(map);
+  SG.lay=L.layerGroup(SET.map(s=>{
     const g=L.polygon(ll(s),sgSt());
     g.on("click",ev=>{L.DomEvent.stopPropagation(ev);const p=L.popup({maxWidth:260}).setLatLng(ev.latlng).setContent(sgPopup(s));
       p.on("remove",()=>{if(SG.sel===g)sgEvid(null)});p.openOn(map);sgEvid(g)});
@@ -1197,7 +1198,7 @@ function sgLabels(){
   const b=circle.getBounds(),W=b.getWest(),E=b.getEast(),S=b.getSouth(),N=b.getNorth();
   // Laghi alpini e acque private sono piccoli: la sigla compare solo da vicino.
   const z=map.getZoom(),vis=s=>s.bb[2]>=W&&s.bb[0]<=E&&s.bb[3]>=S&&s.bb[1]<=N&&((s.tipo!=="Lago alpino"&&s.tipo!=="Diritto privato")||z>=13);
-  SG.lab=L.layerGroup(SG.d.settori.filter(vis).map(s=>{const c=sgCentro(s);return c&&
+  SG.lab=L.layerGroup(sgVisibili().filter(vis).map(s=>{const c=sgCentro(s);return c&&
     L.tooltip({permanent:true,direction:"center",className:"sglab",interactive:false}).setLatLng([c[1],c[0]]).setContent(esc(s.codice))}).filter(Boolean)).addTo(map);
 }
 // Baricentro dell'anello esterno più grande; se cade fuori dal settore la sigla non si mette.
@@ -1496,7 +1497,9 @@ function showWaters(){
   const ok=e=>(e.r=regola(e),!e.r||e.r.s!=="chiusa"),okS=e=>(e.sp=specieIn(e),!e.sp||e.sp.ok);
   const L0=group(WD.lakes,"lago"),R0=group(WD.rivers,"fiume"),La=L0.filter(ok),Ra=R0.filter(ok),nc=L0.length-La.length+R0.length-Ra.length;
   const Ls=La.filter(okS),Rs=Ra.filter(okS),ns=La.length-Ls.length+Ra.length-Rs.length;
-  const okT=e=>(e.tq=tecIn(e),!e.tq||e.tq.ok),L1=Ls.filter(okT),R1=Rs.filter(okT),nt=Ls.length-L1.length+Rs.length-R1.length;
+  const okT=e=>(e.tq=tecIn(e),!e.tq||e.tq.ok),Lt=Ls.filter(okT),Rt=Rs.filter(okT),nt=Ls.length-Lt.length+Rs.length-Rt.length;
+  // 0.66.0 (scelta di DaDo, 17.12.2026: «Settori e acque dell'elenco»): con un pesce scelto restano solo le acque dove è stato trovato.
+  const pf=pesFiltro(),okP=e=>!pf||pesHa(e,pf),L1=Lt.filter(okP),R1=Rt.filter(okP),np=Lt.length-L1.length+Rt.length-R1.length;
   if(MS.d)loadMeteo([...new Set([...L1,...R1].map(e=>meteoSt(e).s.id))]);
   if(pvOff()>=0&&pvOff()<=PVMAX)loadPrev();
   if(MS.sel)showMeteo(MS.sel);
@@ -1506,7 +1509,7 @@ function showWaters(){
   $("nl").textContent=`(${L1.length})`;$("nr").textContent=`(${R1.length})`;
   $("tl").innerHTML=L1.length?cut(L1,"lago").map(e=>row(e,lakeSub(e.pr),settore(e))).join("")+more(L1,"lago","laghi"):`<tr><td colspan="3">Nessun lago ${L0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
   $("tr").innerHTML=R1.length?cut(R1,"fiume").map(e=>row(e,"",SG.d?settoriFiume(e).join(" · "):null,insLab(e))).join("")+more(R1,"fiume","fiumi"):`<tr><td colspan="3">Nessun fiume ${R0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
-  wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`+(nc?` ${nc} ${nc==1?"acqua chiusa":"acque chiuse"} ${dLbl()} non ${nc==1?"è":"sono"} in elenco.`:"")+(spSel?` Filtro "${spSel}": ${ns} ${ns==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono o è in divieto.`:"")+(tqDef()?` Tecnica "${tqDef().nome}": ${nt} ${nt==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono.`:""));
+  wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`+(nc?` ${nc} ${nc==1?"acqua chiusa":"acque chiuse"} ${dLbl()} non ${nc==1?"è":"sono"} in elenco.`:"")+(spSel?` Filtro "${spSel}": ${ns} ${ns==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono o è in divieto.`:"")+(tqDef()?` Tecnica "${tqDef().nome}": ${nt} ${nt==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono.`:"")+pesTxt(pf,np));
   $("wsrc").textContent=WD.tlm?`Fonte: swisstopo swissTLM3D (dati del ${WD.tlm.generato||"?"}), UFAM (laghi VEC25), confini swissBOUNDARIES3D.`:"Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.";
   if(map&&useMap){
     if(wLayer)map.removeLayer(wLayer);
@@ -1515,11 +1518,13 @@ function showWaters(){
     pin.setZIndexOffset(1000);
   }
   hlDraw();
+  // Settori sulla carta: si ridisegnano solo se cambia il filtro del pesce o il raggio.
+  {const k=SG.on&&pf?pf.sp+"|"+st.lat+"|"+st.lon+"|"+st.r:"";if(k!==SG.pk){SG.pk=k;sgDraw()}}
   if(MS.sel&&document.body.dataset.scelta){showZone(MS.sel);rVal(MS.sel)}
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.65.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.66.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -2013,6 +2018,58 @@ function pesciDi(e,D){
   const r=Object.values(sp).sort((a,b)=>b.n-a.n||a.s.localeCompare(b.s));PES.c.set(e.k,r);return r;
 }
 const maiu=t=>t.charAt(0).toUpperCase()+t.slice(1);
+/* 0.66.0 (scelta di DaDo, 17.12.2026: «Settori e acque dell'elenco»): con un pesce scelto in «Che pesce cerchi?» l'elenco e la carta
+   mostrano solo acque e settori dove quel pesce è stato trovato. Il nome del filtro si collega ai nomi latini con la stessa regola
+   solo verso nomi uguali o più precisi (pesM) sui nomi italiani della Lista Rossa UFAM e dello studio del Ceresio; trota fario e trota lacustre
+   sono forme di Salmo trutta nella Lista Rossa (f. fario, f. lacustris), che GBIF non distingue. Per Verbano e Ceresio valgono anche
+   le liste del Cantone. Se il pesce non si collega a nessun ritrovamento il filtro non si applica: niente acque tolte per un nome. */
+const PES_FORME={"trota fario":"f. fario","trota lacustre":"f. lacustris"};
+// Solo nomi uguali o più precisi del pesce scelto: «trota» generica di una lista non dice che c'è la trota fario.
+const pesM=(f,n)=>{f=nz(f);n=nz(n);return n===f||n.startsWith(f+" ")};
+function pesFiltro(){
+  if(!spSel)return null;
+  if(PES.d===undefined){if(!PES.p)getPesci().then(()=>{if(spSel)showWaters()});return null}
+  if(!PES.d)return {sp:spSel,lat:new Set(),laghi:{},rec:[],vuoto:true,assente:true,cache:new Map()}; // senza ritrovamenti non si toglie niente
+  const k=nz(spSel);if(PES.f&&PES.f.sp===spSel)return PES.f;
+  const lat=new Set(),N=PES.l?PES.l.nomi:{};
+  for(const [la,v] of Object.entries(N)){
+    if(v.it&&pesM(spSel,v.it))lat.add(la);
+    for(const f of v.forme||[])if(pesM(spSel,f.it)||PES_FORME[k]===f.forma)lat.add(la);
+  }
+  const laghi={};
+  if(PES.l)for(const [lg,X] of Object.entries(PES.l.laghi))if(X.fonti.some(F=>F.specie.some(x=>x.it.split(", ").some(n=>pesM(spSel,n)))))laghi[lg]=true;
+  const rec=PES.d?PES.d.r.filter(r=>lat.has(r[0])&&r[5]!=null):[];
+  return PES.f={sp:spSel,lat,laghi,rec,vuoto:!rec.length&&!Object.keys(laghi).length,cache:new Map()};
+}
+// Un'acqua ha il pesce se un ritrovamento collegato la tocca entro la sua precisione, o se è Verbano o Ceresio con il pesce nelle liste.
+function pesHa(e,pf){
+  if(pf.vuoto)return true;
+  if(pf.cache.has(e.k))return pf.cache.get(e.k);
+  const lg=pesLago(e);let v=!!(lg&&pf.laghi[lg]);
+  if(!v&&PES.d)v=pesciDi(e,PES.d).some(x=>pf.lat.has(x.s));
+  pf.cache.set(e.k,v);return v;
+}
+function pesTxt(pf,np){
+  if(!pf)return "";
+  if(pf.assente)return ` I dati sui pesci non sono disponibili in questo momento: le acque non sono filtrate per "${spSel}".`;
+  if(pf.vuoto)return ` Per "${spSel}" non ci sono ritrovamenti collegati: le acque non sono filtrate per questo pesce.`;
+  return ` Pesce "${spSel}": ${np} ${np==1?"acqua tolta":"acque tolte"} perché lì non è mai stato trovato; non vuol dire che non ci sia. Sulla carta solo i settori dove è stato trovato.`+(PES_FORME[nz(spSel)]?" I ritrovamenti non distinguono la trota fario dalla trota lacustre.":"");
+}
+// Settori della carta: con un pesce scelto solo quelli che toccano il raggio e dove un ritrovamento collegato cade entro la sua precisione
+// (per i settori di Verbano e Ceresio valgono anche le liste del Cantone).
+function sgVisibili(){
+  const pf=pesFiltro();if(!SG.d)return [];if(!pf||pf.vuoto)return SG.d.settori;
+  const b=circle.getBounds(),W=b.getWest(),E=b.getEast(),S=b.getSouth(),N=b.getNorth();
+  return SG.d.settori.filter(s=>{
+    if(s.bb[2]<W||s.bb[0]>E||s.bb[3]<S||s.bb[1]>N)return false;
+    if(pf.cache.has("s:"+s.codice))return pf.cache.get("s:"+s.codice);
+    let v=Object.keys(pf.laghi).some(lg=>(LSET[lg]||[]).includes(s.codice));
+    if(!v){const g={type:"MultiPolygon",coordinates:s.p};
+      for(const r of pf.rec){const u=r[5]/1000,dl=u/110.57,dg=u/(111.32*Math.cos(rad(r[3])));
+        if(r[3]<s.bb[1]-dl||r[3]>s.bb[3]+dl||r[4]<s.bb[0]-dg||r[4]>s.bb[2]+dg)continue;
+        if(kmGeo(r[3],r[4],g)<=u){v=true;break}}}
+    pf.cache.set("s:"+s.codice,v);return v});
+}
 // Lago del Cantone riconosciuto dal nome ufficiale, come per i settori e Alplakes.
 function pesLago(e){if(!e.k.startsWith("lago:"))return null;const n=nz(e.n);return ALIAS[n]||(/verbano|lago maggiore/.test(n)?"Verbano":/ceresio|lago di lugano/.test(n)?"Ceresio":null)}
 function pesNome(x){
