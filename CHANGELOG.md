@@ -7,6 +7,15 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.62.0] - 2026-12-17
+
+### Modificato
+- I settori della patente sono accesi all'apertura della carta; il pulsante «Nascondi i settori della patente» li toglie e li rimette come prima (richiesta di DaDo). Con i settori accesi, toccare la carta apre la scheda del settore: per spostare la partenza si trascina il galleggiante, come già diceva il suggerimento sotto la carta.
+
+### Test
+- 7 test nuovi (accesi all'apertura, spegni e riaccendi anche da tastiera, restano spenti cambiando acqua, senza file dei confini, larghezze 360/720/1200 in tema chiaro e scuro).
+- Adattati: Carta (tocco che sposta la partenza a settori spenti), 0.3.0 e 0.34.0 (conteggio dei tratti a settori spenti), 0.33.0, 0.35.0, 0.38.1 e 0.45.0 (settori già accesi), 0.61.1 (contrasto prima da spento).
+
 ## [0.61.1] - 2026-12-17
 
 ### Corretto

@@ -8,6 +8,8 @@ const chiudi = async page => { await page.locator("#rdx").click(); await expect(
 const area = r => (Math.PI * r * r).toLocaleString("it-IT", { maximumFractionDigits: 0 }) + " km²";
 const KEY = "herefishy.v1";
 // Dalla 0.58.0 «Insetti d'acqua» sta dentro «Valutazione della giornata», che compare scelta un'acqua: lo si apre se è chiuso.
+// Dalla 0.62.0 (richiesta di DaDo) i settori della patente sono accesi all'apertura della carta: si accendono o si spengono solo se serve.
+const settori = async (page, on) => { const b = page.locator("#sgbtn"); await expect(b).toBeVisible(); await b.scrollIntoViewIfNeeded(); /* come faceva il tocco sul pulsante: la carta sullo schermo */ if ((await b.getAttribute("aria-pressed")) !== String(on)) await b.click(); await expect(b).toHaveAttribute("aria-pressed", String(on)); };
 const apriIns = async page => { const t = page.locator("#instog"); await expect(t).toBeVisible(); if (await t.getAttribute("aria-expanded") !== "true") await t.click(); };
 
 test.describe("Avvio", () => {
@@ -176,6 +178,7 @@ test.describe("GPS", () => {
 test.describe("Carta", () => {
   test("toccare la carta in Ticino sposta la partenza", async ({ page }) => {
     await open(page);
+    await settori(page, false); // dalla 0.62.0 con i settori accesi il tocco apre il settore: per spostare la partenza toccando si spengono
     await page.locator("#map").scrollIntoViewIfNeeded(); // dalla 0.59.0 la carta sta sotto i filtri anche sul computer
     const box = await page.locator("#map").boundingBox();
     await page.mouse.click(box.x + box.width / 2 - 40, box.y + box.height / 2 + 30);
@@ -388,6 +391,7 @@ test.describe("Acque nel raggio (0.3.0)", () => {
   test("le acque nel raggio sono disegnate sulla carta", async ({ page }) => {
     await open(page);
     await expect(page.locator("#wst")).toContainText("entro 20 km");
+    await settori(page, false); // dalla 0.62.0 i settori sono accesi all'apertura: qui si contano solo le acque
     // cerchio del raggio + 2 laghi + 3 fiumi (Ticino in 3 tratti)
     await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(1 + 2 + 5);
   });
@@ -2359,7 +2363,7 @@ test.describe("Pulsante delle regole nel riquadro del settore (0.38.1)", () => {
     test(`(${cs}) pieno scuro con testo bianco da fermo, chiaro quando lo premi; sempre ben leggibile`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: cs });
       const { errors } = await open(page);
-      await page.locator("#sgbtn").click();
+      await settori(page, true); // dalla 0.62.0 già accesi
       const bb = await page.locator(".sglab", { hasText: /^BN2$/ }).boundingBox();
       await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
       const b = page.locator(".sgreg");
@@ -2889,7 +2893,7 @@ test.describe("Regole che valgono per settore, giorno e tecnica (0.45.0)", () =>
   const fs = require("fs"), path = require("path");
   const R = require("../data/settori-regole.json"), TQ = require("../data/tecniche-pesca.json");
   const at = async (page, iso, opts = {}) => { await page.clock.setFixedTime(new Date(iso + "T10:00:00")); return open(page, { periodi: "reale", ...opts }); };
-  const settoreApri = async (page, c) => { await page.locator("#sgbtn").click(); await page.evaluate(c => { const b = document.createElement("button"); b.className = "sgreg"; b.dataset.c = c; document.body.append(b); b.click(); b.remove(); }, c); await expect(page.locator("#rdt")).toContainText("Settore " + c); };
+  const settoreApri = async (page, c) => { await settori(page, true); await page.evaluate(c => { const b = document.createElement("button"); b.className = "sgreg"; b.dataset.c = c; document.body.append(b); b.click(); b.remove(); }, c); await expect(page.locator("#rdt")).toContainText("Settore " + c); };
   const vis = page => page.locator("#rdc > details:not(.rgpiu) > summary").allTextContents();
   const piu = page => page.locator("#rdc .rgpiu details > summary").allTextContents();
 
@@ -4150,11 +4154,10 @@ test.describe("Confini ufficiali dei settori di pesca (0.33.0)", () => {
   test("«Mostra i settori»: settori sulla carta, tocco su un settore = scheda con le regole, la partenza non si sposta", async ({ page }) => {
     const { errors } = await open(page);
     await expect(page.locator("#sgbtn")).toBeVisible();
-    await expect(page.locator("#sgbtn")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#sgbtn")).toHaveAttribute("aria-pressed", "true"); // dalla 0.62.0 accesi all'apertura
+    await page.locator("#sgbtn").scrollIntoViewIfNeeded(); // prima lo faceva il tocco sul pulsante
     expect((await page.locator("#sgbtn").boundingBox()).height).toBeGreaterThanOrEqual(44);
     const prima = await page.locator("#pco").innerText();
-    await page.locator("#sgbtn").click();
-    await expect(page.locator("#sgbtn")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#hint")).toContainText("Tocca un settore");
     await expect(page.locator(".sglab", { hasText: /^BN2$/ })).toHaveCount(1);
     const bb = await page.locator(".sglab", { hasText: /^BN2$/ }).boundingBox();
@@ -4175,7 +4178,7 @@ test.describe("Confini ufficiali dei settori di pesca (0.33.0)", () => {
 
   test("settore di diritto privato: la scheda riporta l'osservazione ufficiale e nessuna regola della patente", async ({ page }) => {
     const { errors } = await open(page);
-    await page.locator("#sgbtn").click();
+    await settori(page, true); // dalla 0.62.0 già accesi
     // si apre la scheda come farebbe il pulsante del popup
     await page.evaluate(() => { const b = document.createElement("button"); b.className = "sgreg"; b.dataset.c = "DP3"; document.body.append(b); b.click(); b.remove(); });
     await expect(page.locator("#rdt")).toContainText("Settore DP3");
@@ -4195,7 +4198,7 @@ test.describe("Confini ufficiali dei settori di pesca (0.33.0)", () => {
     test(`a 360px (${cs}) con i settori accesi: niente scorrimento orizzontale`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: 360, height: 800 });
       const { errors } = await open(page);
-      await page.locator("#sgbtn").click();
+      await settori(page, true); // dalla 0.62.0 già accesi
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
       expect(errors).toEqual([]);
     });
@@ -4207,7 +4210,7 @@ test.describe("Contorni dei settori ed evidenziazione (0.35.0)", () => {
   const spessore = async page => Number(await page.locator(rosso).first().getAttribute("stroke-width"));
   test("contorni più spessi del solito, su un bordo bianco, e più spessi ancora zoomando", async ({ page }) => {
     const { errors } = await open(page);
-    await page.locator("#sgbtn").click();
+    await settori(page, true); // dalla 0.62.0 già accesi
     await expect(page.locator(rosso)).toHaveCount(139);
     await expect(page.locator('path[stroke="#ffffff"]')).toHaveCount(139);
     const w1 = await spessore(page);
@@ -4226,7 +4229,7 @@ test.describe("Contorni dei settori ed evidenziazione (0.35.0)", () => {
 
   test("il settore toccato si colora di verde tenue finché la scheda è aperta; un altro settore prende il suo posto", async ({ page }) => {
     const { errors } = await open(page);
-    await page.locator("#sgbtn").click();
+    await settori(page, true); // dalla 0.62.0 già accesi
     const verde = page.locator('path.leaflet-interactive[fill="#78d6ce"]');
     await expect(verde).toHaveCount(0);
     const tocca = async c => { const bb = await page.locator(".sglab", { hasText: new RegExp("^" + c + "$") }).boundingBox(); await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); };
@@ -4301,6 +4304,7 @@ test.describe("Tratti ufficiali delle zone di protezione (0.34.0)", () => {
     await expect(zona(page, "Fiume Moesa a Lumino")).toContainText("Nel raggio");
     await expect(page.locator("#zsrc")).toContainText("Fonte: Amministrazione cantonale – Canton Ticino");
     await expect(page.locator("#zsrc")).toContainText("fanno stato le descrizioni ufficiali del decreto");
+    await settori(page, false); // dalla 0.62.0 i settori sono accesi all'apertura: qui si conta solo la zona
     await expect(page.locator(".leaflet-overlay-pane path[stroke='#e83e28'][stroke-width='5']")).toHaveCount(1);
     const b = zona(page, "Fiume Moesa a Lumino").locator(".zgo");
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -5084,6 +5088,7 @@ test.describe("Pulsante dei settori leggibile sulla carta (0.61.1)", () => {
       await page.locator("#vai").click();
       const b = page.locator("#sgbtn");
       await expect(b).toBeVisible();
+      await settori(page, false); // dalla 0.62.0 accesi all'apertura: si controlla prima spento
       await expect(b).toHaveText("Mostra i settori della patente");
       const fondo = "rgb(10, 46, 56)"; // acqua profonda, il colore più chiaro del fondo della carta è più scuro di #11414d
       expect(contrasto(await b.evaluate(e => getComputedStyle(e).color), fondo)).toBeGreaterThanOrEqual(4.5);
@@ -5092,6 +5097,52 @@ test.describe("Pulsante dei settori leggibile sulla carta (0.61.1)", () => {
       await expect(b).toHaveAttribute("aria-pressed", "true");
       const [c, bg] = await b.evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
       expect(contrasto(c, bg)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+});
+
+test.describe("Settori accesi all'apertura della carta (0.62.0)", () => {
+  test("aperta la carta i settori sono già disegnati, con le sigle; il pulsante li toglie e li rimette, anche da tastiera", async ({ page }) => {
+    const { errors } = await open(page, { soloFiltri: true });
+    await page.locator("#vai").click();
+    const b = page.locator("#sgbtn");
+    await expect(b).toHaveAttribute("aria-pressed", "true");
+    await expect(b).toHaveText("Nascondi i settori della patente");
+    await expect(page.locator("#hint")).toContainText("Tocca un settore");
+    await expect(page.locator(".sglab", { hasText: /^BN2$/ })).toHaveCount(1);
+    await b.click();
+    await expect(b).toHaveAttribute("aria-pressed", "false");
+    await expect(b).toHaveText("Mostra i settori della patente");
+    await expect(page.locator(".sglab")).toHaveCount(0);
+    await expect(page.locator("#hint")).toContainText("Tocca la carta");
+    await b.focus(); await page.keyboard.press("Enter");
+    await expect(b).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".sglab", { hasText: /^BN2$/ })).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test("spenti a mano, restano spenti cambiando acqua e raggio", async ({ page }) => {
+    await open(page);
+    await settori(page, false);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#sgbtn")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator(".sglab")).toHaveCount(0);
+  });
+
+  test("senza il file dei confini niente pulsante e nessun errore", async ({ page }) => {
+    const { errors } = await open(page, { sgeo: null });
+    await expect(page.locator("#sgbtn")).toBeHidden();
+    await expect(page.locator(".sglab")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): settori accesi senza scorrimento orizzontale, pulsante leggibile e grande`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await open(page);
+      await expect(page.locator("#sgbtn")).toHaveAttribute("aria-pressed", "true");
+      expect((await page.locator("#sgbtn").boundingBox()).height).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
 });

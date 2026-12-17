@@ -625,7 +625,7 @@ async function loadWaters(){
     if(DZ.d===undefined){DZ.d=await getDecreto();showZsrc()}
     if(PP.d===undefined){PP.d=await getPeriodi();showPsrc()}
     if(SP.d===undefined){SP.d=await getSettori();showSsrc()}
-    if(SG.d===undefined){SG.d=await getSG();showSGsrc()}
+    if(SG.d===undefined){SG.d=await getSG();showSGsrc();if(SG.d&&map&&useMap)sgImposta(true)} // 0.62.0 (richiesta di DaDo): settori accesi all'apertura
     if(ZG.d===undefined){ZG.d=await getZG();showZsrc()}
     if(SPE.d===undefined){SPE.d=await getSpecie();fillSpecie()}
     if(TQ.d===undefined){TQ.d=await getTec();fillTec()}
@@ -1198,13 +1198,14 @@ function sgCentro(s){
     if(Math.abs(A)>ba){ba=Math.abs(A);best=[X/(3*A),Y/(3*A)]}}
   return s.cc=best&&sgIn(best[0],best[1],s)?best:null;
 }
-$("sgbtn").addEventListener("click",()=>{
-  SG.on=!SG.on;$("sgbtn").setAttribute("aria-pressed",String(SG.on));
+function sgImposta(v){
+  SG.on=v;$("sgbtn").setAttribute("aria-pressed",String(SG.on));
   $("sgbtn").textContent=SG.on?"Nascondi i settori della patente":"Mostra i settori della patente";
   $("hint").textContent=SG.on?"Tocca un settore per vederne nome e regole. Per spostare la partenza trascina il galleggiante.":"Tocca la carta o trascina il galleggiante per spostare la partenza.";
   if(!SG.on&&map)map.closePopup();
   sgDraw();
-});
+}
+$("sgbtn").addEventListener("click",()=>sgImposta(!SG.on));
 
 // Nomi swissTLM3D plurilingui ("Ticino | Le Tessin | Tessin"): si mostra il primo, il nome locale.
 const nome1=n=>String(n).split(" | ")[0].trim();
@@ -1508,7 +1509,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.61.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.62.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
