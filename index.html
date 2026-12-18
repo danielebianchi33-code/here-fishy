@@ -123,7 +123,7 @@ h3 span{color:var(--soft);font-weight:600}
 .rpop .rl a{display:inline-flex;align-items:center;min-height:44px;margin-right:12px}
 /* Informativa, non parte dell'app: riquadro discreto (0.25.1, richiesta di DaDo) */
 #fonti{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:6px 2px 0}#fonti h2{margin:0;font-size:16px;font-weight:600;color:var(--soft)}#fbtn{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;width:100%;display:flex;align-items:center;gap:10px;font:inherit}
-.rbox h2{margin:0}.rtog{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:inherit}.rtog::after{content:"";flex:none;order:1;width:9px;height:9px;margin:0 6px 4px 0;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:transform .15s}.rtog[aria-expanded="false"]::after{transform:rotate(-45deg);margin-bottom:0}.rtog:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}.rtit{flex:1 1 0}#wbox h3{margin:14px 0 6px}.rval{display:flex;flex-basis:100%;order:2;padding-left:34px;align-items:center;gap:8px;font:600 15px Barlow,sans-serif;color:var(--ink)}.ricon{width:26px;height:26px;flex:none}.rbody{margin-top:10px}
+.rbox h2{margin:0}.rtog{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font:inherit}.rtog::after{content:"";flex:none;order:1;width:9px;height:9px;margin:0 6px 4px 0;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:transform .15s}.rtog[aria-expanded="false"]::after{transform:rotate(-45deg);margin-bottom:0}.rtog:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}.rtit{flex:1 1 0}#wbox h3{margin:14px 0 6px}.rval{display:flex;flex-basis:100%;order:2;padding-left:34px;align-items:center;gap:8px;font:600 15px Barlow,sans-serif;color:var(--ink)}.ricon{width:26px;height:26px;flex:none}.rtog>.ricon{margin:-1px}.rtog:has(>.ricon) .rval{font-weight:500;color:var(--soft)}.rbody{margin-top:10px}
 /* 0.73.0 (richiesta di DaDo): un'icona a linee per ogni riquadro al posto del triangolo; la freccina sottile a destra dice se è aperto */
 .tic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;color:var(--acc)}#fbtn .tic{color:var(--soft)}
 @media (prefers-reduced-motion:reduce){.rtog::after{transition:none}}
@@ -1564,7 +1564,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.76.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.77.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1731,7 +1731,8 @@ const ICO={h:'<path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2Z"/>',
   pes:'<path d="M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3Z"/>',
   ins:'<path d="M12 10C9 4 3.5 4.5 4.5 8.5 5.5 12 10 12 12 10ZM12 10c3-6 8.5-5.5 7.5-1.5-1 3.5-5.5 3.5-7.5 1.5Z"/><path d="M11 9h2v10h-2Z"/><path d="M11.5 19l-2.5 3.5M12.5 19l2.5 3.5" fill="none"/>'};
 const icona=(k,c)=>`<svg class="ricon" viewBox="0 0 24 24" aria-hidden="true" fill="${RV[c]}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${ICO[k]}</svg>`;
-const rPut=(k,c,t)=>{const n=$(k+"val");n.className="rval rv-"+c;n.innerHTML=icona(k,c)+`<span>${esc(t)}</span>`};
+// 0.77.0 (scelta di DaDo «B: colorata al posto della vuota»): l'icona colorata sta accanto al titolo al posto di quella a linee; sotto resta solo lo stato.
+const rPut=(k,c,t)=>{const n=$(k+"val");n.className="rval rv-"+c;n.innerHTML=`<span>${esc(t)}</span>`;const o=$(k+"tog").querySelector(":scope>.tic,:scope>.ricon");if(o){o.insertAdjacentHTML("beforebegin",icona(k,c));o.remove()}};
 function rVal(e){
   const oggi=!dSel||dSel===todayISO(),R={},put=(k,c,t)=>{R[k]={c,t};rPut(k,c,t)};
   // Livello e temperatura: pericolo di piena, torbidità e temperatura della stazione per la specie (come nel giudizio dell'acqua).

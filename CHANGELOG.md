@@ -7,6 +7,18 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.77.0] - 2026-12-18
+
+### Cambiato
+- Dettaglio della valutazione con una sola icona per riga (scelta di DaDo «B: colorata al posto della vuota»). L'icona colorata con il giudizio prende il posto di quella a linee accanto al titolo. Sotto il titolo resta solo lo stato, scritto in grigio.
+
+### Test
+- 3 test nuovi.
+- 3 test vecchi aggiornati perché cercavano l'icona sotto il titolo o solo icone a linee:
+  - «Icone a tema nei riquadri» (0.31.3);
+  - livello e temperatura (0.31.0);
+  - «Icone dei riquadri al posto del triangolo» (0.73.0).
+
 ## [0.76.0] - 2026-12-18
 
 ### Aggiunto

@@ -3917,7 +3917,7 @@ test.describe("Riquadri compressi con il pesce colorato (0.31.0)", () => {
       await tocca(page, "#tr", "Ticino");
       await expect(val(page, "h")).toHaveText(t);
       await expect(val(page, "h")).toHaveClass(new RegExp(`rv-${c}\\b`));
-      await expect(val(page, "h").locator("svg.ricon")).toHaveAttribute("aria-hidden", "true"); // dalla 0.31.3 icona a tema (prima svg.rfish)
+      await expect(page.locator("#htog > svg.ricon")).toHaveAttribute("aria-hidden", "true"); // dalla 0.31.3 icona a tema (prima svg.rfish); dalla 0.77.0 (scelta di DaDo) accanto al titolo
       await expect(val(page, "m")).toHaveText("nessun giudizio");
       await expect(val(page, "m")).toHaveClass(/rv-n\b/);
       expect(errors).toEqual([]);
@@ -4012,7 +4012,7 @@ test.describe("Icone a tema nei riquadri (0.31.3)", () => {
     await expect(page.locator("#insval")).toHaveText("nessun ritrovamento vicino");
     const forme = [];
     for (const k of ["h", "l", "m", "p", "z", "ins"]) {
-      const svg = page.locator(`#${k}val svg.ricon`);
+      const svg = page.locator(`#${k}tog > svg.ricon`); // 0.77.0 (scelta di DaDo): l'icona colorata è accanto al titolo, al posto di quella a linee
       await expect(svg).toHaveAttribute("aria-hidden", "true");
       expect((await page.locator(`#${k}val span`).textContent()).length).toBeGreaterThan(0);
       forme.push(await svg.innerHTML());
@@ -5938,8 +5938,8 @@ test.describe("Pagina più corta e «Come funziona» (0.72.0)", () => {
 test.describe("Icone dei riquadri al posto del triangolo (0.73.0)", () => {
   // Richiesta di DaDo (18.12.2026): un'icona lineare, semplice e non invasiva per ogni riquadro espandibile, al posto del triangolo.
   const IDS = ["pattog", "dovetog", "cartog", "acqtog", "tltog", "trtog", "giotog", "dettog", "htog", "ltog", "mtog", "ptog", "ztog", "pestog", "instog", "diatog", "riltog", "fbtn"];
-  const dati = page => page.evaluate(ids => ids.map(id => { const b = document.getElementById(id), i = b.querySelectorAll(":scope > svg.tic");
-    return { id, n: i.length, hid: i[0] && i[0].getAttribute("aria-hidden"), primo: b.firstElementChild === i[0], prima: getComputedStyle(b, "::before").content,
+  const dati = page => page.evaluate(ids => ids.map(id => { const b = document.getElementById(id), i = b.querySelectorAll(":scope > svg.tic, :scope > svg.ricon");
+    return { id, n: i.length, col: !!(i[0] && i[0].classList.contains("ricon")), hid: i[0] && i[0].getAttribute("aria-hidden"), primo: b.firstElementChild === i[0], prima: getComputedStyle(b, "::before").content,
       fill: i[0] && getComputedStyle(i[0]).fill, w: i[0] && i[0].getBoundingClientRect().width }; }), IDS);
 
   test("ogni riquadro espandibile ha un'icona a linee, nascosta ai lettori di schermo, e niente triangolo", async ({ page }) => {
@@ -5947,7 +5947,9 @@ test.describe("Icone dei riquadri al posto del triangolo (0.73.0)", () => {
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
     for (const d of await dati(page)) {
       expect(d.n, d.id).toBe(1); expect(d.hid, d.id).toBe("true"); expect(d.primo, d.id).toBe(true);
-      expect(d.prima, d.id).toBe("none"); expect(d.fill, d.id).toBe("none");
+      expect(d.prima, d.id).toBe("none");
+      // 0.77.0 (scelta di DaDo): nelle righe del dettaglio della valutazione, dato il giudizio, l'icona colorata prende il posto di quella a linee
+      if (d.col) expect(["htog", "ltog", "mtog", "ptog", "ztog", "pestog", "instog"], d.id).toContain(d.id); else expect(d.fill, d.id).toBe("none");
     }
     await expect(page.getByRole("button", { name: "Acque nel raggio" })).toBeVisible(); // il nome letto resta il titolo
     await expect(page.locator("#fbtn")).toHaveText("Da dove arrivano i dati?");
@@ -6116,5 +6118,51 @@ test.describe("Pesce della valutazione secondo il pesce scelto (0.76.0)", () => 
     await expect(g).toBeVisible();
     const st = await g.evaluate(n => getComputedStyle(n.querySelector(".f")).stroke);
     expect(st).not.toBe("rgb(11, 33, 40)");
+  });
+});
+
+test.describe("Icona colorata al posto di quella a linee (0.77.0)", () => {
+  const apri = async page => { const b = page.locator("#dettog"); if ((await b.getAttribute("aria-expanded")) !== "true") await b.click(); };
+  test("nel dettaglio della valutazione ogni riga ha una sola icona, colorata, accanto al titolo; sotto solo lo stato", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await apri(page);
+    for (const k of ["h", "l", "m", "p", "z", "pes"]) {
+      const b = page.locator(`#${k}tog`);
+      await expect(b.locator("svg")).toHaveCount(1);
+      await expect(b.locator(":scope > svg.ricon")).toHaveAttribute("aria-hidden", "true");
+      await expect(b.locator(":scope > svg.tic")).toHaveCount(0);
+      await expect(page.locator(`#${k}val svg`)).toHaveCount(0);
+      expect((await page.locator(`#${k}val`).textContent()).length).toBeGreaterThan(0);
+      // l'icona è prima del titolo, sulla stessa riga
+      const i = await b.locator(":scope > svg").boundingBox(), t = await b.locator(".rtit").boundingBox();
+      expect(i.x).toBeLessThan(t.x);
+      expect(Math.abs((i.y + i.height / 2) - (t.y + t.height / 2))).toBeLessThan(14);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("il colore segue il giudizio anche quando cambia, senza aggiungere icone", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await apri(page);
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    for (const k of ["h", "p", "z"]) {
+      await expect(page.locator(`#${k}tog svg`)).toHaveCount(1);
+      const c = (await page.locator(`#${k}val`).getAttribute("class")).match(/rv-(\w)/)[1];
+      const col = { v: "rgb(46, 158, 91)", g: "rgb(242, 194, 48)", r: "rgb(232, 62, 40)", n: "rgb(138, 154, 160)" }[c];
+      expect(await page.locator(`#${k}tog > svg.ricon`).evaluate(n => getComputedStyle(n).fill)).toBe(col);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("telefono 360 px in tema scuro: niente scorrimento orizzontale", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await apri(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
 });
