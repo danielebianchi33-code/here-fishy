@@ -5595,7 +5595,7 @@ test.describe("Settori con le regole, coregoni e specie esotiche (0.67.0)", () =
 
   test("coregone lavarello: vale il «coregone» delle liste del Cantone per il Lago Maggiore", async ({ page }) => {
     await at(page, "2026-07-15");
-    await sceglie(page, "Coregone lavarello");
+    await sceglie(page, "Coregone"); // 0.71.0 (richiesta di DaDo): lavarello e bondella sono sotto «Coregone»
     await expect(page.locator("#wst")).not.toContainText("non ci sono ritrovamenti collegati");
     await expect(page.locator("#tl .lnk")).toHaveCount(1);
     await expect(page.locator("#tl .lnk")).toContainText("Lago Maggiore");
@@ -5754,4 +5754,73 @@ test.describe("Tasto «Mostra tutti i settori» (0.70.0)", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
+});
+
+test.describe("Elenco dei pesci: coregone unico, «tutte le specie» e persico trota a parte (0.71.0)", () => {
+  // Richiesta di DaDo (18.12.2026): coregone lavarello e bondella sotto «Coregone»; «Trota» e «Salmerino» rinominati «(tutte le specie)»;
+  // persico trota (black bass) separato da «Siluro e altre specie esotiche»; persico trota = boccalone = black bass = Micropterus salmoides.
+  const P = {
+    titolo: "x", fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-18T06:00:00Z",
+    dataset: [{ key: "ds1", titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/ds1" }],
+    r: [
+      ["Salvelinus fontinalis", "Salmonidae", "Salmoniformes", 46.24, 8.846, 500, 2015, 5, 0, 1],      // sulla Verzasca
+      ["Micropterus salmoides", "Centrarchidae", "Perciformes", 46.17, 9.005, 500, 2015, 5, 0, 1],     // sul Ticino
+    ],
+  };
+  const at = async (page, opts = {}) => { await page.clock.setFixedTime(new Date("2026-07-15T10:00:00")); return open(page, { periodi: "reale", pesci: P, ...opts }); };
+  const sceglie = async (page, n) => { await expect(page.locator("#specie")).toBeEnabled(); await page.locator("#specie").selectOption(n); };
+  const voci = page => page.locator("#specie option").evaluateAll(o => o.map(x => [x.value, x.textContent]));
+
+  test("l'elenco: un solo «Coregone», trote e salmerini «(tutte le specie)», persico trota a parte, il resto invariato", async ({ page }) => {
+    const { errors } = await at(page);
+    await expect(page.locator("#specie")).toBeEnabled();
+    const v = await voci(page), val = v.map(x => x[0]);
+    expect(val.filter(x => /^coregone/i.test(x))).toEqual(["Coregone"]);
+    expect(v).toContainEqual(["Trota", "Trota (tutte le specie)"]);
+    expect(v).toContainEqual(["Salmerino", "Salmerino (tutte le specie)"]);
+    expect(v).toContainEqual(["Persico trota", "Persico trota (black bass)"]);
+    for (const n of ["Trota fario", "Trota lacustre", "Trota iridea", "Salmerino alpino", "Salmerino fontinalis", "Siluro e altre specie esotiche"]) expect(val).toContain(n);
+    expect(new Set(val).size).toBe(val.length);
+    await sceglie(page, "Trota");
+    expect(await page.locator("#specie option:checked").textContent()).toBe("Trota (tutte le specie)");
+    expect(errors).toEqual([]);
+  });
+
+  test("coregone sul Lago Maggiore: valgono le regole di lavarello e bondella", async ({ page }) => {
+    await at(page);
+    await sceglie(page, "Coregone");
+    await expect((await rg(page, "#tl", "Lago Maggiore")).locator(".sp")).toHaveText("Coregone lavarello: misura minima 30 cm · Coregone bondella: misura minima 25 cm");
+  });
+
+  test("salmerino (tutte le specie): conta anche il fontinalis trovato sulla Verzasca", async ({ page }) => {
+    const { errors } = await at(page);
+    await sceglie(page, "Salmerino");
+    await expect(page.locator("#wst")).not.toContainText("non ci sono ritrovamenti collegati");
+    await expect(page.locator("#tr .lnk")).toHaveText(["Verzasca"]);
+    expect(errors).toEqual([]);
+  });
+
+  test("persico trota: collegato a Micropterus salmoides (fiumi) e al «boccalone» delle liste del Ceresio", async ({ page }) => {
+    const lago = (n, x, y, g) => ({ t: "lago", n, g, p: [[[[x, y], [x + 0.005, y], [x + 0.005, y + 0.005], [x, y + 0.005], [x, y]]]] });
+    const tlm = { generato: "2026-12-11", acque: [lago("Lago di Lugano", 9.03, 46.20, "L1"), lago("Lago Maggiore", 8.80, 46.15, "M1")] };
+    const { errors } = await at(page, { tlm });
+    await sceglie(page, "Persico trota");
+    await expect(page.locator("#wst")).not.toContainText("non ci sono ritrovamenti collegati");
+    await expect(page.locator("#tl .lnk")).toHaveText(["Lago di Lugano"]);
+    expect(errors).toEqual([]);
+  });
+
+  test("persico trota: nel Ceresio le regole sono quelle della riga «Siluro e altre specie esotiche»", async ({ page }) => {
+    const lago = (n, x, y, g) => ({ t: "lago", n, g, p: [[[[x, y], [x + 0.005, y], [x + 0.005, y + 0.005], [x, y + 0.005], [x, y]]]] });
+    await at(page, { tlm: { generato: "2026-12-11", acque: [lago("Lago di Lugano", 9.03, 46.20, "L1")] } });
+    await sceglie(page, "Persico trota");
+    await expect((await rg(page, "#tl", "Lago di Lugano")).locator(".sp")).toHaveText("Siluro e altre specie esotiche: misura minima nessuna");
+  });
+
+  test("profilo salvato con «Coregone lavarello»: all'apertura è scelto «Coregone»", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("herefishy-profilo-v1", JSON.stringify({ specie: "Coregone lavarello" })));
+    const { errors } = await at(page);
+    await expect(page.locator("#specie")).toHaveValue("Coregone");
+    expect(errors).toEqual([]);
+  });
 });

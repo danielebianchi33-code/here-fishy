@@ -815,23 +815,31 @@ async function getSpecie(){
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 // "Trota" (Verbano) vale per ogni "trota …"; "coregone" per "Coregone lavarello"; altrimenti nome uguale.
 const spMatch=(a,b)=>{a=nz(a);b=nz(b);return a===b||b.startsWith(a+" ")||a.startsWith(b+" ")};
+/* 0.71.0 (richiesta di DaDo, 18.12.2026): coregone lavarello e bondella sotto «Coregone»; trote e salmerini solo rinominati
+   («tutte le specie»); persico trota (black bass) voce a parte, con le regole della riga «Siluro e altre specie esotiche»
+   (nota del regolamento RL 923.110: va ucciso al momento della cattura). */
+const SP_VIA=["coregone bondella","coregone lavarello"],SP_GRUPPO={"persico trota":"siluro e altre specie esotiche"};
+const SP_LAB={"trota":"Trota (tutte le specie)","salmerino":"Salmerino (tutte le specie)","persico trota":"Persico trota (black bass)"};
+const spLab=v=>SP_LAB[nz(v)]||v;
+const spMig=v=>v&&SP_VIA.includes(nz(v))?"Coregone":v; // profilo salvato con una voce di prima
+const spIn=(sp,x)=>spMatch(sp,x)||SP_GRUPPO[nz(sp)]===nz(x);
 function fillSpecie(){
   const s=$("specie"),nomi=new Map();
-  const add=n=>{const k=nz(n);if(!nomi.has(k))nomi.set(k,cap(n))};
+  const add=n=>{const k=nz(n);if(SP_VIA.includes(k))return add("coregone");if(!nomi.has(k))nomi.set(k,cap(n));if(k==="siluro e altre specie esotiche")add("persico trota")};
   if(SPE.d)SPE.d.art22.filter(r=>r.protetta!=="ovunque").forEach(r=>add(r.specie));
   if(PP.d)[...Object.values(PP.d.laghi),...Object.values(PP.d.fiumi||{})].forEach(c=>c.specie.filter(x=>!x.protetta).forEach(x=>add(x.specie)));
   if(!nomi.size){$("spsrc").textContent="L'elenco delle specie non è disponibile in questo momento.";return}
-  s.innerHTML=`<option value="">Tutti i pesci</option>`+[...nomi.values()].sort((a,b)=>a.localeCompare(b,"it")).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  s.innerHTML=`<option value="">Tutti i pesci</option>`+[...nomi.values()].sort((a,b)=>a.localeCompare(b,"it")).map(n=>`<option value="${esc(n)}">${esc(spLab(n))}</option>`).join("");
   s.disabled=false;s.value=spSel;
   // 0.38.0 (scelta di DaDo): all'apertura il pesce preferito del profilo è già scelto, se è nell'elenco.
-  if(!spSel&&!PFA.sp){PFA.sp=true;const p=consenso()==="si"&&pfLeggi();if(p&&p.specie){s.value=p.specie;if(s.value===p.specie){spSel=p.specie;pfRiep()}else s.value=""}}
+  if(!spSel&&!PFA.sp){PFA.sp=true;const p=consenso()==="si"&&pfLeggi(),ps=p&&spMig(p.specie);if(ps){s.value=ps;if(s.value===ps){spSel=ps;pfRiep()}else s.value=""}}
 }
 // La specie scelta si può pescare in quest'acqua nel giorno scelto? {ok, t (testo breve), righe (dettaglio)}
 function specieIn(e){
   if(!spSel)return null;
   const r=e.r,lago=e.k.startsWith("lago:"),D=selDate();
   if(r&&r.c){
-    const v=r.c.specie.filter(x=>spMatch(spSel,x.specie)),lib=v.filter(x=>!x.protetta);
+    const v=r.c.specie.filter(x=>spIn(spSel,x.specie)),lib=v.filter(x=>!x.protetta);
     if(!lib.length)return {ok:false};
     const aperte=lib.filter(x=>!(x.inizio&&inP(x,D)));
     if(!aperte.length)return {ok:false};
@@ -1538,7 +1546,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.70.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.71.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1559,7 +1567,7 @@ function dApri(){
   const sel=MS.sel&&wGroups[MS.sel.k]?MS.sel.k:W[0].k;
   $("dacq").innerHTML=W.map(e=>dOpt(e.k,e.n.split(" | ")[0]+" ("+dTxt(e)+")",e.k===sel)).join("");
   $("dgio").value=dSel||todayISO();$("dini").value="";$("dfin").value="";
-  $("dsp").innerHTML=dOpt("","Qualsiasi",!spSel)+dSpecie().map(n=>dOpt(n,n,n===spSel)).join("");
+  $("dsp").innerHTML=dOpt("","Qualsiasi",!spSel)+dSpecie().map(n=>dOpt(n,spLab(n),n===spSel)).join("");
   $("dcat").innerHTML="";$("desca").value="";$("dnote").value="";$("derr").textContent="";$("dmsg").textContent="";
   $("dschv").value="";$("dscho").value="";$("dschg").value="";$("dschd").hidden=true;
   $("dsch").hidden=!pfMosca(); // 0.37.0 (scelta di DaDo): la domanda sulle schiuse solo con la mosca come tecnica preferita
@@ -1656,7 +1664,7 @@ function pfMostra(){
 }
 function pfApri(){
   const p=pfLeggi()||{};
-  $("pfsp").innerHTML=dOpt("","Nessuna preferenza",!p.specie)+dSpecie().map(n=>dOpt(n,n,n===p.specie)).join("");
+  $("pfsp").innerHTML=dOpt("","Nessuna preferenza",!p.specie)+dSpecie().map(n=>dOpt(n,spLab(n),n===spMig(p.specie))).join("");
   $("pftq").innerHTML=dOpt("","Nessuna preferenza",!p.tecnica)+[...$("tecnica").options].filter(o=>o.value).map(o=>dOpt(o.value,o.text,o.value===p.tecnica)).join("");
   $("pfacq").value=p.acqua||"";
   $("pfform").hidden=false;$("pfmod").hidden=true;$("pfsp").focus();
@@ -2044,7 +2052,10 @@ const pesM=(f,n)=>{f=nz(f);n=nz(n);return n===f||n.startsWith(f+" ")};
 // sono le specie della nota del regolamento (campo gruppi di data/pesci-laghi.json).
 const PES_ALIAS={"coregone bondella":["coregone"],"coregone lavarello":["coregone"]};
 // 0.69.0 (nomi latini confermati da DaDo, 17.12.2026): pesci del filtro senza nome nella Lista Rossa.
-const PES_LAT={"salmerino fontinalis":["Salvelinus fontinalis"],"salmerino namaycush (trota canadese)":["Salvelinus namaycush"],"carpa indigena":["Cyprinus carpio"]};
+// 0.71.0 (richiesta di DaDo, 18.12.2026): «Salmerino (tutte le specie)» anche fontinalis e namaycush; persico trota = boccalone
+// (Lista Rossa, studio del Ceresio) = black bass = Micropterus salmoides (confermato da DaDo).
+PES_ALIAS["persico trota"]=["boccalone","black bass"];
+const PES_LAT={"salmerino":["Salvelinus fontinalis","Salvelinus namaycush"],"persico trota":["Micropterus salmoides"],"salmerino fontinalis":["Salvelinus fontinalis"],"salmerino namaycush (trota canadese)":["Salvelinus namaycush"],"carpa indigena":["Cyprinus carpio"]};
 const pesNomi=sp=>{const k=nz(sp),G=PES.l&&PES.l.gruppi&&PES.l.gruppi[k];return [sp,...(PES_ALIAS[k]||[]),...(G?G.nomi:[])]};
 function pesFiltro(){
   if(!spSel)return null;

@@ -7,6 +7,18 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.71.0] - 2026-12-18
+
+### Cambiato
+- Elenco «Che pesce cerchi?» (richiesta di DaDo): coregone lavarello e bondella sono uniti in «Coregone» (sul Lago Maggiore valgono le regole di tutti e due); «Trota» e «Salmerino» si chiamano «Trota (tutte le specie)» e «Salmerino (tutte le specie)», anche nel profilo e nel diario. Un profilo salvato con un coregone di prima passa da solo a «Coregone».
+- «Salmerino (tutte le specie)» conta anche i ritrovamenti di salmerino fontinalis e namaycush (prima solo il salmerino alpino), così il nome dice il vero.
+
+### Aggiunto
+- Voce «Persico trota (black bass)» separata da «Siluro e altre specie esotiche»: regole della stessa riga del regolamento (va ucciso al momento della cattura), ritrovamenti di *Micropterus salmoides* e «boccalone» delle liste del Ceresio (nomi e nome latino confermati da DaDo).
+
+### Test
+- 6 test nuovi; il test 0.67.0 sul coregone sceglie «Coregone» invece di «Coregone lavarello» (comportamento cambiato su richiesta).
+
 ## [0.70.0] - 2026-12-17
 
 ### Aggiunto
