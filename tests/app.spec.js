@@ -4997,7 +4997,7 @@ test.describe("Carta dentro «Dove andiamo a pescare?» (0.59.0)", () => {
       await open(page, { soloFiltri: true });
       await page.locator("#vai").click();
       await page.locator("#cartog").click();
-      const st = sel => page.locator(sel).evaluate(b => { const h = b.closest("h2"), c = getComputedStyle(b), p = getComputedStyle(b, "::before"), x = getComputedStyle(h), bx = getComputedStyle(b.closest(".box"));
+      const st = sel => page.locator(sel).evaluate(b => { const h = b.closest("h2"), c = getComputedStyle(b), p = getComputedStyle(b.querySelector(".tic")), x = getComputedStyle(h), bx = getComputedStyle(b.closest(".box"));
         return { colore: c.color, freccia: p.color, dim: x.fontSize, font: x.fontFamily, peso: x.fontWeight, fondo: bx.backgroundImage + " " + bx.backgroundColor }; });
       const carta = await st("#cartog"), altro = await st("#acqtog");
       expect(carta.colore).toBe(altro.colore); expect(carta.freccia).toBe(altro.freccia);
@@ -5932,6 +5932,51 @@ test.describe("Pagina più corta e «Come funziona» (0.72.0)", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       expect(await page.evaluate(() => Math.min(...[...document.querySelectorAll("main p, main li")].map(e => parseFloat(getComputedStyle(e).fontSize))))).toBeGreaterThanOrEqual(15);
       expect((await page.locator("#torna").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    });
+  }
+});
+
+test.describe("Icone dei riquadri al posto del triangolo (0.73.0)", () => {
+  // Richiesta di DaDo (18.12.2026): un'icona lineare, semplice e non invasiva per ogni riquadro espandibile, al posto del triangolo.
+  const IDS = ["pattog", "dovetog", "cartog", "acqtog", "tltog", "trtog", "giotog", "dettog", "htog", "ltog", "mtog", "ptog", "ztog", "pestog", "instog", "diatog", "riltog", "fbtn"];
+  const dati = page => page.evaluate(ids => ids.map(id => { const b = document.getElementById(id), i = b.querySelectorAll(":scope > svg.tic");
+    return { id, n: i.length, hid: i[0] && i[0].getAttribute("aria-hidden"), primo: b.firstElementChild === i[0], prima: getComputedStyle(b, "::before").content,
+      fill: i[0] && getComputedStyle(i[0]).fill, w: i[0] && i[0].getBoundingClientRect().width }; }), IDS);
+
+  test("ogni riquadro espandibile ha un'icona a linee, nascosta ai lettori di schermo, e niente triangolo", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    for (const d of await dati(page)) {
+      expect(d.n, d.id).toBe(1); expect(d.hid, d.id).toBe("true"); expect(d.primo, d.id).toBe(true);
+      expect(d.prima, d.id).toBe("none"); expect(d.fill, d.id).toBe("none");
+    }
+    await expect(page.getByRole("button", { name: "Acque nel raggio" })).toBeVisible(); // il nome letto resta il titolo
+    await expect(page.locator("#fbtn")).toHaveText("Da dove arrivano i dati?");
+    expect(errors).toEqual([]);
+  });
+
+  test("la freccina sottile a destra cambia verso quando il riquadro si apre, anche da tastiera", async ({ page }) => {
+    await open(page);
+    const b = page.locator("#riltog"), rot = () => b.evaluate(x => getComputedStyle(x, "::after").transform);
+    await expect(b).toHaveAttribute("aria-expanded", "false");
+    const chiuso = await rot();
+    await b.focus(); await page.keyboard.press("Enter");
+    await expect(b).toHaveAttribute("aria-expanded", "true");
+    await expect.poll(rot).not.toBe(chiuso);
+    await page.keyboard.press("Enter");
+    await expect.poll(rot).toBe(chiuso);
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): icone di 24 px con il colore dell'app, titoli alti almeno 44 px, niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await open(page);
+      await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+      for (const d of await dati(page)) if (d.w) expect(d.w, d.id).toBe(24);
+      const col = await page.locator("#acqtog .tic").evaluate(i => getComputedStyle(i).color);
+      expect(col).toBe(cs === "dark" ? "rgb(120, 214, 206)" : "rgb(13, 110, 116)");
+      for (const id of ["acqtog", "riltog", "diatog"]) expect((await page.locator("#" + id).boundingBox()).height, id).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
 });

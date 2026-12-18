@@ -7,6 +7,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.73.0] - 2026-12-18
+
+### Cambiato
+- Icone dei riquadri (richiesta di DaDo): ogni riquadro che si apre e si chiude ha un'icona a linee, semplice, al posto del triangolo (18 riquadri, dalla patente alle fonti). Le icone dei dati dell'acqua riprendono quelle a tema della 0.31.3. Una freccina sottile a destra dice se il riquadro è aperto o chiuso. Le icone sono nascoste ai lettori di schermo; il nome letto resta il titolo.
+- I piccoli elenchi interni (profilo, categorie della patente, singole fonti, regole) tengono il loro triangolo.
+
+### Test
+- 6 test nuovi.
+- Il test 0.59.0 sul titolo «Carta» confronta il colore dell'icona invece di quello del triangolo.
+
 ## [0.72.0] - 2026-12-18
 
 ### Cambiato
