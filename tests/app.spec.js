@@ -5980,3 +5980,58 @@ test.describe("Icone dei riquadri al posto del triangolo (0.73.0)", () => {
     });
   }
 });
+
+test.describe("Icone al posto del testo nell'elenco delle acque (0.74.0)", () => {
+  // Richiesta di DaDo (18.12.2026): togliere il lungo paragrafo sotto ogni acqua e mostrare i parametri come piccole icone.
+  const H = wt => ({
+    stazioni: [{ no: "2020", name: "Bellinzona", riverName: "Ticino", latitude: 46.194, longitude: 9.009 }],
+    live: [{ stationNo: "2020", parameterName: "WT", timestamp: "2026-07-15T07:50:00Z", value: wt }, { stationNo: "2020", parameterName: "W", timestamp: "2026-07-15T07:50:00Z", value: 226.8 }],
+    ore: [], mesi: [],
+  });
+  const at = async (page, wt) => { await page.clock.setFixedTime(new Date("2026-07-15T10:00:00")); const r = await open(page, { periodi: "reale", hydro: H(wt) }); await page.locator("#specie").selectOption("Trota fario");
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".tc")).toHaveCount(1); await page.waitForTimeout(300); return r; };
+  const ticino = page => page.locator("#tr .lnk", { hasText: "Ticino" });
+  const fill = l => expect.poll(() => l.locator("svg.pic").evaluate(s => getComputedStyle(s).fill));
+
+  test("sotto il nome niente testo dei parametri: solo icone, con il testo per i lettori di schermo e al passaggio del puntatore", async ({ page }) => {
+    const { errors } = await at(page, 15);
+    const t = ticino(page);
+    await expect(t.locator(".hs svg.pic")).toHaveCount(1);
+    await expect(t.locator(".hs")).toContainText("Stazione UFAM Bellinzona"); // testo per i lettori di schermo
+    await expect(t.locator(".hs .vh")).toHaveCount(1);
+    await expect(t.locator(".hs")).toHaveAttribute("title", /^Stazione UFAM Bellinzona: .*ore /);
+    // il testo c'è solo fuori dallo schermo (classe vh), come per i lettori di schermo
+    expect(await t.locator(".pi .vh").evaluateAll(v => v.length > 0 && v.every(x => x.getBoundingClientRect().right < 0))).toBe(true);
+    expect(await t.locator("svg.pic").evaluateAll(s => s.every(x => x.getAttribute("aria-hidden") === "true"))).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test("colorate solo le icone con un giudizio: verde con l'acqua adatta, rosso oltre i 25 °C; la stazione resta grigia", async ({ page }) => {
+    await at(page, 15);
+    const t = ticino(page);
+    await fill(t.locator(".tc")).toBe("rgb(46, 158, 91)");
+    await fill(t.locator(".hs")).toBe("none");
+    await at(page, 26);
+    await fill(ticino(page).locator(".tc")).toBe("rgb(232, 62, 40)");
+    await fill(ticino(page).locator(".gv")).toBe("rgb(232, 62, 40)");
+  });
+
+  test("i testi dei dati restano testo anche nel titolo dell'icona", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-07-15T10:00:00"));
+    const h = H(15); h.stazioni[0].name = '"><img src=x onerror="window.__p=1">';
+    await open(page, { periodi: "reale", hydro: h });
+    await expect(ticino(page).locator(".hs")).toHaveAttribute("title", /<img src=x/);
+    expect(await page.locator("#tr img").count()).toBe(0);
+    expect(await page.evaluate(() => window.__p)).toBeUndefined();
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [1200, "dark"]]) {
+    test(`a ${w}px (${cs}): icone di 22 px in riga, niente scorrimento orizzontale`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await at(page, 15);
+      const b = await ticino(page).locator(".hs svg.pic").boundingBox({ timeout: 5000 });
+      expect(b.width).toBe(22); expect(b.height).toBe(22);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+});

@@ -148,6 +148,7 @@ select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;
 .gv.l1,.gv.l2{border-left:4px solid var(--red);padding-left:8px}
 .tc,.ta{display:block;font-size:14px;font-weight:600;margin-top:2px}
 .tc.no,.tc.att{border-left:4px solid var(--red);padding-left:8px}
+.lnk .pi{display:inline-flex;vertical-align:middle;margin:6px 8px 0 0;padding:0;border:0}.lnk .pi .pic{width:22px;height:22px;stroke:var(--soft);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}.lnk .pi.gv .pic,.lnk .pi.tc .pic{stroke:var(--ink);stroke-width:1.5}
 .sp{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .drow{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.drow>div{flex:1 1 160px;min-width:0}.drow input[type=date]{display:block;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}.drow .btn{width:auto;flex:none}
@@ -928,7 +929,7 @@ function attTrota(e){
   return f?{f,v}:null;
 }
 const spRegola=e=>e.sp&&e.sp.ok?`<span class="sp">${esc(e.sp.t)}</span>`:"";
-const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `${c?`<span class="tc ${c.liv}">${esc(c.t)}</span>`:tlTxt(e)}${a?`<span class="ta">Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)} (${esc(AT.d.fonte.breve)}).</span>`:""}`};
+const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `${c?pIc(`tc ${c.liv}`,"t",PLIV[c.liv],esc(c.t)):tlTxt(e)}${a?pIc("ta","a","n",`Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)} (${esc(AT.d.fonte.breve)}).`):""}`};
 $("specie").addEventListener("change",()=>{spSel=$("specie").value;showWaters()});
 /* ---------- Tecnica di pesca (scelta di DaDo, 12.12.2026: nomi comuni legati ai testi ufficiali).
    Citazioni dalle Normative di pesca (data/tecniche-pesca.json); si toglie un'acqua solo se la tecnica è vietata di sicuro. ---------- */
@@ -1063,7 +1064,7 @@ function hsTxt(e){
   const h=stazione(e);if(!h)return "";const o=HY.live[h.s.no],ts=Object.values(o).map(x=>x.t).sort().pop();
   const d=hdOf(h.s),ex=[];
   if(d){const n=(d.parametri||[]).find(x=>x.p==="NTU");if(n&&typeof n.ultimo==="number")ex.push(`torbidità ${fmt(n.ultimo,0)} NTU`);const g=pericolo(d);if(g>=2)ex.push(`pericolo piena ${g} su 5`)}
-  return `<span class="hs">Stazione UFAM ${esc(h.s.name)}: <b>${esc(misure(o))}</b> · ore ${esc(hora(ts))}${vecchio(ts)?" (dato non recente)":""}${ex.length?` · <b>${esc(ex.join(" · "))}</b>`:""}</span>`;
+  return pIc("hs","h","n",`Stazione UFAM ${esc(h.s.name)}: <b>${esc(misure(o))}</b> · ore ${esc(hora(ts))}${vecchio(ts)?" (dato non recente)":""}${ex.length?` · <b>${esc(ex.join(" · "))}</b>`:""}`);
 }
 async function showHydro(e){
   const box=$("hlist"),h=stazione(e);
@@ -1335,7 +1336,7 @@ function meteoVoci(m,lungo){
 }
 function mtTxt(e){
   const h=meteoSt(e);if(!h)return "";const m=meteoOra(h.s.id);if(!m)return "";const v=meteoVoci(m,false);if(!v.length)return "";
-  return `<span class="mt">Meteo ${esc(h.s.nome)} (${fmt(h.s.quota)} m): <b>${esc(v.join(" · "))}</b> · ore ${esc(hora(m.u.ts))}${vecchio(m.u.ts)?" (dato non recente)":""}</span>`;
+  return pIc("mt","m","n",`Meteo ${esc(h.s.nome)} (${fmt(h.s.quota)} m): <b>${esc(v.join(" · "))}</b> · ore ${esc(hora(m.u.ts))}${vecchio(m.u.ts)?" (dato non recente)":""}`);
 }
 function showMeteo(e){
   MS.sel=e;const box=$("mlist"),h=meteoSt(e);
@@ -1386,7 +1387,7 @@ const pvNome=p=>p.t===2?`${p.cap} ${p.n}`:`stazione ${p.n}`;
 const pvVecchio=()=>PV.d&&Date.now()-Date.parse(PV.d.corsa)>12*36e5;
 function pvTxt(e){
   const r=prevDi(e);if(r.stato!=="ok")return "";const x=prevVoci(r.v);if(!x.length)return "";
-  return `<span class="pv">Previsione ${esc(dLbl())} (${esc(pvNome(r.p))}): <b>${esc(x.join(" · "))}</b>${pvVecchio()?" (previsione non aggiornata)":""}</span>`;
+  return pIc("pv","pv","n",`Previsione ${esc(dLbl())} (${esc(pvNome(r.p))}): <b>${esc(x.join(" · "))}</b>${pvVecchio()?" (previsione non aggiornata)":""}`);
 }
 function prevBox(e){
   const r=prevDi(e),T=`<h3>Previsione per ${esc(dLbl())}</h3>`;
@@ -1433,7 +1434,7 @@ const dataIt=g=>{const [y,m,d]=g.split("-").map(Number);return new Date(y,m-1,d)
 function lkTxt(e){
   const r=lagoT(e);if(!r||r.stato!=="ok")return "";
   const t=r.b.map(x=>(x.l.bacino?x.l.bacino+" ":"")+fmt(x.v.T[1],1)+" °C").join(" · ");
-  return `<span class="lk">Acqua a 1 m, media del giorno (modello Alplakes): <b>${esc(t)}</b></span>`;
+  return pIc("lk","lk","n",`Acqua a 1 m, media del giorno (modello Alplakes): <b>${esc(t)}</b>`);
 }
 // Consiglio per specie sui laghi del modello (scelta di DaDo, 12.12.2026): temperatura a 1 m e profondità con acqua adatta.
 // Stesse soglie con fonte del consiglio dalle stazioni; la misura della stazione UFAM, se c'è, ha la precedenza.
@@ -1461,7 +1462,7 @@ function tempLago(e){
   });
   return {g,righe};
 }
-const tlTxt=e=>{const r=tempLago(e);return r?r.righe.map(x=>`<span class="tc ${x.liv}">${esc(x.t)}</span>`).join(""):""};
+const tlTxt=e=>{const r=tempLago(e);return r?r.righe.map(x=>pIc(`tc ${x.liv}`,"t",PLIV[x.liv],esc(x.t))).join(""):""};
 function showLago(e){
   LK.sel=e;const box=$("llist"),r=lagoT(e);
   if(!r){box.innerHTML=`<p class="note">${esc(e.n.split(" | ")[0])}: il modello Alplakes copre solo il Lago Maggiore e il Lago di Lugano.</p>`;return}
@@ -1512,7 +1513,20 @@ function giudizio(e){
     else if(L.includes("att")){liv=Math.max(liv,1);mot.push(`acqua calda per ${spSel.toLowerCase()}`)}}
   return noto?{liv,mot}:null;
 }
-const gvTxt=e=>{const g=giudizio(e);if(!g)return "";return `<span class="gv l${g.liv}">Giudizio: ${esc(["nessun limite nei dati disponibili","attenzione","sconsigliato"][g.liv])}${g.mot.length?" ("+esc(g.mot.join("; "))+")":""}</span>`};
+/* 0.74.0 (richiesta di DaDo, 18.12.2026): nell'elenco delle acque i parametri sono piccole icone invece del testo lungo.
+   Colorate solo quelle con un giudizio con fonte (giudizio dell'acqua, temperatura per la specie), come nella valutazione della giornata
+   (più fredda dell'intervallo ottimale non pesa: verde); le altre grigie. Il testo completo resta per i lettori di schermo e al passaggio
+   del puntatore; i dati per esteso sono nei riquadri dell'acqua scelta. */
+const PCOL={v:"#2e9e5b",g:"#f2c230",r:"#e83e28"},PLIV={ok:"v",freddo:"v",att:"g",no:"r"};
+const PICO={g:'<path d="M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3Z"/>',
+  t:'<path d="M10 4a2 2 0 0 1 4 0v9.6a4.5 4.5 0 1 1-4 0Z"/>',
+  a:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
+  h:'<path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2Z"/>',
+  lk:'<ellipse cx="12" cy="12" rx="9" ry="6"/><path d="M8 12c1-.8 2-.8 3 0s2 .8 3 0"/>',
+  m:'<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9.2 4.4 4.4 0 0 1 17.5 19Z"/>',
+  pv:'<path d="M3 4h18v17H3Z"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M9 16a2.5 2.5 0 0 1 .3-5 3 3 0 0 1 5.6 1.2 2 2 0 0 1 .1 3.8Z"/>'};
+const pIc=(cls,k,c,html)=>`<span class="${cls} pi" title="${html.replace(/<[^>]+>/g,"")}"><svg class="pic" viewBox="0 0 24 24" aria-hidden="true" style="fill:${PCOL[c]||"none"}">${PICO[k]}</svg><span class="vh">${html}</span></span>`;
+const gvTxt=e=>{const g=giudizio(e);if(!g)return "";return pIc(`gv l${g.liv}`,"g","vgr"[g.liv],`Giudizio: ${esc(["nessun limite nei dati disponibili","attenzione","sconsigliato"][g.liv])}${g.mot.length?" ("+esc(g.mot.join("; "))+")":""}`)};
 const row=(e,sub,c,il)=>`<tr><td><button type="button" class="lnk" data-k="${esc(e.k)}"><span class="nm">${esc(e.n)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:""}${il||""}${gvTxt(e)}${spTxt(e)}${hsTxt(e)}${lkTxt(e)}${mtTxt(e)}${pvTxt(e)}</button><button type="button" class="btn alt rbtn" data-r="${esc(e.k)}" aria-label="Regole di ${esc(nome1(e.n))}">Regole</button></td><td class="n">${dTxt(e)}</td><td class="n">${c===null?`<span aria-label="settore non disponibile in questo momento">–</span>`:c!==undefined?(c?`<b>${esc(c)}</b>`:`<span aria-label="settore non trovato">–</span>`):e.d<0.05?"":dir(e.b)}</td></tr>`;
 // Elenchi lunghi: i 15 più vicini, poi un pulsante per vederli tutti.
 const SHOW=15,wAll={lago:false,fiume:false};
@@ -1552,7 +1566,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.73.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.74.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
