@@ -7,6 +7,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.76.0] - 2026-12-18
+
+### Aggiunto
+- Pesce della valutazione secondo il pesce scelto (richiesta di DaDo). Nella «Valutazione della giornata» il pesce colorato è quello scelto nel filtro, con un'icona per ognuno dei 20 pesci del menu. Ogni icona ha un segno che lo riconosce, per esempio i punti della fario, la pinna del temolo o i barbigli del siluro. Disegni approvati da DaDo il 18.12.2026.
+- Con «Tutti i pesci» c'è un pesce generico nello stesso stile, con le squame.
+- Corpo e pinne prendono il colore del giudizio. I tratti usano il colore del testo e restano visibili anche con il tema scuro.
+
+### Test
+- 3 test nuovi. Nessun test vecchio modificato.
+
 ## [0.75.0] - 2026-12-18
 
 ### Cambiato

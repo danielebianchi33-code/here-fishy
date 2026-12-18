@@ -6063,3 +6063,58 @@ test.describe("Fonti solo nelle loro sezioni (0.75.0)", () => {
     for (const t of ["Data: Alplakes, Eawag (CC BY 4.0)", "non la usiamo nei consigli", "Il tempo in montagna può cambiare in fretta.", "medie mensili UFAM"]) await expect(page.locator("#dati")).toContainText(t);
   });
 });
+
+test.describe("Pesce della valutazione secondo il pesce scelto (0.76.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const leggiPIC = () => { const s = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"); return JSON.parse(s.match(/const PIC=(\{.*?\});\n/)[1]); };
+  test("ogni pesce del menu ha la sua icona, anche quelli dei periodi di pesca; con «Tutti i pesci» c'è il pesce generico", async () => {
+    const PIC = leggiPIC(), nz = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’']/g, "'");
+    const SPE = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "specie-pesca.json"), "utf8"));
+    const PP = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "periodi-pesca.json"), "utf8"));
+    const n = new Set(), add = x => { const k = nz(x); if (["coregone bondella", "coregone lavarello"].includes(k)) return add("coregone"); n.add(k); if (k === "siluro e altre specie esotiche") n.add("persico trota"); };
+    SPE.art22.filter(r => r.protetta !== "ovunque").forEach(r => add(r.specie));
+    [...Object.values(PP.laghi), ...Object.values(PP.fiumi || {})].forEach(c => c.specie.filter(x => !x.protetta).forEach(x => add(x.specie)));
+    expect(n.size).toBeGreaterThan(15);
+    for (const k of n) expect(PIC[k], k).toBeTruthy();
+    expect(PIC[""]).toBeTruthy();
+    // icone diverse tra loro: ogni pesce si riconosce
+    expect(new Set(Object.values(PIC)).size).toBe(Object.keys(PIC).length);
+  });
+
+  test("scelto un pesce nel filtro l'icona cambia e prende il colore del giudizio; tornando a «Tutti i pesci» torna il generico", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#gbox")).toBeVisible();
+    const g = page.locator("#gfish");
+    await expect(g).toHaveAttribute("data-p", "");
+    const PIC = leggiPIC();
+    const opts = await page.$$eval("#specie option", o => o.map(x => x.value).filter(Boolean));
+    expect(opts.length).toBeGreaterThan(5);
+    for (const v of opts) {
+      await page.locator("#specie").selectOption(v);
+      const k = v.toLowerCase();
+      await expect(g).toHaveAttribute("data-p", k);
+      expect(await g.evaluate(n => n.querySelectorAll(".f").length)).toBeGreaterThan(2);
+      expect(await g.evaluate((n, h) => { const t = document.createElementNS("http://www.w3.org/2000/svg", "svg"); t.innerHTML = h; return n.innerHTML === t.innerHTML; }, PIC[k])).toBe(true);
+    }
+    await page.evaluate(() => giornata({ h: { c: "r", t: "x" } }));
+    // corpo e pinne col colore del giudizio, tratti nell'inchiostro
+    expect(await g.evaluate(n => getComputedStyle(n.querySelector(".f")).fill)).toBe("rgb(232, 62, 40)");
+    expect(await g.evaluate(n => getComputedStyle(n.querySelector(".l")).fill)).toBe("none");
+    expect(await g.evaluate(n => getComputedStyle(n.querySelector(".f")).stroke)).toBe(await g.evaluate(n => getComputedStyle(n).color));
+    expect(await g.getAttribute("aria-hidden")).toBe("true");
+    await page.locator("#specie").selectOption("");
+    await expect(g).toHaveAttribute("data-p", "");
+    expect(errors).toEqual([]);
+  });
+
+  test("tema scuro: i tratti chiari restano visibili sul pesce", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    const g = page.locator("#gfish");
+    await expect(g).toBeVisible();
+    const st = await g.evaluate(n => getComputedStyle(n.querySelector(".f")).stroke);
+    expect(st).not.toBe("rgb(11, 33, 40)");
+  });
+});
