@@ -64,7 +64,7 @@ test.describe("Raggio", () => {
     await expect(page.locator(".stats, #area, #ncount, #bns, #bwe, #tb")).toHaveCount(0);
     await expect(page.getByText("Superficie coperta")).toHaveCount(0);
     await expect(page.getByText("Località e laghi nel raggio")).toHaveCount(0);
-    await expect(page.locator("#wbox a", { hasText: "© swisstopo" })).toHaveAttribute("href", "https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg");
+    await expect(page.locator(".leaflet-control-attribution a", { hasText: "swisstopo" })).toHaveAttribute("href", "https://www.swisstopo.admin.ch/"); // 0.72.0: la nota sotto l'elenco non c'è più, l'attribuzione è sulla carta
     await page.locator("#r").fill("1");
     await expect(page.locator("#kmv")).toHaveText("1");
     expect(errors).toEqual([]);
@@ -448,7 +448,7 @@ test.describe("Solo acque ticinesi (0.4.0)", () => {
     expect(all).toEqual(expect.arrayContaining(["Lago Maggiore", "Lago Ritom", "Ticino", "Moesa", "Maggia"]));
     for (const n of ["Zervreilasee", "Calancasca", "Fiume enclave"]) expect(all).not.toContain(n);
     expect(calls.ti.length).toBe(1);
-    await expect(page.locator("#wbox")).toContainText("Solo acque in territorio ticinese");
+    // 0.72.0 (richiesta di DaDo): «Solo acque in territorio ticinese» è in «Come funziona», non più sotto l'elenco
   });
 
   test("confine non raggiungibile: messaggio e Riprova", async ({ page }) => {
@@ -503,14 +503,14 @@ test.describe("Dati dettagliati swissTLM3D (0.5.0)", () => {
     const lakes = await names(page.locator("#tl"));
     expect(lakes).toEqual(expect.arrayContaining(["Lago di Vogorno", "Lago Maggiore", "Laghetto di Prova"]));
     expect(lakes.filter(n => n === "Lago di Vogorno").length).toBe(1);
-    await expect(page.locator("#wsrc")).toHaveText(/swissTLM3D \(dati del 2026-12-11\)/);
+    await expect(page.locator("#wsrc")).toHaveText(""); // 0.72.0: con i dati swissTLM3D nessuna nota, le fonti sono in «Come funziona»
     expect(errors).toEqual([]);
   });
 
   test("file assente o non valido: restano i dati UFAM VEC25", async ({ page }) => {
     await open(page, { tlm: "{rotto" });
     await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
-    await expect(page.locator("#wsrc")).toContainText("rete idrografica 1:2 Mio.");
+    await expect(page.locator("#wsrc")).toContainText("mancano i laghetti più piccoli"); // 0.72.0: resta solo l'avviso sui dati ridotti
   });
 
   test("elenchi lunghi: i 15 più vicini e un pulsante per vederli tutti", async ({ page }) => {
@@ -752,7 +752,7 @@ test.describe("Settore della patente per i laghi (0.8.0)", () => {
     await expect(cell(page, "Lago di Vogorno")).toHaveText("93");
     await expect(page.locator("#tr").locator("xpath=..").locator("th").nth(2)).toHaveText("Settore");
     await expect(page.locator("#ssrc a")).toHaveAttribute("href", S.fonte);
-    await expect(page.locator("#ssrc")).toContainText("I confini precisi vanno verificati");
+    await expect(page.locator("#ssrc")).toHaveText("Verifica sempre le normative in vigore: la cartina della pesca (PDF) è solo indicativa per i divieti."); // 0.72.0: una riga sola
   });
 
   test("Ceresio, nomi doppi e laghi non in cartina", async ({ page }) => {
@@ -787,7 +787,9 @@ test.describe("Settore della patente per i laghi (0.8.0)", () => {
     evil.laghi.V = '<img src=x onerror="window.__s=1">';
     evil.avviso = '<img src=x onerror="window.__s=1">';
     await open(page, { settori: evil });
-    await expect(page.locator("#ssrc")).toContainText('<img src=x onerror="window.__s=1">');
+    expect(await page.evaluate(() => window.__s)).toBeUndefined();
+    await page.goto("/come-funziona.html"); // 0.72.0: l'avviso della cartina si legge in «Come funziona»
+    await expect(page.locator("#cart")).toContainText('<img src=x onerror="window.__s=1">');
     expect(await page.evaluate(() => window.__s)).toBeUndefined();
   });
 });
@@ -1198,7 +1200,7 @@ test.describe("Luce e attività della trota (0.12.0)", () => {
     await page.locator("#giorno").fill("2026-06-21");
     await expect(page.locator("#luce")).toContainText("il 21 giugno 2026");
     expect(await page.locator("#luce b").textContent()).not.toBe(prima);
-    await expect(page.locator("#luce")).toContainText("Orari per orizzonte libero");
+    await expect(page.locator("#luce")).not.toContainText("orizzonte libero"); // 0.72.0 (richiesta di DaDo): la nota è in «Come funziona»
     expect(errors).toEqual([]);
   });
 
@@ -2390,7 +2392,7 @@ test.describe("Profilo che preseleziona i filtri (0.38.0)", () => {
     const { errors } = await open(page);
     await expect(page.locator("#specie")).toHaveValue("Trota fario");
     await expect(page.locator("#tecnica")).toHaveValue("mosca");
-    await expect(page.locator("#tqdes")).not.toHaveText("");
+    // 0.72.0 (richiesta di DaDo): la descrizione della tecnica non è più sotto il filtro
     await expect(page.locator("#riept")).toContainText("Trota fario");
     await expect(page.locator("#riept")).toContainText("Pesca a mosca");
     expect(errors).toEqual([]);
@@ -2750,14 +2752,12 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
     const opts = await page.locator("#tecnica option").allTextContents();
     expect(opts).toEqual(["Qualsiasi tecnica", ...T.tecniche.map(t => t.nome)]);
     expect(opts.join(" ").toLowerCase()).not.toMatch(/rete|reti|bilancino|ghiaccio|strappo/);
-    await expect(page.locator("#tqsrc")).toContainText(T.escluse);
-    await expect(page.locator("#tqsrc a")).toHaveAttribute("href", T.fonte);
+    await expect(page.locator("#tqsrc")).toHaveText(""); // 0.72.0 (richiesta di DaDo): avviso, escluse e fonte in «Come funziona»
     await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
     await tec(page, "spinning");
-    await expect(page.locator("#tqdes")).toHaveText(T.tecniche[2].descrizione);
+    await expect(page.locator("#tqdes")).toHaveCount(0); // 0.72.0: descrizioni solo in «Come funziona»
     await expect(page.locator("#wst")).toHaveText('2 laghi e 3 fiumi entro 20 km da Bellinzona. Tecnica "Spinning (esche artificiali)": 0 acque tolte perché le regole non la ammettono.');
     await tec(page, "");
-    await expect(page.locator("#tqdes")).toHaveText("");
     await expect(page.locator("#wst")).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
     expect(errors).toEqual([]);
   });
@@ -4136,7 +4136,7 @@ test.describe("Confini ufficiali dei settori di pesca (0.33.0)", () => {
     await expect(riga("Moesa")).toHaveText("BN1");
     await expect(riga("Verzasca")).toHaveText("VZ2");
     await expect(riga("Ticino")).toContainText("BN1");
-    await expect(page.locator("#rset")).toContainText("Fonte: Amministrazione cantonale – Canton Ticino");
+    await expect(page.locator(".leaflet-control-attribution")).toContainText("Fonte: Amministrazione cantonale – Canton Ticino"); // 0.72.0: la fonte è sulla carta
     expect(errors).toEqual([]);
   });
 
@@ -4416,7 +4416,7 @@ test.describe("Come rilasciare il pesce (0.47.0)", () => {
     await expect(d.locator("blockquote")).toHaveCount(2);
     await expect(d.locator("blockquote").nth(1)).toContainText("il filo deve essere reciso vicino alle labbra del pesce");
     await expect(d.locator("blockquote").nth(1).locator("small")).toHaveText("Art. 21 cpv. 2 RALCSP");
-    expect(await page.locator("#rilc .note a").evaluateAll(x => x.map(a => a.href))).toEqual([R.fonti.ufam.url, R.fonti.ralcsp.url, R.fonti.kfw.url]);
+    await expect(page.locator("#rilc .note a")).toHaveCount(0); // 0.72.0 (richiesta di DaDo): le fonti del rilascio sono in «Come funziona»
     // Keep Fish Wet: traduzione dell'app e frase originale con la fonte
     const kf = page.locator("#rilc details", { hasText: "Il meno possibile fuori dall'acqua" });
     await kf.locator("summary").click();
@@ -4425,7 +4425,7 @@ test.describe("Come rilasciare il pesce (0.47.0)", () => {
     // 0.47.1 (richiesta di DaDo): sotto le frasi di Keep Fish Wet niente fonte e originale; una nota sola sotto i punti
     await expect(kf.locator("blockquote small")).toHaveCount(0);
     await expect(kf).not.toContainText("Even short durations");
-    await expect(page.locator("#rilkfw")).toHaveText("Come maneggiare il pesce include dati da keepfishwet.org (in inglese, tradotti dall'app).");
+    await expect(page.locator("#rilkfw")).toHaveCount(0); // 0.72.0: la nota di Keep Fish Wet è in «Come funziona»
     await expect(page.locator("#rilc small", { hasText: "Traduzione dell'app" })).toHaveCount(0);
     expect(errors).toEqual([]);
   });
@@ -5823,4 +5823,115 @@ test.describe("Elenco dei pesci: coregone unico, «tutte le specie» e persico t
     await expect(page.locator("#specie")).toHaveValue("Coregone");
     expect(errors).toEqual([]);
   });
+});
+
+test.describe("Pagina più corta e «Come funziona» (0.72.0)", () => {
+  // Richiesta di DaDo (18.12.2026): togliere dalla pagina le frasi che la allungano; spiegazioni, basi scientifiche e fonti
+  // in una pagina «Come funziona» (scelta di DaDo sulla scheda), senza la formula della valutazione.
+  const TOLTE = [
+    "Orari per orizzonte libero", "Più avanti calcoleremo anche i tempi in auto", "nomi comuni scelti dall'app", "Non sono nell'elenco: reti e bilancino",
+    "include dati da keepfishwet.org", "perché lì non è mai stato trovato", "Se sono più di uno vale il settore del punto dove peschi",
+    "Settore da marcare nella patente secondo", "Distanza dal punto più vicino", "Solo acque in territorio ticinese", "Servono a capire, in futuro",
+  ];
+  const T = require("../data/tecniche-pesca.json"), S = require("../data/settori-pesca.json"), R = require("../data/rilascio-pesce.json");
+  const cf = async page => { await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort()); await page.goto("/come-funziona.html"); };
+
+  test("la pagina principale non mostra più le frasi della lista, anche con pesce e tecnica scelti", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-07-15T10:00:00"));
+    const { errors } = await open(page, { periodi: "reale" });
+    await expect(page.locator("#specie")).toBeEnabled(); await page.locator("#specie").selectOption("Trota fario");
+    await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca");
+    await page.locator("#riltog").click();
+    await expect(page.locator("#rilc ol")).toBeVisible();
+    const vis = await page.evaluate(() => document.body.innerText);
+    for (const t of TOLTE) expect(vis, t).not.toContain(t);
+    for (const x of T.tecniche) expect(vis).not.toContain(x.descrizione);
+    await expect(page.getByText("Le uscite restano solo su questo telefono.")).toBeAttached();
+    expect(errors).toEqual([]);
+  });
+
+  test("acque nel raggio: a schermo solo il conteggio; il dettaglio dei filtri resta per i lettori di schermo", async ({ page }) => {
+    const { errors } = await open(page);
+    const b = page.locator("#wbrev"), w = page.locator("#wst");
+    await expect(b).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona");
+    await expect(b).toBeVisible();
+    await expect(w).toHaveText("2 laghi e 3 fiumi entro 20 km da Bellinzona.");
+    await expect(w).toHaveClass("vh");
+    await page.locator("#tecnica").selectOption("spinning");
+    await expect(w).toContainText('Tecnica "Spinning (esche artificiali)"');
+    expect(errors).toEqual([]);
+  });
+
+  test("con acque tolte il conteggio dice quante sono chiuse e quante tolte dai filtri", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2027-01-15T10:00:00"));
+    await open(page, { periodi: "reale" });
+    await expect(page.locator("#wbrev")).toContainText(/ · \d+ chius[ae] oggi/);
+    await page.clock.setFixedTime(new Date("2026-07-15T10:00:00"));
+    await open(page, { periodi: "reale" });
+    await page.locator("#specie").selectOption("Temolo");
+    await expect(page.locator("#wbrev")).toContainText(/ · \d+ tolt[ae] dai filtri$/);
+  });
+
+  test("in caso di errore il messaggio resta visibile e il conteggio breve sparisce", async ({ page }) => {
+    let fail = true;
+    await mockNet(page);
+    await page.route("**/api3.geo.admin.ch/**/identify**", r => fail ? r.fulfill({ status: 500, body: "x" }) : r.fallback());
+    await page.goto("/");
+    await avvia(page);
+    await expect(page.locator("#wst")).toHaveText("Dati su laghi e fiumi non raggiungibili in questo momento.");
+    await expect(page.locator("#wst")).toBeVisible();
+    await expect(page.locator("#wbrev")).toBeHidden();
+    fail = false;
+    await page.locator("#wretry").click();
+    await expect(page.locator("#wbrev")).toBeVisible();
+  });
+
+  test("piè di pagina: «Come funziona» apre la pagina, che torna all'app", async ({ page }) => {
+    const { errors } = await open(page);
+    const l = page.locator("#comef");
+    await expect(l).toHaveText("Come funziona");
+    expect((await l.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await l.click();
+    await expect(page).toHaveURL(/come-funziona\.html$/);
+    await expect(page.locator("h1")).toHaveText("Come funziona");
+    await expect(page.locator("#torna")).toHaveAttribute("href", "./");
+    expect(errors).toEqual([]);
+  });
+
+  test("«Come funziona» contiene le spiegazioni tolte, con i testi e i link dei file di dati", async ({ page }) => {
+    await cf(page);
+    const m = page.locator("main");
+    for (const t of ["Il raggio è in linea d'aria.", "Solo acque in territorio ticinese.", "Tocca un nome per vederlo sulla carta.",
+      "in valle il sole può arrivare più tardi e sparire prima", "non vuol dire che non ci sia", "Se sono più di uno vale il settore del punto dove peschi",
+      "Come maneggiare il pesce include dati da keepfishwet.org (in inglese, tradotti dall'app).", "Servono a capire, in futuro, con quali condizioni si prende di più. Salva anche le uscite senza catture.",
+      "Fonte: Amministrazione cantonale – Canton Ticino", "© swisstopo", T.avviso, T.escluse, S.avviso]) await expect(m).toContainText(t);
+    for (const x of T.tecniche) await expect(page.locator("#tecn")).toContainText(x.descrizione);
+    await expect(page.locator(`#tecn a[href="${T.fonte}"]`)).toHaveCount(1);
+    await expect(page.locator(`#cart a[href="${S.fonte}"]`)).toHaveCount(1);
+    for (const f of Object.values(R.fonti)) await expect(page.locator(`#rilf a[href="${f.url}"]`)).toHaveCount(1);
+    await expect(page.locator("#fatt")).toContainText(require("../data/temperature-specie.json").fonti.bafu.traduzione);
+    await expect(page.locator("#fatt")).toContainText(require("../data/torbidita-fonte.json").citazioni[0].traduzione);
+    await expect(page.locator("#att li")).toHaveCount(require("../data/attivita-specie.json").fasce.length);
+    await expect(m).toContainText("non è pubblicato"); // la formula della valutazione non si mostra
+  });
+
+  test("«Come funziona» senza i file di dati: messaggio chiaro, niente pagina vuota", async ({ page }) => {
+    await page.route("**/data/*.json", r => r.fulfill({ status: 500, body: "x" }));
+    await cf(page);
+    await expect(page.locator("#tecn")).toContainText("non è disponibile in questo momento");
+    await expect(page.locator("#att")).toContainText("non è disponibile in questo momento");
+    await expect(page.locator("#cosa")).toContainText("Il raggio è in linea d'aria.");
+  });
+
+  for (const [w, cs] of [[360, "light"], [360, "dark"], [1200, "dark"]]) {
+    test(`«Come funziona» a ${w}px (${cs}): niente scorrimento orizzontale, testo leggibile`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: cs }); await page.setViewportSize({ width: w, height: 900 });
+      await cf(page);
+      await expect(page.locator("#tecn li").first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await page.evaluate(() => Math.min(...[...document.querySelectorAll("main p, main li")].map(e => parseFloat(getComputedStyle(e).fontSize))))).toBeGreaterThanOrEqual(15);
+      expect((await page.locator("#torna").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    });
+  }
 });

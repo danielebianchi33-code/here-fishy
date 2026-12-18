@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Come funziona · Here Fishy!</title>
+<meta name="theme-color" content="#0a2e38">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 0.72.0 (richiesta di DaDo, 18.12.2026): spiegazioni, basi scientifiche e fonti tolte dalla pagina principale.
+   Stessi colori e caratteri dell'app. I testi delle fonti vengono dai file di dati, mai riscritti. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#071c22);--ink:light-dark(#0b2128,#e4efed);--soft:light-dark(#4a6168,#9db5b3);--card:light-dark(#ffffff,#0c2a32);--line:light-dark(#d3dfdd,#1d434b);--deep:#0a2e38;--acc:light-dark(#0d6e74,#78d6ce)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--deep);color:#e8f4f2;padding:14px max(5vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:700 32px/1.05 "Barlow Condensed",sans-serif;margin:0;flex:1 1 220px}
+header a{color:#e8f4f2;font-weight:600;min-height:44px;display:inline-flex;align-items:center;padding:0 8px}
+main{max-width:760px;margin:0 auto;padding:clamp(18px,3vw,40px) max(5vw,16px);display:grid;gap:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+h3{font:600 18px/1.2 Barlow,sans-serif;margin:14px 0 6px}
+p,ul{margin:0 0 10px}
+li{margin-bottom:6px}
+a{color:var(--acc);overflow-wrap:anywhere}
+blockquote{margin:6px 0 10px;padding:4px 12px;border-left:3px solid var(--acc)}
+.note{color:var(--soft);font-size:15px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1>Come funziona</h1><a href="./" id="torna">Torna all'app</a></header>
+<main>
+<section id="cosa">
+  <h2>Cosa fa l'app</h2>
+  <p>Scegli un punto di partenza e un raggio: l'app mostra i laghi e i fiumi del Ticino entro il raggio, con le regole di pesca, i dati dell'acqua e una valutazione della giornata.</p>
+  <ul>
+    <li>Il raggio è in linea d'aria.</li>
+    <li>La distanza è misurata dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta.</li>
+    <li>Solo acque in territorio ticinese.</li>
+  </ul>
+</section>
+<section id="filtri">
+  <h2>I filtri</h2>
+  <h3>Il giorno</h3>
+  <p>Le acque chiuse nel giorno scelto non sono in elenco. Le acque dove la chiusura dipende da dati che l'app non ha restano, con «Da verificare». Fonte: <a id="fper" href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11581">Regolamento di applicazione della legge cantonale sulla pesca (RL 923.110)</a>.</p>
+  <h3>Il pesce</h3>
+  <p>Con un pesce scelto l'app toglie le acque dove le regole non lo ammettono o dove è in divieto. Toglie anche quelle dove non è mai stato trovato: non vuol dire che non ci sia. I ritrovamenti vengono da GBIF, soprattutto dalla banca dati nazionale dei pesci di info fauna; per Verbano e Ceresio anche dalle liste dell'Ufficio della caccia e della pesca.</p>
+  <p>Sulla carta restano solo i settori delle acque in elenco dove il pesce è stato trovato. Il tasto «Mostra tutti i settori» li mostra tutti.</p>
+  <h3>La tecnica</h3>
+  <div id="tecn"><p class="note">Carico le tecniche…</p></div>
+</section>
+<section id="settori">
+  <h2>Settori della patente</h2>
+  <p>Fiumi: settori del tratto entro il raggio, dai confini ufficiali dei settori di pesca (Fonte: Amministrazione cantonale – Canton Ticino). Se sono più di uno vale il settore del punto dove peschi: guardalo sulla carta con «Mostra i settori della patente».</p>
+  <div id="cart"></div>
+</section>
+<section id="valutazione">
+  <h2>La valutazione della giornata</h2>
+  <p>La valutazione usa solo fattori che hanno una fonte. Il modo in cui l'app li combina non è pubblicato. Ecco i fattori e perché contano per il pesce e per chi pesca.</p>
+  <div id="fatt"><p class="note">Carico le fonti…</p></div>
+</section>
+<section id="luce">
+  <h2>Luce e attività della trota</h2>
+  <p>Alba e tramonto sono calcolati sul telefono. Gli orari valgono per l'orizzonte libero: in valle il sole può arrivare più tardi e sparire prima.</p>
+  <div id="att"></div>
+</section>
+<section id="diario">
+  <h2>Diario delle uscite</h2>
+  <p>Le uscite restano solo su questo telefono: nessun dato viene inviato. Servono a capire, in futuro, con quali condizioni si prende di più. Salva anche le uscite senza catture.</p>
+</section>
+<section id="rilascio">
+  <h2>Rilascio del pesce</h2>
+  <p>Come maneggiare il pesce include dati da keepfishwet.org (in inglese, tradotti dall'app).</p>
+  <div id="rilf"></div>
+</section>
+<section id="fonti">
+  <h2>Fonti</h2>
+  <p>Carte e ricerca: <a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg">© swisstopo</a>. Acque: swisstopo swissTLM3D, UFAM (laghi VEC25), confini swissBOUNDARIES3D. Settori e zone di protezione: Fonte: Amministrazione cantonale – Canton Ticino.</p>
+  <p>Tutte le fonti, con i link, sono nell'app in <a href="./#fonti">«Da dove arrivano i dati»</a>.</p>
+</section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const get=async f=>{try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);try{const r=await fetch("data/"+f,{signal:ac.signal});return r.ok?await r.json():null}finally{clearTimeout(to)}}catch(e){return null}};
+const ND='<p class="note">Questa parte non è disponibile in questo momento: riprova più tardi.</p>';
+const lnk=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+(async()=>{
+  const [tq,sp,pp,tb,ts,at,ri]=await Promise.all(["tecniche-pesca.json","settori-pesca.json","pericolo-piena.json","torbidita-fonte.json","temperature-specie.json","attivita-specie.json","rilascio-pesce.json"].map(get));
+  $("tecn").innerHTML=tq&&Array.isArray(tq.tecniche)?`<p>${esc(tq.avviso)}</p><ul>${tq.tecniche.map(t=>`<li><b>${esc(t.nome)}</b>: ${esc(t.descrizione)}</li>`).join("")}</ul><p>${esc(tq.escluse)}</p><p class="note">Fonte: ${lnk(tq.fonte,tq.titolo)}.</p>`:ND;
+  $("cart").innerHTML=sp&&sp.titolo?`<p>Settore da marcare nella patente secondo la ${esc(sp.titolo.charAt(0).toLowerCase()+sp.titolo.slice(1))}. ${esc(sp.avviso)} ${lnk(sp.fonte,"Cartina (PDF)")}.</p>`:ND;
+  let f="";
+  f+=pp&&pp.gradi?`<h3>Piena</h3><p>L'UFAM descrive 5 gradi di pericolo di piena:</p><ul>${Object.entries(pp.gradi).map(([g,x])=>`<li>Grado ${esc(g)}, ${esc(x.nome)}: «${esc(x.consiglio)}»</li>`).join("")}</ul><p class="note">Fonte: ${lnk(pp.url,pp.titolo)}, ${esc(pp.fonte)}.</p>`:"";
+  f+=tb&&Array.isArray(tb.citazioni)?`<h3>Torbidità</h3>${tb.citazioni.map(c=>`<blockquote>«${esc(c.traduzione)}»</blockquote>`).join("")}<p class="note">Fonte: ${lnk(tb.url,tb.titolo)}, ${esc(tb.autore)} (in inglese, tradotto dall'app).</p>`:"";
+  f+=ts&&ts.fonti?`<h3>Temperatura dell'acqua</h3><blockquote>«${esc(ts.fonti.bafu.traduzione)}»</blockquote><p class="note">Fonte: ${lnk(ts.fonti.bafu.url,ts.fonti.bafu.titolo)}.</p>`
+    +(ts.fonti.ucp?`<blockquote>«${esc(ts.fonti.ucp.citazione)}»</blockquote><p class="note">Fonte: ${lnk(ts.fonti.ucp.url,ts.fonti.ucp.titolo)}.</p>`:"")
+    +(ts.fonti.st?`<p>Per luccio, pesce persico, lucioperca e barbo: ${esc(ts.fonti.st.nota)}</p><p class="note">Fonte: ${lnk(ts.fonti.st.url,ts.fonti.st.titolo)}.</p>`:"")
+    +`<p>Per Verbano e Ceresio la temperatura viene da un modello (Alplakes, Eawag), non da una misura.</p>`:"";
+  f+=`<h3>Periodi di pesca e zone di protezione</h3><p>Un'acqua chiusa nel giorno scelto o una zona dove la pesca è vietata pesano sulla valutazione. Fonti: ${lnk("https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11581","Regolamento RL 923.110")} · ${lnk("https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/10543","Decreto sulle zone di protezione 2025–2030 (RL 923.250)")}.</p>`;
+  $("fatt").innerHTML=f||ND;
+  $("att").innerHTML=at&&Array.isArray(at.fasce)?`<p>Quanto è attiva la trota fario secondo la temperatura dell'acqua:</p><ul>${at.fasce.map(x=>`<li>${x.da==null?"sotto "+esc(x.fino_a):"da "+esc(x.da)+" a "+esc(x.fino_a)} °C: ${esc(x.testo)}</li>`).join("")}</ul><p class="note">${esc(at.fonte.nota)} Fonte: ${lnk(at.fonte.url,at.fonte.titolo)}.</p>`:ND;
+  $("rilf").innerHTML=ri&&ri.fonti?`<p class="note">Fonti: ${Object.values(ri.fonti).map(x=>lnk(x.url,x.testo)).join(" · ")}.</p>`:ND;
+})();
+}
+</script>
+</body>
+</html>

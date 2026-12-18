@@ -7,6 +7,22 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.72.0] - 2026-12-18
+
+### Cambiato
+- Pagina più corta (richiesta di DaDo): tolte le note che allungavano la pagina. Sono la nota sull'orizzonte libero sotto alba e tramonto, «In linea d'aria…» sotto il raggio, la descrizione e l'avviso delle tecniche, la nota di Keep Fish Wet e le fonti del rilascio, la nota dei settori dei fiumi, la nota sotto l'elenco delle acque e due frasi del diario.
+- Acque nel raggio: a schermo solo il conteggio (es. «12 laghi e 30 fiumi entro 20 km da Bellinzona · 149 chiuse oggi · 3 tolte dai filtri»); il testo completo dei filtri resta per i lettori di schermo.
+- Settori: una riga sola, «Verifica sempre le normative in vigore: la cartina della pesca (PDF) è solo indicativa per i divieti.»
+- Le fonti di swisstopo e del Cantone (settori) sono ora nell'angolo della carta.
+- Diario: resta solo «Le uscite restano solo su questo telefono.»
+
+### Aggiunto
+- Pagina «Come funziona» (`come-funziona.html`, scelta di DaDo), dal piè di pagina e disponibile anche offline. Spiega l'app, i filtri, i settori, i fattori della valutazione con le loro fonti (senza la formula), la luce e l'attività della trota, il diario e il rilascio. Raccoglie i testi tolti. Le citazioni e i link vengono dai file di dati, senza riscriverli.
+
+### Test
+- 10 test nuovi.
+- 11 test vecchi aggiornati perché controllavano le frasi tolte (0.4.0, 0.5.0, 0.8.0, 0.12.0, 0.20.0, 0.21.3, 0.33.0, 0.38.0, 0.47.0). Il test sui testi dei settori trattati come testo ora controlla la pagina «Come funziona».
+
 ## [0.71.0] - 2026-12-18
 
 ### Cambiato

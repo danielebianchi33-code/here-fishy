@@ -187,6 +187,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
 @media(min-width:821px){body[data-fase=filtri] main{grid-template-columns:minmax(0,1fr);max-width:640px}}
 .pie{max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 28px;border-top:1px solid var(--line);color:var(--soft);font-size:15px;text-align:center}.pie p{margin:4px 0}.pie strong{color:var(--ink)}
 .lnkb{background:none;border:0;color:var(--acc);font:600 16px Barlow,sans-serif;text-decoration:underline;min-height:44px;padding:0 8px;cursor:pointer}
+a.lnkb{display:inline-flex;align-items:center}
 /* Avviso cookie e dati (0.25.0) */
 .cons{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(640px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto;z-index:3000;background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px rgb(0 0 0/.35)}
 .cons h2{margin:0 0 8px}.cons p{margin:0 0 8px;line-height:1.45}
@@ -282,7 +283,6 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
       <label for="r" class="vh">Raggio in km</label>
       <input type="range" id="r" min="1" max="60" step="1" value="20">
       <div class="pre" id="pre"></div>
-      <p class="note">In linea d'aria. Più avanti calcoleremo anche i tempi in auto.</p>
     </div>
     <div class="box">
       <h2>Che pesce cerchi?</h2>
@@ -294,8 +294,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
       <h2>Come vuoi pescare?</h2>
       <label for="tecnica">Tecnica di pesca</label>
       <select id="tecnica" disabled><option value="">Qualsiasi tecnica</option></select>
-      <p id="tqdes" aria-live="polite"></p>
-      <p class="note" id="tqsrc">Il filtro toglie solo le acque dove la tecnica è vietata di sicuro.</p>
+      <p class="note" id="tqsrc" aria-live="polite"></p>
     </div>
     <button class="btn vai" id="vai" type="button">Andiamo a pesca!</button>
     <!-- 0.59.0 (richiesta di DaDo): la carta sta in «Dove andiamo a pescare?», fuori da «I tuoi filtri», con il titolo come gli altri riquadri -->
@@ -318,14 +317,15 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
       <h2><button type="button" class="rtog" id="acqtog" aria-expanded="true" aria-controls="acqcorpo"><span class="rtit">Acque nel raggio</span></button></h2>
       <div id="acqcorpo" class="rbody">
       <p class="note" id="wst" aria-live="polite">Carico i dati su laghi e fiumi…</p>
+      <p class="note" id="wbrev" aria-hidden="true" hidden></p>
       <button class="btn" id="wretry" type="button" hidden>Riprova</button>
       <h3><button type="button" class="rtog wtog" id="tltog" aria-expanded="false" aria-controls="tlbody"><span class="rtit">Laghi <span id="nl"></span></span></button></h3>
       <div id="tlbody" hidden><table><thead><tr><th>Lago</th><th class="n">Distanza</th><th class="n">Settore</th></tr></thead><tbody id="tl"></tbody></table></div>
       <h3><button type="button" class="rtog wtog" id="trtog" aria-expanded="false" aria-controls="trbody"><span class="rtit">Fiumi <span id="nr"></span></span></button></h3>
       <div id="trbody" hidden><table><thead><tr><th>Fiume</th><th class="n">Distanza</th><th class="n">Settore</th></tr></thead><tbody id="tr"></tbody></table></div>
-      <p class="note" id="rset">Fiumi: settori del tratto entro il raggio, dai confini ufficiali dei settori di pesca.</p>
+      <p class="note" id="rset"></p>
       <p class="note" id="ssrc">Settore da marcare nella patente secondo la cartina ufficiale della pesca.</p>
-      <p class="note">Distanza dal punto più vicino della riva o del corso d'acqua. Tocca un nome per vederlo sulla carta. Solo acque in territorio ticinese. Carte e ricerca: <a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg">© swisstopo</a>. <span id="wsrc">Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.</span></p>
+      <p class="note" id="wsrc"></p>
       </div>
     </div>
     <!-- 0.32.2 (richiesta di DaDo): le regole compaiono sotto «Acque nel raggio», non più sotto la carta -->
@@ -406,7 +406,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
     <div class="box rbox" id="dbox">
       <h2><button type="button" class="rtog" id="diatog" aria-expanded="true" aria-controls="diacorpo"><span class="rtit">Diario delle uscite</span></button></h2>
       <div id="diacorpo" class="rbody">
-      <p class="note">Le uscite restano solo su questo telefono: nessun dato viene inviato. Servono a capire, in futuro, con quali condizioni si prende di più. Salva anche le uscite senza catture.</p>
+      <p class="note">Le uscite restano solo su questo telefono.</p>
       <p class="note doff" id="doff" hidden>Il diario è spento: per usarlo accetta il salvataggio sul telefono in «Cookie e dati», in fondo alla pagina.</p>
       <!-- 0.53.0 (richiesta di DaDo): profilo chiuso con il riassunto; aperto solo se non c'è ancora un profilo -->
       <details id="pfbox">
@@ -489,7 +489,7 @@ body[data-fase=risultati] .panel>.box:not(#riep):not(#patbox):not(#dovebox),body
     </div>
   </section>
 </main>
-<footer class="pie"><p><strong>Pess, Grapin e Capott</strong> · © <span id="fanno"></span> Diritti riservati</p><p>Versione <span id="fver"></span></p><p><button type="button" class="lnkb" id="consapri">Cookie e dati</button></p></footer>
+<footer class="pie"><p><strong>Pess, Grapin e Capott</strong> · © <span id="fanno"></span> Diritti riservati</p><p>Versione <span id="fver"></span></p><p><a class="lnkb" id="comef" href="come-funziona.html">Come funziona</a> · <button type="button" class="lnkb" id="consapri">Cookie e dati</button></p></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -530,7 +530,7 @@ const pinIcon=()=>L.divIcon({className:"",iconSize:[34,46],iconAnchor:[17,40],ht
 function setBase(){
   if(!map)return;const b=BASES.find(x=>x[0]==st.base)||BASES[0];
   if(tiles)map.removeLayer(tiles);
-  tiles=L.tileLayer(`https://wmts.geo.admin.ch/1.0.0/${b[2]}/default/current/3857/{z}/{x}/{y}.${b[3]}`,{maxZoom:18,minZoom:7,attribution:'© <a href="https://www.swisstopo.admin.ch/">swisstopo</a>'});
+  tiles=L.tileLayer(`https://wmts.geo.admin.ch/1.0.0/${b[2]}/default/current/3857/{z}/{x}/{y}.${b[3]}`,{maxZoom:18,minZoom:7,attribution:'© <a href="https://www.swisstopo.admin.ch/">swisstopo</a> · Settori: Fonte: Amministrazione cantonale – Canton Ticino'}); // 0.72.0: fonte dei settori qui invece che sotto l'elenco
   tiles.on("tileload",()=>loads++);
   tiles.on("tileerror",()=>{errs++;if(errs>=6&&!loads)fallback()});
   tiles.addTo(map);
@@ -616,7 +616,8 @@ const lakeInTI=f=>lines(f.geometry).some(l=>l.some(c=>inTIpoly(c[0],c[1])));
 const riverInTI=f=>lines(f.geometry).some(l=>{const c=l[Math.floor(l.length/2)];return c&&inTIpoly(c[0],c[1])});
 let wLayer=null,wTmr,wGroups={};
 const HL={k:null,lay:null}; // acqua scelta evidenziata sulla carta (0.35.0)
-const wst=(t,err)=>{$("wst").textContent=t;$("wst").className="note"+(err?" err":"");$("wretry").hidden=!err};
+// 0.72.0 (richiesta di DaDo): con «brev» a schermo solo il conteggio; il testo completo resta per i lettori di schermo.
+const wst=(t,err,brev)=>{$("wst").textContent=t;$("wst").className=brev?"vh":"note"+(err?" err":"");$("wbrev").textContent=brev||"";$("wbrev").hidden=!brev;$("wretry").hidden=!err};
 async function getLayer(layer,label){
   const out=[],seen=new Set();
   for(let p=0;p<MAXP;p++){
@@ -911,7 +912,7 @@ const isTrota=()=>!!(spSel&&AT.d&&AT.d.nomi.includes(nz(spSel)));
 function showLuce(){
   const z=$("luce");if(!z)return;const s=sole(selDate(),st.lat,st.lon);
   if(!s){z.textContent="";return}
-  let h=`<b>Alba ${hm(s.alba)} · tramonto ${hm(s.tramonto)}</b> a ${esc(st.name)}, ${esc(dLbl())}. <span class="note">Orari per orizzonte libero: in valle il sole può arrivare più tardi e sparire prima.</span>`;
+  let h=`<b>Alba ${hm(s.alba)} · tramonto ${hm(s.tramonto)}</b> a ${esc(st.name)}, ${esc(dLbl())}.`; // 0.72.0: la nota sull'orizzonte libero è in «Come funziona»
   if(isTrota()){const o=AT.d.crepuscolo_ore*36e5;
     h+=`<span class="ta">Trota fario: più attiva al crepuscolo in tutte le stagioni, cioè circa dalle ${hm(s.tramonto-o)} alle ${hm(s.tramonto+o)}; all'alba dalle ${hm(s.alba-o)} alle ${hm(s.alba+o)}. <small>(${esc(AT.d.fonte.breve)})</small></span>`}
   z.innerHTML=h;
@@ -943,8 +944,8 @@ function fillTec(){
   s.innerHTML=`<option value="">Qualsiasi tecnica</option>`+TQ.d.tecniche.map(t=>`<option value="${esc(t.id)}">${esc(t.nome)}</option>`).join("");
   s.disabled=false;s.value=tqSel;
   // 0.38.0 (scelta di DaDo): all'apertura la tecnica preferita del profilo è già scelta, se è nell'elenco.
-  if(!tqSel&&!PFA.tq){PFA.tq=true;const p=consenso()==="si"&&pfLeggi();if(p&&p.tecnica){s.value=p.tecnica;if(s.value===p.tecnica){tqSel=p.tecnica;const t=tqDef();$("tqdes").textContent=t?t.descrizione:"";insVis();pfRiep()}else s.value=""}}
-  $("tqsrc").innerHTML=`${esc(TQ.d.avviso)} ${esc(TQ.d.escluse)} <a href="${esc(TQ.d.fonte)}">Normative di pesca (PDF)</a>.`;
+  if(!tqSel&&!PFA.tq){PFA.tq=true;const p=consenso()==="si"&&pfLeggi();if(p&&p.tecnica){s.value=p.tecnica;if(s.value===p.tecnica){tqSel=p.tecnica;insVis();pfRiep()}else s.value=""}}
+  $("tqsrc").textContent=""; // 0.72.0 (richiesta di DaDo): avviso, tecniche escluse e descrizioni in «Come funziona»
 }
 // Art. 3 cpv. 1: pesca di fondo con moschette o camole vietata dal 15 marzo al 31 maggio nel tratto basso di questi fiumi.
 const TQ_FONDO={nomi:["ticino","brenno","moesa","maggia"],inizio:{g:15,m:3},fine:{g:31,m:5}};
@@ -973,7 +974,7 @@ function tecIn(e,r=e.r){
   return null;
 }
 const tqTxt=e=>e.tq&&e.tq.ok&&e.tq.t?`<span class="tq${e.tq.dub?" dub":""}">${esc(e.tq.t)}</span>`:"";
-$("tecnica").addEventListener("change",()=>{tqSel=$("tecnica").value;const t=tqDef();$("tqdes").textContent=t?t.descrizione:"";showWaters();insVis()});
+$("tecnica").addEventListener("change",()=>{tqSel=$("tecnica").value;showWaters();insVis()});
 
 function showRegola(e){
   const box=$("plist"),r=regola(e);
@@ -1116,7 +1117,8 @@ async function getSettori(){
 function showSsrc(){
   const z=$("ssrc");
   if(!SP.d){z.textContent="I settori della patente non sono disponibili in questo momento: controllali sulla cartina della pesca.";return}
-  z.innerHTML=`Settore da marcare nella patente secondo la ${esc(SP.d.titolo.charAt(0).toLowerCase()+SP.d.titolo.slice(1))}. ${esc(SP.d.avviso)} <a href="${esc(SP.d.fonte)}">Cartina (PDF)</a>.`;
+  // 0.72.0 (richiesta di DaDo): una riga sola; avviso completo della cartina e fonti in «Come funziona».
+  z.innerHTML=`Verifica sempre le normative in vigore: la <a href="${esc(SP.d.fonte)}">cartina della pesca (PDF)</a> è solo indicativa per i divieti.`;
 }
 // Settore di un lago: Verbano e Ceresio dalla legenda "Laghi", gli altri dal numero dei laghi alpini (nome uguale a quello della cartina).
 const LSET={Verbano:["V"],Ceresio:["CN","CS","GA"]};
@@ -1148,7 +1150,7 @@ async function getSG(){
   }catch(e){return null}
 }
 function showSGsrc(){
-  $("rset").textContent=SG.d?"Fiumi: settori del tratto entro il raggio, dai confini ufficiali dei settori di pesca (Fonte: Amministrazione cantonale – Canton Ticino). Se sono più di uno vale il settore del punto dove peschi: guardalo sulla carta con «Mostra i settori della patente».":"Fiumi: i confini dei settori non sono disponibili in questo momento. Controlla il settore sulla cartina della pesca.";
+  $("rset").textContent=SG.d?"":"Fiumi: i confini dei settori non sono disponibili in questo momento. Controlla il settore sulla cartina della pesca.";
   $("sgbtn").hidden=!SG.d||!map||!useMap;
 }
 const sgIn=(x,y,s)=>{if(x<s.bb[0]||x>s.bb[2]||y<s.bb[1]||y>s.bb[3])return false;let c=false;
@@ -1531,8 +1533,9 @@ function showWaters(){
   $("nl").textContent=`(${L1.length})`;$("nr").textContent=`(${R1.length})`;
   $("tl").innerHTML=L1.length?cut(L1,"lago").map(e=>row(e,lakeSub(e.pr),settore(e))).join("")+more(L1,"lago","laghi"):`<tr><td colspan="3">Nessun lago ${L0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
   $("tr").innerHTML=R1.length?cut(R1,"fiume").map(e=>row(e,"",SG.d?settoriFiume(e).join(" · "):null,insLab(e))).join("")+more(R1,"fiume","fiumi"):`<tr><td colspan="3">Nessun fiume ${R0.length?"aperto "+dLbl()+" ":""}entro ${st.r} km.</td></tr>`;
-  wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`+(nc?` ${nc} ${nc==1?"acqua chiusa":"acque chiuse"} ${dLbl()} non ${nc==1?"è":"sono"} in elenco.`:"")+(spSel?` Filtro "${spSel}": ${ns} ${ns==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono o è in divieto.`:"")+(tqDef()?` Tecnica "${tqDef().nome}": ${nt} ${nt==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono.`:"")+pesTxt(pf,np));
-  $("wsrc").textContent=WD.tlm?`Fonte: swisstopo swissTLM3D (dati del ${WD.tlm.generato||"?"}), UFAM (laghi VEC25), confini swissBOUNDARIES3D.`:"Fonte: UFAM e swisstopo (laghi VEC25, rete idrografica 1:2 Mio., confini swissBOUNDARIES3D); mancano i laghetti più piccoli e i torrenti minori.";
+  wst(`${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}.`+(nc?` ${nc} ${nc==1?"acqua chiusa":"acque chiuse"} ${dLbl()} non ${nc==1?"è":"sono"} in elenco.`:"")+(spSel?` Filtro "${spSel}": ${ns} ${ns==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono o è in divieto.`:"")+(tqDef()?` Tecnica "${tqDef().nome}": ${nt} ${nt==1?"acqua tolta":"acque tolte"} perché le regole non la ammettono.`:"")+pesTxt(pf,np),false,
+    `${L1.length} laghi e ${R1.length} fiumi entro ${st.r} km da ${st.name}`+(nc?` · ${nc} ${nc==1?"chiusa":"chiuse"} ${dLbl()}`:"")+(ns+nt+np?` · ${ns+nt+np} ${ns+nt+np==1?"tolta":"tolte"} dai filtri`:""));
+  $("wsrc").textContent=WD.tlm?"":"Dati ridotti (UFAM e swisstopo, rete idrografica 1:2 Mio.): mancano i laghetti più piccoli e i torrenti minori."; // 0.72.0: le fonti sono in «Come funziona»
   if(map&&useMap){
     if(wLayer)map.removeLayer(wLayer);
     const fs=[...L1,...R1].flatMap(e=>e.fs);
@@ -1546,7 +1549,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.71.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.72.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1826,8 +1829,7 @@ function rilMostra(){
   c.innerHTML=d.obbligo.map(o=>`<p id="rilobb">${esc(o.testo)}</p><p class="note">${esc(o.art)}</p>`).join("")
     +`<p>I punti principali, in ordine. Tocca un punto per il testo della fonte.</p><ol>`
     +d.passi.map(p=>`<li><details><summary>${esc(p.titolo)}</summary>${p.traduzione?q(p):cit(p.testo,p.art&&!p.art_testo?p.art:F(p.fonte))}${p.art_testo?cit(p.art_testo,p.art):""}${(p.altre||[]).map(q).join("")}</details></li>`).join("")+`</ol>`
-    +`<p class="note" id="rilkfw">Come maneggiare il pesce include dati da keepfishwet.org (in inglese, tradotti dall'app).</p>`
-    +`<p class="note">Fonti: ${Object.values(d.fonti).map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.testo)}</a>`).join(" · ")}.</p>`;
+; // 0.72.0 (richiesta di DaDo): nota di Keep Fish Wet e fonti in «Come funziona»
 }
 $("riltog").addEventListener("click",()=>{if(RIL.d===undefined&&!RIL.p)RIL.p=getRIL().then(j=>{RIL.d=j;rilMostra()})});
 async function getPT(){
