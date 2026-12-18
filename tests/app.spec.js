@@ -552,7 +552,7 @@ test.describe("Zone di protezione dal decreto (0.6.0)", () => {
     await expect((await rg(page, "#tl", "Lago Maggiore")).locator(".rdo")).toContainText("Nominato in 6 punti del decreto"); await chiudi(page);
     await expect((await rg(page, "#tl", "Lago di Vogorno")).locator(".zp")).toHaveCount(0); await chiudi(page);
     await expect(page.locator("#zsrc")).toContainText("fanno stato le descrizioni ufficiali del decreto");
-    await expect(page.locator("#zsrc a")).toHaveAttribute("href", D.fonte);
+    await expect(page.locator("#zsrc a")).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     expect(errors).toEqual([]);
   });
 
@@ -657,7 +657,7 @@ test.describe("Periodi di pesca per data (0.7.0)", () => {
     await expect(page.locator("#plist tr.on")).toHaveCount(3);
     await expect(page.locator("#plist tr.on").first()).toContainText("Luccio (in divieto)");
     await expect(page.locator("#plist")).toContainText("I periodi di divieto iniziano e terminano alle ore 12.00");
-    await expect(page.locator("#psrc a")).toHaveAttribute("href", P.fonte);
+    await expect(page.locator("#psrc a")).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
   });
 
   test("ultima domenica di settembre: aperto la domenica, chiuso il lunedì", async ({ page }) => {
@@ -830,7 +830,7 @@ test.describe("Livello e temperatura dalle stazioni UFAM (0.9.0)", () => {
     await expect(page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).locator(".hs")).toContainText("Stazione UFAM Locarno: livello 192,56 m s.l.m.");
     await expect(page.locator("#tl .lnk", { hasText: "Vogorno" }).locator(".hs")).toHaveCount(0);
     await expect(page.locator("#tr .lnk", { hasText: "Verzasca" }).locator(".hs")).toHaveCount(0);
-    await expect(page.locator("#hsrc")).toContainText("Fonte: UFAM");
+    await expect(page.locator("#hsrc")).toHaveText(""); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     // privacy: alle richieste vanno solo il riquadro fisso del Ticino e i numeri delle stazioni
     for (const q of calls.hydro) { expect(q).not.toContain("46.192"); expect(q).not.toContain("9.017"); }
     expect(calls.hydro[0]).toContain("latitude:{_gte:45.82,_lte:46.63}");
@@ -894,7 +894,7 @@ test.describe("Livello e temperatura dalle stazioni UFAM (0.9.0)", () => {
     const ticino = page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".hs");
     await expect(ticino).toContainText("· torbidità 1 NTU");
     await expect(ticino).not.toContainText("pericolo");
-    await expect(page.locator("#hsrc")).toContainText("dati del 11/12/26, 17:20");
+    await expect(page.locator("#hsrc")).toHaveText(""); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
     await expect(page.locator("#hlist")).toContainText("Altre misure (hydrodaten, 11.12.2026 17:00): torbidità 1 NTU (media 24 ore 1)");
     await expect(page.locator("#hlist")).toContainText("Pericolo piena: livello 1 su 5");
@@ -1118,7 +1118,7 @@ test.describe("Temperatura dell'acqua per specie (0.11.0)", () => {
     const zi = page.locator(".zi", { hasText: "Temperatura dell'acqua" });
     await expect(zi).toContainText(T.fonti.bafu.citazione);
     await expect(zi).toContainText(T.fonti.bafu.traduzione);
-    await expect(zi.locator("a")).toHaveAttribute("href", T.fonti.bafu.url);
+    await expect(zi.locator("a")).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     await expect(zi).not.toContainText("a proposito della trota");
   });
 
@@ -1129,7 +1129,7 @@ test.describe("Temperatura dell'acqua per specie (0.11.0)", () => {
     const zi = page.locator(".zi", { hasText: "Temperatura dell'acqua" });
     await expect(zi).toContainText(T.fonti.ucp.citazione);
     await expect(zi).toContainText(T.fonti.st.nota);
-    await expect(zi.locator("a")).toHaveAttribute("href", T.fonti.st.url);
+    await expect(zi.locator("a")).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
   });
 
   test("nessun consiglio senza specie, per specie senza soglie, senza temperatura o per un altro giorno", async ({ page }) => {
@@ -1212,7 +1212,7 @@ test.describe("Luce e attività della trota (0.12.0)", () => {
     const t = await page.locator("#luce b").textContent(), m = t.match(/tramonto (\d\d):(\d\d)/);
     const prima = `${String(+m[1] - 1).padStart(2, "0")}:${m[2]}`, dopo = `${String(+m[1] + 1).padStart(2, "0")}:${m[2]}`;
     await expect(page.locator("#luce .ta")).toContainText(`circa dalle ${prima} alle ${dopo}`);
-    await expect(page.locator("#luce .ta")).toContainText("(studio Ovidio e altri, 2002)");
+    await expect(page.locator("#luce .ta")).not.toContainText("Ovidio"); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     await pesce(page, "Luccio");
     await expect(page.locator("#luce .ta")).toHaveCount(0);
   });
@@ -1249,7 +1249,7 @@ test.describe("Luce e attività della trota (0.12.0)", () => {
     await expect(zi).toContainText("Con l'acqua a 10,0 °C: attiva circa il 28% del tempo");
     await expect(zi).toContainText(A.fasce[2].citazione);
     await expect(zi).toContainText("non quante catture si fanno");
-    await expect(zi.locator("a")).toHaveAttribute("href", A.fonte.url);
+    await expect(zi.locator("a")).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
   });
 
   test("file dell'attività assente: restano alba e tramonto, nessun errore", async ({ page }) => {
@@ -1293,7 +1293,7 @@ test.describe("Meteo MeteoSvizzera vicino all'acqua (0.13.0)", () => {
   test("sotto ogni acqua la stazione più vicina con aria, vento e pressione", async ({ page }) => {
     const { calls, errors } = await at(page);
     await expect(mt(page, "Ticino")).toHaveText(/^Meteo .+ \(\d[\d']* m\): aria 6,4 °C · vento 12 km\/h da NO, raffiche 26 km\/h · pressione 1012,7 hPa \(−2,5 in 3 ore\) · ore 16:00$/);
-    await expect(page.locator("#msrc")).toHaveText("Fonte: MeteoSvizzera, stazioni meteorologiche automatiche (misure ogni 10 minuti).");
+    await expect(page.locator("#msrc")).toHaveText(""); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     // privacy e fair use: solo i file delle stazioni usate, nessuna coordinata nelle richieste
     expect(calls.meteo.length).toBeGreaterThan(0);
     expect(calls.meteo.length).toBeLessThanOrEqual(MSJ.stazioni.length);
@@ -1317,8 +1317,8 @@ test.describe("Meteo MeteoSvizzera vicino all'acqua (0.13.0)", () => {
     await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
     const box = page.locator("#mlist");
     await expect(box).toContainText("pioggia nell'ultima ora 1,2 mm · sole nell'ultima ora 60 min · umidità 80%");
-    await expect(box).toContainText("non la usiamo nei consigli");
-    await expect(box.locator("a")).toHaveAttribute("href", /meteosvizzera\.admin\.ch/);
+    await expect(box).not.toContainText("non la usiamo nei consigli"); // 0.75.0: la nota sulla pressione è in «Come funziona»
+    await expect(box.locator("a")).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
   });
 
   test("calma di vento: niente direzione; valori mancanti: si saltano", async ({ page }) => {
@@ -1455,7 +1455,7 @@ test.describe("Previsione meteo per il giorno scelto (0.14.0)", () => {
     await expect(box).toContainText("Punto di previsione MeteoSvizzera più vicino: 6500 Bellinzona");
     await expect(box).toContainText("233 m s.l.m.");
     await expect(box).toContainText("Molto nuvoloso, deboli piogge · aria da 2 a 11 °C · precipitazioni 2,7 mm (8 casi su 10 tra 0,0 e 20,5 mm).");
-    await expect(box).toContainText("Fonte: MeteoSvizzera, previsioni locali calcolate il 11/12/26, 13:00");
+    await expect(box).not.toContainText("Fonte: MeteoSvizzera"); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
   });
 
   test("7 giorni da oggi sì, 8 giorni no: oltre la settimana la previsione non si mostra", async ({ page }) => {
@@ -1579,9 +1579,9 @@ test.describe("Temperatura dei laghi Alplakes (0.15.0)", () => {
     await expect(box.locator("table").first().locator("tbody tr")).toHaveText(["1 m10,3 °C", "5 m10,3 °C", "10 m10,3 °C", "20 m10,3 °C", "30 m11,6 °C", "50 m8,2 °C"]);
     await expect(box).toContainText("Termoclino (lo strato in cui la temperatura scende più in fretta con la profondità) a circa 22 m secondo il modello.");
     await expect(box).toContainText("Valori calcolati da un modello, non misurati");
-    await expect(box).toContainText("Data: Alplakes, Eawag (CC BY 4.0)");
+    await expect(box).not.toContainText("Data: Alplakes"); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     await expect(box).toContainText("Il modello arriva fino al 14 dicembre.");
-    await expect(box.locator("a")).toHaveAttribute("href", "https://www.alplakes.eawag.ch/");
+    await expect(box.locator("a")).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
   });
 
   test("giorno scelto: valori di quel giorno, incertezza della previsione; oltre la fine del modello niente", async ({ page }) => {
@@ -1696,8 +1696,8 @@ test.describe("Consiglio per specie con la temperatura dei laghi (0.16.0)", () =
     const box = page.locator("#plist");
     await expect(box).toContainText("Temperatura dell'acqua (modello Alplakes)");
     await expect(box).toContainText("Meglio evitare: acqua a 25,0 °C a 1 m secondo il modello, più calda dell'intervallo ottimale (10–24 °C). Acqua nell'intervallo ottimale a 10, 20 e 30 m.");
-    await expect(box).toContainText("Temperature calcolate dal modello Alplakes (Eawag), non misurate.");
-    await expect(box).toContainText("Souchon");
+    await expect(box).toContainText("Temperature calcolate da un modello, non misurate."); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
+    await expect(box).not.toContainText("Souchon"); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     await expect(box).not.toContainText("Il consiglio usa l'ultima misura");
   });
 
@@ -1921,7 +1921,7 @@ test.describe("Popup dei parametri della giornata (0.40.0)", () => {
     }
     await expect(page.locator("#gpop")).not.toContainText("%");
     // 0.40.1 (richiesta di DaDo): la nota finisce dopo la fonte
-    await expect(page.locator("#gpop .note")).toHaveText("Ogni giudizio viene da una fonte citata in «Da dove arrivano i dati».");
+    await expect(page.locator("#gpop .note")).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     await page.locator("#gpx").click();
     await expect(page.locator("#gpop")).toBeHidden();
     await expect(page.locator("#gbtn")).toBeFocused();
@@ -2079,7 +2079,7 @@ test.describe("Guida alla patente di pesca (0.41.0)", () => {
     await page.locator("#pattutti").click();
     await expect(page.locator("#pat3 .patpt li")).toHaveCount(113);
     await expect(page.locator('#pat3 a[href="tel:+41918623327"]')).toHaveCount(1);
-    await expect(page.locator("#patfon a")).toHaveCount(4); // turistica: niente link della FTAP
+    await expect(page.locator("#patfon a")).toHaveCount(0); await expect(page.locator("#patfon")).toHaveText("Verifica sempre sul sito del Cantone."); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     await expect(box).not.toContainText(/professional/i);
     expect(errors).toEqual([]);
   });
@@ -2214,7 +2214,7 @@ test.describe("Corso SaNa e sportelli in ordine di distanza (0.42.0)", () => {
     await page.locator('#patbox [data-pf="carta"]').click();
     await page.locator("#pattutti").click();
     await expect(page.locator("#pat3 .patpt li")).toHaveCount(100);
-    await expect(page.locator("#patfon a", { hasText: "Corsi della FTAP" })).toHaveCount(1);
+    await expect(page.locator("#patfon a")).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     await page.locator('#patbox [data-pt="T"]').click();
     await expect(page.locator("#patsana")).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -3585,9 +3585,9 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
     await expect(b.locator("li", { hasText: "Baetis rhodani" })).toContainText("4 ritrovamenti, 2001–2024. Mesi — larva: giugno; adulto: maggio.");
     await expect(b).not.toContainText("Perla grandis");
     await expect(b).not.toContainText("Rhyacophila");
-    await expect(b.locator('a[href="https://www.gbif.org"]')).toHaveText("GBIF.org");
-    await expect(b.locator('a[href="https://www.gbif.org/dataset/ds1"]')).toHaveText("Ephemeroptera del museo");
-    await expect(b).toContainText("(CC BY 4.0)");
+    await expect(b.locator('a[href="https://www.gbif.org"]')).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
+    await expect(b.locator('a[href="https://www.gbif.org/dataset/ds1"]')).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale (le raccolte sono in «Come funziona»)
+    await expect(b).not.toContainText("(CC BY 4.0)"); // 0.75.0: licenze delle raccolte in «Come funziona»
     expect(errors).toEqual([]);
   });
 
@@ -4168,7 +4168,7 @@ test.describe("Confini ufficiali dei settori di pesca (0.33.0)", () => {
     const bb = await page.locator(".sglab", { hasText: /^BN2$/ }).boundingBox();
     await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
     await expect(page.locator(".sgpop")).toContainText("Settore BN2 · Bellinzonese Sud");
-    await expect(page.locator(".sgpop")).toContainText("Fonte: Amministrazione cantonale – Canton Ticino");
+    await expect(page.locator(".sgpop")).not.toContainText("Fonte:"); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale (resta nell'angolo della carta)
     await expect(page.locator("#pco")).toHaveText(prima);
     await page.locator(".sgreg").click();
     await expect(page.locator("#rdlg")).toBeVisible();
@@ -4307,7 +4307,7 @@ test.describe("Tratti ufficiali delle zone di protezione (0.34.0)", () => {
     await apriDet(page); await page.locator("#ztog").click();
     await expect(page.locator("#zlist")).toContainText("1 zona tocca quest'acqua secondo i tratti ufficiali del Cantone");
     await expect(zona(page, "Fiume Moesa a Lumino")).toContainText("Nel raggio");
-    await expect(page.locator("#zsrc")).toContainText("Fonte: Amministrazione cantonale – Canton Ticino");
+    await expect(page.locator("#zsrc")).not.toContainText("Fonte:"); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     await expect(page.locator("#zsrc")).toContainText("fanno stato le descrizioni ufficiali del decreto");
     await settori(page, false); // dalla 0.62.0 i settori sono accesi all'apertura: qui si conta solo la zona
     await expect(page.locator(".leaflet-overlay-pane path[stroke='#e83e28'][stroke-width='5']")).toHaveCount(1);
@@ -5349,9 +5349,8 @@ test.describe("Pesci (0.65.0)", () => {
     await expect(b).not.toContainText("Cottus gobio");
     await expect(b).not.toContainText("Thymallus");
     await expect(b).not.toContainText("Dai documenti del Cantone"); // solo per Verbano e Ceresio
-    await expect(b.locator('a[href="https://www.gbif.org"]')).toHaveText("GBIF.org");
-    await expect(b.locator('a[href="https://www.gbif.org/dataset/ds1"]')).toHaveText("Swiss National Fish Databank");
-    await expect(b.locator("a", { hasText: "Lista Rossa UFAM 2022" })).toHaveAttribute("href", require("../data/pesci-laghi.json").fonti_nomi["lista-rossa"].url);
+    await expect(b.locator('a[href="https://www.gbif.org"]')).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
+    await expect(b.locator("a")).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale (raccolte e Lista Rossa in «Come funziona»)
     await expect(page.locator("#pesval")).toHaveText("3 specie trovate");
     await expect(page.locator("#pesval")).toHaveClass(/rv-n/); // nessun giudizio: grigio
     expect(errors).toEqual([]);
@@ -5363,7 +5362,7 @@ test.describe("Pesci (0.65.0)", () => {
     const b = page.locator("#peslist");
     await expect(b.locator(".ical h3")).toHaveText("Dai documenti del Cantone");
     await expect(b.locator(".ical")).toContainText("Specie con un pescato nel 2024, con la lenza o con le reti (solo territorio svizzero): luccio, pesce persico, trota, agone, siluro, coregone, lucioperca, acerina, gardon.");
-    await expect(b.locator(".ical a")).toHaveAttribute("href", "https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/Statistica_pesca_2024.pdf");
+    await expect(b.locator(".ical a")).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     await expect(b.locator("ul.ins > li")).toHaveCount(1);
     await expect(b.locator("ul.ins > li")).toContainText("Luccio Esox lucius");
     await expect(page.locator("#pesval")).toHaveText("1 specie trovata e liste del Cantone");
@@ -6034,4 +6033,33 @@ test.describe("Icone al posto del testo nell'elenco delle acque (0.74.0)", () =>
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
+});
+
+test.describe("Fonti solo nelle loro sezioni (0.75.0)", () => {
+  // Richiesta di DaDo (18.12.2026): togliere le fonti sparse nella pagina; restano in «Da dove arrivano i dati» e in «Come funziona».
+  // Nell'angolo della carta restano «© swisstopo» e la fonte del Cantone, chieste dalle condizioni d'uso.
+  test("con un'acqua scelta e tutti i riquadri aperti, fuori dalle fonti e dalla carta non c'è nessuna riga «Fonte»", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await page.locator("#dettog").click();
+    for (const id of ["htog", "ltog", "mtog", "ptog", "ztog", "pestog", "riltog", "pattog"]) { const b = page.locator("#" + id); if (await b.isVisible() && await b.getAttribute("aria-expanded") !== "true") await b.click(); }
+    await page.waitForTimeout(300);
+    const t = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll("#fonti, .leaflet-control-attribution, .vh, script, style, template").forEach(x => x.remove()); return c.textContent; });
+    expect(t).not.toMatch(/Fonte:|Fonti:|Data: Alplakes|GBIF\.org/);
+    await expect(page.locator(".leaflet-control-attribution")).toContainText("swisstopo");
+    await expect(page.locator(".leaflet-control-attribution")).toContainText("Fonte: Amministrazione cantonale – Canton Ticino");
+    expect(errors).toEqual([]);
+  });
+
+  test("«Come funziona» elenca le raccolte GBIF di pesci e insetti con la licenza e le note tolte", async ({ page }) => {
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await page.goto("/come-funziona.html");
+    const P = require("../data/pesci-ti.json"), I = require("../data/insetti-ti.json");
+    await expect(page.locator("#ds li")).toHaveCount(P.dataset.length + I.dataset.length + 3); // + statistica 2024, studio del Ceresio, Lista Rossa
+    await expect(page.locator('#dsdoc a[href="https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/Statistica_pesca_2024.pdf"]')).toHaveCount(1);
+    await expect(page.locator("#dsdoc a", { hasText: "Lista Rossa" })).toHaveAttribute("href", require("../data/pesci-laghi.json").fonti_nomi["lista-rossa"].url);
+    await expect(page.locator(`#ds a[href="${I.dataset[0].url}"]`).first()).toBeVisible();
+    await expect(page.locator("#ds")).toContainText(`(${I.dataset[0].licenza})`);
+    for (const t of ["Data: Alplakes, Eawag (CC BY 4.0)", "non la usiamo nei consigli", "Il tempo in montagna può cambiare in fretta.", "medie mensili UFAM"]) await expect(page.locator("#dati")).toContainText(t);
+  });
 });

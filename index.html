@@ -346,7 +346,6 @@ a.lnkb{display:inline-flex;align-items:center}
         <div class="vh" id="gtesto"><p class="gtit" id="gtit"></p><ul class="gmot" id="gmot"></ul></div></div>
       <!-- 0.40.0 (richiesta di DaDo): toccando il pesce si apre l'elenco dei parametri usati, ognuno con la sua icona e il suo giudizio -->
       <dialog id="gpop" class="gpop" aria-labelledby="gpt"><h3 id="gpt">Parametri della giornata</h3><p class="gtot" id="gtot" hidden></p><ul id="gpl"></ul>
-        <p class="note">Ogni giudizio viene da una fonte citata in «Da dove arrivano i dati».</p>
         <button type="button" class="btn" id="gpx">Chiudi</button></dialog>
         <!-- 0.57.0 (richiesta di DaDo): i sei riquadri dei dati dell'acqua dentro «Dettaglio della valutazione»; dalla 0.58.0 dentro «Valutazione della giornata» -->
         <!-- 0.68.0 (richiesta di DaDo): «Dettaglio della valutazione» chiuso all'avvio -->
@@ -356,28 +355,28 @@ a.lnkb{display:inline-flex;align-items:center}
           <div class="box rbox" id="hbox">
             <h2><button type="button" class="rtog" id="htog" aria-expanded="false" aria-controls="hbody"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2Z"/></svg><span class="rtit">Livello e temperatura</span><span class="rval" id="hval"></span></button></h2>
             <div class="rbody" id="hbody" hidden>
-            <p class="note" id="hsrc" aria-live="polite">Misure delle stazioni dell'Ufficio federale dell'ambiente (UFAM).</p>
+            <p class="note" id="hsrc" aria-live="polite"></p>
             <div id="hlist"><p class="note">Tocca un fiume o un lago con una stazione di misura per vedere gli ultimi dati e il confronto con le medie del mese.</p></div>
             </div>
           </div>
           <div class="box rbox" id="lbox">
             <h2><button type="button" class="rtog" id="ltog" aria-expanded="false" aria-controls="lbody"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0v9.6a4.5 4.5 0 1 1-4 0Z"/></svg><span class="rtit">Temperatura del lago</span><span class="rval" id="lval"></span></button></h2>
             <div class="rbody" id="lbody" hidden>
-            <p class="note" id="lsrc">Modello Alplakes (Eawag) per il Lago Maggiore e il Lago di Lugano.</p>
+            <p class="note" id="lsrc">Valori di un modello, non misure.</p>
             <div id="llist"><p class="note">Tocca il Lago Maggiore o il Lago di Lugano per vedere la temperatura dell'acqua a diverse profondità nel giorno scelto.</p></div>
             </div>
           </div>
           <div class="box rbox" id="mbox">
             <h2><button type="button" class="rtog" id="mtog" aria-expanded="false" aria-controls="mbody"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 9.2 4.4 4.4 0 0 1 17.5 19Z"/></svg><span class="rtit">Meteo vicino all'acqua</span><span class="rval" id="mval"></span></button></h2>
             <div class="rbody" id="mbody" hidden>
-            <p class="note" id="msrc" aria-live="polite">Fonte: MeteoSvizzera, stazioni meteorologiche automatiche.</p>
+            <p class="note" id="msrc" aria-live="polite"></p>
             <div id="mlist"><p class="note">Tocca un fiume o un lago per vedere le misure della stazione meteo più vicina e la previsione per il giorno scelto.</p></div>
             </div>
           </div>
           <div class="box rbox" id="pbox">
             <h2><button type="button" class="rtog" id="ptog" aria-expanded="false" aria-controls="pbody"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4Z"/><path d="M4 10h16M8 3v5M16 3v5"/></svg><span class="rtit">Periodi di pesca</span><span class="rval" id="pval"></span></button></h2>
             <div class="rbody" id="pbody" hidden>
-            <p class="note" id="psrc">Regolamento cantonale sulla pesca (RL 923.110).</p>
+            <p class="note" id="psrc"></p>
             <div id="plist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i periodi di pesca e i divieti per specie.</p></div>
             </div>
           </div>
@@ -680,7 +679,7 @@ async function getDecreto(){
 function showZsrc(){
   const z=$("zsrc");
   if(!DZ.d){z.textContent="Il testo del decreto sulle zone di protezione non è disponibile in questo momento. Prima di pescare verifica le zone di protezione e le normative ufficiali.";return}
-  z.innerHTML=`${esc(DZ.d.titolo)}, valido ${esc(DZ.d.validita)}. ${esc(DZ.d.avviso)} <a href="${esc(DZ.d.fonte)}">Testo ufficiale (PDF)</a>.`+(typeof ZG!=="undefined"&&ZG.d?` Tratti sulla carta: ${esc(ZG.d.fonte)}. ${esc(ZG.d.avviso)}`:"")+(todayISO()>"2030-12-31"?` <strong>Il decreto è scaduto: verifica quello in vigore.</strong>`:"");
+  z.innerHTML=`${esc(DZ.d.avviso)}`+(typeof ZG!=="undefined"&&ZG.d?` ${esc(ZG.d.avviso)}`:"")+(todayISO()>"2030-12-31"?` <strong>Il decreto è scaduto: verifica quello in vigore.</strong>`:"");
 }
 const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 // Il decreto chiama i laghi con il loro nome storico.
@@ -753,7 +752,7 @@ function zgDraw(e,G){
     const st2={color:"#e83e28",weight:5,opacity:.95,fillColor:"#e83e28",fillOpacity:.35};
     const g=z.l?L.polyline(z.l.map(l=>l.map(([x,y])=>[y,x])),st2):L.polygon(z.p.map(pl=>pl.map(r=>r.map(([x,y])=>[y,x]))),st2);
     const p=DZ.d&&DZ.d.punti.find(x=>x.id===z.id);
-    g.on("click",ev=>{L.DomEvent.stopPropagation(ev);L.popup({maxWidth:260}).setLatLng(ev.latlng).setContent(`<div class="sgpop"><p><b>Zona di protezione</b> · ${esc(z.nome)}</p>${p?`<p>${esc(TIPO[p.tipo]||p.tipo)} · ${esc(p.periodo)}</p>`:""}<p><small>Fonte: Amministrazione cantonale – Canton Ticino. Fanno stato le descrizioni del decreto.</small></p></div>`).openOn(map)});
+    g.on("click",ev=>{L.DomEvent.stopPropagation(ev);L.popup({maxWidth:260}).setLatLng(ev.latlng).setContent(`<div class="sgpop"><p><b>Zona di protezione</b> · ${esc(z.nome)}</p>${p?`<p>${esc(TIPO[p.tipo]||p.tipo)} · ${esc(p.periodo)}</p>`:""}<p><small>Fanno stato le descrizioni del decreto.</small></p></div>`).openOn(map)});
     g._zid=z.id;return g})).addTo(map);
 }
 document.addEventListener("click",ev=>{const b=ev.target.closest(".zgo");if(!b||!ZG.lay||!map)return;
@@ -803,7 +802,7 @@ function regola(e){
 function showPsrc(){
   const z=$("psrc");
   if(!PP.d){z.textContent="I periodi di pesca non sono disponibili in questo momento: l'elenco mostra tutte le acque. Prima di pescare verifica le normative ufficiali.";return}
-  z.innerHTML=`${esc(PP.d.titolo)}. ${esc(PP.d.avviso)} <a href="${esc(PP.d.fonte)}">Testo ufficiale (PDF)</a>.`;
+  z.textContent=PP.d.avviso; // 0.75.0 (richiesta di DaDo): fonti solo in «Da dove arrivano i dati» e in «Come funziona»
 }
 /* ---------- Filtro per specie: art. 22 RALCSP dalle Normative dell'Ufficio caccia e pesca (data/specie-pesca.json)
    e tabelle delle specie di Verbano, Ceresio e Tresa (data/periodi-pesca.json). ---------- */
@@ -918,7 +917,7 @@ function showLuce(){
   if(!s){z.textContent="";return}
   let h=`<b>Alba ${hm(s.alba)} · tramonto ${hm(s.tramonto)}</b> a ${esc(st.name)}, ${esc(dLbl())}.`; // 0.72.0: la nota sull'orizzonte libero è in «Come funziona»
   if(isTrota()){const o=AT.d.crepuscolo_ore*36e5;
-    h+=`<span class="ta">Trota fario: più attiva al crepuscolo in tutte le stagioni, cioè circa dalle ${hm(s.tramonto-o)} alle ${hm(s.tramonto+o)}; all'alba dalle ${hm(s.alba-o)} alle ${hm(s.alba+o)}. <small>(${esc(AT.d.fonte.breve)})</small></span>`}
+    h+=`<span class="ta">Trota fario: più attiva al crepuscolo in tutte le stagioni, cioè circa dalle ${hm(s.tramonto-o)} alle ${hm(s.tramonto+o)}; all'alba dalle ${hm(s.alba-o)} alle ${hm(s.alba+o)}.</span>`}
   z.innerHTML=h;
 }
 // Attività della trota fario dalla temperatura misurata oggi (solo nell'intervallo studiato).
@@ -929,7 +928,7 @@ function attTrota(e){
   return f?{f,v}:null;
 }
 const spRegola=e=>e.sp&&e.sp.ok?`<span class="sp">${esc(e.sp.t)}</span>`:"";
-const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `${c?pIc(`tc ${c.liv}`,"t",PLIV[c.liv],esc(c.t)):tlTxt(e)}${a?pIc("ta","a","n",`Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)} (${esc(AT.d.fonte.breve)}).`):""}`};
+const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `${c?pIc(`tc ${c.liv}`,"t",PLIV[c.liv],esc(c.t)):tlTxt(e)}${a?pIc("ta","a","n",`Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)}.`):""}`};
 $("specie").addEventListener("change",()=>{spSel=$("specie").value;showWaters()});
 /* ---------- Tecnica di pesca (scelta di DaDo, 12.12.2026: nomi comuni legati ai testi ufficiali).
    Citazioni dalle Normative di pesca (data/tecniche-pesca.json); si toglie un'acqua solo se la tecnica è vietata di sicuro. ---------- */
@@ -993,16 +992,15 @@ function showRegola(e){
     if(!r.c&&sp.righe.length)h+=`<div class="zi"><b>${esc(cap(spSel))}: lunghezze minime (Art. 22 RALCSP)</b>${sp.righe.map(x=>`<p>${esc(x.specie)}: ${esc(x.misura||"–")}${x.nota?" "+esc(x.nota):""}</p>`).join("")}</div>`;
     const cat=r.c?(r.c===PP.d.laghi.Verbano||r.c===PP.d.laghi.Ceresio?[SPE.d.catture_laghi]:[]):SPE.d.catture.filter(c=>c.cpv===10?nz(spSel)==="temolo":/^(trota|salmerino)/.test(nz(spSel))&&(lago?c.cpv===5:c.cpv!==5)).map(c=>"Art. 22 cpv. "+c.cpv+": "+c.testo);
     if(cat.length)h+=`<div class="zi"><b>Catture massime</b>${cat.map(c=>`<p>${esc(c)}</p>`).join("")}</div>`;
-    h+=`<p class="note">${esc(SPE.d.titolo)}. <a href="${esc(SPE.d.fonte)}">Testo (PDF)</a>.</p>`;
     const tc=tempCons(e);
     if(tc){const f=TS.d.fonti[tc.g.fonte];
-      h+=`<div class="zi"><b>Temperatura dell'acqua</b><p class="tc ${tc.liv}">${esc(tc.t)}</p>`+(f.citazione&&tc.g.fonte==="bafu"?`<p>«${esc(f.citazione)}» (${esc(f.traduzione)})</p>`:"")+(f.nota?`<p>${esc(f.nota)}</p>`:"")+(tc.liv==="freddo"?`<p>«${esc(TS.d.fonti.ucp.citazione)}» <small>(${esc(TS.d.fonti.ucp.titolo)}, a proposito della trota)</small></p>`:"")+`<p class="note">${esc(TS.d.avviso)} Fonte: <a href="${esc(f.url)}">${esc(f.titolo)}</a>.</p></div>`}
+      h+=`<div class="zi"><b>Temperatura dell'acqua</b><p class="tc ${tc.liv}">${esc(tc.t)}</p>`+(f.citazione&&tc.g.fonte==="bafu"?`<p>«${esc(f.citazione)}» (${esc(f.traduzione)})</p>`:"")+(f.nota?`<p>${esc(f.nota)}</p>`:"")+(tc.liv==="freddo"?`<p>«${esc(TS.d.fonti.ucp.citazione)}» <small>(${esc(TS.d.fonti.ucp.titolo)}, a proposito della trota)</small></p>`:"")+`<p class="note">${esc(TS.d.avviso)}</p></div>`}
     const tl=tc?null:tempLago(e);
     if(tl){const f=TS.d.fonti[tl.g.fonte];
-      h+=`<div class="zi"><b>Temperatura dell'acqua (modello Alplakes)</b>`+tl.righe.map(x=>`<p class="tc ${x.liv}">${esc(x.t)}</p>`).join("")+(f.citazione&&tl.g.fonte==="bafu"?`<p>«${esc(f.citazione)}» (${esc(f.traduzione)})</p>`:"")+(f.nota?`<p>${esc(f.nota)}</p>`:"")+`<p class="note">${esc(TS.d.avviso.replace(/ Il consiglio usa .*$/,""))} Temperature calcolate dal modello Alplakes (Eawag), non misurate. Fonte delle soglie: <a href="${esc(f.url)}">${esc(f.titolo)}</a>.</p></div>`}
+      h+=`<div class="zi"><b>Temperatura dell'acqua (modello Alplakes)</b>`+tl.righe.map(x=>`<p class="tc ${x.liv}">${esc(x.t)}</p>`).join("")+(f.citazione&&tl.g.fonte==="bafu"?`<p>«${esc(f.citazione)}» (${esc(f.traduzione)})</p>`:"")+(f.nota?`<p>${esc(f.nota)}</p>`:"")+`<p class="note">${esc(TS.d.avviso.replace(/ Il consiglio usa .*$/,""))} Temperature calcolate da un modello, non misurate.</p></div>`}
   }
   const at=AT.d&&sp&&sp.ok?attTrota(e):null;
-  if(at)h+=`<div class="zi"><b>Attività della trota fario</b><p>Con l'acqua a ${fmt(at.v,1)} °C: ${esc(at.f.testo)}.</p><p>«${esc(at.f.citazione)}»</p><p class="note">${esc(AT.d.fonte.nota)} Fonte: <a href="${esc(AT.d.fonte.url)}">${esc(AT.d.fonte.titolo)}</a>.</p></div>`;
+  if(at)h+=`<div class="zi"><b>Attività della trota fario</b><p>Con l'acqua a ${fmt(at.v,1)} °C: ${esc(at.f.testo)}.</p><p>«${esc(at.f.citazione)}»</p><p class="note">${esc(AT.d.fonte.nota)}</p></div>`; // 0.75.0 (richiesta di DaDo): fonti solo in «Da dove arrivano i dati» e in «Come funziona»
   const tq=tecIn(e,r),td=tqDef();
   if(tq&&td)h+=`<div class="zi"><b>Tecnica: ${esc(td.nome)}</b>${tq.t?`<p>${esc(tq.t)}</p>`:""}${tq.cit.map(k=>TQ.d.citazioni[k]).filter(Boolean).map(c=>`<p>«${esc(c.testo)}» <small>(${esc(c.art)})</small></p>`).join("")}<p class="note">${esc(TQ.d.avviso)} <a href="${esc(TQ.d.fonte)}">Normative di pesca (PDF)</a>.</p></div>`;
   box.innerHTML=h;
@@ -1035,7 +1033,7 @@ async function loadHydro(){
     const da=new Date(Date.now()-3*3600e3).toISOString().slice(0,19)+"Z";
     const rows=HY.st.length?(await gql(`{ water { observations { data_live(where:{ stationNo:{_in:${JSON.stringify(HY.st.map(s=>s.no))}}, timestamp:{_gte:"${da}"} }, limit:10000) { stationNo parameterName timestamp value } } } }`)).data_live||[]:[];
     const L={};for(const x of rows){const k=x.stationNo,o=L[k]||(L[k]={});if(!o[x.parameterName]||x.timestamp>o[x.parameterName].t)o[x.parameterName]={v:x.value,t:x.timestamp}}
-    HY.live=L;HY.err=false;HY.hd=await hdp;$("hsrc").innerHTML=HSRC+(HY.hd?` Previsioni, torbidità e livelli di pericolo: ${esc(HY.hd.fonte)}, dati del ${esc(new Date(HY.hd.generato).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Zurich"}))}. ${esc(HY.hd.avviso)}`:"");
+    HY.live=L;HY.err=false;HY.hd=await hdp;$("hsrc").textContent=""; // 0.75.0 (richiesta di DaDo): fonti solo in «Da dove arrivano i dati» e in «Come funziona»
   }catch(e){HY.err=true;$("hsrc").textContent=navigator.onLine?"Le misure delle stazioni UFAM non sono raggiungibili in questo momento.":"Sei offline: le misure delle stazioni servono la connessione."}
   HY.busy=false;showWaters();if(INS.e)insVis();
 }
@@ -1101,7 +1099,7 @@ async function showHydro(e){
       if(pp)hx+=`<table class="pt"><thead><tr><th>Previsione ${esc(PAR[pp.p][0])} (${esc(PAR[pp.p][1])})</th><th>Mediana</th><th>Minimo – massimo</th></tr></thead><tbody>${pp.giorni.map(gg=>`<tr><td>${esc(new Date(gg.data+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"}))}</td><td>${fmt(gg.mediana_min,PAR[pp.p][2])} – ${fmt(gg.mediana_max,PAR[pp.p][2])}</td><td>${gg.min==null?"–":fmt(gg.min,PAR[pp.p][2])+" – "+fmt(gg.max,PAR[pp.p][2])}</td></tr>`).join("")}</tbody></table>`;
       hx+=`<p class="note">${esc(HY.hd.avviso)}</p>`;
     }
-    $("hmore").outerHTML=hx+`<table class="pt"><thead><tr><th>Misura</th><th>Ultima</th><th>Ultime 24 ore (medie orarie)</th><th>Media di ${MESI[m-1]}</th></tr></thead><tbody>${righe.join("")}</tbody></table><p class="note">La media del mese è calcolata dalle medie mensili UFAM degli anni indicati. ${HSRC}</p>`;
+    $("hmore").outerHTML=hx+`<table class="pt"><thead><tr><th>Misura</th><th>Ultima</th><th>Ultime 24 ore (medie orarie)</th><th>Media di ${MESI[m-1]}</th></tr></thead><tbody>${righe.join("")}</tbody></table>`; // 0.75.0 (richiesta di DaDo): fonti solo in «Da dove arrivano i dati» e in «Come funziona»
   }catch(x){const hm=$("hmore");if(hm)hm.textContent="Ultime 24 ore e medie del mese non disponibili in questo momento."}
 }
 const psTxt=r=>!r||r.s==="chiusa"?"":`<span class="ps${r.s==="aperta"?"":" dub"}">${esc(r.t)}</span>`;
@@ -1176,7 +1174,7 @@ function settoriFiume(e){
 }
 const sgTipo=s=>s.tipo==="Lago"&&s.codice!=="T"?"Lago":s.tipo||"";
 function sgPopup(s){
-  return `<div class="sgpop"><p><b>Settore ${esc(s.codice)}</b>${s.nome?` · ${esc(s.nome)}`:""}</p><p>Tipo: ${esc(sgTipo(s))}</p>${s.osservazioni?`<p>${esc(s.osservazioni)}</p>`:""}<p><small>Fonte: Amministrazione cantonale – Canton Ticino</small></p><button type="button" class="btn alt sgreg" data-c="${esc(s.codice)}">Regole del settore</button></div>`;
+  return `<div class="sgpop"><p><b>Settore ${esc(s.codice)}</b>${s.nome?` · ${esc(s.nome)}`:""}</p><p>Tipo: ${esc(sgTipo(s))}</p>${s.osservazioni?`<p>${esc(s.osservazioni)}</p>`:""}<button type="button" class="btn alt sgreg" data-c="${esc(s.codice)}">Regole del settore</button></div>`;
 }
 // 0.35.0 (richiesta di DaDo): contorni più spessi che crescono con lo zoom, su un bordo bianco che li stacca dalla carta;
 // il settore toccato resta evidenziato con un colore tenue finché la sua scheda è aperta.
@@ -1314,7 +1312,7 @@ async function loadMeteo(ids){
       finally{clearTimeout(to)}}catch(x){c.err=true}
     c.t=Date.now();c.p=null})();return c.p}));
   const ko=todo.filter(id=>MS.c[id].err).length;
-  $("msrc").textContent=ko===todo.length?"Il meteo delle stazioni MeteoSvizzera non è raggiungibile in questo momento.":MSRC;
+  $("msrc").textContent=ko===todo.length?"Il meteo delle stazioni MeteoSvizzera non è raggiungibile in questo momento.":""; // 0.75.0 (richiesta di DaDo): fonti solo in «Da dove arrivano i dati» e in «Come funziona»
   showWaters();if(MS.sel)showMeteo(MS.sel);
 }
 // Ultima misura e valori derivati: pioggia e sole dell'ultima ora, variazione della pressione in 3 ore.
@@ -1343,7 +1341,7 @@ function showMeteo(e){
   if(!h){box.innerHTML=`<p class="note">L'elenco delle stazioni meteo non è disponibile in questo momento.</p>`+prevBox(e);return}
   const m=meteoOra(h.s.id),c=MS.c[h.s.id];
   let x=`<p><b>${esc(e.n)}</b>: stazione MeteoSvizzera <b>${esc(h.s.nome)}</b> (${fmt(h.s.quota)} m s.l.m., a ${fmt(h.d,1)} km dal punto dell'acqua più vicino alla partenza).</p>`;
-  if(m)x+=`<p>Misure delle ore ${esc(hora(m.u.ts))}${vecchio(m.u.ts)?" (dato non recente)":""}: ${esc(meteoVoci(m,true).join(" · "))}.</p><p class="note">La pressione è ridotta al livello del mare (QFF). È mostrata come dato: non la usiamo nei consigli perché non abbiamo trovato studi che la colleghino all'appetito dei pesci. <a href="${esc(h.s.url)}">La stazione sul sito di MeteoSvizzera</a>. ${MSRC}</p>`;
+  if(m)x+=`<p>Misure delle ore ${esc(hora(m.u.ts))}${vecchio(m.u.ts)?" (dato non recente)":""}: ${esc(meteoVoci(m,true).join(" · "))}.</p>`;
   else x+=`<p class="note">${c&&c.err?"Misure non disponibili in questo momento.":"Carico le misure…"}</p>`;
   box.innerHTML=x+prevBox(e);
 }
@@ -1397,7 +1395,7 @@ function prevBox(e){
   if(r.stato==="carico")return T+`<p class="note">Carico le previsioni…</p>`;
   const quota=r.p.h!=null?`, ${fmt(r.p.h)} m s.l.m.`:"",lq=e.pr&&e.pr.hoehenlage_muem>0?` Il lago è a ${fmt(e.pr.hoehenlage_muem)} m s.l.m.`:"";
   const dove=`<p>Punto di previsione MeteoSvizzera più vicino: <b>${esc(pvNome(r.p))}</b> (${fmt(r.d,1)} km dal punto dell'acqua più vicino alla partenza${quota}).${lq}</p>`;
-  const fonte=`<p class="note">Fonte: MeteoSvizzera, previsioni locali calcolate il ${esc(new Date(PV.d.corsa).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Zurich"}))}${pvVecchio()?" (previsione non aggiornata)":""}. Temperature e precipitazioni per l'intera giornata, il tempo per le ore del giorno. Il tempo in montagna può cambiare in fretta.</p>`;
+  const fonte=pvVecchio()?`<p class="note">Previsione non aggiornata.</p>`:""; // 0.75.0 (richiesta di DaDo): fonte e spiegazioni in «Come funziona»
   if(r.stato==="manca")return T+dove+`<p class="note">Per questo giorno la previsione non è ancora disponibile.</p>`+fonte;
   const t=prevVoci(r.v,true).join(" · ");
   return T+dove+`<p>${esc(t.charAt(0).toUpperCase()+t.slice(1))}.</p>`+fonte;
@@ -1469,7 +1467,7 @@ function showLago(e){
   const T=`<p><b>${esc(r.nome)}</b>, ${esc(dLbl())}:</p>`;
   if(r.stato==="errore"){box.innerHTML=T+`<p class="note">${navigator.onLine?"Le temperature del modello Alplakes non sono disponibili in questo momento.":"Sei offline: le temperature dei laghi servono la connessione."}</p>`;return}
   if(r.stato==="carico"){box.innerHTML=T+`<p class="note">Carico le temperature del lago…</p>`;return}
-  const fonte=`<p class="note">${esc(LK.d.avviso)} Valori del ${esc(new Date(LK.d.generato).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Zurich"}))}. ${esc(LK.d.attribuzione)}: <a href="${esc(LK.d.url)}">alplakes.eawag.ch</a>.</p>`;
+  const fonte=`<p class="note">${esc(LK.d.avviso)} Valori del ${esc(new Date(LK.d.generato).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Zurich"}))}.</p>`;
   if(r.stato==="oltre"){box.innerHTML=T+`<p class="note">Il modello arriva fino al ${esc(dataIt(r.fine))}: per il giorno scelto non ci sono temperature.</p>`+fonte;return}
   if(r.stato==="manca"){box.innerHTML=T+`<p class="note">Per questo giorno non abbiamo temperature del modello.</p>`+fonte;return}
   let h=T;
@@ -1566,7 +1564,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.74.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.75.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1882,7 +1880,7 @@ function ptMostra(){
     :`<ul><li>Se abiti in Ticino: alla Cancelleria del tuo Comune.</li><li>Se non abiti in Ticino: in qualsiasi Cancelleria comunale.</li></ul>${ptSportelli(d,false)}<p class="note">Regolamento: ${d.sportello.dilettantistica.map(esc).join("; ")}.</p>`)
     +`<ol><li>Vai allo sportello${PT.t==="D"?" con il tuo attestato SaNa":""}.</li><li>Chiedi la patente e il libretto per segnare le catture.</li><li>Paga e tieni la patente con te quando peschi.</li></ol>`}
   $("pat3").innerHTML=h;
-  $("patfon").innerHTML=`Fonti: ${ptLnk(F.legge.url,F.legge.titolo)}, ${ptLnk(F.regolamento.url,F.regolamento.titolo)}, ${ptLnk(F.punti.url,F.punti.titolo)}, ${ptLnk(F.app.url,F.app.titolo)}${F.sana&&PT.t==="D"?", "+ptLnk(F.sana.url,F.sana.titolo):""}${PT.f==="carta"?", confini dei Comuni e indirizzi: swisstopo":""}. Verifica sempre sul sito del Cantone.`;
+  $("patfon").textContent="Verifica sempre sul sito del Cantone."; // 0.75.0 (richiesta di DaDo): fonti solo in «Da dove arrivano i dati» e in «Come funziona»
 }
 $("patbox").addEventListener("click",ev=>{if(ev.target.closest("#pattutti")){PT.tutti=!PT.tutti;ptMostra();$("pattutti").focus();return}
   const b=ev.target.closest("[data-pt],[data-pf]");if(!b)return;
@@ -2008,7 +2006,7 @@ async function showInsetti(e){
   {const M0=selDate().getMonth()+1,C0=INS.cal||{sp:{}},n0=sp.filter(x=>C0.sp[x.s]&&C0.sp[x.s][M0]).length;
     if(!sp.length)rPut("ins","n","nessun ritrovamento vicino");else if(n0)rPut("ins","v",`adulti a ${MESI[M0-1]}: ${n0===1?"1 specie":n0+" specie"}`);else rPut("ins","g",`nessun adulto a ${MESI[M0-1]}`)}
   const ST=D.stadi||{},usati=[...new Set(sp.flatMap(x=>[...x.ds]))].sort((a,b)=>a-b).map(i=>D.dataset[i]).filter(Boolean);
-  const fonte=`<p class="note">${esc(D.avviso)} Fonte: <a href="${esc(D.fonte)}">GBIF.org</a>${usati.length?", dati di: ":""}${usati.map(x=>`<a href="${esc(x.url)}">${esc(x.titolo)}</a> (${esc(x.licenza)})`).join("; ")}. Aggiornati il ${esc(new Date(D.generato).toLocaleDateString("it-IT",{dateStyle:"short",timeZone:"Europe/Zurich"}))}.</p>`;
+  const fonte=`<p class="note">${esc(D.avviso)}</p>`; // 0.75.0 (richiesta di DaDo): fonti solo in «Da dove arrivano i dati» e in «Come funziona»
   if(!sp.length){box.innerHTML=`<p><b>${nome}</b>: nei dati GBIF non ci sono ritrovamenti vicini a quest'acqua. Non vuol dire che non ci siano insetti: sono stati cercati solo in alcuni posti.</p>`+fonte;return}
   const M=selDate().getMonth()+1,MN=MESI[M-1],C=INS.cal||{sp:{},o:{}},inM=x=>!!(C.sp[x.s]&&C.sp[x.s][M]);
   const tot=o=>Object.values(C.o[o]||{}).reduce((a,b)=>a+b,0),gia=sp.filter(inM),senzaA=sp.filter(x=>!C.sp[x.s]).length;
@@ -2158,10 +2156,10 @@ async function showPesci(e){
   const sp=D?pesciDi(e,D):[];
   rPut("pes","n",sp.length?(sp.length===1?"1 specie trovata":sp.length+" specie trovate")+(L?" e liste del Cantone":""):L?"liste del Cantone":"nessun ritrovamento vicino");
   let h="";
-  if(L){h+=`<div class="ical"><h3>Dai documenti del Cantone</h3>`+L.fonti.map(F=>`<p><b>${esc(F.cosa)}:</b> ${F.specie.map(x=>esc(x.it)+(x.incerta?" (determinazione incerta)":"")).join(", ")}.<br><span class="note">Fonte: <a href="${esc(F.url)}">${esc(F.titolo)}</a></span></p>`).join("")+`<p class="note">${esc(PES.l.avviso)}</p></div>`}
+  if(L){h+=`<div class="ical"><h3>Dai documenti del Cantone</h3>`+L.fonti.map(F=>`<p><b>${esc(F.cosa)}:</b> ${F.specie.map(x=>esc(x.it)+(x.incerta?" (determinazione incerta)":"")).join(", ")}.</p>`).join("")+`<p class="note">${esc(PES.l.avviso)}</p></div>`}
   if(D){
     const usati=[...new Set(sp.flatMap(x=>[...x.ds]))].sort((a,b)=>a-b).map(i=>D.dataset[i]).filter(Boolean);
-    const fonte=`<p class="note">${esc(D.avviso)} Fonte: <a href="${esc(D.fonte)}">GBIF.org</a>${usati.length?", dati di: ":""}${usati.map(x=>`<a href="${esc(x.url)}">${esc(x.titolo)}</a> (${esc(x.licenza)})`).join("; ")}. ${PES.l?`Nomi italiani: <a href="${esc(PES.l.fonti_nomi["lista-rossa"].url)}">Lista Rossa UFAM 2022</a> e studio del Ceresio 2020. `:""}Aggiornati il ${esc(new Date(D.generato).toLocaleDateString("it-IT",{dateStyle:"short",timeZone:"Europe/Zurich"}))}.</p>`;
+    const fonte=`<p class="note">${esc(D.avviso)}</p>`; // 0.75.0 (richiesta di DaDo): fonti solo in «Da dove arrivano i dati» e in «Come funziona»
     if(!sp.length)h+=`<p><b>${nome}</b>: nei dati GBIF non ci sono ritrovamenti di pesci vicini a quest'acqua. Non vuol dire che non ci siano pesci: sono stati cercati solo in alcuni posti.</p>`+fonte;
     else{const V=PES.tutti?sp:sp.slice(0,PES_MAX);
       h+=`<p><b>${nome}</b>: ${sp.length===1?"1 specie trovata":sp.length+" specie trovate"} nei dintorni, dalle più trovate.</p><ul class="ins">`+V.map(x=>`<li>${pesNome(x)}<br>${x.n===1?"1 ritrovamento":x.n+" ritrovamenti"}${x.a0?`, ${x.a0===x.a1?x.a0:x.a0+"–"+x.a1}`:""}. Punto ${x.km<0.05?"a meno di 100 m":"a "+fmt(x.km,1)+" km"} dall'acqua, preciso entro ${fmt(x.u/1000,1)} km.</li>`).join("")+`</ul>`+
@@ -2265,7 +2263,7 @@ function regoleSettore(s){
 async function showRegoleSettore(c){
   if(RG.d===undefined)RG.d=await getRG();
   const s=SG.d&&SG.d.settori.find(x=>x.codice===c);if(!s)return;
-  let h=`<h3 id="rdt">Settore ${esc(s.codice)}${s.nome?` · ${esc(s.nome)}`:""}</h3><p>${esc(sgTipo(s))} · Fonte: Amministrazione cantonale – Canton Ticino</p>`+(s.osservazioni?`<p class="tq dub">${esc(s.osservazioni)}</p>`:"");
+  let h=`<h3 id="rdt">Settore ${esc(s.codice)}${s.nome?` · ${esc(s.nome)}`:""}</h3><p>${esc(sgTipo(s))}</p>`+(s.osservazioni?`<p class="tq dub">${esc(s.osservazioni)}</p>`:"");
   if(!RG.d)h+=`<p>Le regole non sono disponibili in questo momento. Verifica sul <a href="https://www.ti.ch/pesca">sito della pesca del Cantone</a>.</p>`;
   else{const g=regoleSettore(s),es=rgEstiva(),A=rgDividi(g.principali,g.ctx,es),B=rgDividi(g.speciali,g.ctx,es);
     if(g.principali.length)h+=`<h4>Regole principali</h4>${A.vis.map(r=>rgOrario(r,es)).join("")}`;

@@ -7,6 +7,20 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.75.0] - 2026-12-18
+
+### Cambiato
+- Fonti solo nelle loro sezioni (richiesta di DaDo): dalla pagina principale sono tolte le righe con le fonti. Riguarda stazioni UFAM, meteo, previsioni, temperatura del lago, periodi, zone di protezione, regole, temperatura per il pesce, attività della trota, settori, guida alla patente, insetti, pesci, popup della valutazione e della carta. Le fonti restano in «Da dove arrivano i dati» e in «Come funziona».
+- Restano a schermo le avvertenze («fanno stato le descrizioni del decreto», «valori di un modello, non misure», «Verifica sempre sul sito del Cantone»), i messaggi di errore e le citazioni parola per parola delle norme e degli studi.
+- Nell'angolo della carta restano «© swisstopo» e «Fonte: Amministrazione cantonale – Canton Ticino», chieste dalle condizioni d'uso.
+
+### Aggiunto
+- «Come funziona»: elenco delle raccolte GBIF di pesci e insetti con la licenza, documenti del Cantone e Lista Rossa per i pesci dei laghi, note su stazioni, modello Alplakes («Data: Alplakes, Eawag (CC BY 4.0)»), pressione e previsioni.
+
+### Test
+- 2 test nuovi.
+- 21 test vecchi aggiornati perché controllavano le fonti tolte (0.6.0, 0.7.0, 0.9.0, 0.11.0, 0.12.0, 0.13.0, 0.14.0, 0.15.0, 0.16.0, 0.26.0, 0.33.0, 0.34.0, 0.40.0, 0.41.0, 0.42.0, 0.65.0).
+
 ## [0.74.0] - 2026-12-18
 
 ### Cambiato
