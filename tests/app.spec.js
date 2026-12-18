@@ -3656,11 +3656,11 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
     await expect(sp.first()).toContainText("10 ritrovamenti, 2020. Mesi — stadio non indicato: giugno.");
     await b.locator("details.insg > summary").click(); // 0.53.0: gruppi chiusi, si aprono con un tocco
     const t = b.locator(".itog");
-    await expect(t).toHaveText("Mostra tutte le 7 specie");
+    await expect(t).toHaveText("Mostra di più (altre 2 specie)"); // 0.78.0 (richiesta di DaDo): stessa scritta «Mostra di più» di tutti gli elenchi
     await expect(t).toHaveAttribute("aria-expanded", "false");
     await t.focus(); await page.keyboard.press("Enter");
     await expect(sp).toHaveCount(7);
-    await expect(b.locator(".itog")).toHaveText("Mostra solo le più trovate");
+    await expect(b.locator(".itog")).toHaveText("Mostra di meno");
     await expect(b.locator(".itog")).toBeFocused();
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
@@ -5395,18 +5395,19 @@ test.describe("Pesci (0.65.0)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("più di 8 specie: si vedono le più trovate e un pulsante mostra tutte, anche da tastiera", async ({ page }) => {
+  // 0.78.0 (richiesta di DaDo): 5 specie invece di 8, scritta «Mostra di più»
+  test("più di 5 specie: si vedono le più trovate e un pulsante mostra tutte, anche da tastiera", async ({ page }) => {
     await open(page, { pesci: { ...PESCI, r: Array.from({ length: 10 }, (_, i) => ["Specie " + String.fromCharCode(65 + i), null, "x", 46.24, 8.846, 500, 2020, 6, 0, 20 - i]) } });
     await page.locator("#tr .lnk", { hasText: "Verzasca" }).click(); await apri(page);
     const li = page.locator("#peslist ul.ins > li"), t = page.locator("#peslist .ptog");
-    await expect(li).toHaveCount(8);
+    await expect(li).toHaveCount(5);
     await expect(li.first()).toContainText("Specie A");
-    await expect(t).toHaveText("Mostra tutte le 10 specie"); await expect(t).toHaveAttribute("aria-expanded", "false");
+    await expect(t).toHaveText("Mostra di più (altre 5 specie)"); await expect(t).toHaveAttribute("aria-expanded", "false");
     expect((await t.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await t.focus(); await page.keyboard.press("Enter");
     await expect(li).toHaveCount(10);
     await expect(page.locator("#peslist .ptog")).toBeFocused();
-    await expect(page.locator("#peslist .ptog")).toHaveText("Mostra solo le più trovate");
+    await expect(page.locator("#peslist .ptog")).toHaveText("Mostra di meno");
   });
 
   for (const [w, sch] of [[360, "light"], [360, "dark"], [720, "light"], [1200, "dark"]]) {
@@ -6163,6 +6164,70 @@ test.describe("Icona colorata al posto di quella a linee (0.77.0)", () => {
     await open(page);
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
     await apri(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
+});
+
+test.describe("Al massimo 5 informazioni per elenco nel dettaglio (0.78.0)", () => {
+  const apri = async page => { const b = page.locator("#dettog"); if ((await b.getAttribute("aria-expanded")) !== "true") await b.click(); };
+  const vis = loc => loc.evaluateAll(n => n.filter(x => !x.hidden && x.offsetParent !== null).length);
+  test("periodi del Lago Maggiore: 5 righe, le specie in divieto sempre visibili, «Mostra di più» apre e richiude", async ({ page }) => {
+    const { errors } = await open(page, { periodi: "reale" });
+    await page.locator(".lnk", { hasText: "Lago Maggiore" }).first().click(); await apri(page);
+    await page.locator("#ptog").click();
+    const R = page.locator("#plist table.pt tbody tr"), n = await R.count();
+    expect(n).toBeGreaterThan(5);
+    await expect.poll(() => vis(R)).toBe(5);
+    const on = await page.locator("#plist table.pt tbody tr.on").count();
+    expect(await page.locator("#plist table.pt tbody tr.on").evaluateAll(x => x.filter(r => r.hidden).length)).toBe(Math.max(0, on - 5));
+    const b = page.locator("#plist .p5");
+    await expect(b).toHaveText(`Mostra di più (altre ${n - 5})`);
+    await expect(b).toHaveAttribute("aria-expanded", "false");
+    expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await b.focus(); await page.keyboard.press("Enter");
+    await expect.poll(() => vis(R)).toBe(n);
+    await expect(b).toHaveText("Mostra di meno"); await expect(b).toHaveAttribute("aria-expanded", "true");
+    await b.click();
+    await expect.poll(() => vis(R)).toBe(5);
+    expect(errors).toEqual([]);
+  });
+
+  test("zone di protezione con più di 5 punti: 5 riquadri e «Mostra di più» con gli altri", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator(".lnk", { hasText: "Lago Maggiore" }).first().click(); await apri(page);
+    await page.locator("#ztog").click();
+    const Z = page.locator("#zlist > .zi"), n = await Z.count();
+    expect(n).toBeGreaterThan(5);
+    await expect.poll(() => vis(Z)).toBe(5);
+    const b = page.locator("#zlist .p5");
+    await expect(b).toHaveText(`Mostra di più (${n - 5 === 1 ? "un'altra" : "altre " + (n - 5)})`);
+    await b.click();
+    await expect.poll(() => vis(Z)).toBe(n);
+    // un'altra acqua: di nuovo chiuso
+    await page.locator("#tr .lnk", { hasText: "Ticino" }).first().click();
+    const Z2 = page.locator("#zlist > .zi"), n2 = await Z2.count();
+    await expect.poll(() => vis(Z2)).toBe(Math.min(5, n2));
+    await expect(page.locator("#zlist .p5")).toHaveCount(n2 > 5 ? 1 : 0);
+    expect(errors).toEqual([]);
+  });
+
+  test("elenchi di 5 o meno: nessun «Mostra di più»", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click(); await apri(page);
+    for (const id of ["hlist", "llist", "mlist", "plist", "zlist"]) {
+      const t = await page.locator(`#${id} table tbody tr`).count(), z = await page.locator(`#${id} > .zi`).count();
+      if (t <= 5 && z <= 5) await expect(page.locator(`#${id} .p5`)).toHaveCount(0);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("telefono 360 px in tema scuro: il pulsante sta nello schermo, niente scorrimento orizzontale", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await open(page, { periodi: "reale" });
+    await page.locator(".lnk", { hasText: "Lago Maggiore" }).first().click(); await apri(page);
+    await page.locator("#ptog").click();
+    await expect(page.locator("#plist .p5")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
 });

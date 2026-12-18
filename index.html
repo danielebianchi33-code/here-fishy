@@ -113,7 +113,7 @@ h3 span{color:var(--soft);font-weight:600}
 #wretry[hidden]{display:none}
 .more{margin:6px 0}
 .zp{display:block;font-size:14px;font-weight:600;color:light-dark(#a3261a,#ff9a85)}
-.zi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.zi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}.p5h[hidden]{display:none!important}
 .zi b{display:block;font-size:15px}
 .zi p{margin:4px 0 0}
 .rpop{font-size:15px;line-height:1.4}.rpop h3{margin:0 0 4px;font-size:18px}.rpop h4{margin:12px 0 4px;font-size:16px}
@@ -1564,7 +1564,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.77.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.78.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1968,6 +1968,21 @@ function insettiDi(e,D){
   }
   return {sp:Object.values(sp),senza};
 }
+/* 0.78.0 (richiesta di DaDo): in ogni riquadro del dettaglio si vedono al massimo 5 informazioni per elenco (righe delle tabelle,
+   riquadri con i punti, specie); le altre con «Mostra di più». Nelle tabelle dei periodi le specie in divieto nel giorno scelto restano sempre visibili. */
+const P5=5,p5N=n=>n===1?"un'altra":"altre "+n;
+const p5Btn=(n,k)=>`<button type="button" class="lnkb p5" data-k="${k}" aria-expanded="false">Mostra di più (${p5N(n)})</button>`;
+function p5(box){
+  for(const t of box.querySelectorAll("table")){if(t.dataset.p5)continue;t.dataset.p5="1";const R=t.tBodies[0]?[...t.tBodies[0].rows]:[];if(R.length<=P5)continue;
+    const k=new Set(R.filter(x=>x.classList.contains("on")).slice(0,P5));for(const x of R){if(k.size>=P5)break;k.add(x)}
+    const H=R.filter(x=>!k.has(x));for(const x of H){x.hidden=true;x.classList.add("p5h")}t.insertAdjacentHTML("afterend",p5Btn(H.length,"t"))}
+  const Z=[...box.querySelectorAll(":scope>.zi")];
+  if(Z.length>P5&&!box.querySelector(':scope>.p5[data-k="z"]')){const H=Z.slice(P5);for(const x of H){x.hidden=true;x.classList.add("p5h")}H[H.length-1].insertAdjacentHTML("afterend",p5Btn(H.length,"z"))}
+}
+["hlist","llist","mlist","plist","zlist","peslist","ilist"].forEach(id=>{const b=$(id);new MutationObserver(()=>p5(b)).observe(b,{childList:true,subtree:true});p5(b);
+  b.addEventListener("click",ev=>{const n=ev.target.closest(".p5");if(!n)return;const o=n.getAttribute("aria-expanded")!=="true";
+    const H=n.dataset.k==="t"?[...n.previousElementSibling.querySelectorAll("tr.p5h")]:[...b.querySelectorAll(":scope>.zi.p5h")];
+    for(const x of H)x.hidden=!o;n.setAttribute("aria-expanded",String(o));n.textContent=o?"Mostra di meno":`Mostra di più (${p5N(H.length)})`})});
 $("ilist").addEventListener("toggle",ev=>{const d=ev.target;if(!d.classList||!d.classList.contains("insg"))return;d.open?INS.gop.add(d.dataset.o):INS.gop.delete(d.dataset.o)},true); // 0.53.0: gruppi chiusi, restano come li lascia l'utente
 $("ilist").addEventListener("click",ev=>{const b=ev.target.closest(".itog");if(!b||!INS.e)return;const k=b.dataset.o;
   INS.aperti.has(k)?INS.aperti.delete(k):INS.aperti.add(k);showInsetti(INS.e).then(()=>{const n=$("ilist").querySelector(`.itog[data-o="${k}"]`);if(n)n.focus()})});
@@ -2027,7 +2042,7 @@ async function showInsetti(e){
       const per=Object.entries(x.mesi).map(([k,S])=>`${k==="x"?"stadio non indicato":esc(ST[k]||k)}: ${esc(mesiTxt(S))}`).join("; ");
       const am=C.sp[x.s]?Object.keys(C.sp[x.s]).map(Number):[];
       return `<li><i>${esc(x.s)}</i>${x.f?` <small>(${esc(x.f)})</small>`:""}${inM(x)?` <span class="iadu">adulti a ${esc(MN)}</span>`:""}<br>${am.length?`Adulti raccolti in Ticino: ${esc(mesiTxt(new Set(am)))}.<br>`:""}${x.n===1?"1 ritrovamento":x.n+" ritrovamenti"}${x.a0?`, ${x.a0===x.a1?x.a0:x.a0+"–"+x.a1}`:""}${per?`. Mesi — ${per}`:""}. Punto ${x.km<0.05?"a meno di 100 m":"a "+fmt(x.km,1)+" km"} dall'acqua, preciso entro ${fmt(x.u/1000,1)} km.</li>`}).join("")+`</ul>`+
-      (L.length>INS_MAX?`<button type="button" class="btn alt itog" data-o="${esc(O.k)}" aria-expanded="${tutti}">${tutti?"Mostra solo le più trovate":"Mostra tutte le "+L.length+" specie"}</button>`:"")+`</details>`;
+      (L.length>INS_MAX?`<button type="button" class="btn alt itog" data-o="${esc(O.k)}" aria-expanded="${tutti}">${tutti?"Mostra di meno":`Mostra di più (${p5N(L.length-INS_MAX)} specie)`}</button>`:"")+`</details>`;
   }
   box.innerHTML=h+fonte;
 }
@@ -2035,7 +2050,7 @@ async function showInsetti(e){
    (scripts/build-pesci.js) con la stessa regola degli insetti: un ritrovamento conta per un'acqua se l'acqua passa entro la sua
    precisione. Per Verbano e Ceresio anche le specie dei documenti del Cantone e i nomi italiani (Lista Rossa UFAM 2022 e studio del
    Ceresio) in data/pesci-laghi.json (scripts/build-pesci-laghi.js). Pescabili o no: il riquadro non giudica, l'icona resta grigia. ---------- */
-const PES={d:undefined,l:undefined,p:null,c:new Map(),e:null,tutti:false},PES_MAX=8;
+const PES={d:undefined,l:undefined,p:null,c:new Map(),e:null,tutti:false},PES_MAX=5; // 0.78.0 (richiesta di DaDo): 5 informazioni, le altre con «Mostra di più»
 async function getPesci(){
   if(PES.d!==undefined)return PES.d;if(PES.p)return PES.p;
   const js=async u=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);try{const r=await fetch(u,{signal:ac.signal});return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(to)}};
@@ -2167,7 +2182,7 @@ async function showPesci(e){
     if(!sp.length)h+=`<p><b>${nome}</b>: nei dati GBIF non ci sono ritrovamenti di pesci vicini a quest'acqua. Non vuol dire che non ci siano pesci: sono stati cercati solo in alcuni posti.</p>`+fonte;
     else{const V=PES.tutti?sp:sp.slice(0,PES_MAX);
       h+=`<p><b>${nome}</b>: ${sp.length===1?"1 specie trovata":sp.length+" specie trovate"} nei dintorni, dalle più trovate.</p><ul class="ins">`+V.map(x=>`<li>${pesNome(x)}<br>${x.n===1?"1 ritrovamento":x.n+" ritrovamenti"}${x.a0?`, ${x.a0===x.a1?x.a0:x.a0+"–"+x.a1}`:""}. Punto ${x.km<0.05?"a meno di 100 m":"a "+fmt(x.km,1)+" km"} dall'acqua, preciso entro ${fmt(x.u/1000,1)} km.</li>`).join("")+`</ul>`+
-        (sp.length>PES_MAX?`<button type="button" class="btn alt itog ptog" aria-expanded="${PES.tutti}">${PES.tutti?"Mostra solo le più trovate":"Mostra tutte le "+sp.length+" specie"}</button>`:"")+fonte}
+        (sp.length>PES_MAX?`<button type="button" class="btn alt itog ptog" aria-expanded="${PES.tutti}">${PES.tutti?"Mostra di meno":`Mostra di più (${p5N(sp.length-PES_MAX)} specie)`}</button>`:"")+fonte}
   }
   box.innerHTML=h;
 }

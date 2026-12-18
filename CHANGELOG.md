@@ -7,6 +7,20 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.78.0] - 2026-12-18
+
+### Cambiato
+- Dettaglio della valutazione: al massimo 5 informazioni per elenco (richiesta di DaDo). Il resto si apre con «Mostra di più (altre N)» e si richiude con «Mostra di meno».
+- Vale per le righe delle tabelle (periodi di pesca, temperature del lago, meteo, previsioni) e per i punti del decreto nelle zone di protezione.
+- Nei periodi di pesca le specie in divieto nel giorno scelto restano sempre visibili.
+- I pesci mostrano 5 specie invece di 8. Pesci e insetti usano la stessa scritta «Mostra di più».
+
+### Test
+- 4 test nuovi.
+- 2 test vecchi aggiornati per la nuova scritta e per le 5 specie:
+  - insetti (0.26.0);
+  - pesci (0.65.0).
+
 ## [0.77.0] - 2026-12-18
 
 ### Cambiato
