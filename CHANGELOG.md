@@ -7,6 +7,18 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.80.0] - 2026-12-18
+
+### Cambiato
+- Profilo del pescatore (richiesta di DaDo, disegni approvati il 18.12.2026): accanto al titolo c'è la sagoma del pescatore con la tecnica preferita, al posto del triangolo.
+  - Le sagome sono 7, una per tecnica: galleggiante, fondo, spinning, pesciolino, mosca, traina, notturna.
+  - Senza preferenza c'è la figura con la canna in verticale, nello stile del pittogramma dato da DaDo.
+  - La sagoma cambia quando si salva il profilo.
+  - Una freccina sottile a destra dice se il profilo è aperto o chiuso, come negli altri riquadri.
+
+### Test
+- 4 test nuovi. Nessun test vecchio modificato.
+
 ## [0.79.0] - 2026-12-18
 
 ### Cambiato

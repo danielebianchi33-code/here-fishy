@@ -6268,3 +6268,52 @@ test.describe("Icona della riga «Pesci» secondo il pesce scelto (0.79.0)", () 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
 });
+
+test.describe("Sagoma del pescatore nel profilo (0.80.0)", () => {
+  const leggi = () => { const s = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8"); return JSON.parse(s.match(/const PFIC=(\{.*?\});\n/)[1]); };
+  test("ogni tecnica delle Normative ha la sua sagoma, tutte diverse, più «Nessuna preferenza»", async () => {
+    const PFIC = leggi(), TQ = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "data", "tecniche-pesca.json"), "utf8"));
+    for (const t of TQ.tecniche) expect(PFIC[t.id], t.id).toBeTruthy();
+    expect(PFIC[""]).toBeTruthy();
+    expect(new Set(Object.values(PFIC)).size).toBe(Object.keys(PFIC).length);
+  });
+
+  test("senza profilo: sagoma «Nessuna preferenza»; salvata una tecnica, la sagoma cambia; niente triangolo", async ({ page }) => {
+    const { errors } = await open(page);
+    const ic = page.locator("#pfbox > summary > svg.pfic");
+    await expect(ic).toHaveCount(1);
+    await expect(ic).toHaveAttribute("aria-hidden", "true");
+    await expect(ic).toHaveAttribute("data-t", "");
+    expect(await page.locator("#pfbox > summary").evaluate(n => getComputedStyle(n, "::before").content)).toBe("none");
+    const PFIC = leggi();
+    for (const t of ["mosca", "traina"]) {
+      if (!(await page.locator("#pfform").isVisible())) await page.locator("#pfmod").click();
+      await page.locator("#pftq").selectOption(t);
+      await page.locator("#pfform button[type=submit]").click();
+      await expect(page.locator("#dmsg")).toContainText("Profilo salvato.");
+      await expect(ic).toHaveAttribute("data-t", t);
+      expect(await ic.evaluate((n, h) => { const x = document.createElementNS("http://www.w3.org/2000/svg", "svg"); x.innerHTML = h; return n.innerHTML === x.innerHTML; }, PFIC[t])).toBe(true);
+    }
+    const b = await ic.boundingBox(); expect(b.width).toBeGreaterThanOrEqual(40);
+    // la sagoma resta dopo una nuova apertura dell'app
+    await page.reload();
+    await expect(page.locator("#pfic")).toHaveAttribute("data-t", "traina");
+    expect(errors).toEqual([]);
+  });
+
+  test("la freccina a destra gira quando il profilo si apre e si chiude", async ({ page }) => {
+    await open(page);
+    const s = page.locator("#pfbox > summary"), rot = () => s.evaluate(x => getComputedStyle(x, "::after").transform);
+    const a = await rot();
+    await s.click();
+    await expect.poll(rot).not.toBe(a);
+  });
+
+  test("telefono 360 px in tema scuro: sagoma chiara, niente scorrimento orizzontale", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await open(page);
+    expect(await page.locator("#pfic").evaluate(n => getComputedStyle(n).color)).toBe("rgb(228, 239, 237)");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
+});
