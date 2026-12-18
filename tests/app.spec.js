@@ -6231,3 +6231,40 @@ test.describe("Al massimo 5 informazioni per elenco nel dettaglio (0.78.0)", () 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
 });
+
+test.describe("Icona della riga «Pesci» secondo il pesce scelto (0.79.0)", () => {
+  const apri = async page => { const b = page.locator("#dettog"); if ((await b.getAttribute("aria-expanded")) !== "true") await b.click(); };
+  test("la riga «Pesci» mostra il pesce scelto nel filtro, grigio, come nella valutazione; cambia con il filtro", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click(); await apri(page);
+    const r = page.locator("#pestog > svg.rpes");
+    await expect(r).toHaveCount(1);
+    await expect(r).toHaveAttribute("aria-hidden", "true");
+    await expect(r).toHaveAttribute("data-p", "");
+    await expect(page.locator("#pestog svg")).toHaveCount(1);
+    for (const v of ["Temolo", "Luccio"]) {
+      await page.locator("#specie").selectOption(v);
+      await expect(page.locator("#gfish")).toHaveAttribute("data-p", v.toLowerCase());
+      await expect(page.locator("#pestog > svg.rpes")).toHaveAttribute("data-p", v.toLowerCase());
+      // stesso disegno del pesce della valutazione
+      expect(await page.locator("#pestog > svg.rpes").innerHTML()).toBe(await page.locator("#gfish").innerHTML());
+      await expect(page.locator("#pestog svg")).toHaveCount(1);
+    }
+    // grigio: i pesci non entrano nella valutazione
+    expect(await page.locator("#pestog > svg.rpes .f").first().evaluate(n => getComputedStyle(n).fill)).toBe("rgb(138, 154, 160)");
+    await page.locator("#specie").selectOption("");
+    await expect(page.locator("#pestog > svg.rpes")).toHaveAttribute("data-p", "");
+    expect(errors).toEqual([]);
+  });
+
+  test("telefono 360 px in tema scuro: icona e titolo sulla stessa riga, niente scorrimento orizzontale", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click(); await apri(page);
+    const i = await page.locator("#pestog > svg.rpes").boundingBox(), t = await page.locator("#pestog .rtit").boundingBox();
+    expect(i.x + i.width).toBeLessThanOrEqual(t.x + 1);
+    expect(Math.abs((i.y + i.height / 2) - (t.y + t.height / 2))).toBeLessThan(14);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
+});
