@@ -6468,3 +6468,34 @@ test.describe("Allarme se il fiume sale, ad app aperta (0.81.0)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
 });
+
+test.describe("Tag automatici delle versioni (strumento, 19.12.2026)", () => {
+  const fs = require("fs"), path = require("path");
+  const { versioni, note } = require("../scripts/tag-versioni.js");
+  const R = path.join(__dirname, "..");
+  test("ogni versione del CHANGELOG ha il suo commit, in ordine, e la versione attuale è l'ultima", async () => {
+    const cl = fs.readFileSync(path.join(R, "CHANGELOG.md"), "utf8");
+    const nel = [...cl.matchAll(/^## \[(\d+\.\d+\.\d+)\]/gm)].map(m => m[1]).reverse();
+    const V = versioni();
+    expect(V.map(x => x.v)).toEqual(nel);
+    expect(V.every(x => /^[0-9a-f]{40}$/.test(x.c))).toBe(true);
+    expect(V[V.length - 1].v).toBe(require("../package.json").version);
+    expect(V.slice(0, 2).map(x => x.v)).toEqual(["0.1.0", "0.2.0"]);
+  });
+  test("le note della Release sono il testo della versione nel CHANGELOG", async () => {
+    const cl = "# C\n\n## [1.2.0] - 2026-12-19\n### Aggiunto\n- uno\n\n## [1.1.0] - 2026-12-18\n- due\n";
+    expect(note(cl, "1.2.0")).toBe("### Aggiunto\n- uno");
+    expect(note(cl, "1.1.0")).toBe("- due");
+    expect(note(cl, "9.9.9")).toBe("");
+  });
+  test("l'automazione parte su main quando cambia package.json, con il permesso di scrivere e le versioni attuali delle azioni", async () => {
+    const y = fs.readFileSync(path.join(R, ".github", "workflows", "tag-versioni.yml"), "utf8");
+    expect(y).toContain("branches: [main]");
+    expect(y).toContain("paths: [package.json]");
+    expect(y).toContain("contents: write");
+    expect(y).toContain("fetch-depth: 0");
+    expect(y).toContain("actions/checkout@v7");
+    expect(y).toContain('node-version: "24"');
+    expect(y).toContain("node scripts/tag-versioni.js");
+  });
+});

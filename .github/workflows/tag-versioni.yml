@@ -1,0 +1,40 @@
+name: Tag delle versioni
+
+# A ogni aggiornamento di main crea il tag vX.Y.Z e la Release della versione in package.json, se non ci sono ancora
+# (richiesta di DaDo, 19.12.2026). Avviata a mano con «tutte», crea anche i tag e le Release delle versioni passate.
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+    inputs:
+      tutte:
+        description: "Anche le versioni passate"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag-versioni
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Crea tag e Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/tag-versioni.js ${{ inputs.tutte && '--tutte' || '' }}
