@@ -148,6 +148,10 @@ select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;
 .gv.l1,.gv.l2{border-left:4px solid var(--red);padding-left:8px}
 .tc,.ta{display:block;font-size:14px;font-weight:600;margin-top:2px}
 .tc.no,.tc.att{border-left:4px solid var(--red);padding-left:8px}
+/* 0.81.0: allarme se il fiume sale */
+.apbox{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px}.apbox[hidden]{display:none}.apbox h3{margin:0 0 6px;font-size:18px}.apbox p{margin:0 0 8px}.apbox.on{border:2px solid var(--red)}
+.apbox .btn{margin-top:4px}.apbox .btn[hidden]{display:none}.apst{font-size:15px;margin:8px 0 0}.apst:empty{display:none}.apst .att{color:var(--red);font-weight:600}
+.appop{border:3px solid var(--red)}.appop h3{color:var(--red);font-size:22px}.appop p{font-size:17px;margin:0 0 10px}.gpop.appop .btn{background:var(--red);color:#fff;min-height:56px;font-size:19px;font-weight:700}
 .lnk .pi{display:inline-flex;vertical-align:middle;margin:6px 8px 0 0;padding:0;border:0}.lnk .pi .pic{width:22px;height:22px;stroke:var(--soft);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}.lnk .pi.gv .pic,.lnk .pi.tc .pic{stroke:var(--ink);stroke-width:1.5}
 .sp{display:block;font-size:14px;font-weight:600;color:var(--ink)}
 input[type=date]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -406,6 +410,12 @@ a.lnkb{display:inline-flex;align-items:center}
         </div>
       </div>
     </div>
+    <!-- 0.81.0 (scelte di DaDo, 19.12.2026): allarme se il fiume sale, solo ad app aperta; fuori dalla valutazione, che a schermo mostra solo titolo e pesce (0.39.1) -->
+      <div class="box apbox" id="apbox" hidden><h3>Allarme se il fiume sale</h3><div id="aptxt"></div>
+        <button type="button" class="btn" id="apbtn" hidden>Sono in acqua: avvisami se il fiume sale</button>
+        <p class="apst" id="apst" role="status" aria-live="polite"></p></div>
+      <dialog id="appop" class="gpop appop" role="alertdialog" aria-labelledby="appt" aria-describedby="apptx"><h3 id="appt">Attenzione: il fiume sta salendo</h3><div id="apptx"></div>
+        <button type="button" class="btn" id="appx">Ho capito, spegni la sirena</button></dialog>
     <div class="box rbox" id="dbox">
       <h2><button type="button" class="rtog" id="diatog" aria-expanded="true" aria-controls="diacorpo"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1Z"/><path d="M5 17a2 2 0 0 1 2-2h12M9 7h6"/></svg><span class="rtit">Diario delle uscite</span></button></h2>
       <div id="diacorpo" class="rbody">
@@ -467,7 +477,7 @@ a.lnkb{display:inline-flex;align-items:center}
       <div class="fgrid">
         <details class="fon"><summary><h3>Carta e ricerca dei luoghi</h3></summary><p>Carta nazionale, foto aeree e ricerca di località, laghi e fiumi.</p><p class="note">swisstopo, geo.admin.ch. Gratuito, con attribuzione «© swisstopo».</p><a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg" target="_blank" rel="noopener">Condizioni d'uso</a></details>
         <details class="fon"><summary><h3>Laghi e fiumi nel raggio</h3></summary><p>Contorni dei laghi, corsi d'acqua e confine del Ticino.</p><p class="note">swisstopo (swissTLM3D, swissBOUNDARIES3D) e UFAM (laghi VEC25), geo.admin.ch.</p><a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a></details>
-        <details class="fon"><summary><h3>Livello, portata e temperatura dell'acqua</h3></summary><p>Misure delle stazioni idrologiche, ultime ore e medie.</p><p class="note">Ufficio federale dell'ambiente (UFAM), servizio dati data.bafu.admin.ch. Licenza «Open use. Must provide the source».</p><a href="https://www.hydrodaten.admin.ch/" target="_blank" rel="noopener">hydrodaten.admin.ch</a></details>
+        <details class="fon"><summary><h3>Livello, portata e temperatura dell'acqua</h3></summary><p>Misure delle stazioni idrologiche, ultime ore e medie. Con «Sono in acqua» si rilegge ogni 5 minuti la stazione a monte per l'allarme se il fiume sale.</p><p class="note">Ufficio federale dell'ambiente (UFAM), servizio dati data.bafu.admin.ch. Licenza «Open use. Must provide the source».</p><a href="https://www.hydrodaten.admin.ch/" target="_blank" rel="noopener">hydrodaten.admin.ch</a></details>
         <details class="fon"><summary><h3>Torbidità, pericolo di piena e previsioni dei fiumi</h3></summary><p>Usati nel giudizio dell'acqua. Aggiornati ogni ora.</p><p class="note">UFAM, hydrodaten.admin.ch. Testi dei gradi di pericolo dalla pagina ufficiale dei 5 gradi di pericolo.</p><a href="https://www.hydrodaten.admin.ch/it/die-5-gefahrenstufen-fuer-hochwasser" target="_blank" rel="noopener">I 5 gradi di pericolo</a></details>
         <details class="fon"><summary><h3>Soglia di torbidità (20 NTU)</h3></summary><p>Da quando la torbidità diventa un'attenzione nel giudizio.</p><p class="note">Oregon Department of Environmental Quality, Turbidity Technical Review (2014).</p><a href="https://www.oregon.gov/deq/FilterDocs/TurbidityTechRev.pdf" target="_blank" rel="noopener">Documento (PDF)</a></details>
         <details class="fon"><summary><h3>Meteo e previsioni</h3></summary><p>Misure ogni 10 minuti delle stazioni automatiche e previsioni locali fino a 7 giorni.</p><p class="note">MeteoSvizzera, dati aperti (CC BY 4.0). Aggiornate ogni 3 ore.</p><a href="https://www.meteosvizzera.admin.ch/" target="_blank" rel="noopener">MeteoSvizzera</a></details>
@@ -1035,7 +1045,7 @@ async function loadHydro(){
     const L={};for(const x of rows){const k=x.stationNo,o=L[k]||(L[k]={});if(!o[x.parameterName]||x.timestamp>o[x.parameterName].t)o[x.parameterName]={v:x.value,t:x.timestamp}}
     HY.live=L;HY.err=false;HY.hd=await hdp;$("hsrc").textContent=""; // 0.75.0 (richiesta di DaDo): fonti solo in «Da dove arrivano i dati» e in «Come funziona»
   }catch(e){HY.err=true;$("hsrc").textContent=navigator.onLine?"Le misure delle stazioni UFAM non sono raggiungibili in questo momento.":"Sei offline: le misure delle stazioni servono la connessione."}
-  HY.busy=false;showWaters();if(INS.e)insVis();
+  HY.busy=false;showWaters();if(INS.e)insVis();if(MS.sel&&document.body.dataset.scelta)showAllarme(MS.sel); // 0.81.0
 }
 // Stazione attiva sullo stesso corso d'acqua o lago (stesso nome), la più vicina al punto di partenza.
 function stazione(e){
@@ -1280,6 +1290,140 @@ function group(fs,kind){
 const dTxt=e=>e.d<0.05?"qui":fmt(e.d,1)+" km";
 const lakeSub=p=>[p.seeflaeche_km2>0?(+p.seeflaeche_km2).toLocaleString("it-IT",{maximumFractionDigits:2})+" km²":"",p.hoehenlage_muem>0?fmt(p.hoehenlage_muem)+" m s.l.m.":"",p.tiefe_see_m>0?"profondità "+fmt(p.tiefe_see_m)+" m":""].filter(Boolean).join(" · ");
 const zpTxt=e=>{const n=zoneFor(e).length;return n?`<span class="zp">Nominato in ${n} ${n==1?"punto":"punti"} del decreto sulle zone di protezione</span>`:""};
+/* ---------- Allarme se il fiume sale (0.81.0, scelte di DaDo del 19.12.2026). Solo ad app aperta e con lo schermo acceso:
+   ogni 5 minuti si legge dal servizio UFAM solo la stazione scelta (si invia il suo numero, mai la posizione).
+   Suona se la portata sale del 20% in 15 minuti (valore di DaDo, non ufficiale) o con il grado di pericolo di piena UFAM 2 o più.
+   Valori modificabili in data/allarme-piena.json. ---------- */
+const AP={d:undefined,c:null,on:null,t:null,wl:null,ac:null,sir:null,gr:1,rt:null,err:false,last:null};
+async function getAP(){
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/allarme-piena.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&j.aumento&&j.pericolo&&j.controllo_minuti?j:null;
+  }catch(e){return null}
+}
+// Tratti swissTLM3D del fiume: sono nel senso della corrente, la fine di un tratto è l'inizio del successivo.
+const apLinee=e=>(e.fs||[]).flatMap(f=>f.geometry.type==="MultiLineString"?f.geometry.coordinates:f.geometry.type==="LineString"?[f.geometry.coordinates]:[]);
+function apVicino(L,lat,lon){
+  const cl=Math.cos(rad(lat));let b={d:Infinity,i:-1,j:-1};
+  L.forEach((l,i)=>l.forEach((c,j)=>{const d=Math.hypot((c[0]-lon)*cl*111.32,(c[1]-lat)*110.57);if(d<b.d)b={d,i,j}}));return b;
+}
+// Il punto u è a valle del punto s seguendo i tratti nel senso della corrente?
+function apValle(L,s,u){
+  if(s.i===u.i)return u.j>=s.j;
+  const k=c=>c[0]+","+c[1],ini=new Map();L.forEach((l,i)=>{const x=k(l[0]);ini.set(x,(ini.get(x)||[]).concat(i))});
+  const vis=new Set([s.i]),q=[s.i];
+  while(q.length){const i=q.shift();for(const n of ini.get(k(L[i][L[i].length-1]))||[]){if(n===u.i)return true;if(!vis.has(n)){vis.add(n);q.push(n)}}}
+  return false;
+}
+// Stazione UFAM attiva sullo stesso fiume, a monte del punto di partenza, la più vicina.
+function apStazione(e){
+  const L=apLinee(e);if(!L.length)return null;const u=apVicino(L,st.lat,st.lon),n=nz(e.n);
+  return HY.st.filter(s=>nz(s.riverName||"")===n&&HY.live[s.no]&&(HY.live[s.no].Q||(hdOf(s)&&hdOf(s).pericolo)))
+    .map(s=>({s,v:apVicino(L,s.latitude,s.longitude),d:dist(st.lat,st.lon,s.latitude,s.longitude)}))
+    .filter(x=>x.v.d<=AP.d.tolleranza_stazione_km&&apValle(L,x.v,u)).sort((a,b)=>a.d-b.d)[0]||null;
+}
+function apRegole(s){
+  const A=AP.d,r=[];
+  if(HY.live[s.no]&&HY.live[s.no][A.aumento.parametro])r.push(`la portata sale del ${A.aumento.percentuale}% o più in ${A.aumento.minuti} minuti`);
+  const d=hdOf(s);if(d&&d.pericolo)r.push(`il fiume arriva al grado di pericolo di piena ${A.pericolo.da_grado} su 5 o più`);
+  return r.join(" oppure ");
+}
+async function showAllarme(e){
+  const b=$("apbox"),t=$("aptxt"),btn=$("apbtn");
+  if(AP.on){b.hidden=false;apMostra();return}
+  if(!e||e.k.startsWith("lago:")){b.hidden=true;AP.c=null;return}
+  if(AP.d===undefined)AP.d=await getAP();
+  b.hidden=false;b.classList.remove("on");btn.hidden=true;$("apst").textContent="";AP.c=null;
+  if(!AP.d){t.innerHTML=`<p>L'allarme non è disponibile in questo momento.</p>`;return}
+  if(HY.err||!HY.st||!HY.live){t.innerHTML=`<p>Le misure delle stazioni UFAM non sono raggiungibili: l'allarme non è disponibile in questo momento.</p>`;return}
+  if(!WD.tlm){t.innerHTML=`<p>Mancano i dati dettagliati dei fiumi: non posso sapere se il punto di partenza è a valle di una stazione.</p>`;return}
+  const h=apStazione(e);
+  if(!h){t.innerHTML=`<p>Su ${esc(e.n)} non c'è una stazione UFAM a monte del punto di partenza: qui l'allarme non è disponibile.</p>`;return}
+  AP.c={e,s:h.s};
+  t.innerHTML=`<p>Stazione UFAM <b>${esc(h.s.name)}</b>, a monte del punto di partenza (${fmt(h.d,1)} km in linea d'aria). La sirena suona se ${esc(apRegole(h.s))}.</p><p class="note">Funziona solo con l'app aperta e lo schermo acceso. Le misure arrivano con circa 15–20 minuti di ritardo. Non è un sistema di allerta ufficiale.</p>`;
+  btn.textContent="Sono in acqua: avvisami se il fiume sale";btn.hidden=false;
+}
+async function apLock(){try{if("wakeLock" in navigator&&document.visibilityState==="visible")AP.wl=await navigator.wakeLock.request("screen")}catch(e){AP.wl=null}}
+function apBip(f,dur){ // breve suono di prova: sblocca l'audio nel gesto dell'utente
+  try{const c=AP.ac,o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+dur)}catch(e){}
+}
+async function apAvvia(){
+  if(!AP.c||!AP.d)return;
+  AP.on=AP.c;AP.gr=1;AP.rt=null;AP.last=null;AP.err=false;
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){} // iPhone: suona anche con il silenzioso
+  try{AP.ac=AP.ac||new (window.AudioContext||window.webkitAudioContext)();await AP.ac.resume();apBip(880,.25)}catch(e){AP.ac=null}
+  await apLock();apMostra();
+  AP.t=setInterval(apControlla,AP.d.controllo_minuti*60e3);apControlla();
+}
+function apFerma(){
+  clearInterval(AP.t);AP.t=null;apSirena(false);
+  try{if(AP.wl)AP.wl.release()}catch(e){}AP.wl=null;AP.on=null;
+  showAllarme(MS.sel);
+}
+// Valuta le misure dell'ultima ora: aumento della portata nella finestra scelta e grado di pericolo con le soglie di hydrodaten.
+function apValuta(rows,d){
+  const A=AP.d,out=[],ord=a=>a.sort((x,y)=>x.timestamp<y.timestamp?-1:x.timestamp>y.timestamp?1:0);
+  const q=ord(rows.filter(x=>x.parameterName===A.aumento.parametro&&typeof x.value==="number"));
+  if(q.length){
+    const u=q[q.length-1],t0=new Date(u.timestamp).getTime()-A.aumento.minuti*60e3;
+    const pr=q.slice(0,-1).filter(x=>new Date(x.timestamp).getTime()>=t0&&(!AP.rt||x.timestamp>=AP.rt));
+    if(pr.length){const m=Math.min(...pr.map(x=>x.value)),pc=m>0?(u.value-m)/m*100:0;
+      if(pc>=A.aumento.percentuale){out.push({tipo:"aumento",da:m,a:u.value,pc,t:u.timestamp});AP.rt=u.timestamp}}
+  }
+  const g=d&&d.pericolo;
+  if(g){const v=ord(rows.filter(x=>x.parameterName===g.p&&typeof x.value==="number")).pop();
+    if(v){const l=pericolo({pericolo:g,parametri:[{p:g.p,ultimo:v.value}]});
+      if(l){if(l>=A.pericolo.da_grado&&l>AP.gr)out.push({tipo:"pericolo",g:l,t:v.timestamp});AP.gr=l}}}
+  return out;
+}
+async function apControlla(){
+  const c=AP.on;if(!c)return;
+  try{
+    if(!navigator.onLine)throw new Error("offline");
+    const da=new Date(Date.now()-3600e3).toISOString().slice(0,19)+"Z";
+    const rows=((await gql(`{ water { observations { data_live(where:{ stationNo:{_in:${JSON.stringify([c.s.no])}}, timestamp:{_gte:"${da}"} }, limit:1000) { stationNo parameterName timestamp value } } } }`)).data_live||[]).filter(x=>x.stationNo===c.s.no);
+    if(AP.on!==c)return;
+    AP.err=false;
+    if(rows.length){const ts=rows.map(x=>x.timestamp).sort().pop(),o={t:ts};rows.filter(x=>x.timestamp===ts).forEach(x=>o[x.parameterName]=x.value);AP.last=o}
+    const al=apValuta(rows,hdOf(c.s));if(al.length)apAllarme(c.s,al);
+  }catch(e){if(AP.on===c)AP.err=navigator.onLine?"rete":"offline"}
+  apMostra();
+}
+function apMostra(){
+  const c=AP.on;if(!c)return;const b=$("apbox"),A=AP.d;b.classList.add("on");
+  $("aptxt").innerHTML=`<p><b>Controllo attivo</b> sulla stazione UFAM <b>${esc(c.s.name)}</b> (${esc(c.e.n)}). La sirena suona se ${esc(apRegole(c.s))}.</p><p class="note">Tieni l'app aperta e lo schermo acceso. Hai sentito un breve suono? Se no, alza il volume.</p>`;
+  const btn=$("apbtn");btn.textContent="Ho finito: spegni il controllo";btn.hidden=false;
+  const r=[];
+  if(AP.last){const m=Math.round((Date.now()-new Date(AP.last.t).getTime())/60e3),v=[];
+    if(typeof AP.last.Q==="number")v.push(`portata ${fmt(AP.last.Q,1)} m³/s`);if(typeof AP.last.W==="number")v.push(`livello ${fmt(AP.last.W,2)} m s.l.m.`);
+    r.push(`Ultima misura delle ${esc(hora(AP.last.t))} (${m>=0?m:0} minuti fa)${v.length?": "+esc(v.join(" · ")):""}.`)}
+  else if(!AP.err)r.push("Leggo le misure della stazione…");
+  if(AP.err)r.push(`<span class="att">${AP.err==="offline"?"Sei offline: non posso leggere la stazione.":"Non riesco a leggere la stazione."} Riprovo tra ${A.controllo_minuti} minuti.</span>`);
+  if(!("wakeLock" in navigator))r.push(`<span class="att">Questo telefono non permette di tenere lo schermo acceso: non bloccarlo.</span>`);
+  $("apst").innerHTML=r.join(" ");
+}
+function apAllarme(s,al){
+  const A=AP.d,p=al.map(x=>x.tipo==="aumento"
+    ?`<p>Alla stazione UFAM <b>${esc(s.name)}</b> la portata è salita del ${fmt(x.pc,0)}% in ${A.aumento.minuti} minuti (da ${fmt(x.da,1)} a ${fmt(x.a,1)} m³/s, misura delle ${esc(hora(x.t))}).</p>`
+    :`<p>La stazione UFAM <b>${esc(s.name)}</b> è al grado di pericolo di piena ${x.g} su 5${PG.d&&PG.d.gradi[x.g]?` (${esc(PG.d.gradi[x.g].nome)}). «${esc(PG.d.gradi[x.g].consiglio)}»`:"."}</p>`);
+  $("apptx").innerHTML=p.join("")+`<p><b>Fai attenzione e valuta se uscire dall'acqua.</b></p>`;
+  const d=$("appop");if(!d.open)d.showModal();apSirena(true);
+}
+// Sirena con il suono del telefono (Web Audio) e vibrazione dove il telefono la permette (non su iPhone).
+function apSirena(on){
+  clearInterval(AP.sir);AP.sir=null;$("appop").dataset.sirena=on?"1":"";
+  if(AP.osc){try{AP.osc.stop()}catch(e){}AP.osc=null}
+  try{if(navigator.vibrate)navigator.vibrate(on?[700,300,700,300,700]:0)}catch(e){}
+  if(!on)return;
+  if(AP.ac){try{const c=AP.ac,o=c.createOscillator(),g=c.createGain();o.type="sawtooth";g.gain.value=.35;o.connect(g).connect(c.destination);o.start();AP.osc=o;
+    const giro=()=>{const t=c.currentTime;o.frequency.setValueAtTime(650,t);o.frequency.linearRampToValueAtTime(1250,t+.5);o.frequency.linearRampToValueAtTime(650,t+1)};giro();
+    AP.sir=setInterval(()=>{giro();try{if(navigator.vibrate)navigator.vibrate([700,300])}catch(e){}},1000)}catch(e){}}
+}
+$("apbtn").addEventListener("click",()=>{if(AP.on)apFerma();else apAvvia()});
+$("appx").addEventListener("click",()=>{apSirena(false);$("appop").close()});
+$("appop").addEventListener("cancel",()=>apSirena(false));
+document.addEventListener("visibilitychange",()=>{if(AP.on&&document.visibilityState==="visible"){apLock();apControlla()}});
 /* ---------- Meteo: misure ogni 10 minuti delle stazioni automatiche MeteoSvizzera (data.geo.admin.ch, CC BY 4.0, "Fonte: MeteoSvizzera").
    Si scaricano solo i file delle stazioni usate (circa 15 KB l'una, al massimo una volta ogni 10 minuti); la posizione non viene inviata. ---------- */
 const MS={d:undefined,c:{},busy:false};
@@ -1564,7 +1708,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.80.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.81.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1915,7 +2059,7 @@ const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.d
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14})}
   HL.k=e.k;hlDraw();
   const se=e.k.startsWith("lago:")?settore(e):"";
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showPesci(e);showInsetti(e);rVal(e);
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showPesci(e);showInsetti(e);rVal(e);showAllarme(e);
   // 0.30.0 (richiesta di DaDo): scelta un'acqua, i suoi dati vengono subito dopo la carta e l'elenco delle acque scende sotto.
   document.body.dataset.scelta="1";$("gbox").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);

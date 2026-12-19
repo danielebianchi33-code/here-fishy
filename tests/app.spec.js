@@ -6317,3 +6317,154 @@ test.describe("Sagoma del pescatore nel profilo (0.80.0)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
 });
+
+test.describe("Allarme se il fiume sale, ad app aperta (0.81.0)", () => {
+  const AP = require("../data/allarme-piena.json");
+  const T = "2026-12-19T10:00:00+01:00", Z = m => new Date(new Date(T).getTime() - m * 60e3).toISOString().replace(".000", "");
+  // Ticino da nord a sud, nel senso della corrente come i tratti swissTLM3D; Bellinzona (punto di partenza) sul secondo tratto.
+  const TLM = { generato: "2026-12-11", acque: [
+    { t: "corso", n: "Ticino | Le Tessin | Tessin", g: "CH0000560000", l: [[[9.017, 46.19], [9.00, 46.15]], [[9.00, 46.30], [9.005, 46.25]], [[9.005, 46.25], [9.01, 46.22], [9.017, 46.19]]] },
+  ] };
+  const MONTE = { no: "2001", name: "Monte", riverName: "Ticino", latitude: 46.25, longitude: 9.005 };
+  const VALLE = { no: "2002", name: "Valle", riverName: "Ticino", latitude: 46.15, longitude: 9.00 };
+  const H = (st = [MONTE]) => ({ stazioni: st, live: st.map(s => ({ stationNo: s.no, parameterName: "Q", timestamp: Z(20), value: 10 })), ore: [], mesi: [] });
+  const HD = q => ({ fonte: "UFAM", url: "https://www.hydrodaten.admin.ch/", avviso: "x", generato: "2026-12-19T08:00:00Z",
+    stazioni: { "2001": { nome: "Monte", acqua: "Ticino", ora: "19.12.2026 09:00", parametri: [{ p: "Q", nome: "Abfluss", unita: "m³/s", ultimo: q }],
+      pericolo: { p: "Q", nome: "Abfluss", unita: "m³/s", soglie: [{ livello: 5, testo: "> 1800" }, { livello: 4, testo: "1450 - 1800" }, { livello: 3, testo: "1100 - 1450" }, { livello: 2, testo: "700 - 1100" }, { livello: 1, testo: "< 700" }] } } } });
+  // Risposte della stazione durante il controllo: ogni lettura prende la serie successiva (l'ultima resta).
+  async function serie(page, ...gruppi) {
+    const q = [];let i = 0;
+    await page.route("**/data.bafu.admin.ch/api", r => {
+      const s = JSON.parse(r.request().postData() || "{}").query || "";
+      if (!s.includes("data_live") || !s.includes('_in:["2001"]')) return r.fallback();
+      q.push(s);const g = gruppi[Math.min(i++, gruppi.length - 1)];
+      if (g === "errore") return r.fulfill({ status: 500, body: "errore" });
+      return r.fulfill({ json: { data: { water: { observations: { data_live: g.map(([m, v]) => ({ stationNo: "2001", parameterName: "Q", timestamp: Z(m), value: v })) } } } }, headers: { "access-control-allow-origin": "*" } });
+    });
+    return q;
+  }
+  const at = async (page, opts = {}) => { await page.clock.install({ time: new Date(T) }); return open(page, { tlm: TLM, hydro: H(), hd: HD(300), ...opts }); };
+  const scegli = (page, n = "Ticino") => page.locator("#tr .lnk", { hasText: n }).click();
+
+  test("i valori sono quelli scelti da DaDo e modificabili nel file", async () => {
+    expect(AP).toMatchObject({ controllo_minuti: 5, aumento: { parametro: "Q", percentuale: 20, minuti: 15 }, pericolo: { da_grado: 2 } });
+    expect(AP.aumento.origine).toContain("Valore scelto da DaDo il 19.12.2026");
+    expect(AP.aumento.origine).toContain("Non è una soglia ufficiale");
+  });
+
+  test("stazione a monte del punto di partenza: si può attivare", async ({ page }) => {
+    const { errors } = await at(page);
+    await scegli(page);
+    await expect(page.locator("#apbox")).toBeVisible();
+    await expect(page.locator("#aptxt")).toContainText("Stazione UFAM Monte, a monte del punto di partenza");
+    await expect(page.locator("#aptxt")).toContainText("la portata sale del 20% o più in 15 minuti oppure il fiume arriva al grado di pericolo di piena 2 su 5 o più");
+    await expect(page.locator("#aptxt")).toContainText("Non è un sistema di allerta ufficiale");
+    await expect(page.locator("#apbtn")).toHaveText("Sono in acqua: avvisami se il fiume sale");
+    expect(errors).toEqual([]);
+  });
+
+  test("solo una stazione a valle: allarme non disponibile", async ({ page }) => {
+    await at(page, { hydro: H([VALLE]) });
+    await scegli(page);
+    await expect(page.locator("#aptxt")).toHaveText("Su Ticino non c'è una stazione UFAM a monte del punto di partenza: qui l'allarme non è disponibile.");
+    await expect(page.locator("#apbtn")).toBeHidden();
+  });
+
+  test("con una stazione a monte e una a valle si usa quella a monte", async ({ page }) => {
+    await at(page, { hydro: H([VALLE, MONTE]) });
+    await scegli(page);
+    await expect(page.locator("#aptxt")).toContainText("Stazione UFAM Monte");
+  });
+
+  test("lago: nessun allarme; senza dati dettagliati dei fiumi lo dice", async ({ page }) => {
+    await at(page);
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(page.locator("#apbox")).toBeHidden();
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    const p2 = await page.context().newPage();
+    await p2.clock.install({ time: new Date(T) });
+    await open(p2, { hydro: H(), hd: HD(300) });
+    await scegli(p2);
+    await expect(p2.locator("#aptxt")).toContainText("Mancano i dati dettagliati dei fiumi");
+  });
+
+  test("aumento del 20% in 15 minuti: sirena e finestra, si invia solo il numero della stazione", async ({ page }) => {
+    const { errors } = await at(page);
+    const q = await serie(page, [[15, 10], [10, 10.4], [5, 12.5]]);
+    await scegli(page);
+    await page.locator("#apbtn").click();
+    await expect(page.locator("#appop")).toBeVisible();
+    await expect(page.locator("#appop")).toHaveAttribute("data-sirena", "1");
+    await expect(page.locator("#apptx")).toContainText("Alla stazione UFAM Monte la portata è salita del 25% in 15 minuti (da 10,0 a 12,5 m³/s, misura delle 09:55).");
+    await expect(page.locator("#apptx")).toContainText("Fai attenzione e valuta se uscire dall'acqua.");
+    expect(q[0]).not.toMatch(/46\.19|9\.017|latitude|longitude/);
+    await page.locator("#appx").click();
+    await expect(page.locator("#appop")).toBeHidden();
+    await expect(page.locator("#appop")).toHaveAttribute("data-sirena", "");
+    await expect(page.locator("#apbox")).toHaveClass(/on/);
+    await expect(page.locator("#apst")).toContainText("Ultima misura delle 09:55 (5 minuti fa): portata 12,5 m³/s.");
+    expect(errors).toEqual([]);
+  });
+
+  test("sotto il 20% niente; dopo 5 minuti si rilegge e se sale suona; lo stesso aumento non suona due volte", async ({ page }) => {
+    await at(page);
+    const q = await serie(page, [[15, 10], [5, 11.5]], [[15, 10], [5, 11.5], [0, 12.4]], [[10, 11.5], [5, 12.4], [0, 12.6]]);
+    await scegli(page);
+    await page.locator("#apbtn").click();
+    await expect(page.locator("#apst")).toContainText("portata 11,5 m³/s");
+    await expect(page.locator("#appop")).toBeHidden();
+    await page.clock.runFor(AP.controllo_minuti * 60e3);
+    await expect(page.locator("#appop")).toBeVisible();
+    await expect(page.locator("#apptx")).toContainText("salita del 24%");
+    await page.locator("#appx").click();
+    await page.clock.runFor(AP.controllo_minuti * 60e3);
+    await expect.poll(() => q.length).toBe(3);
+    await expect(page.locator("#appop")).toBeHidden();
+  });
+
+  test("grado di pericolo 2: suona con il testo ufficiale; non risuona allo stesso grado, risuona al grado 3", async ({ page }) => {
+    const PG = require("../data/pericolo-piena.json");
+    await at(page);
+    const q = await serie(page, [[5, 750]], [[5, 760]], [[5, 1200]]);
+    await scegli(page);
+    await page.locator("#apbtn").click();
+    await expect(page.locator("#apptx")).toContainText(`La stazione UFAM Monte è al grado di pericolo di piena 2 su 5 (${PG.gradi["2"].nome}). «${PG.gradi["2"].consiglio}»`);
+    await page.locator("#appx").click();
+    await page.clock.runFor(AP.controllo_minuti * 60e3);
+    await expect.poll(() => q.length).toBe(2);
+    await expect(page.locator("#appop")).toBeHidden();
+    await page.clock.runFor(AP.controllo_minuti * 60e3);
+    await expect(page.locator("#apptx")).toContainText("grado di pericolo di piena 3 su 5");
+  });
+
+  test("stazione che non risponde: lo dice e riprova; spento il controllo non legge più", async ({ page }) => {
+    const { errors } = await at(page);
+    const q = await serie(page, "errore", [[5, 10]]);
+    await scegli(page);
+    await page.locator("#apbtn").click();
+    await expect(page.locator("#apst")).toContainText("Non riesco a leggere la stazione. Riprovo tra 5 minuti.");
+    await page.clock.runFor(AP.controllo_minuti * 60e3);
+    await expect(page.locator("#apst")).toContainText("Ultima misura delle 09:55");
+    await expect(page.locator("#apbtn")).toHaveText("Ho finito: spegni il controllo");
+    await page.locator("#apbtn").click();
+    await expect(page.locator("#apbox")).not.toHaveClass(/on/);
+    await expect(page.locator("#apbtn")).toHaveText("Sono in acqua: avvisami se il fiume sale");
+    const n = q.length;
+    await page.clock.runFor(3 * AP.controllo_minuti * 60e3);
+    expect(q.length).toBe(n);
+    expect(errors).toEqual([]);
+  });
+
+  test("telefono stretto e tema scuro: niente scorrimento orizzontale, pulsanti grandi", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await at(page);
+    await serie(page, [[15, 10], [5, 13]]);
+    await scegli(page);
+    expect((await page.locator("#apbtn").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await page.locator("#apbtn").click();
+    await expect(page.locator("#appop")).toBeVisible();
+    expect((await page.locator("#appx").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
+});

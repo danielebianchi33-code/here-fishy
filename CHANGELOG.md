@@ -7,6 +7,20 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.81.0] - 2026-12-19
+
+### Aggiunto
+- Allarme se il fiume sale, ad app aperta (richiesta di DaDo, scelte del 19.12.2026). Nella «Valutazione della giornata» di un fiume:
+  - l'app cerca la stazione UFAM sullo stesso fiume più vicina a monte del punto di partenza, seguendo i tratti swissTLM3D nel senso della corrente;
+  - con «Sono in acqua: avvisami se il fiume sale» rilegge ogni 5 minuti le misure dell'ultima ora di quella stazione (si invia solo il suo numero) e tiene lo schermo acceso dove il telefono lo permette;
+  - la sirena suona, con una finestra che dice cosa è successo e «Fai attenzione e valuta se uscire dall'acqua», se la portata sale del 20% o più in 15 minuti (valore fisso di DaDo, non ufficiale) o se la stazione arriva al grado di pericolo di piena UFAM 2 o più, con il consiglio ufficiale del grado; vibra dove si può (non su iPhone);
+  - i valori sono in `data/allarme-piena.json` e si possono cambiare senza toccare il codice;
+  - senza stazione a monte, per i laghi o senza i dati dettagliati dei fiumi l'app lo dice; se la stazione non risponde lo dice e riprova.
+- Spiegazione e limiti nella pagina «Come funziona» (sezione «Allarme se il fiume sale»); «Da dove arrivano i dati» dice che le misure UFAM servono anche all'allarme. Nessun nuovo dato salvato e nessun nuovo servizio: «Cookie e dati» non cambia.
+
+### Test
+- 10 test nuovi: valori del file, stazione a monte o a valle, lago, dati dettagliati assenti, aumento del 20%, nuova lettura dopo 5 minuti, gradi di pericolo, errore della stazione e spegnimento, telefono stretto in tema scuro.
+
 ## [0.80.1] - 2026-12-19
 
 ### Cambiato

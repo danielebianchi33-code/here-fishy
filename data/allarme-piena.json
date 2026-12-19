@@ -1,0 +1,18 @@
+{
+  "versione": 1,
+  "aggiornato": "2026-12-19",
+  "controllo_minuti": 5,
+  "aumento": {
+    "parametro": "Q",
+    "percentuale": 20,
+    "minuti": 15,
+    "origine": "Valore scelto da DaDo il 19.12.2026, da rivedere quando serve. Non è una soglia ufficiale: nessuna fonte ufficiale trovata fissa una velocità di aumento della portata pericolosa per le persone. Si confronta l'ultima portata misurata con la più bassa misurata nei 15 minuti prima."
+  },
+  "pericolo": {
+    "da_grado": 2,
+    "origine": "Gradi di pericolo di piena dell'UFAM: soglie pubblicate su hydrodaten.admin.ch per ogni stazione (file hydrodaten-ti.json), testi ufficiali in data/pericolo-piena.json. La sirena suona quando la stazione arriva al grado 2 o più, e di nuovo se sale ancora di grado."
+  },
+  "tolleranza_stazione_km": 1,
+  "tolleranza_origine": "Scelta tecnica dell'app: una stazione vale per il fiume solo se è a meno di 1 km dai suoi tratti swissTLM3D.",
+  "misure": "Servizio dati UFAM data.bafu.admin.ch/api (data_live): si invia solo il numero della stazione. Le misure sono ogni 5 minuti e arrivano con circa 15–20 minuti di ritardo (verificato il 19.12.2026); alcune stazioni le inviano a gruppi, circa una volta all'ora."
+}
