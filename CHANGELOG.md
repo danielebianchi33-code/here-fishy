@@ -8,6 +8,19 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.82.0] - 2026-12-19
+
+### Aggiunto
+- Avviso della giornata buona all'apertura (richiesta di DaDo, 19.12.2026). Se il profilo ha l'acqua preferita, l'app cerca nel raggio le acque di quel tipo dove oggi la valutazione, con pesce e tecnica scelti, è verde; mostra fino a 3 acque, che si aprono con un tocco, e suona un mulinello che sfriziona (al primo tocco sulla pagina, perché il telefono non lascia suonare una pagina appena aperta).
+  - Con la percentuale dell'algoritmo, quando ci sarà, vale la soglia dell'80% (valore di DaDo).
+  - Il verde deve venire anche da una misura dell'acqua (stazione UFAM o lago), non solo da periodi e zone: scelta da confermare con DaDo, modificabile.
+  - Fiume o torrente da dove sfocia (scelta di DaDo «Dove sfocia»): lago o fuori dal Ticino = fiume, altro corso d'acqua = torrente. `scripts/build-foce.js` lo ricava dai tratti swissTLM3D e dai territori dei Comuni e scrive `data/foce-ti.json` (25 nel lago, 5 fuori dal Ticino, 294 in un altro corso, 21 non sicuri).
+  - Tutti i valori sono in `data/avviso-giornata.json` (richiesta di DaDo: parametrizzabili).
+- Spiegazione in «Come funziona». Nessun nuovo dato salvato e nessun nuovo servizio. La notifica ad app chiusa è in `MIGLIORIE.md`.
+
+### Test
+- 11 test nuovi: valori del file, avviso con il fiume preferito, mulinello, quattro casi senza avviso, parametri dal file, soglia dell'80%, telefono stretto, foce dei fiumi noti e file aggiornato.
+
 ## [0.81.0] - 2026-12-19
 
 ### Aggiunto

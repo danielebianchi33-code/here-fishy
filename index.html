@@ -148,6 +148,9 @@ select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;
 .gv.l1,.gv.l2{border-left:4px solid var(--red);padding-left:8px}
 .tc,.ta{display:block;font-size:14px;font-weight:600;margin-top:2px}
 .tc.no,.tc.att{border-left:4px solid var(--red);padding-left:8px}
+/* 0.82.0: avviso della giornata buona */
+.agbox{border:2px solid var(--sonar)}.agbox[hidden]{display:none}.agt{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:20px}.agic{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.agbox p{margin:0 0 10px}.agacq{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.agacq .btn{justify-content:space-between;text-align:left}.agacq .btn small{font-weight:500;opacity:.85}
 /* 0.81.0: allarme se il fiume sale */
 .apbox{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px}.apbox[hidden]{display:none}.apbox h3{margin:0 0 6px;font-size:18px}.apbox p{margin:0 0 8px}.apbox.on{border:2px solid var(--red)}
 .apbox .btn{margin-top:4px}.apbox .btn[hidden]{display:none}.apst{font-size:15px;margin:8px 0 0}.apst:empty{display:none}.apst .att{color:var(--red);font-weight:600}
@@ -342,6 +345,9 @@ a.lnkb{display:inline-flex;align-items:center}
     </div>
   </section>
   <section class="view">
+    <!-- 0.82.0 (richiesta di DaDo, 19.12.2026): avviso della giornata buona all'apertura, per le preferenze del profilo -->
+    <div class="box agbox" id="agbox" role="status" hidden><h2 class="agt"><svg class="agic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 5v2M19 12h-2M12 19v-2M5 12h2"/></svg><span id="agtit">Oggi nessun limite nei dati</span></h2>
+      <p id="agtxt"></p><div id="agacq" class="agacq"></div><button type="button" class="btn alt" id="agx">Chiudi l'avviso</button></div>
     <div class="box rbox" id="gbox" hidden>
       <h2><button type="button" class="rtog" id="giotog" aria-expanded="true" aria-controls="giocorpo"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2"/></svg><span class="rtit">Valutazione della giornata</span></button></h2>
       <div id="giocorpo" class="rbody">
@@ -476,7 +482,7 @@ a.lnkb{display:inline-flex;align-items:center}
       <p class="note">Tutte le fonti usate dall'app. Le regole di pesca vanno sempre verificate sui testi ufficiali in vigore.</p>
       <div class="fgrid">
         <details class="fon"><summary><h3>Carta e ricerca dei luoghi</h3></summary><p>Carta nazionale, foto aeree e ricerca di località, laghi e fiumi.</p><p class="note">swisstopo, geo.admin.ch. Gratuito, con attribuzione «© swisstopo».</p><a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg" target="_blank" rel="noopener">Condizioni d'uso</a></details>
-        <details class="fon"><summary><h3>Laghi e fiumi nel raggio</h3></summary><p>Contorni dei laghi, corsi d'acqua e confine del Ticino.</p><p class="note">swisstopo (swissTLM3D, swissBOUNDARIES3D) e UFAM (laghi VEC25), geo.admin.ch.</p><a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a></details>
+        <details class="fon"><summary><h3>Laghi e fiumi nel raggio</h3></summary><p>Contorni dei laghi, corsi d'acqua e confine del Ticino. Dai tratti dei corsi d'acqua l'app ricava anche dove sfociano (fiume o torrente).</p><p class="note">swisstopo (swissTLM3D, swissBOUNDARIES3D) e UFAM (laghi VEC25), geo.admin.ch.</p><a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a></details>
         <details class="fon"><summary><h3>Livello, portata e temperatura dell'acqua</h3></summary><p>Misure delle stazioni idrologiche, ultime ore e medie. Con «Sono in acqua» si rilegge ogni 5 minuti la stazione a monte per l'allarme se il fiume sale.</p><p class="note">Ufficio federale dell'ambiente (UFAM), servizio dati data.bafu.admin.ch. Licenza «Open use. Must provide the source».</p><a href="https://www.hydrodaten.admin.ch/" target="_blank" rel="noopener">hydrodaten.admin.ch</a></details>
         <details class="fon"><summary><h3>Torbidità, pericolo di piena e previsioni dei fiumi</h3></summary><p>Usati nel giudizio dell'acqua. Aggiornati ogni ora.</p><p class="note">UFAM, hydrodaten.admin.ch. Testi dei gradi di pericolo dalla pagina ufficiale dei 5 gradi di pericolo.</p><a href="https://www.hydrodaten.admin.ch/it/die-5-gefahrenstufen-fuer-hochwasser" target="_blank" rel="noopener">I 5 gradi di pericolo</a></details>
         <details class="fon"><summary><h3>Soglia di torbidità (20 NTU)</h3></summary><p>Da quando la torbidità diventa un'attenzione nel giudizio.</p><p class="note">Oregon Department of Environmental Quality, Turbidity Technical Review (2014).</p><a href="https://www.oregon.gov/deq/FilterDocs/TurbidityTechRev.pdf" target="_blank" rel="noopener">Documento (PDF)</a></details>
@@ -660,6 +666,7 @@ async function loadWaters(){
     if(AT.d===undefined){AT.d=await getAtt();showLuce()}
     if(PG.d===undefined)PG.d=await getPG();
     if(TB.d===undefined)TB.d=await getTB();
+    if(AP.d===undefined)AP.d=await getAP(); // 0.81.0: valori dell'allarme già pronti quando si sceglie un fiume
     if(MS.d===undefined){MS.d=await getMeteoSt();if(!MS.d)$("msrc").textContent="L'elenco delle stazioni meteo non è disponibile in questo momento."}
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
     if(!WD.rivers)WD.rivers=WD.tlm?tlmFeat("corso"):(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
@@ -1046,6 +1053,7 @@ async function loadHydro(){
     HY.live=L;HY.err=false;HY.hd=await hdp;$("hsrc").textContent=""; // 0.75.0 (richiesta di DaDo): fonti solo in «Da dove arrivano i dati» e in «Come funziona»
   }catch(e){HY.err=true;$("hsrc").textContent=navigator.onLine?"Le misure delle stazioni UFAM non sono raggiungibili in questo momento.":"Sei offline: le misure delle stazioni servono la connessione."}
   HY.busy=false;showWaters();if(INS.e)insVis();if(MS.sel&&document.body.dataset.scelta)showAllarme(MS.sel); // 0.81.0
+  avvisoGiornata(); // 0.82.0
 }
 // Stazione attiva sullo stesso corso d'acqua o lago (stesso nome), la più vicina al punto di partenza.
 function stazione(e){
@@ -1333,8 +1341,8 @@ async function showAllarme(e){
   const b=$("apbox"),t=$("aptxt"),btn=$("apbtn");
   if(AP.on){b.hidden=false;apMostra();return}
   if(!e||e.k.startsWith("lago:")){b.hidden=true;AP.c=null;return}
-  if(AP.d===undefined)AP.d=await getAP();
   b.hidden=false;b.classList.remove("on");btn.hidden=true;$("apst").textContent="";AP.c=null;
+  if(AP.d===undefined){t.innerHTML=`<p class="note">Controllo le stazioni di misura…</p>`;AP.d=await getAP()} // il riquadro occupa già il suo posto: la pagina non si allunga dopo lo scorrimento
   if(!AP.d){t.innerHTML=`<p>L'allarme non è disponibile in questo momento.</p>`;return}
   if(HY.err||!HY.st||!HY.live){t.innerHTML=`<p>Le misure delle stazioni UFAM non sono raggiungibili: l'allarme non è disponibile in questo momento.</p>`;return}
   if(!WD.tlm){t.innerHTML=`<p>Mancano i dati dettagliati dei fiumi: non posso sapere se il punto di partenza è a valle di una stazione.</p>`;return}
@@ -1424,6 +1432,87 @@ $("apbtn").addEventListener("click",()=>{if(AP.on)apFerma();else apAvvia()});
 $("appx").addEventListener("click",()=>{apSirena(false);$("appop").close()});
 $("appop").addEventListener("cancel",()=>apSirena(false));
 document.addEventListener("visibilitychange",()=>{if(AP.on&&document.visibilityState==="visible"){apLock();apControlla()}});
+/* ---------- Avviso della giornata buona (0.82.0, richiesta di DaDo del 19.12.2026). All'apertura, una volta, se nel raggio
+   c'è un'acqua del tipo preferito nel profilo dove oggi la valutazione con pesce e tecnica scelti è verde. Con la percentuale
+   dell'algoritmo (data/pesi-giornata.json) vale invece la soglia di data/avviso-giornata.json (80%, valore di DaDo).
+   Fiume o torrente da dove sfocia (data/foce-ti.json, scelta di DaDo «Dove sfocia»). Suono: mulinello che sfriziona. ---------- */
+const AG={d:undefined,f:undefined,fatto:false,prove:0};
+async function agGet(u,ok){
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return ok(j)?j:null}catch(e){return null}
+}
+// Tipo d'acqua come nel profilo: fiume, torrente, lago, laghetto alpino (null se non si sa).
+function agTipo(e){
+  if(e.k.startsWith("lago:"))return /^\d/.test(settore(e))?"laghetto alpino":"lago";
+  const f=AG.f&&AG.f.corsi[e.n];return f&&f.foce?AG.d.tipo_da_foce[f.foce]||null:null;
+}
+// Giudizi della giornata per un'acqua, come in rVal ma senza toccare la pagina.
+function agGiudizi(e){
+  const R={};let c=null,t="";
+  const h=stazione(e),d=h&&hdOf(h.s),g=d?pericolo(d):null,n=TB.d&&d?ntuOf(d):null,tc=tempCons(e),L=[];
+  if(g)L.push(g>=4?2:g>=2?1:0);if(n!=null)L.push(n>=TB.d.soglia_ntu?1:0);if(tc)L.push(tc.liv==="no"?2:tc.liv==="att"?1:0);
+  if(L.length){const m=Math.max(...L);c="vgr"[m]}
+  R.h={c:c||"n"};
+  const tl=tempLago(e);if(tl){const X=tl.righe.map(x=>x.liv);R.l={c:X.includes("no")?"r":X.includes("att")?"g":"v"}}else R.l={c:"n"};
+  const r=e.r||regola(e);R.p={c:r?{aperta:"v",dubbio:"g",temolo:"g",chiusa:"r"}[r.s]||"n":"n"};
+  if(!DZ.d)R.z={c:"n"};
+  else if(ZG.d){const G=zoneGeo(e).filter(x=>x.r&&attivo(DZ.d.punti.find(p=>p.id===x.z.id).periodo)!==false);R.z={c:G.length?"g":"v"}}
+  else R.z={c:zoneFor(e).length?"g":"v"};
+  return R;
+}
+function agBuona(e){
+  const R=agGiudizi(e),K=Object.keys(G_NOMI).filter(k=>R[k].c!=="n");
+  if(!K.length)return null;
+  if(AG.d.serve_misura&&R.h.c==="n"&&R.l.c==="n")return null;
+  const tot=PS.d?psTot(R):null;
+  if(tot!=null)return tot>=AG.d.probabilita_minima?{p:tot}:null;
+  return K.every(k=>R[k].c==="v")?{p:null}:null;
+}
+async function avvisoGiornata(){
+  if(AG.fatto)return;
+  const p=consenso()==="si"&&pfLeggi();if(!p||!p.acqua||(dSel&&dSel!==todayISO())||!HY.live&&!HY.err){return}
+  if(LK.busy&&AG.prove++<20){setTimeout(avvisoGiornata,500);return}
+  AG.fatto=true;
+  if(AG.d===undefined)AG.d=await agGet("data/avviso-giornata.json",j=>j&&j.tipo_da_foce&&typeof j.probabilita_minima==="number");
+  if(AG.f===undefined)AG.f=await agGet("data/foce-ti.json",j=>j&&j.corsi);
+  if(PS.d===undefined)PS.d=await getPS();
+  if(!AG.d)return;
+  const W=Object.values(wGroups).filter(e=>agTipo(e)===p.acqua).sort((a,b)=>a.d-b.d);
+  const B=W.map(e=>({e,b:agBuona(e)})).filter(x=>x.b);
+  if(!B.length)return;
+  const pes=$("specie").value?selTxt("specie",$("specie").value):"tutti i pesci",tec=$("tecnica").value?selTxt("tecnica",$("tecnica").value):"";
+  const tp={fiume:["fiume","fiumi"],torrente:["torrente","torrenti"],lago:["lago","laghi"],"laghetto alpino":["laghetto alpino","laghetti alpini"]}[p.acqua];
+  $("agtit").textContent=B.some(x=>x.b.p!=null)?`Oggi una buona giornata: ${B[0].b.p}%`:"Oggi nessun limite nei dati";
+  $("agtxt").textContent=`Per ${pes.toLowerCase()}${tec?` con la tecnica «${tec}»`:""}: ${B.length===1?"1 "+tp[0]:B.length+" "+tp[1]} entro ${st.r} km. Non vuol dire che il pesce c'è: controlla sempre le regole.`;
+  $("agacq").innerHTML=B.slice(0,3).map(x=>`<button type="button" class="btn" data-k="${esc(x.e.k)}"><span>${esc(x.e.n)}</span><small>${esc(x.b.p!=null?x.b.p+"% · ":"")}${fmt(x.e.d,1)} km</small></button>`).join("");
+  $("agbox").hidden=false;agSuona();
+}
+$("agacq").addEventListener("click",ev=>{
+  const b=ev.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k;
+  let l=document.querySelector(`.lnk[data-k="${CSS.escape(k)}"]`);
+  if(!l){wAll[k.startsWith("lago:")?"lago":"fiume"]=true;showWaters();l=document.querySelector(`.lnk[data-k="${CSS.escape(k)}"]`)}
+  if(l)l.click();
+});
+$("agx").addEventListener("click",()=>{$("agbox").hidden=true});
+// Mulinello che sfriziona: scatti rapidi della frizione (rumore breve filtrato), prima veloci poi più lenti.
+function agFrizione(){
+  try{
+    const c=AP.ac=AP.ac||new (window.AudioContext||window.webkitAudioContext)();
+    const n=c.createBuffer(1,Math.round(c.sampleRate*.006),c.sampleRate),x=n.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);
+    const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=3200;f.Q.value=2.5;const g=c.createGain();g.gain.value=.6;f.connect(g).connect(c.destination);
+    let t=c.currentTime+.05;
+    for(let i=0;i<70;i++){const s=c.createBufferSource();s.buffer=n;s.playbackRate.value=.9+Math.random()*.2;s.connect(f);s.start(t);t+=i<45?.022:.022+(i-45)*.004}
+    $("agbox").dataset.suono="1";return true;
+  }catch(e){return false}
+}
+function agSuona(){
+  // Il browser fa suonare la pagina solo dopo un gesto: se l'audio è sospeso, il mulinello parte al primo tocco.
+  const prova=()=>{try{const c=AP.ac=AP.ac||new (window.AudioContext||window.webkitAudioContext)();return c.state==="running"}catch(e){return false}};
+  if(prova()){agFrizione();return}
+  const via=()=>{document.removeEventListener("pointerdown",via,true);document.removeEventListener("keydown",via,true);try{AP.ac.resume().then(agFrizione,()=>{})}catch(e){}};
+  document.addEventListener("pointerdown",via,true);document.addEventListener("keydown",via,true);
+}
 /* ---------- Meteo: misure ogni 10 minuti delle stazioni automatiche MeteoSvizzera (data.geo.admin.ch, CC BY 4.0, "Fonte: MeteoSvizzera").
    Si scaricano solo i file delle stazioni usate (circa 15 KB l'una, al massimo una volta ogni 10 minuti); la posizione non viene inviata. ---------- */
 const MS={d:undefined,c:{},busy:false};
@@ -1708,7 +1797,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.81.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.82.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}

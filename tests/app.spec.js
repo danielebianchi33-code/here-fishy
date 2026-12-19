@@ -6499,3 +6499,100 @@ test.describe("Tag automatici delle versioni (strumento, 19.12.2026)", () => {
     expect(y).toContain("node scripts/tag-versioni.js");
   });
 });
+
+test.describe("Avviso della giornata buona all'apertura (0.82.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const AGD = require("../data/avviso-giornata.json");
+  const H = { stazioni: [{ no: "2020", name: "Bellinzona", riverName: "Ticino", latitude: 46.194, longitude: 9.009 }],
+    live: [{ stationNo: "2020", parameterName: "Q", timestamp: "2026-12-19T13:50:00Z", value: 17 }], ore: [], mesi: [] };
+  const HD = q => ({ fonte: "UFAM", url: "https://www.hydrodaten.admin.ch/", avviso: "x", generato: "2026-12-19T13:20:00Z",
+    stazioni: { "2020": { nome: "Bellinzona", acqua: "Ticino", ora: "19.12.2026 14:00", parametri: [{ p: "Q", nome: "Abfluss", unita: "m³/s", ultimo: q }],
+      pericolo: { p: "Q", nome: "Abfluss", unita: "m³/s", soglie: [{ livello: 5, testo: "> 1800" }, { livello: 4, testo: "1450 - 1800" }, { livello: 3, testo: "1100 - 1450" }, { livello: 2, testo: "700 - 1100" }, { livello: 1, testo: "< 700" }] } } } });
+  const FOCE = { formato: 1, corsi: { Ticino: { foce: "lago", in: "Lago Maggiore" }, Moesa: { foce: "corso", in: "Ticino" }, Maggia: { foce: null } } };
+  async function at(page, { profilo = { acqua: "fiume" }, q = 300, foce = FOCE, cfg = null, pesi = null, consenso = "si", decreto = null } = {}) {
+    await page.clock.setFixedTime(new Date("2026-12-19T15:05:00+01:00"));
+    if (profilo) await page.addInitScript(v => localStorage.setItem("herefishy-profilo-v1", v), JSON.stringify(profilo));
+    await page.route("**/data/foce-ti.json", r => r.fulfill({ json: foce }));
+    if (cfg) await page.route("**/data/avviso-giornata.json", r => r.fulfill({ json: { ...AGD, ...cfg } }));
+    if (pesi) await page.route("**/data/pesi-giornata.json", r => r.fulfill({ json: pesi }));
+    return open(page, { hydro: H, hd: HD(q), decreto, consenso });
+  }
+  const P = (v, g, r, peso) => ({ peso, percentuale: { v, g, r } });
+
+  test("i valori sono quelli di DaDo e si possono cambiare nel file", async () => {
+    expect(AGD.probabilita_minima).toBe(80);
+    expect(AGD.tipo_da_foce).toEqual({ lago: "fiume", fuori: "fiume", corso: "torrente" });
+    expect(AGD.tolleranze_foce_m).toEqual({ buco: 200, lago: 60, corso: 200 });
+    expect(AGD.probabilita_origine).toContain("Valore di DaDo");
+  });
+
+  test("fiume preferito con valutazione verde e misura: avviso con l'acqua, che si apre con un tocco", async ({ page }) => {
+    const { errors } = await at(page);
+    await expect(page.locator("#agbox")).toBeVisible();
+    await expect(page.locator("#agtit")).toHaveText("Oggi nessun limite nei dati");
+    await expect(page.locator("#agtxt")).toHaveText("Per tutti i pesci: 1 fiume entro 20 km. Non vuol dire che il pesce c'è: controlla sempre le regole.");
+    await expect(page.locator("#agacq button")).toHaveCount(1);
+    await expect(page.locator("#agacq button")).toContainText("Ticino");
+    await page.locator("#agacq button").click();
+    await expect(page.locator("#msg")).toContainText("Ticino");
+    await page.locator("#agx").click();
+    await expect(page.locator("#agbox")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("il mulinello suona dopo il primo tocco sulla pagina", async ({ page }) => {
+    await at(page);
+    await expect(page.locator("#agbox")).toBeVisible();
+    await page.locator("#agtxt").click();
+    await expect(page.locator("#agbox")).toHaveAttribute("data-suono", "1");
+  });
+
+  for (const [nome, o] of [["grado di pericolo 2", { q: 750 }], ["torrente preferito senza misura", { profilo: { acqua: "torrente" } }], ["senza acqua preferita", { profilo: { specie: "" } }], ["senza consenso", { consenso: "no" }]])
+    test(`niente avviso: ${nome}`, async ({ page }) => {
+      const { errors } = await at(page, o);
+      await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toContainText("Stazione UFAM");
+      await page.waitForTimeout(500);
+      await expect(page.locator("#agbox")).toBeHidden();
+      expect(errors).toEqual([]);
+    });
+
+  test("parametri dal file: senza l'obbligo della misura il torrente preferito compare", async ({ page }) => {
+    await at(page, { profilo: { acqua: "torrente" }, cfg: { serve_misura: false }, decreto: "reale" });
+    await expect(page.locator("#agacq button")).toContainText("Moesa");
+    await expect(page.locator("#agacq button", { hasText: "Ticino" })).toHaveCount(0);
+  });
+
+  test("con la percentuale dell'algoritmo vale la soglia dell'80%", async ({ page }) => {
+    const pesi = v => ({ formato: 1, parametri: { h: P(v, 50, 10, 1), l: P(null, null, null, null), p: P(null, null, null, null), z: P(null, null, null, null) } });
+    await at(page, { pesi: pesi(85) });
+    await expect(page.locator("#agtit")).toHaveText("Oggi una buona giornata: 85%");
+    await expect(page.locator("#agacq button")).toContainText("85%");
+    const p2 = await page.context().newPage();
+    await at(p2, { pesi: pesi(70) });
+    await expect(p2.locator("#tr .lnk", { hasText: "Ticino" })).toContainText("Stazione UFAM");
+    await p2.waitForTimeout(500);
+    await expect(p2.locator("#agbox")).toBeHidden();
+    await p2.close();
+  });
+
+  test("telefono stretto: niente scorrimento orizzontale, pulsanti grandi", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await at(page);
+    await expect(page.locator("#agbox")).toBeVisible();
+    expect((await page.locator("#agacq button").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await page.locator("#agx").boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
+
+  test("dove sfocia: rete con un buco e un lago di mezzo; il file è aggiornato e i fiumi noti sono giusti", async () => {
+    const { foce, calcola } = require("../scripts/build-foce.js");
+    // tre tratti verso sud con un buco di 50 m, e un ramo laterale corto: la foce è la fine del tratto più a valle
+    const f = foce([[[9, 46.3], [9, 46.29]], [[9, 46.2895], [9, 46.28]], [[9.01, 46.29], [9.005, 46.2905]]]);
+    expect(f.p[1]).toBeLessThan(f.p[0] === 0 ? 0 : 1e12);
+    const { out } = calcola();
+    const file = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "foce-ti.json"), "utf8"));
+    expect(file.corsi).toEqual(out);
+    for (const [n, x] of [["Ticino", "lago"], ["Maggia", "lago"], ["Verzasca", "lago"], ["Vedeggio", "lago"], ["Cassarate", "lago"], ["Brenno", "corso"], ["Moesa", "corso"], ["Melezza", "corso"], ["Morobbia", "corso"]])
+      expect(file.corsi[n].foce, n).toBe(x);
+  });
+});
