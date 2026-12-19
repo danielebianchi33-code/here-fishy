@@ -3,6 +3,12 @@
 Idee approvate o proposte, da riprendere più avanti. Ogni voce indica chi l'ha chiesta e quando.
 Quando una voce viene realizzata, si toglie da qui e si scrive nel `CHANGELOG.md`.
 
+## Promemoria per il server definitivo
+
+- **Quando l'app passa sul server definitivo di DaDo, sistemare le notifiche** (richiesta di DaDo, 19.12.2026): ricordarglielo
+  appena lo dice. Sono le due voci qui sotto: «Notifiche dell'allarme piena anche ad app chiusa» e «Notifica della
+  giornata buona anche ad app chiusa». Sullo stesso server c'è anche il login con Google e Apple per il profilo.
+
 ## Rinviate da DaDo
 
 - **Ora della schiusa dalla temperatura** (richiesta di DaDo, 12.12.2026). Incrociare gli insetti con la temperatura
