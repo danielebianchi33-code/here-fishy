@@ -1828,7 +1828,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.84.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.85.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -2204,7 +2204,10 @@ async function getIns(){
     // Calendario degli adulti in Ticino (scelta di DaDo, 0.27.0): per specie e per gruppo, quante volte sono stati raccolti adulti in ogni mese.
     const cs={},co={};for(const r of j.r){if(r[8]!=="a"||!r[7])continue;const q=r[10]||1;
       const a=cs[r[1]]||(cs[r[1]]={});a[r[7]]=(a[r[7]]||0)+q;const b=co[r[0]]||(co[r[0]]={});b[r[7]]=(b[r[7]]||0)+q}
-    INS.cal={sp:cs,o:co};return INS.d=j}catch(e){return INS.d=null}finally{INS.p=null}})();
+    INS.cal={sp:cs,o:co};
+    // 0.85.0 (richiesta di DaDo): soglia dei «pochi dati» per il periodo con adulti, da data/insetti-periodi.json (senza il file, nessuna etichetta).
+    try{const ac2=new AbortController(),t2=setTimeout(()=>ac2.abort(),15000);try{const r2=await fetch("data/insetti-periodi.json",{signal:ac2.signal});const p=r2.ok?await r2.json():null;INS.pochi=p&&p.formato===1&&typeof p.pochi_dati_sotto==="number"&&p.pochi_dati_sotto>=0?p.pochi_dati_sotto:null}finally{clearTimeout(t2)}}catch(e){INS.pochi=null}
+    return INS.d=j}catch(e){return INS.d=null}finally{INS.p=null}})();
   return INS.p;
 }
 // Distanza in km da un punto a una geometria GeoJSON (linee o poligoni; dentro un poligono = 0).
@@ -2284,6 +2287,13 @@ function insTemp(e){
   const s0=ws[0].s,w=HY.live[s0.no].WT;
   return `<p class="itmp">Temperatura dell'acqua misurata oggi alle ${esc(hora(w.t))}: <b>${fmt(w.v,1)} °C</b>${vecchio(w.t)?" (dato non recente)":""} (stazione UFAM ${esc(s0.name)}). Gli studi trovati non permettono di ricavarne l'ora della schiusa.</p>`;
 }
+/* 0.85.0 (richiesta di DaDo, 19.12.2026): periodo di sfarfallamento osservato, cioè i mesi con adulti raccolti in Ticino e quante raccolte
+   per mese; sotto la soglia del file «pochi dati». Sono dati di ritrovamento, non una previsione. */
+function insPer(c){
+  const E=c?Object.entries(c).map(([m,n])=>[+m,n]).filter(([m,n])=>m>=1&&m<=12&&n>0).sort((a,b)=>a[0]-b[0]):[];if(!E.length)return "";
+  const tot=E.reduce((a,x)=>a+x[1],0),poco=typeof INS.pochi==="number"&&tot<INS.pochi;
+  return `<span class="iper">Adulti raccolti in Ticino (periodo di volo osservato): ${esc(E.map(([m,n])=>`${MESI[m-1]} ${n}`).join(", "))}${poco?` <b class="ipoco">pochi dati</b>`:""}.</span><br>`;
+}
 const mesiTxt=S=>{const a=[...S].sort((x,y)=>x-y);return a.map(m=>MESI[m-1]).join(", ")};
 async function showInsetti(e){
   if(tqSel!=="mosca"){if(INS.e!==e){INS.aperti.clear();INS.gop.clear()}INS.e=e;return}
@@ -2312,7 +2322,7 @@ async function showInsetti(e){
     h+=`<details class="insg" data-o="${esc(O.k)}"${INS.gop.has(O.k)?" open":""}><summary><h3>${esc(O.it)} (${L.length})</h3></summary><ul class="ins">`+V.map(x=>{
       const per=Object.entries(x.mesi).map(([k,S])=>`${k==="x"?"stadio non indicato":esc(ST[k]||k)}: ${esc(mesiTxt(S))}`).join("; ");
       const am=C.sp[x.s]?Object.keys(C.sp[x.s]).map(Number):[];
-      return `<li><i>${esc(x.s)}</i>${x.f?` <small>(${esc(x.f)})</small>`:""}${inM(x)?` <span class="iadu">adulti a ${esc(MN)}</span>`:""}<br>${am.length?`Adulti raccolti in Ticino: ${esc(mesiTxt(new Set(am)))}.<br>`:""}${x.n===1?"1 ritrovamento":x.n+" ritrovamenti"}${x.a0?`, ${x.a0===x.a1?x.a0:x.a0+"–"+x.a1}`:""}${per?`. Mesi — ${per}`:""}. Punto ${x.km<0.05?"a meno di 100 m":"a "+fmt(x.km,1)+" km"} dall'acqua, preciso entro ${fmt(x.u/1000,1)} km.</li>`}).join("")+`</ul>`+
+      return `<li><i>${esc(x.s)}</i>${x.f?` <small>(${esc(x.f)})</small>`:""}${inM(x)?` <span class="iadu">adulti a ${esc(MN)}</span>`:""}<br>${insPer(C.sp[x.s])}${x.n===1?"1 ritrovamento":x.n+" ritrovamenti"}${x.a0?`, ${x.a0===x.a1?x.a0:x.a0+"–"+x.a1}`:""}${per?`. Mesi — ${per}`:""}. Punto ${x.km<0.05?"a meno di 100 m":"a "+fmt(x.km,1)+" km"} dall'acqua, preciso entro ${fmt(x.u/1000,1)} km.</li>`}).join("")+`</ul>`+
       (L.length>INS_MAX?`<button type="button" class="btn alt itog" data-o="${esc(O.k)}" aria-expanded="${tutti}">${tutti?"Mostra di meno":`Mostra di più (${p5N(L.length-INS_MAX)} specie)`}</button>`:"")+`</details>`;
   }
   box.innerHTML=h+fonte;

@@ -8,6 +8,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.85.0] - 2026-12-19
+
+### Modificato
+- Periodi di sfarfallamento osservati (richiesta di DaDo, 19.12.2026). Nel riquadro degli insetti ogni specie mostra i mesi in cui sono stati raccolti adulti in Ticino con il numero di raccolte per mese (dati GBIF già in uso), per esempio «aprile 4, maggio 1, settembre 2». Con meno di 5 raccolte in tutto compare «pochi dati». La soglia è in `data/insetti-periodi.json`, modificabile; senza il file l'etichetta non compare.
+- Test modificato: «Calendario degli adulti (0.27.0)» controlla il nuovo testo della riga della specie.
+
 ## [0.84.0] - 2026-12-19
 
 ### Modificato

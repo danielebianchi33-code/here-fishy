@@ -1,0 +1,5 @@
+{
+ "formato": 1,
+ "pochi_dati_sotto": 5,
+ "nota": "Richiesta di DaDo (19.12.2026): per ogni specie i mesi in cui sono stati raccolti adulti in Ticino (dati GBIF di data/insetti-ti.json), con il numero di raccolte. Con meno di «pochi_dati_sotto» raccolte di adulti in tutto l'app scrive «pochi dati». Valore proposto dall'app e approvato da DaDo, modificabile."
+}

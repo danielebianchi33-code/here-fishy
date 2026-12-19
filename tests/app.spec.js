@@ -3735,7 +3735,7 @@ test.describe("Calendario degli adulti (0.27.0)", () => {
     await expect(c).toContainText("non è una previsione di schiusa per il giorno scelto. Per 1 specie di questa lista non ci sono adulti registrati.");
     const eff = page.locator("#ilist li", { hasText: "Heptageniidae" });
     await expect(eff.locator(".iadu")).toHaveText("adulti a giugno");
-    await expect(eff).toContainText("Adulti raccolti in Ticino: giugno.");
+    await expect(eff).toContainText("Adulti raccolti in Ticino (periodo di volo osservato): giugno 1 pochi dati."); // 0.85.0 (richiesta di DaDo): raccolte per mese e «pochi dati»
     await expect(page.locator("#ilist li", { hasText: "Baetidae" }).locator(".iadu")).toHaveCount(0);
     // Ecdyonurus (adulti a giugno) prima di Baetis, anche se Baetis ha più ritrovamenti.
     const testo = await page.locator("#ilist").innerText();
@@ -6759,5 +6759,61 @@ test.describe("Criteri della valutazione modificabili (0.84.0)", () => {
     await at(page, 1500, null, mod("pericolo_piena", { "4": "rosso" }));
     await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
     await expect(page.locator("#tr .gv")).toHaveCount(0);
+  });
+});
+
+test.describe("Periodi di sfarfallamento osservati (0.85.0)", () => {
+  const IP = require("../data/insetti-periodi.json");
+  const D = {
+    fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-12T17:00:00Z",
+    filtro: { ordini: [{ k: "E", it: "Effimere" }, { k: "P", it: "Plecotteri" }, { k: "T", it: "Tricotteri" }] },
+    stadi: { a: "adulto", l: "larva", p: "pupa" },
+    dataset: [{ titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/d" }],
+    r: [
+      ["E", "Baetis rhodani", "Baetidae", 46.24, 8.846, 500, 2001, 9, "a", 0, 2],
+      ["E", "Baetis rhodani", "Baetidae", 46.24, 8.846, 500, 2003, 4, "a", 0, 4],
+      ["E", "Baetis rhodani", "Baetidae", 46.00, 8.95, 100, 2004, 5, "a", 0],    // lontano: conta per il periodo del Ticino
+      ["E", "Ecdyonurus venosus", "Heptageniidae", 46.24, 8.846, 500, 2010, 6, "a", 0, 2],
+      ["T", "Hydropsyche sp", null, 46.24, 8.846, 500, 2015, 6, "l", 0],         // solo larve
+    ],
+  };
+  const at = async (page, ip) => {
+    if (ip !== undefined) await page.route("**/data/insetti-periodi.json", r => ip === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: ip }));
+    const o = await open(page, { insetti: D });
+    await page.locator("#giorno").fill("2026-06-15");
+    await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca");
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await apriDet(page);
+    return o;
+  };
+  const li = (page, f) => page.locator("#ilist li", { hasText: f });
+
+  test("il file ha la soglia approvata", async () => {
+    expect(IP.formato).toBe(1);
+    expect(IP.pochi_dati_sotto).toBe(5);
+  });
+
+  test("mesi in ordine con le raccolte di tutto il Ticino; «pochi dati» sotto la soglia", async ({ page }) => {
+    const { errors } = await at(page);
+    await expect(li(page, "Baetidae").locator(".iper")).toHaveText("Adulti raccolti in Ticino (periodo di volo osservato): aprile 4, maggio 1, settembre 2.");
+    await expect(li(page, "Heptageniidae").locator(".iper")).toHaveText("Adulti raccolti in Ticino (periodo di volo osservato): giugno 2 pochi dati.");
+    await expect(li(page, "Hydropsyche").locator(".iper")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("cambiando la soglia nel file cambia l'etichetta", async ({ page }) => {
+    await at(page, { ...IP, pochi_dati_sotto: 10 });
+    await expect(li(page, "Baetidae").locator(".ipoco")).toHaveText("pochi dati");
+    await at(page, { ...IP, pochi_dati_sotto: 2 });
+    await expect(li(page, "Heptageniidae").locator(".ipoco")).toHaveCount(0);
+  });
+
+  test("file assente o non valido: mesi e raccolte restano, senza «pochi dati», nessun errore", async ({ page }) => {
+    for (const ip of [null, { formato: 2, pochi_dati_sotto: 5 }, { formato: 1, pochi_dati_sotto: "5" }]) {
+      const { errors } = await at(page, ip);
+      await expect(li(page, "Heptageniidae").locator(".iper")).toHaveText("Adulti raccolti in Ticino (periodo di volo osservato): giugno 2.");
+      await expect(page.locator("#ilist .ipoco")).toHaveCount(0);
+      expect(errors).toEqual([]);
+    }
   });
 });
