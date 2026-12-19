@@ -6,6 +6,6 @@ http.createServer((q,r)=>{const u=new URL(q.url,"http://x");let b;
  if(u.pathname==="/occurrence/search"){const t=u.searchParams.get("taxonKey"),off=+u.searchParams.get("offset");
   if(t==="1225")b=off===0?{endOfRecords:false,results:[rec("Baetis rhodani","E",BY),rec("Baetis rhodani","E",BY),rec(null,"E",BY)]}:{endOfRecords:true,results:[rec("Ecdyonurus helveticus","E",BY,{lifeStage:"Adult",coordinateUncertaintyInMeters:null})]};
   else if(t==="787")b={endOfRecords:true,results:[rec("Perla grandis","P","http://creativecommons.org/licenses/by-nd/4.0/legalcode",{datasetKey:"ds2"}),rec("Perla marginata","P","http://creativecommons.org/licenses/by-nc/4.0/legalcode",{datasetKey:"ds4"})]};
-  else b={endOfRecords:true,results:[rec("Rhyacophila sp","T","",{datasetKey:"ds3",decimalLatitude:undefined})]};}
- else if(u.pathname.startsWith("/dataset/")){const k=u.pathname.split("/")[2];b={title:"Titolo "+k,license:BY,doi:"10.x/"+k};}
+  else b={endOfRecords:true,results:[rec("Rhyacophila sp","T","",{datasetKey:"ds3",decimalLatitude:undefined}),rec("Rhyacophila dorsalis","T","http://creativecommons.org/publicdomain/zero/1.0/legalcode",{datasetKey:"ds5",family:"Rhyacophilidae"})]};}
+ else if(u.pathname.startsWith("/dataset/")){const k=u.pathname.split("/")[2];b={title:"Titolo "+k,license:k==="ds5"?"http://creativecommons.org/licenses/by-nc/4.0/legalcode":BY,doi:"10.x/"+k};}
  r.setHeader("content-type","application/json");r.end(JSON.stringify(b||{}));}).listen(+process.env.PORT || 4199,()=>console.log("ok"));

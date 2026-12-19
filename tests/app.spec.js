@@ -3640,9 +3640,10 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
     expect(D.r).toEqual([
       ["E", "Baetis rhodani", "Baetidae", 46.33607, 8.76991, 3535, 2024, 6, "l", 0, 2],
       ["E", "Ecdyonurus helveticus", "Baetidae", 46.33607, 8.76991, null, 2024, 6, "a", 0, 1],
+      ["T", "Rhyacophila dorsalis", "Rhyacophilidae", 46.33607, 8.76991, 3535, 2024, 6, "l", 1, 1], // record CC0 in un dataset CC BY-NC
     ]);
     expect(D.scartati_licenza).toBe(2); // Perla grandis (CC BY-ND) e, dalla 0.86.0, Perla marginata (CC BY-NC): scartate
-    expect(D.dataset.map(x => [x.key, x.licenza, x.url])).toEqual([["ds1", "CC BY 4.0", "https://www.gbif.org/dataset/ds1"]]);
+    expect(D.dataset.map(x => [x.key, x.licenza, x.licenza_dataset, x.url])).toEqual([["ds1", "CC BY 4.0", undefined, "https://www.gbif.org/dataset/ds1"], ["ds5", "CC0 1.0", "CC BY-NC 4.0", "https://www.gbif.org/dataset/ds5"]]); // si cita la licenza dei record usati
     expect(D.fonte).toBe("https://www.gbif.org");
   });
 
@@ -5436,9 +5437,10 @@ test.describe("Pesci (0.65.0)", () => {
     expect(D.r).toEqual([
       ["Salmo trutta", "Salmonidae", "Salmoniformes", 46.33607, 8.76991, 3535, 2024, 6, 0, 2],
       ["Thymallus thymallus", "Salmonidae", "Salmoniformes", 46.33607, 8.76991, null, 2024, 6, 0, 1],
+      ["Perca fluviatilis", "Percidae", "Perciformes", 46.33607, 8.76991, 3535, 2024, 6, 1, 1], // record CC0 in un dataset CC BY-NC
     ]);
     expect(D.scartati_licenza).toBe(2); // Esox cisalpinus (CC BY-ND) e, dalla 0.86.0, Esox lucius (CC BY-NC): scartati
-    expect(D.dataset.map(x => [x.key, x.licenza])).toEqual([["ds1", "CC BY 4.0"]]);
+    expect(D.dataset.map(x => [x.key, x.licenza, x.licenza_dataset])).toEqual([["ds1", "CC BY 4.0", undefined], ["ds5", "CC0 1.0", "CC BY-NC 4.0"]]); // si cita la licenza dei record usati
     expect(D.filtro.ordini).toHaveLength(12);
     fs.unlinkSync(out);
     await expect(run({ NOMI: "sbagliati" })).rejects.toThrow(/Scorpaeniformes/);
@@ -6883,9 +6885,10 @@ test.describe("Periodo di volo in Svizzera e niente CC BY-NC (0.86.0)", () => {
     const J = JSON.parse(fs.readFileSync(out, "utf8")); fs.unlinkSync(out);
     expect(J.formato).toBe(1);
     expect(J.filtro.licenze).toEqual(["CC0_1_0", "CC_BY_4_0"]);
-    // Il server simulato risponde solo se la richiesta ha paese CH, stadio Adult e le due licenze: le specie ci sono quindi solo con quel filtro
+    // Il server simulato risponde solo se la richiesta ha paese CH, stadio Adult e licenza CC BY (una richiesta per licenza): le specie ci sono quindi solo con quel filtro
     expect(J.specie).toEqual({ "Baetis rhodani": { o: "E", mesi: { 5: 4, 6: 2 } }, "Ephemera <b>danica</b>": { o: "E", mesi: { 5: 1 } }, "Rhyacophila dorsalis": { o: "T", mesi: { 7: 3 } } });
-    expect(J.dataset.map(x => [x.key, x.licenza, x.url])).toEqual([["ds1", "CC BY 4.0", "https://www.gbif.org/dataset/ds1"], ["ds2", "CC0 1.0", "https://www.gbif.org/dataset/ds2"]]);
+    // ds2 ha licenza generale CC BY-NC (come iNaturalist), ma i record usati sono CC BY: si cita la licenza dei record e quella del dataset a parte
+    expect(J.dataset.map(x => [x.key, x.licenza, x.licenza_dataset, x.url])).toEqual([["ds1", "CC BY 4.0", undefined, "https://www.gbif.org/dataset/ds1"], ["ds2", "CC BY 4.0", "CC BY-NC 4.0", "https://www.gbif.org/dataset/ds2"]]);
   });
 
   test("nessuno script GBIF accetta più la licenza CC BY-NC", async () => {
@@ -6896,6 +6899,11 @@ test.describe("Periodo di volo in Svizzera e niente CC BY-NC (0.86.0)", () => {
       expect(lic.length, f).toBeGreaterThan(0);
       for (const l of lic) expect(l, f).not.toMatch(/by-nc|BY_NC/i);
     }
+  });
+
+  test("file reale dei pesci: le raccolte citate hanno solo licenze CC0 e CC BY", async () => {
+    const D = require("../data/pesci-ti.json");
+    for (const x of D.dataset) expect(["CC0 1.0", "CC BY 4.0"], x.titolo).toContain(x.licenza);
   });
 
   test("file svizzero reale, se presente: struttura valida, solo CC0 e CC BY", async () => {

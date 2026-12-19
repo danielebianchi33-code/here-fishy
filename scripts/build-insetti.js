@@ -65,6 +65,13 @@ async function main() {
   const ok = l => LIC_OK.some(x => x.test(l));
   const tenuti = rec.filter(r => ok(r.lic || "") || (!r.lic && ok(dataset[r.d].licenza_url || "")));
   const usati = [...new Set(tenuti.map(r => r.d))].sort((a, b) => a - b), nuovo = new Map(usati.map((d, i) => [d, i]));
+  // Dal 19.12.2026: in un dataset con licenza CC BY-NC (es. iNaturalist) ogni record ha la sua licenza; si citano le licenze dei
+  // record usati e, se diversa, quella generale del dataset (licenza_dataset), così la citazione dice la licenza che vale davvero.
+  for (const d of usati) {
+    const L = new Set(tenuti.filter(r => r.d === d).map(r => licNome(r.lic || dataset[d].licenza_url || "")));
+    const lic = L.has("CC BY 4.0") ? "CC BY 4.0" : "CC0 1.0";
+    if (dataset[d].licenza !== lic) { dataset[d].licenza_dataset = dataset[d].licenza; dataset[d].licenza = lic; }
+  }
   const out = {
     titolo: "Ritrovamenti di effimere, plecotteri e tricotteri nel Ticino",
     fonte: "https://www.gbif.org",

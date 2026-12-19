@@ -2,7 +2,7 @@
 // Periodo di volo degli insetti d'acqua in tutta la Svizzera (richiesta di DaDo, 19.12.2026): per ogni specie di effimere,
 // plecotteri e tricotteri, quanti adulti sono stati raccolti o osservati in ogni mese, secondo GBIF (api.gbif.org).
 // Solo record con licenza CC0 o CC BY (uso commerciale permesso, scelta di DaDo) e stadio "Adult" del vocabolario GBIF.
-// Si usano i conteggi per mese (facet) invece di scaricare ogni record: 3 ordini × 12 mesi richieste, più i nomi delle
+// Si usano i conteggi per mese (facet) invece di scaricare ogni record: 3 ordini × 12 mesi × 2 licenze richieste, più i nomi delle
 // specie e i titoli dei dataset, con una pausa tra le richieste e un User-Agent del progetto (condizioni d'uso GBIF).
 // Nessun dato viene inventato: specie, mese e numero sono quelli contati da GBIF.
 const fs = require("fs"), path = require("path");
@@ -25,17 +25,21 @@ async function get(url) {
 }
 const faccia = (j, campo) => ((j.facets || []).find(f => f.field === campo) || { counts: [] }).counts;
 async function main() {
+  // Una richiesta per licenza: così di ogni dataset si sa la licenza dei record usati (in un dataset CC BY-NC, come iNaturalist,
+  // i singoli record possono essere CC0 o CC BY).
   const conta = new Map(), ds = new Map();
   for (const O of ORDINI) {
     for (let m = 1; m <= 12; m++) {
-      const q = `${API}/occurrence/search?country=CH&taxonKey=${O.key}&lifeStage=Adult&month=${m}&occurrenceStatus=PRESENT&${LICENZE.map(l => "license=" + l).join("&")}&limit=0&facet=speciesKey&facet=datasetKey&facetLimit=5000`;
-      const j = await get(q);
-      for (const c of faccia(j, "SPECIES_KEY")) {
-        const x = conta.get(c.name) || { o: O.k, mesi: {} }; x.mesi[m] = (x.mesi[m] || 0) + c.count; conta.set(c.name, x);
+      for (const L of LICENZE) {
+        const q = `${API}/occurrence/search?country=CH&taxonKey=${O.key}&lifeStage=Adult&month=${m}&occurrenceStatus=PRESENT&license=${L}&limit=0&facet=speciesKey&facet=datasetKey&facetLimit=5000`;
+        const j = await get(q);
+        for (const c of faccia(j, "SPECIES_KEY")) {
+          const x = conta.get(c.name) || { o: O.k, mesi: {} }; x.mesi[m] = (x.mesi[m] || 0) + c.count; conta.set(c.name, x);
+        }
+        for (const c of faccia(j, "DATASET_KEY")) { const x = ds.get(c.name) || new Set(); x.add(L); ds.set(c.name, x); }
+        console.log(`${O.k} mese ${m} ${L}: ${j.count} adulti`);
+        await sleep(DELAY);
       }
-      for (const c of faccia(j, "DATASET_KEY")) ds.set(c.name, (ds.get(c.name) || 0) + c.count);
-      console.log(`${O.k} mese ${m}: ${j.count} adulti`);
-      await sleep(DELAY);
     }
   }
   const specie = {};
@@ -45,9 +49,10 @@ async function main() {
     if (specie[n]) { for (const [m, c] of Object.entries(x.mesi)) specie[n].mesi[m] = (specie[n].mesi[m] || 0) + c; } else specie[n] = x;
   }
   const dataset = [];
-  for (const k of ds.keys()) {
+  for (const [k, L] of ds) {
     const j = await get(`${API}/dataset/${k}`); await sleep(DELAY);
-    dataset.push({ key: k, titolo: j.title || k, doi: j.doi || null, licenza: licNome(j.license), url: `https://www.gbif.org/dataset/${k}` });
+    const lic = L.has("CC_BY_4_0") ? "CC BY 4.0" : "CC0 1.0", gen = licNome(j.license);
+    dataset.push({ key: k, titolo: j.title || k, doi: j.doi || null, licenza: lic, ...(gen !== lic ? { licenza_dataset: gen } : {}), url: `https://www.gbif.org/dataset/${k}` });
   }
   const out = {
     formato: 1,
