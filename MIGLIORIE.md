@@ -25,6 +25,11 @@ Quando una voce viene realizzata, si toglie da qui e si scrive nel `CHANGELOG.md
   chiavi VAPID tenute segrete sul server, un nuovo consenso e l'aggiornamento di «Cookie e dati» e di «Da dove arrivano
   i dati». Le automazioni di GitHub non vanno bene: partono con ore di ritardo.
 
+- **Notifica della giornata buona anche ad app chiusa** (richiesta di DaDo, 19.12.2026). Da fare quando l'app passa
+  sul server di DaDo, insieme alle notifiche dell'allarme piena: ricordarglielo. Il server dovrebbe conoscere pesce,
+  tecnica e acqua preferiti e la zona del punto di partenza, che oggi restano solo sul telefono: serve un nuovo consenso
+  e l'aggiornamento di «Cookie e dati» e di «Da dove arrivano i dati». Prima si fa l'avviso nell'app, all'apertura.
+
 ## Proposte non ancora decise
 
 - Salvare nel diario anche la tecnica di pesca scelta.
