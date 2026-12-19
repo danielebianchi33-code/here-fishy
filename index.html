@@ -668,6 +668,7 @@ async function loadWaters(){
     if(PG.d===undefined)PG.d=await getPG();
     if(TB.d===undefined)TB.d=await getTB();
     if(DD.d===undefined)DD.d=await getDD(); // 0.83.0
+    if(VA.d===undefined)VA.d=await getVA(); // 0.84.0
     if(AP.d===undefined)AP.d=await getAP(); // 0.81.0: valori dell'allarme già pronti quando si sceglie un fiume
     if(MS.d===undefined){MS.d=await getMeteoSt();if(!MS.d)$("msrc").textContent="L'elenco delle stazioni meteo non è disponibile in questo momento."}
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
@@ -947,7 +948,7 @@ function attTrota(e){
   return f?{f,v}:null;
 }
 const spRegola=e=>e.sp&&e.sp.ok?`<span class="sp">${esc(e.sp.t)}</span>`:"";
-const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `${c?pIc(`tc ${c.liv}`,"t",PLIV[c.liv],esc(c.t)):tlTxt(e)}${a?pIc("ta","a","n",`Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)}.`):""}`};
+const spTxt=e=>{if(!(e.sp&&e.sp.ok))return "";const c=tempCons(e),a=attTrota(e);return `${c?pIc(`tc ${c.liv}`,"t",plv(c.liv),esc(c.t)):tlTxt(e)}${a?pIc("ta","a","n",`Con l'acqua a ${fmt(a.v,1)} °C la trota fario è ${esc(a.f.testo)}.`):""}`};
 $("specie").addEventListener("change",()=>{spSel=$("specie").value;gIcona();showWaters()});
 /* ---------- Tecnica di pesca (scelta di DaDo, 12.12.2026: nomi comuni legati ai testi ufficiali).
    Citazioni dalle Normative di pesca (data/tecniche-pesca.json); si toglie un'acqua solo se la tecnica è vietata di sicuro. ---------- */
@@ -1454,14 +1455,14 @@ function agTipo(e){
 function agGiudizi(e){
   const R={};let c=null,t="";
   const h=stazione(e),d=h&&hdOf(h.s),g=d?pericolo(d):null,n=TB.d&&d?ntuOf(d):null,tc=tempCons(e),L=[];
-  if(g)L.push(g>=4?2:g>=2?1:0);if(n!=null)L.push(n>=TB.d.soglia_ntu?1:0);if(ddAtt(d)!=null)L.push(ddAtt(d));if(tc)L.push(tc.liv==="no"?2:tc.liv==="att"?1:0);
+  L.push(...hLiv(g,n,d,tc)); // 0.84.0
   if(L.length){const m=Math.max(...L);c="vgr"[m]}
   R.h={c:c||"n"};
-  const tl=tempLago(e);if(tl){const X=tl.righe.map(x=>x.liv);R.l={c:X.includes("no")?"r":X.includes("att")?"g":"v"}}else R.l={c:"n"};
-  const r=e.r||regola(e);R.p={c:r?{aperta:"v",dubbio:"g",temolo:"g",chiusa:"r"}[r.s]||"n":"n"};
+  const tl=tempLago(e),X=tl?tl.righe.map(x=>vaL("temperatura",x.liv)).filter(x=>x!=null):[];R.l={c:X.length?"vgr"[Math.max(...X)]:"n"};
+  const r=e.r||regola(e);R.p={c:r?vaC("periodi",r.s)||"n":"n"};
   if(!DZ.d)R.z={c:"n"};
-  else if(ZG.d){const G=zoneGeo(e).filter(x=>x.r&&attivo(DZ.d.punti.find(p=>p.id===x.z.id).periodo)!==false);R.z={c:G.length?"g":"v"}}
-  else R.z={c:zoneFor(e).length?"g":"v"};
+  else if(ZG.d){const G=zoneGeo(e).filter(x=>x.r&&attivo(DZ.d.punti.find(p=>p.id===x.z.id).periodo)!==false);R.z={c:vaC("zone",G.length?"presente":"nessuna")||"n"}}
+  else R.z={c:vaC("zone",zoneFor(e).length?"presente":"nessuna")||"n"};
   return R;
 }
 function agBuona(e){
@@ -1696,7 +1697,7 @@ function tempLago(e){
   });
   return {g,righe};
 }
-const tlTxt=e=>{const r=tempLago(e);return r?r.righe.map(x=>pIc(`tc ${x.liv}`,"t",PLIV[x.liv],esc(x.t))).join(""):""};
+const tlTxt=e=>{const r=tempLago(e);return r?r.righe.map(x=>pIc(`tc ${x.liv}`,"t",plv(x.liv),esc(x.t))).join(""):""};
 function showLago(e){
   LK.sel=e;const box=$("llist"),r=lagoT(e);
   if(!r){box.innerHTML=`<p class="note">${esc(e.n.split(" | ")[0])}: il modello Alplakes copre solo il Lago Maggiore e il Lago di Lugano.</p>`;return}
@@ -1736,7 +1737,21 @@ async function getDD(){
     return j&&typeof j.soglia_rapporto==="number"&&j.soglia_rapporto>1?j:null}catch(e){return null}
 }
 const ddRap=d=>{const q=d&&(d.parametri||[]).find(x=>x.p==="Q");return q&&typeof q.max24==="number"&&typeof q.min24==="number"&&q.min24>0&&q.max24>=q.min24?q.max24/q.min24:null};
-const ddAtt=d=>{const r=DD.d?ddRap(d):null;return r==null?null:r>=DD.d.soglia_rapporto?1:0};
+const ddAtt=d=>{const r=DD.d?ddRap(d):null;return r==null?null:vaL("deflussi",r>=DD.d.soglia_rapporto?"sopra":"sotto")};
+/* 0.84.0 (richiesta di DaDo, 19.12.2026: parametri sempre modificabili): di che colore diventa ogni parametro sta in
+   data/valutazione.json (v, g, r). Senza il file, o con un valore mancante, quel parametro non dà un giudizio. */
+const VA={d:undefined},VA_LV={v:0,g:1,r:2};
+async function getVA(){
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/valutazione.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&j.formato===1&&j.combinazione==="peggiore"?j:null}catch(e){return null}
+}
+const vaC=(k,x)=>{const m=VA.d&&VA.d[k],c=m&&Object.prototype.hasOwnProperty.call(m,x)?m[x]:null;return c in VA_LV?c:null};
+const vaL=(k,x)=>{const c=vaC(k,x);return c?VA_LV[c]:null};
+const plv=x=>vaC("temperatura",x)||"n";
+// Livelli (0, 1, 2) di pericolo di piena, torbidità, deflussi e temperatura della stazione, come nel giudizio dell'acqua.
+function hLiv(g,n,d,tc){const L=[],p=(k,x)=>{const v=vaL(k,x);if(v!=null)L.push(v)};
+  if(g)p("pericolo_piena",String(g));if(n!=null)p("torbidita",n>=TB.d.soglia_ntu?"sopra":"sotto");const q=ddAtt(d);if(q!=null)L.push(q);if(tc)p("temperatura",tc.liv);return L}
 const ntuOf=d=>{const n=d&&(d.parametri||[]).find(x=>x.p==="NTU");return n&&typeof n.ultimo==="number"?n.ultimo:null};
 async function getPG(){
   try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
@@ -1747,23 +1762,24 @@ function giudizio(e){
   let liv=0,noto=false;const mot=[];
   if(!dSel||dSel===todayISO()){
     const h=stazione(e),d=h&&hdOf(h.s),g=d?pericolo(d):null;
-    if(g){noto=true;if(g>=4)liv=2;else if(g>=2)liv=Math.max(liv,1);
-      if(g>=2)mot.push(`grado di pericolo di piena ${g} su 5${PG.d?", "+PG.d.gradi[g].nome:""}`)}
-    const n=TB.d?ntuOf(d):null;
-    if(n!=null){noto=true;if(n>=TB.d.soglia_ntu){liv=Math.max(liv,1);mot.push(`acqua torbida, ${fmt(n,0)} NTU: il pesce vede peggio la preda`)}}
-    const q=ddAtt(d);if(q!=null){noto=true;if(q){liv=Math.max(liv,1);mot.push(`portata cambiata di ${fmt(ddRap(d),1)} volte in 24 ore (deflussi discontinui)`)}} // 0.83.0
+    const gl=g?vaL("pericolo_piena",String(g)):null; // 0.84.0: colori da data/valutazione.json
+    if(gl!=null){noto=true;liv=Math.max(liv,gl);
+      if(gl>0)mot.push(`grado di pericolo di piena ${g} su 5${PG.d?", "+PG.d.gradi[g].nome:""}`)}
+    const n=TB.d?ntuOf(d):null,nl=n!=null?vaL("torbidita",n>=TB.d.soglia_ntu?"sopra":"sotto"):null;
+    if(nl!=null){noto=true;if(nl>0){liv=Math.max(liv,nl);mot.push(`acqua torbida, ${fmt(n,0)} NTU: il pesce vede peggio la preda`)}}
+    const q=ddAtt(d);if(q!=null){noto=true;if(q){liv=Math.max(liv,q);mot.push(`portata cambiata di ${fmt(ddRap(d),1)} volte in 24 ore (deflussi discontinui)`)}} // 0.83.0
   }
   const c=spSel?(tempCons(e)||tempLago(e)):null;
-  if(c){noto=true;const L=c.righe?c.righe.map(x=>x.liv):[c.liv];
-    if(L.includes("no")){liv=2;mot.push(`acqua troppo calda per ${spSel.toLowerCase()}`)}
-    else if(L.includes("att")){liv=Math.max(liv,1);mot.push(`acqua calda per ${spSel.toLowerCase()}`)}}
+  if(c){const L=(c.righe?c.righe.map(x=>x.liv):[c.liv]).filter(x=>vaL("temperatura",x)!=null); // 0.84.0
+    if(L.length){noto=true;const w=L.reduce((a,x)=>vaL("temperatura",x)>vaL("temperatura",a)?x:a),m=vaL("temperatura",w);
+      if(m>0){liv=Math.max(liv,m);mot.push(`acqua ${{no:"troppo calda",att:"calda",freddo:"fredda"}[w]||"non adatta"} per ${spSel.toLowerCase()}`)}}}
   return noto?{liv,mot}:null;
 }
 /* 0.74.0 (richiesta di DaDo, 18.12.2026): nell'elenco delle acque i parametri sono piccole icone invece del testo lungo.
    Colorate solo quelle con un giudizio con fonte (giudizio dell'acqua, temperatura per la specie), come nella valutazione della giornata
    (più fredda dell'intervallo ottimale non pesa: verde); le altre grigie. Il testo completo resta per i lettori di schermo e al passaggio
    del puntatore; i dati per esteso sono nei riquadri dell'acqua scelta. */
-const PCOL={v:"#2e9e5b",g:"#f2c230",r:"#e83e28"},PLIV={ok:"v",freddo:"v",att:"g",no:"r"};
+const PCOL={v:"#2e9e5b",g:"#f2c230",r:"#e83e28"};
 const PICO={g:'<path d="M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3Z"/>',
   t:'<path d="M10 4a2 2 0 0 1 4 0v9.6a4.5 4.5 0 1 1-4 0Z"/>',
   a:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
@@ -1812,7 +1828,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.83.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.84.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1992,18 +2008,19 @@ function rVal(e){
   // Livello e temperatura: pericolo di piena, torbidità e temperatura della stazione per la specie (come nel giudizio dell'acqua).
   let c=null,t="nessun giudizio";
   if(oggi){const h=stazione(e),d=h&&hdOf(h.s),g=d?pericolo(d):null,n=TB.d&&d?ntuOf(d):null,tc=tempCons(e);
-    const L=[];if(g){L.push(g>=4?2:g>=2?1:0)}if(n!=null)L.push(n>=TB.d.soglia_ntu?1:0);if(ddAtt(d)!=null)L.push(ddAtt(d));if(tc)L.push(tc.liv==="no"?2:tc.liv==="att"?1:0);
+    const L=hLiv(g,n,d,tc); // 0.84.0
     if(L.length){const m=Math.max(...L);c="vgr"[m];t=["nessun limite","attenzione","sconsigliato"][m]}}
   put("h",c||"n",t);
   const tl=tempLago(e);
-  if(tl){const L=tl.righe.map(x=>x.liv);put("l",L.includes("no")?"r":L.includes("att")?"g":"v",L.includes("no")?"sconsigliato":L.includes("att")?"attenzione":"acqua adatta")}
+  const TL=tl?tl.righe.map(x=>vaL("temperatura",x.liv)).filter(x=>x!=null):[]; // 0.84.0
+  if(TL.length){const m=Math.max(...TL);put("l","vgr"[m],["acqua adatta","attenzione","sconsigliato"][m])}
   else put("l","n","nessun giudizio");
   put("m","n","nessun giudizio");
   const r=e.r||regola(e);
-  if(!r)put("p","n","nessun dato");else put("p",{aperta:"v",dubbio:"g",temolo:"g",chiusa:"r"}[r.s]||"n",{aperta:"aperta",dubbio:"da verificare",temolo:"solo temolo",chiusa:"chiusa"}[r.s]||"nessun dato");
+  if(!r)put("p","n","nessun dato");else put("p",vaC("periodi",r.s)||"n",{aperta:"aperta",dubbio:"da verificare",temolo:"solo temolo",chiusa:"chiusa"}[r.s]||"nessun dato");
   if(!DZ.d)put("z","n","nessun dato");
-  else if(ZG.d){const G=zoneGeo(e).filter(g=>g.r&&attivo(DZ.d.punti.find(p=>p.id===g.z.id).periodo)!==false);put("z",G.length?"g":"v",G.length?"tratto vietato nel raggio":"nessuna zona nel raggio")}
-  else{const z=zoneFor(e);put("z",z.length?"g":"v",z.length?"nominata nel decreto":"non nominata")}
+  else if(ZG.d){const G=zoneGeo(e).filter(g=>g.r&&attivo(DZ.d.punti.find(p=>p.id===g.z.id).periodo)!==false);put("z",vaC("zone",G.length?"presente":"nessuna")||"n",G.length?"tratto vietato nel raggio":"nessuna zona nel raggio")}
+  else{const z=zoneFor(e);put("z",vaC("zone",z.length?"presente":"nessuna")||"n",z.length?"nominata nel decreto":"non nominata")}
   giornata(R);
 }
 /* 0.39.0 (scelta di DaDo, 16.12.2026): valutazione della giornata con un pesce colorato. Finché DaDo non dà i suoi

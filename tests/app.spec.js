@@ -6693,3 +6693,71 @@ test.describe("Deflussi discontinui nella valutazione (0.83.0)", () => {
     await expect(f.locator(`a[href="${DD.url}"]`)).toHaveCount(1);
   });
 });
+
+test.describe("Criteri della valutazione modificabili (0.84.0)", () => {
+  const VA = require("../data/valutazione.json");
+  const H = { stazioni: [{ no: "2020", name: "Bellinzona", riverName: "Ticino", latitude: 46.194, longitude: 9.009 }],
+    live: [{ stationNo: "2020", parameterName: "Q", timestamp: "2026-12-11T15:50:00Z", value: 17 }], ore: [], mesi: [] };
+  const HD = (q, ntu) => ({ fonte: "UFAM", url: "https://www.hydrodaten.admin.ch/", avviso: "x", generato: "2026-12-11T16:20:00Z",
+    stazioni: { "2020": { nome: "Bellinzona", acqua: "Ticino", ora: "11.12.2026 17:00",
+      parametri: [{ p: "Q", nome: "Abfluss", unita: "m³/s", ultimo: q }, ...(ntu != null ? [{ p: "NTU", nome: "Trübung", unita: "NTU", ultimo: ntu }] : [])],
+      pericolo: { p: "Q", nome: "Abfluss", unita: "m³/s", soglie: [{ livello: 5, testo: "> 1800" }, { livello: 4, testo: "1450 - 1800" }, { livello: 3, testo: "1100 - 1450" }, { livello: 2, testo: "700 - 1100" }, { livello: 1, testo: "< 700" }] } } } });
+  const at = async (page, q, ntu, va, opts = {}) => {
+    if (va !== undefined) await page.route("**/data/valutazione.json", r => va === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: va }));
+    await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00"));
+    return open(page, { hydro: H, hd: HD(q, ntu), ...opts });
+  };
+  const gv = page => page.locator("#tr .lnk", { hasText: "Ticino" }).locator(".gv");
+  const mod = (k, v) => ({ ...VA, [k]: { ...VA[k], ...v } });
+
+  test("il file contiene i valori di oggi, solo v, g o r", async () => {
+    expect(VA.formato).toBe(1);
+    expect(VA.combinazione).toBe("peggiore");
+    expect(VA.pericolo_piena).toEqual({ "1": "v", "2": "g", "3": "g", "4": "r", "5": "r" });
+    expect(VA.torbidita).toEqual({ sotto: "v", sopra: "g" });
+    expect(VA.deflussi).toEqual({ sotto: "v", sopra: "g" });
+    expect(VA.temperatura).toEqual({ ok: "v", freddo: "v", att: "g", no: "r" });
+    expect(VA.periodi).toEqual({ aperta: "v", dubbio: "g", temolo: "g", chiusa: "r" });
+    expect(VA.zone).toEqual({ nessuna: "v", presente: "g" });
+    for (const [k, m] of Object.entries(VA)) if (m && typeof m === "object") for (const c of Object.values(m)) expect(["v", "g", "r"], k).toContain(c);
+  });
+
+  test("cambiando il file cambia il giudizio: grado 2 rosso, torbidità verde", async ({ page }) => {
+    await at(page, 750, 3, mod("pericolo_piena", { "2": "r" }));
+    await expect(gv(page)).toHaveText("Giudizio: sconsigliato (grado di pericolo di piena 2 su 5, pericolo moderato)");
+    await at(page, 300, 45, mod("torbidita", { sopra: "v" }));
+    await expect(gv(page)).toHaveText("Giudizio: nessun limite nei dati disponibili");
+  });
+
+  test("cambiando il file cambia la valutazione della giornata: zona presente verde, periodo da verificare verde", async ({ page }) => {
+    const va = { ...VA, zone: { nessuna: "v", presente: "v" }, periodi: { ...VA.periodi, dubbio: "v", temolo: "v" } };
+    await at(page, 300, 3, undefined, { zgeo: null }); // senza i tratti vale il nome: la Moesa è nominata nel decreto, gialla
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await page.locator("#gbtn").click();
+    await expect(page.locator("#gpl li").nth(3)).toHaveClass("gp-g");
+    await at(page, 300, 3, va, { zgeo: null });
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await page.locator("#gbtn").click();
+    const z = page.locator("#gpl li").nth(3);
+    await expect(z).toHaveClass("gp-v");
+    await expect(page.locator("#gpl li").nth(2)).not.toHaveClass("gp-g");
+  });
+
+  test("file assente o non valido: i parametri restano senza giudizio, nessun errore", async ({ page }) => {
+    for (const va of [null, { ...VA, combinazione: "media" }, { ...VA, formato: 2 }]) {
+      const { errors } = await at(page, 1500, 50, va);
+      await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+      await expect(page.locator("#tr .gv")).toHaveCount(0);
+      await page.locator("#tr .lnk", { hasText: "Ticino" }).click();
+      await page.locator("#gbtn").click();
+      await expect(page.locator("#gpl li").first()).toHaveClass("gp-n");
+      expect(errors).toEqual([]);
+    }
+  });
+
+  test("un valore che non è v, g o r vale come assente", async ({ page }) => {
+    await at(page, 1500, null, mod("pericolo_piena", { "4": "rosso" }));
+    await expect(page.locator("#tr .lnk", { hasText: "Ticino" })).toBeVisible();
+    await expect(page.locator("#tr .gv")).toHaveCount(0);
+  });
+});

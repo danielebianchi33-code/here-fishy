@@ -1,5 +1,5 @@
 // Here Fishy! service worker: guscio dell'app in cache, funziona offline.
-const CACHE = "herefishy-0.83.0";
+const CACHE = "herefishy-0.84.0";
 const SHELL = ["./", "index.html", "come-funziona.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
