@@ -43,16 +43,19 @@ function main() {
   // dell'automazione non può inviare tag su commit vecchi con automazioni diverse da quelle di oggi.
   if (!prova && !process.env.GH_TOKEN) throw new Error("Manca GH_TOKEN: senza, si può solo provare con --prova.");
   const rel = new Set(prova ? [] : JSON.parse(execFileSync("gh", ["api", "--paginate", "--slurp", `repos/${process.env.GITHUB_REPOSITORY}/releases?per_page=100`], { cwd: ROOT, encoding: "utf8" })).flat().map(r => r.tag_name));
-  let fatti = 0;
+  let fatti = 0;const saltate = [];
   for (const { v, c } of scelte) {
     const t = "v" + v;
     if (tag.has(t) && (prova || rel.has(t))) continue;
     console.log(`${prova ? "[prova] " : ""}${tag.has(t) ? "Release" : "tag e Release"} ${t} su ${c.slice(0, 7)}`);
     if (prova) continue;
-    execFileSync("gh", ["release", "create", t, ...(tag.has(t) ? ["--verify-tag"] : ["--target", c]), "--title", `Here Fishy! ${v}`, "--notes-file", "-", `--latest=${v === att}`],
-      { cwd: ROOT, input: note(cl, v) || `Versione ${v}.`, stdio: ["pipe", "inherit", "inherit"] });
-    fatti++;
+    try {
+      execFileSync("gh", ["release", "create", t, ...(tag.has(t) ? ["--verify-tag"] : ["--target", c]), "--title", `Here Fishy! ${v}`, "--notes-file", "-", `--latest=${v === att}`],
+        { cwd: ROOT, input: note(cl, v) || `Versione ${v}.`, stdio: ["pipe", "inherit", "inherit"] });
+      fatti++;
+    } catch (e) { saltate.push(t); } // si va avanti con le altre e alla fine si elencano quelle rifiutate
   }
+  if (saltate.length) { console.log(`Rifiutate da GitHub (${saltate.length}): ${saltate.join(", ")}`); process.exitCode = 1; }
   console.log(`${prova ? "Prova finita" : "Fatto"}: ${scelte.length} versioni controllate, ${fatti} Release nuove.`);
 }
 if (require.main === module) main();
