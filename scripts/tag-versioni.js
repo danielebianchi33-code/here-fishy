@@ -39,24 +39,21 @@ function main() {
   if (!scelte.length) { console.log(`Nessun commit trovato per la versione ${att}.`); return; }
   // Tag già presenti su GitHub (quelli solo locali non contano: si ricreano e si inviano).
   const tag = new Set(git("ls-remote", "--tags", "origin").split("\n").map(r => r.split("refs/tags/")[1]).filter(Boolean).map(t => t.replace(/\^\{\}$/, "")));
-  const gh = !prova && !!process.env.GH_TOKEN;
+  // Tag e Release si creano insieme con l'API di GitHub (gh release create --target): con git push il token
+  // dell'automazione non può inviare tag su commit vecchi con automazioni diverse da quelle di oggi.
+  if (!prova && !process.env.GH_TOKEN) throw new Error("Manca GH_TOKEN: senza, si può solo provare con --prova.");
+  const rel = new Set(prova ? [] : JSON.parse(execFileSync("gh", ["api", "--paginate", "--slurp", `repos/${process.env.GITHUB_REPOSITORY}/releases?per_page=100`], { cwd: ROOT, encoding: "utf8" })).flat().map(r => r.tag_name));
   let fatti = 0;
   for (const { v, c } of scelte) {
     const t = "v" + v;
-    if (!tag.has(t)) {
-      console.log(`${prova ? "[prova] " : ""}tag ${t} su ${c.slice(0, 7)}`);
-      if (!prova) { git("tag", "-f", "-a", t, c, "-m", `Versione ${v}`); git("push", "-q", "origin", `refs/tags/${t}`); fatti++; }
-    }
-    if (gh) {
-      let c0 = false;try { execFileSync("gh", ["release", "view", t], { cwd: ROOT, stdio: "ignore" }); c0 = true } catch (e) {}
-      if (!c0) {
-        execFileSync("gh", ["release", "create", t, "--verify-tag", "--title", `Here Fishy! ${v}`, "--notes-file", "-", `--latest=${v === att}`],
-          { cwd: ROOT, input: note(cl, v) || `Versione ${v}.`, stdio: ["pipe", "inherit", "inherit"] });
-        console.log(`Release ${t} creata.`);
-      }
-    }
+    if (tag.has(t) && (prova || rel.has(t))) continue;
+    console.log(`${prova ? "[prova] " : ""}${tag.has(t) ? "Release" : "tag e Release"} ${t} su ${c.slice(0, 7)}`);
+    if (prova) continue;
+    execFileSync("gh", ["release", "create", t, ...(tag.has(t) ? ["--verify-tag"] : ["--target", c]), "--title", `Here Fishy! ${v}`, "--notes-file", "-", `--latest=${v === att}`],
+      { cwd: ROOT, input: note(cl, v) || `Versione ${v}.`, stdio: ["pipe", "inherit", "inherit"] });
+    fatti++;
   }
-  console.log(`${prova ? "Prova finita" : "Fatto"}: ${scelte.length} versioni controllate, ${fatti} tag nuovi.`);
+  console.log(`${prova ? "Prova finita" : "Fatto"}: ${scelte.length} versioni controllate, ${fatti} Release nuove.`);
 }
 if (require.main === module) main();
 module.exports = { versioni, note, PASSI };
