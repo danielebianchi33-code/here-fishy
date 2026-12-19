@@ -7,7 +7,7 @@ const BY="http://creativecommons.org/licenses/by/4.0/legalcode";
 http.createServer((q,r)=>{const u=new URL(q.url,"http://x");let b;
  if(u.pathname==="/occurrence/search"){const t=u.searchParams.get("orderKey"),off=+u.searchParams.get("offset");
   if(t==="1313")b=off===0?{count:4,endOfRecords:false,results:[rec("Salmo trutta",BY),rec("Salmo trutta",BY),rec(null,BY)]}:{count:4,endOfRecords:true,results:[rec("Thymallus thymallus",BY,{coordinateUncertaintyInMeters:null,family:"Salmonidae"})]};
-  else if(t==="548")b={count:1,endOfRecords:true,results:[rec("Esox cisalpinus","http://creativecommons.org/licenses/by-nd/4.0/legalcode",{datasetKey:"ds2",family:"Esocidae"})]};
+  else if(t==="548")b={count:2,endOfRecords:true,results:[rec("Esox cisalpinus","http://creativecommons.org/licenses/by-nd/4.0/legalcode",{datasetKey:"ds2",family:"Esocidae"}),rec("Esox lucius","http://creativecommons.org/licenses/by-nc/4.0/legalcode",{datasetKey:"ds4",family:"Esocidae"})]};
   else if(t==="587")b={count:1,endOfRecords:true,results:[rec("Perca fluviatilis","",{datasetKey:"ds3",decimalLatitude:undefined})]};
   else b={count:0,endOfRecords:true,results:[]};}
  else if(u.pathname.startsWith("/species/")){const k=u.pathname.split("/")[2];b={key:+k,canonicalName:process.env.NOMI==="sbagliati"&&k==="590"?"Gaviiformes":ORD[k]};}

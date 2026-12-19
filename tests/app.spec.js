@@ -3641,7 +3641,7 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
       ["E", "Baetis rhodani", "Baetidae", 46.33607, 8.76991, 3535, 2024, 6, "l", 0, 2],
       ["E", "Ecdyonurus helveticus", "Baetidae", 46.33607, 8.76991, null, 2024, 6, "a", 0, 1],
     ]);
-    expect(D.scartati_licenza).toBe(1); // Perla grandis con licenza CC BY-ND: scartata
+    expect(D.scartati_licenza).toBe(2); // Perla grandis (CC BY-ND) e, dalla 0.86.0, Perla marginata (CC BY-NC): scartate
     expect(D.dataset.map(x => [x.key, x.licenza, x.url])).toEqual([["ds1", "CC BY 4.0", "https://www.gbif.org/dataset/ds1"]]);
     expect(D.fonte).toBe("https://www.gbif.org");
   });
@@ -3675,7 +3675,7 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
     const D = JSON.parse(fs.readFileSync(p, "utf8"));
     expect(D.fonte).toBe("https://www.gbif.org");
     expect(D.r.length).toBeGreaterThan(0);
-    for (const x of D.dataset) { expect(["CC0 1.0", "CC BY 4.0", "CC BY-NC 4.0"]).toContain(x.licenza); expect(x.url).toMatch(/^https:\/\/www\.gbif\.org\/dataset\//); }
+    for (const x of D.dataset) { expect(["CC0 1.0", "CC BY 4.0"]).toContain(x.licenza); /* 0.86.0 (scelta di DaDo): niente CC BY-NC */ expect(x.url).toMatch(/^https:\/\/www\.gbif\.org\/dataset\//); }
     // Controllo in JavaScript semplice: decine di migliaia di righe, un expect per riga sarebbe troppo lento.
     const male = D.r.filter(r => !["E", "P", "T"].includes(r[0]) || typeof r[1] !== "string" || !(r[3] > 45.7 && r[3] < 46.7 && r[4] > 8.3 && r[4] < 9.3) || !D.dataset[r[9]] || !(r[10] >= 1));
     expect(male.slice(0, 5)).toEqual([]);
@@ -5437,7 +5437,7 @@ test.describe("Pesci (0.65.0)", () => {
       ["Salmo trutta", "Salmonidae", "Salmoniformes", 46.33607, 8.76991, 3535, 2024, 6, 0, 2],
       ["Thymallus thymallus", "Salmonidae", "Salmoniformes", 46.33607, 8.76991, null, 2024, 6, 0, 1],
     ]);
-    expect(D.scartati_licenza).toBe(1); // Esox con licenza CC BY-ND: scartato
+    expect(D.scartati_licenza).toBe(2); // Esox cisalpinus (CC BY-ND) e, dalla 0.86.0, Esox lucius (CC BY-NC): scartati
     expect(D.dataset.map(x => [x.key, x.licenza])).toEqual([["ds1", "CC BY 4.0"]]);
     expect(D.filtro.ordini).toHaveLength(12);
     fs.unlinkSync(out);
@@ -6059,7 +6059,8 @@ test.describe("Fonti solo nelle loro sezioni (0.75.0)", () => {
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
     await page.goto("/come-funziona.html");
     const P = require("../data/pesci-ti.json"), I = require("../data/insetti-ti.json");
-    await expect(page.locator("#ds li")).toHaveCount(P.dataset.length + I.dataset.length + 3); // + statistica 2024, studio del Ceresio, Lista Rossa
+    const fs = require("fs"), pch = require("path").join(__dirname, "..", "data", "insetti-ch.json"), C = fs.existsSync(pch) ? JSON.parse(fs.readFileSync(pch, "utf8")) : { dataset: [] }; // 0.86.0
+    await expect(page.locator("#ds li")).toHaveCount(P.dataset.length + I.dataset.length + C.dataset.length + 3); // + statistica 2024, studio del Ceresio, Lista Rossa
     await expect(page.locator('#dsdoc a[href="https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/Statistica_pesca_2024.pdf"]')).toHaveCount(1);
     await expect(page.locator("#dsdoc a", { hasText: "Lista Rossa" })).toHaveAttribute("href", require("../data/pesci-laghi.json").fonti_nomi["lista-rossa"].url);
     await expect(page.locator(`#ds a[href="${I.dataset[0].url}"]`).first()).toBeVisible();
@@ -6815,5 +6816,96 @@ test.describe("Periodi di sfarfallamento osservati (0.85.0)", () => {
       await expect(page.locator("#ilist .ipoco")).toHaveCount(0);
       expect(errors).toEqual([]);
     }
+  });
+});
+
+test.describe("Periodo di volo in Svizzera e niente CC BY-NC (0.86.0)", () => {
+  const D = {
+    fonte: "https://www.gbif.org", avviso: "x", generato: "2026-12-12T17:00:00Z",
+    filtro: { ordini: [{ k: "E", it: "Effimere" }, { k: "T", it: "Tricotteri" }] },
+    stadi: { a: "adulto", l: "larva", p: "pupa" },
+    dataset: [{ titolo: "D", licenza: "CC BY 4.0", url: "https://www.gbif.org/dataset/d" }],
+    r: [
+      ["E", "Baetis rhodani", "Baetidae", 46.24, 8.846, 500, 2003, 4, "a", 0, 4],
+      ["T", "Hydropsyche siltalai", "Hydropsychidae", 46.24, 8.846, 500, 2015, 6, "l", 0], // in Ticino solo larve
+    ],
+  };
+  const CH = { formato: 1, fonte: "https://www.gbif.org", dataset: [{ key: "x", titolo: "T", licenza: "CC0 1.0", url: "https://www.gbif.org/dataset/x" }],
+    specie: { "Baetis rhodani": { o: "E", mesi: { 3: 10, 4: 25, 13: 9, 5: 0 } }, "Hydropsyche siltalai": { o: "T", mesi: { 7: 2, 6: 1 } }, "Altra specie": { o: "E", mesi: { 1: 1 } } } };
+  const at = async (page, ch) => {
+    const o = await open(page, { insetti: D, insettiCh: ch });
+    await page.locator("#giorno").fill("2026-06-15");
+    await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("mosca");
+    await page.locator("#tr .lnk", { hasText: "Verzasca" }).click();
+    await apriDet(page);
+    return o;
+  };
+  const li = (page, f) => page.locator("#ilist li", { hasText: f });
+
+  test("sotto la riga del Ticino c'è quella della Svizzera, mesi validi in ordine e «pochi dati» con la stessa soglia", async ({ page }) => {
+    const { errors } = await at(page, CH);
+    const b = li(page, "Baetidae");
+    await expect(b.locator(".iper")).toHaveText([
+      "Adulti raccolti in Ticino (periodo di volo osservato): aprile 4 pochi dati.",
+      "Adulti raccolti in Svizzera (Ticino compreso) (periodo di volo osservato): marzo 10, aprile 25.",
+    ]);
+    // Specie con sole larve in Ticino: la riga svizzera compare lo stesso
+    await expect(li(page, "Hydropsychidae").locator(".iperch")).toHaveText("Adulti raccolti in Svizzera (Ticino compreso) (periodo di volo osservato): giugno 1, luglio 2 pochi dati.");
+    await expect(page.locator("#ilist")).not.toContainText("Altra specie"); // solo le specie vicine all'acqua
+    expect(errors).toEqual([]);
+  });
+
+  test("file svizzero assente o non valido: resta solo la riga del Ticino, nessun errore", async ({ page }) => {
+    for (const ch of [null, { formato: 2, specie: CH.specie }, { formato: 1, specie: "x" }]) {
+      const { errors } = await at(page, ch);
+      await expect(page.locator("#ilist .iperch")).toHaveCount(0);
+      await expect(li(page, "Baetidae").locator(".iper")).toHaveText("Adulti raccolti in Ticino (periodo di volo osservato): aprile 4 pochi dati.");
+      expect(errors).toEqual([]);
+    }
+  });
+
+  test("telefono 360 px: niente scorrimento orizzontale con le due righe", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await at(page, CH);
+    await apriIns(page); await page.evaluate(() => document.querySelectorAll("#ilist details").forEach(d => d.open = true));
+    await expect(page.locator("#ilist .iperch").first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
+  test("lo script svizzero chiede solo adulti in Svizzera con CC0 o CC BY, somma per specie e mese e cita i dataset", async () => {
+    const { spawn, execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), p = require("path");
+    const out = p.join(os.tmpdir(), "insetti-ch-test-" + process.pid + ".json"), port = String(4800 + (process.pid % 100));
+    const srv = spawn(process.execPath, [p.join(__dirname, "fixtures", "gbif-ch-mock.js")], { env: { ...process.env, PORT: port } });
+    try {
+      await new Promise(r => srv.stdout.once("data", r));
+      execFileSync(process.execPath, [p.join(__dirname, "..", "scripts", "build-insetti-ch.js")], { env: { ...process.env, GBIF_API: "http://localhost:" + port, DELAY_MS: "0", OUT: out }, stdio: "pipe" });
+    } finally { srv.kill(); }
+    const J = JSON.parse(fs.readFileSync(out, "utf8")); fs.unlinkSync(out);
+    expect(J.formato).toBe(1);
+    expect(J.filtro.licenze).toEqual(["CC0_1_0", "CC_BY_4_0"]);
+    // Il server simulato risponde solo se la richiesta ha paese CH, stadio Adult e le due licenze: le specie ci sono quindi solo con quel filtro
+    expect(J.specie).toEqual({ "Baetis rhodani": { o: "E", mesi: { 5: 4, 6: 2 } }, "Ephemera <b>danica</b>": { o: "E", mesi: { 5: 1 } }, "Rhyacophila dorsalis": { o: "T", mesi: { 7: 3 } } });
+    expect(J.dataset.map(x => [x.key, x.licenza, x.url])).toEqual([["ds1", "CC BY 4.0", "https://www.gbif.org/dataset/ds1"], ["ds2", "CC0 1.0", "https://www.gbif.org/dataset/ds2"]]);
+  });
+
+  test("nessuno script GBIF accetta più la licenza CC BY-NC", async () => {
+    const fs = require("fs"), p = require("path");
+    for (const f of ["build-insetti.js", "build-pesci.js", "storico-lungo.js", "build-insetti-ch.js"]) {
+      const s = fs.readFileSync(p.join(__dirname, "..", "scripts", f), "utf8");
+      const lic = s.split("\n").filter(l => /^const (LIC_OK|LICENZE)\b/.test(l));
+      expect(lic.length, f).toBeGreaterThan(0);
+      for (const l of lic) expect(l, f).not.toMatch(/by-nc|BY_NC/i);
+    }
+  });
+
+  test("file svizzero reale, se presente: struttura valida, solo CC0 e CC BY", async () => {
+    const fs = require("fs"), p = require("path").join(__dirname, "..", "data", "insetti-ch.json");
+    test.skip(!fs.existsSync(p), "file non ancora generato dall'automazione");
+    const J = JSON.parse(fs.readFileSync(p, "utf8"));
+    expect(J.formato).toBe(1);
+    expect(Object.keys(J.specie).length).toBeGreaterThan(0);
+    for (const x of J.dataset) { expect(["CC0 1.0", "CC BY 4.0"]).toContain(x.licenza); expect(x.url).toMatch(/^https:\/\/www\.gbif\.org\/dataset\//); }
+    const male = Object.entries(J.specie).filter(([n, x]) => !["E", "P", "T"].includes(x.o) || !Object.entries(x.mesi).every(([m, c]) => +m >= 1 && +m <= 12 && c > 0));
+    expect(male.slice(0, 5)).toEqual([]);
   });
 });

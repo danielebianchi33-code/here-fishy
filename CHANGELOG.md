@@ -8,6 +8,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.86.0] - 2026-12-19
+
+### Modificato
+- Periodo di volo in tutta la Svizzera (richiesta di DaDo, 19.12.2026). Nel riquadro degli insetti, sotto la riga del Ticino, ogni specie ha una seconda riga «Adulti raccolti in Svizzera (Ticino compreso)» con le raccolte di adulti per mese in tutta la Svizzera, anche per le specie che in Ticino hanno solo larve. Stessa soglia dei «pochi dati». Dati GBIF contati per specie e mese da `scripts/build-insetti-ch.js` (nuovo passo dell'automazione «Dati insetti d'acqua») in `data/insetti-ch.json`; senza il file la riga non compare. Le raccolte usate sono elencate in «Come funziona».
+- Niente dati con licenza CC BY-NC (scelta di DaDo, 19.12.2026: l'app potrà avere un uso commerciale). Gli script di insetti, pesci e archivio storico lungo tengono solo CC0 e CC BY; i file degli insetti e dei pesci vanno rigenerati con le automazioni GBIF. Nei pesci spariscono 2 specie trovate solo in dati CC BY-NC (alburno, Alburnus alburnus, e trota del Doubs, Salmo rhodanensis).
+- Test modificati: i test con il file reale degli insetti e dei pesci accettano solo CC0 e CC BY; i server GBIF simulati hanno un ritrovamento CC BY-NC in più, che deve essere scartato; «Come funziona» conta anche le raccolte del file svizzero.
+
 ## [0.85.0] - 2026-12-19
 
 ### Modificato

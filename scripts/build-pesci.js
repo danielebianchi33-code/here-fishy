@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Pesci e lamprede del Ticino da GBIF (api.gbif.org), scelta di DaDo del 17.12.2026 ("Banca nazionale più liste laghi").
 // Stesso metodo degli insetti (scripts/build-insetti.js): ritrovamenti con coordinate nel Ticino (GADM CHE.21_1), pagine da 300,
-// pausa tra le richieste e User-Agent del progetto (condizioni d'uso GBIF). Si tengono solo licenze CC0, CC BY e CC BY-NC,
+// pausa tra le richieste e User-Agent del progetto (condizioni d'uso GBIF). Si tengono solo licenze CC0 e CC BY (dal 19.12.2026 niente CC BY-NC),
 // e ogni dataset è citato con titolo, licenza e link.
 // Nella tassonomia GBIF i pesci con pinne raggiate non hanno una "classe": si cercano quindi per ordine. Gli ordini sono quelli
 // presenti nel Ticino nella "Swiss National Fish Databank" (info fauna, GBIF 98436813-7443-41cf-ae89-c53d199af8d0), letti il
@@ -18,7 +18,8 @@ const ORDINI = [
   [708, "Siluriformes"], [549, "Gadiformes"], [538, "Clupeiformes"], [771, "Petromyzontiformes"], [548, "Esociformes"],
   [1103, "Acipenseriformes"], [550, "Gasterosteiformes"],
 ].map(([key, nome]) => ({ key, nome }));
-const LIC_OK = [/creativecommons\.org\/publicdomain\/zero/i, /creativecommons\.org\/licenses\/by\/4\.0/i, /creativecommons\.org\/licenses\/by-nc\/4\.0/i, /^CC0_1_0$/, /^CC_BY_4_0$/, /^CC_BY_NC_4_0$/];
+// Dal 19.12.2026 (scelta di DaDo) niente CC BY-NC: l'app potrà avere un uso commerciale, quindi solo licenze che lo permettono.
+const LIC_OK = [/creativecommons\.org\/publicdomain\/zero/i, /creativecommons\.org\/licenses\/by\/4\.0/i, /^CC0_1_0$/, /^CC_BY_4_0$/];
 const licNome = l => /zero|CC0/i.test(l) ? "CC0 1.0" : /by-nc|BY_NC/i.test(l) ? "CC BY-NC 4.0" : /by\/4|CC_BY_4/i.test(l) ? "CC BY 4.0" : String(l || "");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(url) {

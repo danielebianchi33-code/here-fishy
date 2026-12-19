@@ -124,9 +124,9 @@ async function laghi() {
 }
 
 // Adulti del Ticino da GBIF con giorno, mese e anno (il file dell'app tiene solo mese e anno). Si tengono solo i record con
-// lo stadio "Adult" nel vocabolario GBIF e con licenza CC0, CC BY o CC BY-NC; ogni dataset è citato con titolo e licenza.
+// lo stadio "Adult" nel vocabolario GBIF e con licenza CC0 o CC BY (dal 19.12.2026, scelta di DaDo, niente CC BY-NC); ogni dataset è citato con titolo e licenza.
 const GBIF = "https://api.gbif.org/v1", ORDINI_GBIF = { E: 1225, P: 787, T: 1003 };
-const LIC_OK = /publicdomain\/zero|licenses\/by\/4\.0|licenses\/by-nc\/4\.0|^CC0_1_0$|^CC_BY_4_0$|^CC_BY_NC_4_0$/i;
+const LIC_OK = /publicdomain\/zero|licenses\/by\/4\.0|^CC0_1_0$|^CC_BY_4_0$/i;
 // WGS84 → LV95 con le formule approssimate pubblicate da swisstopo (precisione di circa 1 m; controllo: l'osservatorio
 // di Berna 46.95108, 7.43864 dà 2600000 / 1200000): basta per leggere la quota del punto.
 function lv95(lat, lon) {
@@ -181,7 +181,7 @@ async function main() {
     ufam: { fonte: "Ufficio federale dell'ambiente (UFAM), servizio dati", url: API, licenza: "Open use. Must provide the source." },
     meteo: { fonte: "Fonte: MeteoSvizzera", url: "https://data.geo.admin.ch/browser/index.html#/collections/ch.meteoschweiz.ogd-smn", licenza: "CC BY 4.0" },
     laghi: { fonte: "Data: Alplakes, Eawag (CC BY 4.0)", url: ALP, licenza: "CC BY 4.0", nota: "Valori del modello Simstrat, non misure." },
-    insetti: { fonte: "GBIF.org", url: GBIF, licenza: "CC0, CC BY 4.0 o CC BY-NC 4.0 secondo il dataset (elenco nel file)" }
+    insetti: { fonte: "GBIF.org", url: GBIF, licenza: "CC0 o CC BY 4.0 secondo il dataset (elenco nel file)" }
   };
   const fn = { ufam, meteo, laghi, insetti };
   for (const k of quali) {

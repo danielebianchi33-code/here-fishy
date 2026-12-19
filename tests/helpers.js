@@ -41,7 +41,7 @@ const TI_FEATURE = { feature: { type: "Feature", featureId: 21, id: 21, layerBod
 ]] } } };
 const WATERS = { "ch.bafu.vec25-seen": [LAKES], "ch.bafu.vec25-gewaessernetz_2000": [RIVERS_P1, RIVERS_P2] };
 
-async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale", hydro = null, hd = null, specie = "reale", meteo = null, prev = null, laghi = null, consenso = "si", insetti = null, sgeo = "reale", zgeo = "reale", tragitti = null, pesci = null } = {}) {
+async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, waters = null, boundary = null, tlm = null, decreto = "reale", periodi = null, settori = "reale", hydro = null, hd = null, specie = "reale", meteo = null, prev = null, laghi = null, consenso = "si", insetti = null, sgeo = "reale", zgeo = "reale", tragitti = null, pesci = null, insettiCh = null } = {}) {
   // Dalla 0.25.0 l'app salva sul telefono solo dopo "Accetta": di norma i test partono con la scelta già fatta (consenso = "si");
   // null = nessuna scelta (compare l'avviso). Se il test cambia la scelta, al ricaricamento resta quella nuova.
   if (consenso) await page.addInitScript(v => { if (!localStorage.getItem("herefishy-consenso")) localStorage.setItem("herefishy-consenso", v); }, consenso);
@@ -89,6 +89,8 @@ async function mockNet(page, { tiles = true, search = SEARCH, leafletOk = true, 
   await page.route("**/data/pesci-ti.json", r => pesci === "reale" ? r.fallback() : pesci === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: pesci }));
   await page.route("**/data/tragitti-ti.json", r => tragitti === "reale" ? r.fallback() : tragitti === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: tragitti }));
   await page.route("**/data/insetti-ti.json", r => insetti === "reale" ? r.fallback() : insetti === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: insetti }));
+  // 0.86.0: periodo di volo in tutta la Svizzera; di base assente, così i test non dipendono dal file generato da GBIF.
+  await page.route("**/data/insetti-ch.json", r => insettiCh === "reale" ? r.fallback() : insettiCh === null ? r.fulfill({ status: 404, body: "" }) : r.fulfill({ json: insettiCh }));
   await page.route("**/data/acque-ti.json", r => tlm === null ? r.fulfill({ status: 404, body: "" }) : typeof tlm === "string" ? r.fulfill({ body: tlm, contentType: "application/json" }) : r.fulfill({ json: tlm }));
   await page.route("**/api3.geo.admin.ch/**", r => {
     const u = r.request().url();

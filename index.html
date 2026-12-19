@@ -498,7 +498,7 @@ a.lnkb{display:inline-flex;align-items:center}
         <details class="fon"><summary><h3>Temperature adatte alle specie (altre specie)</h3></summary><p>Intervalli per luccio, pesce persico, lucioperca e barbo.</p><p class="note">Souchon e Tissot (2012), Knowledge and Management of Aquatic Ecosystems.</p><a href="https://www.kmae-journal.org/10.1051/kmae/2012008" target="_blank" rel="noopener">Studio</a></details>
         <details class="fon"><summary><h3>Attività della trota fario</h3></summary><p>Attività secondo la temperatura dell'acqua e la luce.</p><p class="note">Ovidio e altri (2002), Hydrobiologia 470.</p><a href="https://orbi.uliege.be/bitstream/2268/5837/1/Hydrobiologia2002-activity.pdf" target="_blank" rel="noopener">Studio (PDF)</a></details>
         <details class="fon"><summary><h3>Alba e tramonto</h3></summary><p>Calcolati sul telefono: la posizione non viene inviata a nessuno.</p></details>
-        <details class="fon"><summary><h3>Insetti d'acqua</h3></summary><p>Effimere, plecotteri e tricotteri ritrovati in Ticino, vicino all'acqua scelta.</p><p class="note">GBIF.org, dati di musei e altri enti (licenze CC BY e simili, indicate per ogni raccolta). Aggiornati a mano.</p><a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a></details>
+        <details class="fon"><summary><h3>Insetti d'acqua</h3></summary><p>Effimere, plecotteri e tricotteri ritrovati in Ticino, vicino all'acqua scelta, e mesi con adulti raccolti in tutta la Svizzera.</p><p class="note">GBIF.org, dati di musei e altri enti (solo licenze CC0 e CC BY, indicate per ogni raccolta). Aggiornati a mano.</p><a href="https://www.gbif.org" target="_blank" rel="noopener">GBIF.org</a></details>
         <details class="fon"><summary><h3>Pesci</h3></summary><p>Pesci trovati in Ticino vicino all'acqua scelta e specie dei laghi Verbano e Ceresio, pescabili o no.</p><p class="note">GBIF.org, soprattutto la banca dati nazionale dei pesci di info fauna (CC BY 4.0); Ufficio della caccia e della pesca: studio della fauna ittica del Ceresio 2020 e statistica del pescato 2024; nomi italiani dalla Lista Rossa dei pesci UFAM/CSCF 2022. Aggiornati a mano.</p><a href="https://www4.ti.ch/fileadmin/DT/temi/pesca/rapporti/RapportoLagoCeresio_11agosto2023.pdf" target="_blank" rel="noopener">Studio del Ceresio (PDF)</a></details>
         <details class="fon"><summary><h3>Patente di pesca</h3></summary><p>Tipi, prezzi, corso SaNa e sportelli più vicini, nella guida «Come fare la patente di pesca», in cima alla pagina.</p><p class="note">Legge cantonale sulla pesca (RL 923.100), regolamento (RL 923.110), elenco dei punti di rilascio 2026 e volantino dell'app Pesca TI dell'Ufficio della caccia e della pesca. Corsi SaNa: Federazione Ticinese per l'Acquicoltura e la Pesca (FTAP). Distanze: confini dei Comuni (swissBOUNDARIES3D) e registro degli indirizzi degli edifici, swisstopo.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11102" target="_blank" rel="noopener">Legge sulla pesca</a></details>
         <details class="fon"><summary><h3>Tragitti verso gli sportelli</h3></summary><p>Ordine degli sportelli della patente per strada in auto, dal centro del Comune di partenza. Per le Cancellerie l'arrivo è il municipio su OpenStreetMap (che la Cancelleria sia lì è un'ipotesi) o, per 35 Comuni, l'indirizzo letto sul sito ufficiale del Comune il 17.12.2026 e ritrovato nel registro ufficiale degli indirizzi degli edifici.</p><p class="note">Dati © OpenStreetMap contributors, licenza ODbL; percorsi calcolati con OSRM una volta sola, non dal telefono.</p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></details>
@@ -1828,7 +1828,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.85.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.86.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -2207,6 +2207,8 @@ async function getIns(){
     INS.cal={sp:cs,o:co};
     // 0.85.0 (richiesta di DaDo): soglia dei «pochi dati» per il periodo con adulti, da data/insetti-periodi.json (senza il file, nessuna etichetta).
     try{const ac2=new AbortController(),t2=setTimeout(()=>ac2.abort(),15000);try{const r2=await fetch("data/insetti-periodi.json",{signal:ac2.signal});const p=r2.ok?await r2.json():null;INS.pochi=p&&p.formato===1&&typeof p.pochi_dati_sotto==="number"&&p.pochi_dati_sotto>=0?p.pochi_dati_sotto:null}finally{clearTimeout(t2)}}catch(e){INS.pochi=null}
+    // 0.86.0 (richiesta di DaDo, 19.12.2026): adulti raccolti in tutta la Svizzera per specie e mese, da data/insetti-ch.json (GBIF, solo CC0 e CC BY). Senza il file, nessuna riga.
+    try{const ac3=new AbortController(),t3=setTimeout(()=>ac3.abort(),15000);try{const r3=await fetch("data/insetti-ch.json",{signal:ac3.signal});const c=r3.ok?await r3.json():null;INS.ch=c&&c.formato===1&&c.specie&&typeof c.specie==="object"?c.specie:null}finally{clearTimeout(t3)}}catch(e){INS.ch=null}
     return INS.d=j}catch(e){return INS.d=null}finally{INS.p=null}})();
   return INS.p;
 }
@@ -2289,10 +2291,13 @@ function insTemp(e){
 }
 /* 0.85.0 (richiesta di DaDo, 19.12.2026): periodo di sfarfallamento osservato, cioè i mesi con adulti raccolti in Ticino e quante raccolte
    per mese; sotto la soglia del file «pochi dati». Sono dati di ritrovamento, non una previsione. */
-function insPer(c){
-  const E=c?Object.entries(c).map(([m,n])=>[+m,n]).filter(([m,n])=>m>=1&&m<=12&&n>0).sort((a,b)=>a[0]-b[0]):[];if(!E.length)return "";
-  const tot=E.reduce((a,x)=>a+x[1],0),poco=typeof INS.pochi==="number"&&tot<INS.pochi;
-  return `<span class="iper">Adulti raccolti in Ticino (periodo di volo osservato): ${esc(E.map(([m,n])=>`${MESI[m-1]} ${n}`).join(", "))}${poco?` <b class="ipoco">pochi dati</b>`:""}.</span><br>`;
+function insPer(c,s){
+  // 0.86.0 (richiesta di DaDo): sotto la riga del Ticino, quella di tutta la Svizzera (Ticino compreso), con la stessa soglia dei «pochi dati».
+  const riga=(c,cl,dove)=>{const E=c&&typeof c==="object"?Object.entries(c).map(([m,n])=>[+m,+n]).filter(([m,n])=>m>=1&&m<=12&&n>0).sort((a,b)=>a[0]-b[0]):[];if(!E.length)return "";
+    const tot=E.reduce((a,x)=>a+x[1],0),poco=typeof INS.pochi==="number"&&tot<INS.pochi;
+    return `<span class="${cl}">Adulti raccolti in ${dove} (periodo di volo osservato): ${esc(E.map(([m,n])=>`${MESI[m-1]} ${n}`).join(", "))}${poco?` <b class="ipoco">pochi dati</b>`:""}.</span><br>`};
+  const ch=INS.ch&&s&&Object.prototype.hasOwnProperty.call(INS.ch,s)&&INS.ch[s]?INS.ch[s].mesi:null;
+  return riga(c,"iper","Ticino")+riga(ch,"iper iperch","Svizzera (Ticino compreso)");
 }
 const mesiTxt=S=>{const a=[...S].sort((x,y)=>x-y);return a.map(m=>MESI[m-1]).join(", ")};
 async function showInsetti(e){
@@ -2322,7 +2327,7 @@ async function showInsetti(e){
     h+=`<details class="insg" data-o="${esc(O.k)}"${INS.gop.has(O.k)?" open":""}><summary><h3>${esc(O.it)} (${L.length})</h3></summary><ul class="ins">`+V.map(x=>{
       const per=Object.entries(x.mesi).map(([k,S])=>`${k==="x"?"stadio non indicato":esc(ST[k]||k)}: ${esc(mesiTxt(S))}`).join("; ");
       const am=C.sp[x.s]?Object.keys(C.sp[x.s]).map(Number):[];
-      return `<li><i>${esc(x.s)}</i>${x.f?` <small>(${esc(x.f)})</small>`:""}${inM(x)?` <span class="iadu">adulti a ${esc(MN)}</span>`:""}<br>${insPer(C.sp[x.s])}${x.n===1?"1 ritrovamento":x.n+" ritrovamenti"}${x.a0?`, ${x.a0===x.a1?x.a0:x.a0+"–"+x.a1}`:""}${per?`. Mesi — ${per}`:""}. Punto ${x.km<0.05?"a meno di 100 m":"a "+fmt(x.km,1)+" km"} dall'acqua, preciso entro ${fmt(x.u/1000,1)} km.</li>`}).join("")+`</ul>`+
+      return `<li><i>${esc(x.s)}</i>${x.f?` <small>(${esc(x.f)})</small>`:""}${inM(x)?` <span class="iadu">adulti a ${esc(MN)}</span>`:""}<br>${insPer(C.sp[x.s],x.s)}${x.n===1?"1 ritrovamento":x.n+" ritrovamenti"}${x.a0?`, ${x.a0===x.a1?x.a0:x.a0+"–"+x.a1}`:""}${per?`. Mesi — ${per}`:""}. Punto ${x.km<0.05?"a meno di 100 m":"a "+fmt(x.km,1)+" km"} dall'acqua, preciso entro ${fmt(x.u/1000,1)} km.</li>`}).join("")+`</ul>`+
       (L.length>INS_MAX?`<button type="button" class="btn alt itog" data-o="${esc(O.k)}" aria-expanded="${tutti}">${tutti?"Mostra di meno":`Mostra di più (${p5N(L.length-INS_MAX)} specie)`}</button>`:"")+`</details>`;
   }
   box.innerHTML=h+fonte;

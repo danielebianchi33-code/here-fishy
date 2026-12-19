@@ -1,4 +1,4 @@
-# Genera data/insetti-ti.json (effimere, plecotteri e tricotteri del Ticino) da GBIF e lo pubblica nel repository.
+# Genera data/insetti-ti.json (effimere, plecotteri e tricotteri del Ticino) e data/insetti-ch.json (adulti per mese in tutta la Svizzera, 0.86.0) da GBIF e li pubblica nel repository.
 # Si avvia a mano: Actions → "Dati insetti d'acqua" → Run workflow. Dura pochi minuti (pausa di 1 secondo tra le richieste).
 name: Dati insetti d'acqua
 on:
@@ -16,9 +16,11 @@ jobs:
           node-version: "24"
       - name: Scarica e prepara gli insetti d'acqua del Ticino
         run: node scripts/build-insetti.js
+      - name: Conta gli adulti per mese in tutta la Svizzera
+        run: node scripts/build-insetti-ch.js
       - name: Pubblica il file aggiornato
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/insetti-ti.json
-          git diff --cached --quiet && echo "Nessuna modifica" || (git commit -m "Dati: insetti d'acqua del Ticino da GBIF aggiornati" && git push)
+          git add data/insetti-ti.json data/insetti-ch.json
+          git diff --cached --quiet && echo "Nessuna modifica" || (git commit -m "Dati: insetti d'acqua del Ticino e periodi in Svizzera da GBIF aggiornati" && git push)

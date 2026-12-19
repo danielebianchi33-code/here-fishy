@@ -3,7 +3,7 @@
 // Si scaricano i ritrovamenti con coordinate nel Ticino (GADM CHE.21_1) a pagine da 300, con una pausa tra le richieste
 // e un User-Agent che identifica il progetto (condizioni d'uso GBIF: niente carichi eccessivi sulle API).
 // Per ogni dataset si salvano titolo, editore, licenza e DOI: le condizioni GBIF chiedono di citare i fornitori e di
-// rispettare la licenza di ciascun dataset. Si tengono solo dataset con licenza CC0, CC BY o CC BY-NC.
+// rispettare la licenza di ciascun dataset. Si tengono solo dataset con licenza CC0 o CC BY (dal 19.12.2026 niente CC BY-NC).
 // Nessun dato viene inventato: specie, luogo, precisione, data e stadio sono quelli del record GBIF.
 const fs = require("fs"), path = require("path");
 const API = process.env.GBIF_API || "https://api.gbif.org/v1";
@@ -16,7 +16,8 @@ const ORDINI = [
   { k: "P", key: 787, nome: "Plecoptera", it: "Plecotteri" },
   { k: "T", key: 1003, nome: "Trichoptera", it: "Tricotteri" },
 ];
-const LIC_OK = [/creativecommons\.org\/publicdomain\/zero/i, /creativecommons\.org\/licenses\/by\/4\.0/i, /creativecommons\.org\/licenses\/by-nc\/4\.0/i, /^CC0_1_0$/, /^CC_BY_4_0$/, /^CC_BY_NC_4_0$/];
+// Dal 19.12.2026 (scelta di DaDo) niente CC BY-NC: l'app potrà avere un uso commerciale, quindi solo licenze che lo permettono.
+const LIC_OK = [/creativecommons\.org\/publicdomain\/zero/i, /creativecommons\.org\/licenses\/by\/4\.0/i, /^CC0_1_0$/, /^CC_BY_4_0$/];
 const licNome = l => /zero|CC0/i.test(l) ? "CC0 1.0" : /by-nc|BY_NC/i.test(l) ? "CC BY-NC 4.0" : /by\/4|CC_BY_4/i.test(l) ? "CC BY 4.0" : String(l || "");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(url) {
