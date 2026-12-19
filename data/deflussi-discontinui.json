@@ -1,0 +1,14 @@
+{
+ "titolo": "Risanamento deflussi discontinui – Pianificazione strategica. Un modulo dell’aiuto all’esecuzione Rinaturazione delle acque",
+ "editore": "Ufficio federale dell’ambiente (UFAM)",
+ "anno": 2012,
+ "url": "https://www.bafu.admin.ch/dam/it/sd-web/omO8VHKTwjHq/sanierung_schwallsunkstrategischeplanung.pdf",
+ "sha256_pdf": "53ebc02756a407dbb0d52d80e2fdc100f9db7a58d0aad350b6b76b4497354fed",
+ "scaricato": "2026-12-19",
+ "estratto": "data/deflussi-discontinui-ufam.txt (pdftotext -layout)",
+ "soglia_rapporto": 1.5,
+ "citazione": "Secondo l’articolo 41e dell’ordinanza del 28 ottobre 1998 sulla protezione delle acque (OPAc, RS 814.201), un pregiudizio arrecato dai deflussi discontinui alla fauna e alla flora indigene nonché ai loro biotopi naturali è considerato sensibile quando la portata durante l’ondata di piena artificiale supera di almeno 1,5 volte la portata ridotta e la quantità, la composizione e la varietà delle biocenosi vegetali e animali consoni al luogo sono modificate in modo pregiudizievole.",
+ "dati": "Portata massima e minima delle ultime 24 ore della stazione UFAM (hydrodaten.admin.ch, righe «Maximum 24h» e «Minimum 24h»).",
+ "nota": "Scelta di DaDo (19.12.2026, «Giallo da 1,5 : 1»): da 1,5 volte la portata diventa «attenzione». La soglia è nata per l’ambiente, non per la riuscita della pesca. Il rapporto delle 24 ore non distingue un’ondata artificiale da una piena naturale.",
+ "non_usato": "Le velocità di innalzamento e abbassamento del livello (cm/min) del modulo «Deflussi discontinui – Misure» (UFAM 2017) si fissano fiume per fiume: i valori 0,3 e 3 cm/min sono un «Esempio generico» e non si usano. https://www.bafu.admin.ch/dam/it/sd-web/RnvX5NyXbgKs/schwall-sunk-massnahmen.pdf (SHA-256 bdf1310c2329ec5799171ffc353c0704e4d96831efd9688cb52e7d2b838dc45b)"
+}

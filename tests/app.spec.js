@@ -3215,7 +3215,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await b.click();
     await expect(b).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#fcorpo")).toBeVisible();
-    await expect(page.locator("#fcorpo .fon")).toHaveCount(22); // 0.41.0: + patente di pesca; 0.47.0: + rilascio del pesce; 0.63.0: + tragitti; 0.65.0: + pesci
+    await expect(page.locator("#fcorpo .fon")).toHaveCount(23); // 0.83.0: + deflussi discontinui; 0.41.0: + patente di pesca; 0.47.0: + rilascio del pesce; 0.63.0: + tragitti; 0.65.0: + pesci
     await b.focus(); await page.keyboard.press("Enter");
     await expect(page.locator("#fcorpo")).toBeHidden();
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -3226,7 +3226,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const hrefs = await page.locator("#fcorpo .fon a").evaluateAll(a => a.map(x => x.getAttribute("href")));
-    expect(hrefs.length).toBe(21); // 0.41.0: + legge sulla pesca; 0.47.0: + opuscolo UFAM e Keep Fish Wet sul rilascio; 0.63.0: + OpenStreetMap; 0.65.0: + studio del Ceresio
+    expect(hrefs.length).toBe(22); // 0.83.0: + guida UFAM sui deflussi discontinui; 0.41.0: + legge sulla pesca; 0.47.0: + opuscolo UFAM e Keep Fish Wet sul rilascio; 0.63.0: + OpenStreetMap; 0.65.0: + studio del Ceresio
     const noti = [
       require("../data/periodi-pesca.json").fonte, require("../data/specie-pesca.json").fonte, require("../data/settori-pesca.json").fonte,
       require("../data/decreto-zone-protezione.json").fonte, require("../data/temperature-specie.json").fonti.bafu.url, require("../data/temperature-specie.json").fonti.st.url,
@@ -3238,6 +3238,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
       require("../data/rilascio-pesce.json").fonti.ufam.url, require("../data/rilascio-pesce.json").fonti.kfw.url, // rilascio del pesce (0.47.0)
       "https://www.openstreetmap.org/copyright", // tragitti verso gli sportelli (0.63.0): campo url di data/tragitti-ti.json
       require("../data/pesci-laghi.json").fonti_nomi.ceresio.url, // pesci (0.65.0)
+      require("../data/deflussi-discontinui.json").url, // deflussi discontinui (0.83.0)
     ];
     for (const h of hrefs) expect(noti, h).toContain(h);
     for (const t of await page.locator("#fcorpo .fon h3").allTextContents()) expect(t.trim().length).toBeGreaterThan(3);
@@ -4704,7 +4705,7 @@ test.describe("Riquadri chiusi: diario, fonti, insetti (0.53.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const f = page.locator("#fcorpo details.fon");
-    await expect(f).toHaveCount(22); // 0.63.0: + tragitti verso gli sportelli; 0.65.0: + pesci
+    await expect(f).toHaveCount(23); // 0.83.0: + deflussi discontinui; 0.63.0: + tragitti verso gli sportelli; 0.65.0: + pesci
     for (const x of await f.all()) expect(await x.getAttribute("open")).toBeNull();
     const p = f.filter({ hasText: "Periodi di pesca" });
     await expect(p.locator("p").first()).toBeHidden();
@@ -6594,5 +6595,101 @@ test.describe("Avviso della giornata buona all'apertura (0.82.0)", () => {
     expect(file.corsi).toEqual(out);
     for (const [n, x] of [["Ticino", "lago"], ["Maggia", "lago"], ["Verzasca", "lago"], ["Vedeggio", "lago"], ["Cassarate", "lago"], ["Brenno", "corso"], ["Moesa", "corso"], ["Melezza", "corso"], ["Morobbia", "corso"]])
       expect(file.corsi[n].foce, n).toBe(x);
+  });
+});
+
+test.describe("Deflussi discontinui nella valutazione (0.83.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const DD = require("../data/deflussi-discontinui.json");
+  const H = { stazioni: [{ no: "2020", name: "Bellinzona", riverName: "Ticino", latitude: 46.194, longitude: 9.009 }],
+    live: [{ stationNo: "2020", parameterName: "Q", timestamp: "2026-12-11T15:50:00Z", value: 17 }], ore: [], mesi: [] };
+  const HD = (min24, max24) => ({ fonte: "UFAM, Dati idrologici e previsioni (hydrodaten.admin.ch)", url: "https://www.hydrodaten.admin.ch/", avviso: "x", generato: "2026-12-11T16:20:00Z",
+    stazioni: { "2020": { nome: "Bellinzona", acqua: "Ticino", ora: "11.12.2026 17:00",
+      parametri: [{ p: "Q", nome: "Abfluss", unita: "m³/s", ultimo: 17, media24: 20, max24, min24 }],
+      pericolo: { p: "Q", nome: "Abfluss", unita: "m³/s", soglie: [{ livello: 5, testo: "> 1800" }, { livello: 4, testo: "1450 - 1800" }, { livello: 3, testo: "1100 - 1450" }, { livello: 2, testo: "700 - 1100" }, { livello: 1, testo: "< 700" }] } } } });
+  const at = async (page, min24, max24, opts = {}) => { await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00")); return open(page, { hydro: H, hd: HD(min24, max24), ...opts }); };
+  const lnk = page => page.locator("#tr .lnk", { hasText: "Ticino" });
+  const gv = page => lnk(page).locator(".gv");
+
+  test("la citazione è quella della guida UFAM, parola per parola, con l'impronta del PDF", async () => {
+    const src = fs.readFileSync(path.join(__dirname, "..", "data", "deflussi-discontinui-ufam.txt"), "utf8").replace(/-\n\s*/g, "").replace(/\s+/g, " ");
+    expect(src).toContain("Risanamento deflussi discontinui");
+    expect(src).toContain(DD.citazione);
+    expect(DD.citazione).toContain("supera di almeno 1,5 volte la portata ridotta");
+    expect(DD.soglia_rapporto).toBe(1.5);
+    expect(DD.sha256_pdf).toMatch(/^[0-9a-f]{64}$/);
+    expect(DD.url).toMatch(/^https:\/\/www\.bafu\.admin\.ch\//);
+  });
+
+  test("portata 3,6 volte in 24 ore: attenzione, con il motivo nell'elenco e la citazione nel dettaglio", async ({ page }) => {
+    const { errors } = await at(page, 10, 36);
+    await expect(gv(page)).toHaveText("Giudizio: attenzione (portata cambiata di 3,6 volte in 24 ore (deflussi discontinui))");
+    await expect(gv(page)).toHaveClass(/l1/);
+    await expect(lnk(page).locator(".hs")).toContainText("portata cambiata di 3,6 volte in 24 ore");
+    await lnk(page).click();
+    await expect(page.locator("#hlist")).toContainText("Portata cambiata di 3,6 volte nelle ultime 24 ore (da 10,0 a 36,0 m³/s; soglia 1,5 volte). «Secondo l’articolo 41e");
+    await expect(page.locator("#hlist")).toContainText("Può dipendere anche da una piena naturale.");
+    await page.locator("#gbtn").click();
+    await expect(page.locator("#gpl li").first()).toHaveClass("gp-g");
+    await expect(page.locator("#gpl li").first().locator("span")).toHaveText("attenzione");
+    expect(errors).toEqual([]);
+  });
+
+  test("soglia esatta: 1,5 volte è attenzione, 1,4 volte no", async ({ page }) => {
+    await at(page, 10, 15);
+    await expect(gv(page)).toHaveText("Giudizio: attenzione (portata cambiata di 1,5 volte in 24 ore (deflussi discontinui))");
+    await at(page, 10, 14);
+    await expect(gv(page)).toHaveText("Giudizio: nessun limite nei dati disponibili");
+    await expect(lnk(page).locator(".hs")).not.toContainText("portata cambiata");
+    await lnk(page).click();
+    await expect(page.locator("#hlist")).toContainText("Pericolo piena");
+    await expect(page.locator("#hlist")).not.toContainText("Portata cambiata");
+  });
+
+  test("minimo o massimo mancanti, minimo zero: nessun giudizio dai deflussi", async ({ page }) => {
+    for (const [a, b] of [[null, 36], [10, null], [0, 36]]) {
+      const { errors } = await at(page, a, b);
+      await expect(gv(page)).toHaveText("Giudizio: nessun limite nei dati disponibili");
+      expect(errors).toEqual([]);
+    }
+  });
+
+  test("file della soglia assente o giorno diverso da oggi: nessun effetto, nessun errore", async ({ page }) => {
+    await page.route("**/data/deflussi-discontinui.json", r => r.fulfill({ status: 404, body: "" }));
+    const { errors } = await at(page, 10, 36);
+    await expect(gv(page)).toHaveText("Giudizio: nessun limite nei dati disponibili");
+    expect(errors).toEqual([]);
+    await page.unroute("**/data/deflussi-discontinui.json");
+    await at(page, 10, 36);
+    await expect(gv(page)).toHaveClass(/l1/);
+    await page.locator("#giorno").fill("2026-12-13"); await page.locator("#giorno").dispatchEvent("change");
+    await expect(lnk(page)).toBeVisible();
+    await expect(page.locator("#tr .gv")).toHaveCount(0);
+  });
+
+  test("avviso della giornata buona: con deflussi discontinui il fiume non è più verde", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00"));
+    await page.addInitScript(() => localStorage.setItem("herefishy-profilo-v1", JSON.stringify({ acqua: "fiume" })));
+    await page.route("**/data/foce-ti.json", r => r.fulfill({ json: { formato: 1, corsi: { Ticino: { foce: "lago", in: "Lago Maggiore" } } } }));
+    const { errors } = await open(page, { hydro: H, hd: HD(10, 14), decreto: null, consenso: "si" });
+    await expect(page.locator("#agbox")).toBeVisible();
+    await expect(page.locator("#agacq button")).toContainText("Ticino");
+    await page.clock.setFixedTime(new Date("2026-12-11T17:05:00+01:00"));
+    await open(page, { hydro: H, hd: HD(10, 36), decreto: null, consenso: "si" });
+    await expect(lnk(page)).toBeVisible();
+    await expect(gv(page)).toHaveClass(/l1/);
+    await page.waitForTimeout(1500); // nel caso verde l'avviso compare prima di questo tempo
+    await expect(page.locator("#agbox")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("«Come funziona» spiega la soglia con la citazione e la fonte", async ({ page }) => {
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await page.goto("/come-funziona.html");
+    const f = page.locator("#fatt");
+    await expect(f.locator("h3", { hasText: "Deflussi discontinui" })).toHaveCount(1);
+    await expect(f).toContainText(DD.citazione);
+    await expect(f).toContainText("non distingue un'ondata artificiale da una piena naturale");
+    await expect(f.locator(`a[href="${DD.url}"]`)).toHaveCount(1);
   });
 });

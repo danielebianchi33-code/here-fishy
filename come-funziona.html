@@ -124,12 +124,14 @@ const get=async f=>{try{const ac=new AbortController(),to=setTimeout(()=>ac.abor
 const ND='<p class="note">Questa parte non è disponibile in questo momento: riprova più tardi.</p>';
 const lnk=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
 (async()=>{
-  const [tq,sp,pp,tb,ts,at,ri]=await Promise.all(["tecniche-pesca.json","settori-pesca.json","pericolo-piena.json","torbidita-fonte.json","temperature-specie.json","attivita-specie.json","rilascio-pesce.json"].map(get));
+  const [tq,sp,pp,tb,ts,at,ri,dd]=await Promise.all(["tecniche-pesca.json","settori-pesca.json","pericolo-piena.json","torbidita-fonte.json","temperature-specie.json","attivita-specie.json","rilascio-pesce.json","deflussi-discontinui.json"].map(get));
   $("tecn").innerHTML=tq&&Array.isArray(tq.tecniche)?`<p>${esc(tq.avviso)}</p><ul>${tq.tecniche.map(t=>`<li><b>${esc(t.nome)}</b>: ${esc(t.descrizione)}</li>`).join("")}</ul><p>${esc(tq.escluse)}</p><p class="note">Fonte: ${lnk(tq.fonte,tq.titolo)}.</p>`:ND;
   $("cart").innerHTML=sp&&sp.titolo?`<p>Settore da marcare nella patente secondo la ${esc(sp.titolo.charAt(0).toLowerCase()+sp.titolo.slice(1))}. ${esc(sp.avviso)} ${lnk(sp.fonte,"Cartina (PDF)")}.</p>`:ND;
   let f="";
   f+=pp&&pp.gradi?`<h3>Piena</h3><p>L'UFAM descrive 5 gradi di pericolo di piena:</p><ul>${Object.entries(pp.gradi).map(([g,x])=>`<li>Grado ${esc(g)}, ${esc(x.nome)}: «${esc(x.consiglio)}»</li>`).join("")}</ul><p class="note">Fonte: ${lnk(pp.url,pp.titolo)}, ${esc(pp.fonte)}.</p>`:"";
   f+=tb&&Array.isArray(tb.citazioni)?`<h3>Torbidità</h3>${tb.citazioni.map(c=>`<blockquote>«${esc(c.traduzione)}»</blockquote>`).join("")}<p class="note">Fonte: ${lnk(tb.url,tb.titolo)}, ${esc(tb.autore)} (in inglese, tradotto dall'app).</p>`:"";
+  // 0.83.0 (scelta di DaDo, 19.12.2026): deflussi discontinui, soglia 1,5 : 1 dell'art. 41e OPAc citata dalla guida UFAM.
+  f+=dd&&dd.citazione?`<h3>Deflussi discontinui</h3><p>Le centrali idroelettriche aprono e chiudono le turbine: a valle la portata sale e scende anche più volte al giorno. Se nelle ultime 24 ore la portata massima della stazione è almeno ${esc(String(dd.soglia_rapporto).replace(".",","))} volte la minima, la giornata diventa «attenzione».</p><blockquote>«${esc(dd.citazione)}»</blockquote><p>La soglia è nata per proteggere l'ambiente, non per dire se si pesca bene. Il rapporto delle 24 ore non distingue un'ondata artificiale da una piena naturale. Le velocità di salita e discesa del livello della guida UFAM non si usano: vanno fissate fiume per fiume.</p><p class="note">Fonte: ${lnk(dd.url,dd.titolo)}, ${esc(dd.editore)} ${esc(dd.anno)}.</p>`:"";
   f+=ts&&ts.fonti?`<h3>Temperatura dell'acqua</h3><blockquote>«${esc(ts.fonti.bafu.traduzione)}»</blockquote><p class="note">Fonte: ${lnk(ts.fonti.bafu.url,ts.fonti.bafu.titolo)}.</p>`
     +(ts.fonti.ucp?`<blockquote>«${esc(ts.fonti.ucp.citazione)}»</blockquote><p class="note">Fonte: ${lnk(ts.fonti.ucp.url,ts.fonti.ucp.titolo)}.</p>`:"")
     +(ts.fonti.st?`<p>Per luccio, pesce persico, lucioperca e barbo: ${esc(ts.fonti.st.nota)}</p><p class="note">Fonte: ${lnk(ts.fonti.st.url,ts.fonti.st.titolo)}.</p>`:"")

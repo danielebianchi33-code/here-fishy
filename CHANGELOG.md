@@ -8,6 +8,18 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.83.0] - 2026-12-19
+
+### Aggiunto
+- Deflussi discontinui nella valutazione (scelta di DaDo, 19.12.2026, «Giallo da 1,5 : 1»). Se nelle ultime 24 ore la portata massima della stazione UFAM è almeno 1,5 volte la minima, il giudizio dell'acqua e la riga «Livello e temperatura» della valutazione della giornata diventano «attenzione», con il motivo.
+  - Soglia dell'art. 41e OPAc, citata parola per parola dalla guida UFAM «Risanamento deflussi discontinui – Pianificazione strategica» (2012): estratto in `data/deflussi-discontinui-ufam.txt`, dati e SHA-256 in `data/deflussi-discontinui.json` (un test confronta la citazione).
+  - Massimo e minimo delle 24 ore da hydrodaten (già scaricati ogni ora). Il rapporto non distingue un'ondata artificiale da una piena naturale: l'app lo dice.
+  - Le velocità di salita e discesa del livello della guida «Deflussi discontinui – Misure» (2017) non si usano: si fissano fiume per fiume e i valori del documento sono un esempio generico.
+- Spiegazione in «Come funziona» e fonte in «Da dove arrivano i dati». Nessun nuovo dato salvato e nessun nuovo servizio.
+
+### Modificato
+- Avviso della giornata buona: `serve_misura` confermato da DaDo.
+
 ## [0.82.0] - 2026-12-19
 
 ### Aggiunto

@@ -484,8 +484,9 @@ a.lnkb{display:inline-flex;align-items:center}
         <details class="fon"><summary><h3>Carta e ricerca dei luoghi</h3></summary><p>Carta nazionale, foto aeree e ricerca di località, laghi e fiumi.</p><p class="note">swisstopo, geo.admin.ch. Gratuito, con attribuzione «© swisstopo».</p><a href="https://www.geo.admin.ch/it/condizioni-generali-di-utilizzo-ifdg" target="_blank" rel="noopener">Condizioni d'uso</a></details>
         <details class="fon"><summary><h3>Laghi e fiumi nel raggio</h3></summary><p>Contorni dei laghi, corsi d'acqua e confine del Ticino. Dai tratti dei corsi d'acqua l'app ricava anche dove sfociano (fiume o torrente).</p><p class="note">swisstopo (swissTLM3D, swissBOUNDARIES3D) e UFAM (laghi VEC25), geo.admin.ch.</p><a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a></details>
         <details class="fon"><summary><h3>Livello, portata e temperatura dell'acqua</h3></summary><p>Misure delle stazioni idrologiche, ultime ore e medie. Con «Sono in acqua» si rilegge ogni 5 minuti la stazione a monte per l'allarme se il fiume sale.</p><p class="note">Ufficio federale dell'ambiente (UFAM), servizio dati data.bafu.admin.ch. Licenza «Open use. Must provide the source».</p><a href="https://www.hydrodaten.admin.ch/" target="_blank" rel="noopener">hydrodaten.admin.ch</a></details>
-        <details class="fon"><summary><h3>Torbidità, pericolo di piena e previsioni dei fiumi</h3></summary><p>Usati nel giudizio dell'acqua. Aggiornati ogni ora.</p><p class="note">UFAM, hydrodaten.admin.ch. Testi dei gradi di pericolo dalla pagina ufficiale dei 5 gradi di pericolo.</p><a href="https://www.hydrodaten.admin.ch/it/die-5-gefahrenstufen-fuer-hochwasser" target="_blank" rel="noopener">I 5 gradi di pericolo</a></details>
+        <details class="fon"><summary><h3>Torbidità, pericolo di piena e previsioni dei fiumi</h3></summary><p>Usati nel giudizio dell'acqua, anche la portata massima e minima delle ultime 24 ore. Aggiornati ogni ora.</p><p class="note">UFAM, hydrodaten.admin.ch. Testi dei gradi di pericolo dalla pagina ufficiale dei 5 gradi di pericolo.</p><a href="https://www.hydrodaten.admin.ch/it/die-5-gefahrenstufen-fuer-hochwasser" target="_blank" rel="noopener">I 5 gradi di pericolo</a></details>
         <details class="fon"><summary><h3>Soglia di torbidità (20 NTU)</h3></summary><p>Da quando la torbidità diventa un'attenzione nel giudizio.</p><p class="note">Oregon Department of Environmental Quality, Turbidity Technical Review (2014).</p><a href="https://www.oregon.gov/deq/FilterDocs/TurbidityTechRev.pdf" target="_blank" rel="noopener">Documento (PDF)</a></details>
+        <details class="fon"><summary><h3>Soglia dei deflussi discontinui (1,5 volte)</h3></summary><p>Da quando una portata che sale e scende molto nelle 24 ore diventa un'attenzione nel giudizio.</p><p class="note">UFAM, «Risanamento deflussi discontinui – Pianificazione strategica» (2012), art. 41e OPAc.</p><a href="https://www.bafu.admin.ch/dam/it/sd-web/omO8VHKTwjHq/sanierung_schwallsunkstrategischeplanung.pdf" target="_blank" rel="noopener">Guida (PDF)</a></details>
         <details class="fon"><summary><h3>Meteo e previsioni</h3></summary><p>Misure ogni 10 minuti delle stazioni automatiche e previsioni locali fino a 7 giorni.</p><p class="note">MeteoSvizzera, dati aperti (CC BY 4.0). Aggiornate ogni 3 ore.</p><a href="https://www.meteosvizzera.admin.ch/" target="_blank" rel="noopener">MeteoSvizzera</a></details>
         <details class="fon"><summary><h3>Temperatura dei laghi</h3></summary><p>Temperature del Lago Maggiore e del Lago di Lugano a diverse profondità. Sono valori di un modello, non misure.</p><p class="note">Alplakes, Eawag (CC BY 4.0), modello Simstrat. Aggiornate ogni 6 ore.</p><a href="https://www.alplakes.eawag.ch/" target="_blank" rel="noopener">Alplakes</a></details>
         <details class="fon"><summary><h3>Periodi di pesca</h3></summary><p>Quando le acque sono aperte o chiuse nel giorno scelto.</p><p class="note">Regolamento di applicazione della legge cantonale sulla pesca (RL 923.110), Cantone Ticino.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11581" target="_blank" rel="noopener">Regolamento (PDF)</a></details>
@@ -666,6 +667,7 @@ async function loadWaters(){
     if(AT.d===undefined){AT.d=await getAtt();showLuce()}
     if(PG.d===undefined)PG.d=await getPG();
     if(TB.d===undefined)TB.d=await getTB();
+    if(DD.d===undefined)DD.d=await getDD(); // 0.83.0
     if(AP.d===undefined)AP.d=await getAP(); // 0.81.0: valori dell'allarme già pronti quando si sceglie un fiume
     if(MS.d===undefined){MS.d=await getMeteoSt();if(!MS.d)$("msrc").textContent="L'elenco delle stazioni meteo non è disponibile in questo momento."}
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
@@ -1079,7 +1081,7 @@ function misure(o){return ["W","Q","WT"].filter(p=>o[p]).map(p=>`${PAR[p][0]} ${
 function hsTxt(e){
   const h=stazione(e);if(!h)return "";const o=HY.live[h.s.no],ts=Object.values(o).map(x=>x.t).sort().pop();
   const d=hdOf(h.s),ex=[];
-  if(d){const n=(d.parametri||[]).find(x=>x.p==="NTU");if(n&&typeof n.ultimo==="number")ex.push(`torbidità ${fmt(n.ultimo,0)} NTU`);const g=pericolo(d);if(g>=2)ex.push(`pericolo piena ${g} su 5`)}
+  if(d){const n=(d.parametri||[]).find(x=>x.p==="NTU");if(n&&typeof n.ultimo==="number")ex.push(`torbidità ${fmt(n.ultimo,0)} NTU`);const g=pericolo(d);if(g>=2)ex.push(`pericolo piena ${g} su 5`);if(ddAtt(d))ex.push(`portata cambiata di ${fmt(ddRap(d),1)} volte in 24 ore`)}
   return pIc("hs","h","n",`Stazione UFAM ${esc(h.s.name)}: <b>${esc(misure(o))}</b> · ore ${esc(hora(ts))}${vecchio(ts)?" (dato non recente)":""}${ex.length?` · <b>${esc(ex.join(" · "))}</b>`:""}`);
 }
 async function showHydro(e){
@@ -1112,6 +1114,7 @@ async function showHydro(e){
       if(d.pericolo&&g&&PG.d&&PG.d.gradi[g])hx+=`<p class="tc${g>=2?" att":""}">Grado di pericolo ${g}: ${esc(PG.d.gradi[g].nome)}. «${esc(PG.d.gradi[g].consiglio)}» <small>(<a href="${esc(PG.d.url)}">${esc(PG.d.fonte)}</a>)</small></p>`;
       const nt=TB.d?ntuOf(d):null;
       if(nt!=null&&nt>=TB.d.soglia_ntu)hx+=`<p class="tc att">Acqua torbida (${fmt(nt,0)} NTU, soglia ${TB.d.soglia_ntu} NTU): «${esc(TB.d.citazioni[0].testo)}» (${esc(TB.d.citazioni[0].traduzione)}). Effetti su crescita e alimentazione intorno a 20–25 NTU per esposizioni di 2–3 settimane. <small>(<a href="${esc(TB.d.url)}">${esc(TB.d.autore)}, ${esc(TB.d.data)}</a>)</small></p>`;
+      if(ddAtt(d))hx+=`<p class="tc att">Portata cambiata di ${fmt(ddRap(d),1)} volte nelle ultime 24 ore (da ${esc(fmt(d.parametri.find(x=>x.p==="Q").min24,1))} a ${esc(fmt(d.parametri.find(x=>x.p==="Q").max24,1))} m³/s; soglia ${esc(fmt(DD.d.soglia_rapporto,1))} volte). «${esc(DD.d.citazione)}» Può dipendere anche da una piena naturale.</p>`; // 0.83.0
       if(d.pericolo)hx+=`<p><b>Pericolo piena: ${g?`livello ${g} su 5`:"non determinabile"}</b> (soglie per ${esc(PAR[d.pericolo.p]?PAR[d.pericolo.p][0]:d.pericolo.nome)} in ${esc(d.pericolo.unita.replace("m ü.M.","m s.l.m."))}: ${d.pericolo.soglie.slice().reverse().map(x=>`${x.livello}: ${esc(x.testo)}`).join(" · ")}).</p>`;
       const pp=d.previsioni&&(d.previsioni[e.k.startsWith("lago:")?"W":"Q"]||d.previsioni.Q||d.previsioni.W);
       if(pp)hx+=`<table class="pt"><thead><tr><th>Previsione ${esc(PAR[pp.p][0])} (${esc(PAR[pp.p][1])})</th><th>Mediana</th><th>Minimo – massimo</th></tr></thead><tbody>${pp.giorni.map(gg=>`<tr><td>${esc(new Date(gg.data+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"}))}</td><td>${fmt(gg.mediana_min,PAR[pp.p][2])} – ${fmt(gg.mediana_max,PAR[pp.p][2])}</td><td>${gg.min==null?"–":fmt(gg.min,PAR[pp.p][2])+" – "+fmt(gg.max,PAR[pp.p][2])}</td></tr>`).join("")}</tbody></table>`;
@@ -1451,7 +1454,7 @@ function agTipo(e){
 function agGiudizi(e){
   const R={};let c=null,t="";
   const h=stazione(e),d=h&&hdOf(h.s),g=d?pericolo(d):null,n=TB.d&&d?ntuOf(d):null,tc=tempCons(e),L=[];
-  if(g)L.push(g>=4?2:g>=2?1:0);if(n!=null)L.push(n>=TB.d.soglia_ntu?1:0);if(tc)L.push(tc.liv==="no"?2:tc.liv==="att"?1:0);
+  if(g)L.push(g>=4?2:g>=2?1:0);if(n!=null)L.push(n>=TB.d.soglia_ntu?1:0);if(ddAtt(d)!=null)L.push(ddAtt(d));if(tc)L.push(tc.liv==="no"?2:tc.liv==="att"?1:0);
   if(L.length){const m=Math.max(...L);c="vgr"[m]}
   R.h={c:c||"n"};
   const tl=tempLago(e);if(tl){const X=tl.righe.map(x=>x.liv);R.l={c:X.includes("no")?"r":X.includes("att")?"g":"v"}}else R.l={c:"n"};
@@ -1723,6 +1726,17 @@ async function getTB(){
     let j;try{const r=await fetch("data/torbidita-fonte.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
     return j&&typeof j.soglia_ntu==="number"?j:null}catch(e){return null}
 }
+/* 0.83.0 (scelta di DaDo, 19.12.2026, «Giallo da 1,5 : 1»): deflussi discontinui. Soglia dell'art. 41e OPAc citata dalla guida UFAM
+   «Risanamento deflussi discontinui – Pianificazione strategica» (data/deflussi-discontinui.json): portata massima delle ultime 24 ore
+   almeno 1,5 volte la minima (hydrodaten) = attenzione. */
+const DD={d:undefined};
+async function getDD(){
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/deflussi-discontinui.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&typeof j.soglia_rapporto==="number"&&j.soglia_rapporto>1?j:null}catch(e){return null}
+}
+const ddRap=d=>{const q=d&&(d.parametri||[]).find(x=>x.p==="Q");return q&&typeof q.max24==="number"&&typeof q.min24==="number"&&q.min24>0&&q.max24>=q.min24?q.max24/q.min24:null};
+const ddAtt=d=>{const r=DD.d?ddRap(d):null;return r==null?null:r>=DD.d.soglia_rapporto?1:0};
 const ntuOf=d=>{const n=d&&(d.parametri||[]).find(x=>x.p==="NTU");return n&&typeof n.ultimo==="number"?n.ultimo:null};
 async function getPG(){
   try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
@@ -1737,6 +1751,7 @@ function giudizio(e){
       if(g>=2)mot.push(`grado di pericolo di piena ${g} su 5${PG.d?", "+PG.d.gradi[g].nome:""}`)}
     const n=TB.d?ntuOf(d):null;
     if(n!=null){noto=true;if(n>=TB.d.soglia_ntu){liv=Math.max(liv,1);mot.push(`acqua torbida, ${fmt(n,0)} NTU: il pesce vede peggio la preda`)}}
+    const q=ddAtt(d);if(q!=null){noto=true;if(q){liv=Math.max(liv,1);mot.push(`portata cambiata di ${fmt(ddRap(d),1)} volte in 24 ore (deflussi discontinui)`)}} // 0.83.0
   }
   const c=spSel?(tempCons(e)||tempLago(e)):null;
   if(c){noto=true;const L=c.righe?c.righe.map(x=>x.liv):[c.liv];
@@ -1797,7 +1812,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.82.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.83.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -1977,7 +1992,7 @@ function rVal(e){
   // Livello e temperatura: pericolo di piena, torbidità e temperatura della stazione per la specie (come nel giudizio dell'acqua).
   let c=null,t="nessun giudizio";
   if(oggi){const h=stazione(e),d=h&&hdOf(h.s),g=d?pericolo(d):null,n=TB.d&&d?ntuOf(d):null,tc=tempCons(e);
-    const L=[];if(g){L.push(g>=4?2:g>=2?1:0)}if(n!=null)L.push(n>=TB.d.soglia_ntu?1:0);if(tc)L.push(tc.liv==="no"?2:tc.liv==="att"?1:0);
+    const L=[];if(g){L.push(g>=4?2:g>=2?1:0)}if(n!=null)L.push(n>=TB.d.soglia_ntu?1:0);if(ddAtt(d)!=null)L.push(ddAtt(d));if(tc)L.push(tc.liv==="no"?2:tc.liv==="att"?1:0);
     if(L.length){const m=Math.max(...L);c="vgr"[m];t=["nessun limite","attenzione","sconsigliato"][m]}}
   put("h",c||"n",t);
   const tl=tempLago(e);
