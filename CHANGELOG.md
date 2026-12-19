@@ -7,6 +7,18 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.80.1] - 2026-12-19
+
+### Cambiato
+- Automazioni di GitHub aggiornate (richiesta di DaDo), perché GitHub sta ritirando Node.js 20. Riguarda i 9 file in `.github/workflows`:
+  - `actions/checkout` e `actions/setup-node` passano dalla v4 alla v7, la versione più recente, che gira su Node.js 24;
+  - gli script girano con Node.js 24 (LTS) al posto di 20 e 22.
+- L'app non cambia.
+
+### Test
+- Gli script controllati con Node.js 24.24.0. Provati davvero `build-hydrodaten.js` (22 stazioni su 23) e `build-laghi.js`.
+- Suite di regressione completa passata. Nessun test modificato.
+
 ## [0.80.0] - 2026-12-18
 
 ### Cambiato
