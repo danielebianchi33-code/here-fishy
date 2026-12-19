@@ -4,7 +4,7 @@
   "probabilita_minima": 80,
   "probabilita_origine": "Valore di DaDo (19.12.2026): l'avviso partirà con una probabilità di cattura dell'80% o più quando ci sarà l'algoritmo. Finché la percentuale non c'è (data/pesi-giornata.json vuoto) vale la valutazione verde: nessun limite nei dati.",
   "serve_misura": true,
-  "serve_misura_origine": "Scelta tecnica da confermare con DaDo: l'avviso parte solo se il verde viene anche da una misura dell'acqua (livello e temperatura di una stazione UFAM o temperatura del lago), non solo da periodi e zone.",
+  "serve_misura_origine": "Scelta tecnica confermata da DaDo il 19.12.2026: l'avviso parte solo se il verde viene anche da una misura dell'acqua (livello e temperatura di una stazione UFAM o temperatura del lago), non solo da periodi e zone.",
   "tipo_da_foce": { "lago": "fiume", "fuori": "fiume", "corso": "torrente" },
   "tipo_origine": "Scelta di DaDo (19.12.2026, «Dove sfocia»): fiume = sfocia in un lago o esce dal Ticino; torrente = si unisce a un altro corso d'acqua. La foce è in data/foce-ti.json.",
   "tolleranze_foce_m": { "buco": 200, "lago": 60, "corso": 200 },
