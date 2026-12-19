@@ -13,6 +13,7 @@ Queste regole valgono per chiunque lavori al progetto, persone o agenti. Le rich
 3. **Ogni modifica è testata.** Prima di consegnare: verifica della funzionalità nuova o corretta, esecuzione della suite di regressione, aggiornamento della suite con i casi introdotti dalla modifica.
 4. **Versionamento SemVer** su ogni rilascio (vedi §6).
 5. **Una funzionalità alla volta.** Si propone il passo successivo e si attende il via di DaDo prima di iniziarlo.
+6. **Parametri sempre modificabili** (richiesta di DaDo, 19.12.2026, vale anche in futuro): ogni parametro della valutazione, le sue soglie e i criteri per dire se è buono o no stanno in file di dati (`data/*.json`), mai fissi nel codice. Con DaDo si costruirà un passo alla volta l'algoritmo della giornata: soglie e criteri cambieranno nel tempo.
 
 ---
 
