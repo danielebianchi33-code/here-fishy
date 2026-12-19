@@ -18,6 +18,13 @@ Quando una voce viene realizzata, si toglie da qui e si scrive nel `CHANGELOG.md
   l'iscrizione ad Apple Developer (circa 99 USD l'anno) per «Accedi con Apple», nome ed email del responsabile dei dati,
   un testo sulla privacy e un nuovo consenso, perché sarebbe il primo dato personale che lascia il telefono.
 
+- **Notifiche dell'allarme piena anche ad app chiusa** (richiesta di DaDo, 19.12.2026). Da fare quando l'app passa
+  sul server di DaDo: ricordarglielo. Un servizio sul server controlla ogni 5 minuti le stazioni UFAM e manda una notifica
+  push a chi l'ha chiesta; il telefono comunica solo il numero della stazione, mai la posizione. Su iPhone funziona solo
+  con l'app aggiunta alla schermata Home e con il suono normale delle notifiche; su Android si può far vibrare. Servono
+  chiavi VAPID tenute segrete sul server, un nuovo consenso e l'aggiornamento di «Cookie e dati» e di «Da dove arrivano
+  i dati». Le automazioni di GitHub non vanno bene: partono con ore di ritardo.
+
 ## Proposte non ancora decise
 
 - Salvare nel diario anche la tecnica di pesca scelta.
