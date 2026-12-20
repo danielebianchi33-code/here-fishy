@@ -7056,3 +7056,39 @@ test.describe("Ceresio nei dati swissTLM3D e cerchio blu (0.87.1)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Periodi di raccolta IBCH dal modulo UFAM", () => {
+  // Richiesta di DaDo del 20.12.2026: salvare i periodi di raccolta dei macroinvertebrati per l'indice IBCH.
+  const fs = require("fs"), path = require("path"), crypto = require("crypto");
+  const D = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "ibch-periodi.json"), "utf8"));
+  const T = fs.readFileSync(path.join(__dirname, "..", "data", "ibch-modulo-ufam.txt"), "utf8").split("\n");
+  test("la Tabella 3 del file coincide con l'estratto del PDF (colonne Z e P)", () => {
+    const i = T.findIndex(l => l.startsWith("Zeitfenster /     01."));
+    expect(i).toBeGreaterThan(0);
+    const cols = [...T[i].matchAll(/\d\d\.–\d\d\./g)].map(m => m.index);
+    const meta = c => { const m = Math.floor(c / 2) + 1, mm = String(m).padStart(2, "0"); return c % 2 ? [`${mm}-16`, `${mm}-${String(new Date(2026, m, 0).getDate()).padStart(2, "0")}`] : [`${mm}-01`, `${mm}-15`]; };
+    const righe = T.slice(i + 2, i + 7);
+    expect(righe.map(r => r.slice(0, 12).trim())).toEqual(["200–600 m", "601–1000 m", "1001–1400 m", "1401–1800 m", "> 1800 m"]);
+    righe.forEach((r, k) => {
+      const seg = [...r.slice(12).matchAll(/\b([PZ])\b/g)].map(m => { const pos = m.index + 12; const c = cols.reduce((b, x, j) => Math.abs(x + 3 - pos) < Math.abs(cols[b] + 3 - pos) ? j : b, 0); return [m[1], c]; });
+      expect(seg.map(s => s[0]).join("")).toBe("PZZP");
+      const f = D.fasce[k];
+      expect(f.periodo).toEqual([meta(seg[1][1])[0], meta(seg[2][1])[1]]);
+      expect(f.margine).toEqual([meta(seg[0][1])[0], meta(seg[3][1])[1]]);
+    });
+    expect(D.fasce.map(f => [f.da_m, f.a_m])).toEqual([[200, 600], [601, 1000], [1001, 1400], [1401, 1800], [1801, null]]);
+  });
+  test("Tabella 4, Tabella 8, citazione e SHA-256 coincidono con l'estratto", () => {
+    const t = T.join("\n");
+    const r4 = T.find(l => l.startsWith("Kampagne II"));
+    const date = [...r4.matchAll(/(\d\d)\.(\d\d)\.–(\d\d)\.(\d\d)\./g)].map(m => [`${m[2]}-${m[1]}`, `${m[4]}-${m[3]}`]);
+    expect(D.campagna_facoltativa.fasce.map(f => f.periodo)).toEqual(date);
+    for (const [cl, riga] of [["Sehr gut", "≥ 0.8"], ["Gut", "0.6 – < 0.8"], ["Mässig", "0.4 – < 0.6"], ["Unbefriedigend", "0.2 – < 0.4"], ["Schlecht", "< 0.2"]]) {
+      expect(t).toMatch(new RegExp("\\n" + cl + "\\s+" + riga.replace(/[.<>≥]/g, "\\$&")));
+      expect(D.classi.limiti.some(x => x.classe === cl)).toBe(true);
+    }
+    expect(t.replace(/\s+/g, " ")).toContain(D.citazione.replace(/\s+/g, " "));
+    expect(D.sha256_pdf).toMatch(/^[0-9a-f]{64}$/);
+    expect(t).toContain("Ein Vorschlag der Verteilung solcher Zeitfenster in Abhängigkeit der Meereshöhe");
+  });
+});

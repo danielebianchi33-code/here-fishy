@@ -1,0 +1,41 @@
+{
+ "formato": 1,
+ "titolo": "Methoden zur Untersuchung und Beurteilung der Fliessgewässer: Makrozoobenthos – Stufe F (flächendeckend). Stand 2019 (IBCH_2019)",
+ "editore": "Bundesamt für Umwelt BAFU (UFAM)",
+ "citazione": "BAFU (Hrsg.) 2019: Methoden zur Untersuchung und Beurteilung von Fliessgewässern (IBCH_2019). Makrozoobenthos – Stufe F. 1. aktualisierte Ausgabe, November 2019; Erstausgabe 2010. Bundesamt für Umwelt, Bern. Umwelt-Vollzug Nr. 1026: 59 S.",
+ "url": "https://www.bafu.admin.ch/dam/de/sd-web/wfVZpHqAJ-0M/methoden-zur-untersuchung-und-beurteilung-der-fliessgewaesser.pdf",
+ "sha256_pdf": "cd442c7c8c56909ca2f7ac488e3e4917c84640a86729c2045498260c3ae34c19",
+ "scaricato": "2026-12-20",
+ "estratto": "data/ibch-modulo-ufam.txt (pdftotext -layout)",
+ "tabella": "Tabelle 3 – Empfohlene prioritäre Zeitfenster für Erhebungen in Abhängigkeit der Meereshöhe (Z = Zeitfenster; P = Puffer für hydrologische Sonderfälle)",
+ "fasce": [
+  { "da_m": 200, "a_m": 600, "periodo": ["03-01", "03-31"], "margine": ["02-16", "04-15"] },
+  { "da_m": 601, "a_m": 1000, "periodo": ["04-01", "04-30"], "margine": ["03-16", "05-15"] },
+  { "da_m": 1001, "a_m": 1400, "periodo": ["04-16", "05-15"], "margine": ["04-01", "05-31"] },
+  { "da_m": 1401, "a_m": 1800, "periodo": ["05-01", "05-31"], "margine": ["04-16", "06-15"] },
+  { "da_m": 1801, "a_m": null, "periodo": ["06-01", "06-30"], "margine": ["05-16", "07-15"] }
+ ],
+ "margine_giorni": 15,
+ "campagna_facoltativa": {
+  "tabella": "Tabelle 4 – Zeitfenster für fakultative Feldkampagnen (Kampagne II)",
+  "fasce": [
+   { "da_m": 200, "a_m": 600, "periodo": ["05-16", "06-15"] },
+   { "da_m": 601, "a_m": 1000, "periodo": ["06-16", "07-15"] },
+   { "da_m": 1001, "a_m": 1400, "periodo": ["07-01", "07-30"] },
+   { "da_m": 1401, "a_m": 1800, "periodo": ["09-16", "10-15"] },
+   { "da_m": 1801, "a_m": null, "periodo": ["09-16", "10-15"] }
+  ]
+ },
+ "classi": {
+  "tabella": "Tabelle 8 – Zuordnung einer Gewässerstelle zu einer der fünf Qualitätsklassen anhand des Wertes des IBCH_2019",
+  "limiti": [
+   { "classe": "Sehr gut", "it": "molto buono", "da": 0.8, "a": null },
+   { "classe": "Gut", "it": "buono", "da": 0.6, "a": 0.8 },
+   { "classe": "Mässig", "it": "discreto", "da": 0.4, "a": 0.6 },
+   { "classe": "Unbefriedigend", "it": "insufficiente", "da": 0.2, "a": 0.4 },
+   { "classe": "Schlecht", "it": "cattivo", "da": null, "a": 0.2 }
+  ]
+ },
+ "eccezioni": "Dal capitolo 3.2.2: da evitare i periodi di scioglimento di neve e ghiacciai e la siccità estrema (per esempio nel Sud del Ticino); se lo scioglimento condiziona molto il fiume, la raccolta si sposta da ottobre a marzo. Il margine di 15 giorni serve per primavere molto calde o fredde e lunghe piogge. Sotto i 200 m la tabella non dà un periodo.",
+ "nota": "Richiesta di DaDo (20.12.2026), in collaborazione con degli scienziati: il periodo di raccolta per la quota dell'acqua scelta serve a provare un nuovo parametro della valutazione della giornata. Il documento UFAM non dice che le settimane dopo il periodo corrispondano alle schiuse: è un'ipotesi da verificare. Le traduzioni italiane delle classi sono dell'app."
+}
