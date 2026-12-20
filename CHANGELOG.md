@@ -10,6 +10,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.88.1] - 2026-12-20
+
+### Corretto
+- Fonte di swissALTIRegio: swisstopo chiede di allegare il riferimento di fonte completo (edizioni dal 2025). Ora è citato parola per parola in «Da dove arrivano i dati» e in «Come funziona» e salvato in `data/quote-acque.json` (campo `citazione`, con le condizioni d'uso); le quote non cambiano.
+- Nessun cambiamento nel calcolo: sotto i 1200 m i fiumi aprono il 15 marzo (RL 923.110), quindi a 200–600 m dal 15 al 31 marzo il periodo IBCH è verde (segnalato da DaDo). Nuovo test che lo verifica, e nuovo test sulla fonte.
+
 ## [0.88.0] - 2026-12-20
 
 ### Aggiunto

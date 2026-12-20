@@ -7126,6 +7126,23 @@ test.describe("Periodo IBCH nella valutazione della giornata (0.88.0)", () => {
     await expect(page.locator("#qlist")).toContainText("un'ipotesi da verificare");
     expect(errors).toEqual([]);
   });
+  test("in pianura i fiumi aprono il 15 marzo: dal 15 al 31 marzo il Ticino è aperto e nel periodo, quindi verde (0.88.1)", async ({ page }) => {
+    // Segnalato da DaDo il 20.12.2026: sotto i 1200 m i fiumi si pescano dal 15 marzo, quindi a 200–600 m il verde c'è.
+    const { errors } = await fiume(page, "2027-03-20", "Ticino");
+    await expect(page.locator("#qval")).toHaveClass("rval rv-v");
+    await expect(page.locator("#qval")).toHaveText("nel periodo di raccolta");
+    expect(errors).toEqual([]);
+  });
+  test("la fonte obbligatoria di swissALTIRegio è citata parola per parola nelle fonti e in «Come funziona» (0.88.1)", async ({ page }) => {
+    const Q = require("../data/quote-acque.json");
+    expect(Q.citazione).toMatch(/^Bundesamt für Landestopografie swisstopo; Tarquini S\./);
+    await open(page);
+    await page.locator("#fbtn").click();
+    await expect(page.locator("#fcorpo .fon", { hasText: "Periodo IBCH" })).toContainText(Q.citazione);
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await page.goto("/come-funziona.html");
+    await expect(page.locator("#fatt")).toContainText(Q.citazione);
+  });
   test("nel periodo di raccolta il parametro è verde (fiume in quota, maggio)", async ({ page }) => {
     const { errors } = await fiume(page, "2027-05-05", "Vedeggio");
     await expect(page.locator("#qlist")).toContainText("(fascia 1001–1400 m)");

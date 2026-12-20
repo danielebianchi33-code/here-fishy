@@ -6,6 +6,8 @@
 // Uso: node scripts/build-quote.js   (dietro il proxy: NODE_USE_ENV_PROXY=1)
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const COG = "https://data.geo.admin.ch/ch.swisstopo.swissaltiregio/swissaltiregio/swissaltiregio_2056_5728.tif";
+// Riferimento di fonte obbligatorio per le edizioni dal 2025, parola per parola dalla pagina swisstopo del prodotto (20.12.2026).
+const CITAZIONE = "Bundesamt für Landestopografie swisstopo; Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1; DGM Österreich, geoland.at; DGM1, Bayerische Vermessungsverwaltung – www.geodaten.bayern.de; DGM 1 Baden-Württemberg: LGL, www.lgl-bw.de, dl-de/by-2-0”; RGEAlti, Institut National de l’information géographique et forestière, données originales tétéchargées sur https://geoservices.ign.fr/rgealti#telechargement5m, mise à jour du juillet 2023";
 const ACQUE = path.join(__dirname, "..", "data", "acque-ti.json"), OUT = path.join(__dirname, "..", "data", "quote-acque.json");
 
 // WGS84 → LV95 con le formule approssimate pubblicate da swisstopo (precisione di circa 1 m), come in storico-lungo.js.
@@ -46,7 +48,8 @@ function lv95(lat, lon) {
     fonte: "swissALTIRegio, modello digitale del terreno a 10 m, © swisstopo",
     url: "https://www.swisstopo.admin.ch/it/modello-altimetrico-swissaltiregio",
     file: COG,
-    licenza: "Geodati gratuiti di swisstopo (OGD): uso libero con indicazione della fonte «© swisstopo»",
+    licenza: "swisstopo: «swissALTIRegio può essere utilizzato, distribuito e reso accessibile. Inoltre, può essere arricchito, trattato e anche utilizzato a fini commerciali. Il riferimento alla fonte è obbligatorio.» (pagina del prodotto, letta il 20.12.2026)",
+    citazione: CITAZIONE,
     generato: new Date().toISOString(),
     acque_sha256: crypto.createHash("sha256").update(raw).digest("hex"),
     nota: "z[i] corrisponde a acque[i] di data/acque-ti.json (stesso ordine, stesse linee e punti); null per i laghi. Quota del terreno nella cella di 10 m del punto, arrotondata al metro; null se manca. Da rigenerare quando cambia data/acque-ti.json.",
