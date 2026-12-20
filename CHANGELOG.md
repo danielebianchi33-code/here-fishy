@@ -10,6 +10,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.87.1] - 2026-12-20
+
+### Corretto
+- Ceresio, zone di protezione e settore CS (bug segnalato da DaDo, 20.12.2026). Nei dati swissTLM3D il lago si chiama «Ceresio | Lago di Lugano | …» e l'app ne usa il primo nome, «Ceresio», che non riconosceva: il lago veniva trattato come un lago alpino (chiuso in dicembre), senza settori CN e CS e senza zone di protezione. Ora «Ceresio» e «Verbano» valgono come «Lago di Lugano» e «Lago Maggiore», e il lago non compare due volte quando arriva anche dai dati VEC25.
+- Sigle dei settori a forma curva. Se il baricentro cade fuori dal settore (Ceresio Sud, Tresa, alcuni laghi alpini) la sigla non compariva: ora va al centro del tratto interno più largo del settore.
+
+### Modificato
+- Cerchio del raggio blu (richiesta di DaDo, 20.12.2026, `#1e40af`) invece che rosso: il rosso resta solo alle zone di protezione.
+- Nuovi test: Ceresio dei dati swissTLM3D in elenco una volta, aperto e con le zone; con la trota lacustre restano i settori CN e CS; sigle CS e T sulla carta; cerchio blu. Nessun test esistente modificato.
+
 ## [0.87.0] - 2026-12-20
 
 ### Modificato

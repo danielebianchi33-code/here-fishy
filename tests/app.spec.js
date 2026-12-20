@@ -7010,3 +7010,49 @@ test.describe("Contorni dei settori verdi (0.87.0)", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("Ceresio nei dati swissTLM3D e cerchio blu (0.87.1)", () => {
+  // Bug segnalato da DaDo il 20.12.2026: niente zone di protezione né settore CS. Nei dati swissTLM3D il lago
+  // si chiama «Ceresio | Lago di Lugano | …»: il nome «Ceresio» non era riconosciuto (lago trattato come alpino, chiuso).
+  const tlm = () => require("fs").readFileSync(require("path").join(__dirname, "..", "data", "acque-ti.json"), "utf8");
+  async function partenza(page, pesci) {
+    await page.clock.setFixedTime(new Date("2026-12-20T16:00:00"));
+    const r = await open(page, { periodi: "reale", insetti: "reale", pesci: pesci ? "reale" : undefined, tlm: tlm() });
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click();
+    await page.locator("#lat").fill("46.00"); await page.locator("#lon").fill("8.95");
+    await page.locator("#setc").click();
+    return r;
+  }
+  test("il lago «Ceresio» dei dati swissTLM3D è in elenco una volta sola, aperto, con le sue zone di protezione", async ({ page }) => {
+    const { errors } = await partenza(page);
+    const ces = page.locator("#tl .lnk", { hasText: "Ceresio" });
+    await expect(ces).toHaveCount(1);
+    await expect(page.locator("#tl .lnk", { hasText: "Lago di Lugano" })).toHaveCount(0);
+    await ces.click();
+    await expect(page.locator("#zlist")).toContainText("zone toccano quest'acqua");
+    await expect(page.locator(".leaflet-overlay-pane path[stroke='#e83e28'][stroke-width='5']").first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+  test("con la trota lacustre restano Ceresio e i settori CN e CS, con la sigla CS sulla carta", async ({ page }) => {
+    const { errors } = await partenza(page, true);
+    await page.locator("#specie").selectOption("Trota lacustre");
+    await expect(page.locator("#tl .lnk", { hasText: "Ceresio" })).toHaveCount(1);
+    const sig = page.locator(".leaflet-tooltip.sglab");
+    await expect(sig.filter({ hasText: /^CS$/ })).toHaveCount(1);
+    await expect(sig.filter({ hasText: /^CN$/ })).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+  test("i settori con il baricentro fuori (Ceresio Sud, Tresa) hanno la sigla dentro il settore", async ({ page }) => {
+    const { errors } = await partenza(page);
+    const sig = page.locator(".leaflet-tooltip.sglab");
+    await expect(sig.filter({ hasText: /^CS$/ })).toHaveCount(1);
+    await expect(sig.filter({ hasText: /^T$/ })).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+  test("il cerchio del raggio è blu, non rosso come le zone di protezione", async ({ page }) => {
+    const { errors } = await open(page);
+    await expect(page.locator(".leaflet-overlay-pane path[stroke='#1e40af'][stroke-width='3']")).toHaveCount(1);
+    await expect(page.locator(".leaflet-overlay-pane path[stroke='#e83e28'][stroke-width='3']")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+});

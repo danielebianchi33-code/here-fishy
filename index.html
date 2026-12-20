@@ -546,6 +546,7 @@ function near(){
 
 /* ---------- Carta swisstopo (Leaflet + WMTS geo.admin.ch in Web Mercator) ---------- */
 let map=null,tiles=null,circle=null,pin=null,loads=0,errs=0,useMap=typeof L!=="undefined";
+const CERCHIO_COL="#1e40af"; // 0.87.1 (richiesta di DaDo, 20.12.2026): cerchio del raggio blu scuro, diverso dal rosso delle zone e dal blu chiaro delle acque
 const pinIcon=()=>L.divIcon({className:"",iconSize:[34,46],iconAnchor:[17,40],html:'<svg class="pin" viewBox="0 0 34 46"><ellipse cx="17" cy="42" rx="9" ry="3" fill="#000" opacity=".3"/><rect x="15.5" y="2" width="3" height="14" fill="#fff" stroke="#0a2e38" stroke-width="1"/><path d="M5 27a12 12 0 0 1 24 0z" fill="#e83e28" stroke="#0a2e38" stroke-width="1.2"/><path d="M5 27a12 12 0 0 0 24 0z" fill="#f5f5ee" stroke="#0a2e38" stroke-width="1.2"/></svg>'});
 function setBase(){
   if(!map)return;const b=BASES.find(x=>x[0]==st.base)||BASES[0];
@@ -564,7 +565,7 @@ if(useMap){
   try{
     map=L.map("map",{zoomControl:true,maxBounds:[[45.3,7.6],[47.1,9.9]]}).setView([st.lat,st.lon],11);
     setBase();
-    circle=L.circle([st.lat,st.lon],{radius:st.r*1000,color:"#e83e28",weight:3,fillColor:"#e83e28",fillOpacity:.08}).addTo(map);
+    circle=L.circle([st.lat,st.lon],{radius:st.r*1000,color:CERCHIO_COL,weight:3,fillColor:CERCHIO_COL,fillOpacity:.08}).addTo(map);
     pin=L.marker([st.lat,st.lon],{icon:pinIcon(),draggable:true,keyboard:true,title:"Punto di partenza"}).addTo(map);
     pin.on("dragend",e=>{const p=e.target.getLatLng();pickMap(p.lat,p.lng)});
     map.on("click",e=>pickMap(e.latlng.lat,e.latlng.lng));
@@ -671,7 +672,7 @@ async function loadWaters(){
     if(VA.d===undefined)VA.d=await getVA(); // 0.84.0
     if(AP.d===undefined)AP.d=await getAP(); // 0.81.0: valori dell'allarme già pronti quando si sceglie un fiume
     if(MS.d===undefined){MS.d=await getMeteoSt();if(!MS.d)$("msrc").textContent="L'elenco delle stazioni meteo non è disponibile in questo momento."}
-    if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.map(f=>norm(String(f.properties&&f.properties.name||"")).trim()))))}
+    if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.flatMap(f=>{const n=norm(String(f.properties&&f.properties.name||"")).trim();return ALIAS[n]?[n,...Object.keys(ALIAS).filter(k=>ALIAS[k]===ALIAS[n])]:[n]}))))}
     if(!WD.rivers)WD.rivers=WD.tlm?tlmFeat("corso"):(await getLayer("ch.bafu.vec25-gewaessernetz_2000","i fiumi")).filter(riverInTI);
     WD.busy=false;showWaters();loadHydro();
   }catch(e){
@@ -703,7 +704,9 @@ function showZsrc(){
 }
 const todayISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 // Il decreto chiama i laghi con il loro nome storico.
-const ALIAS={"lago maggiore":"Verbano","lago di lugano":"Ceresio"};
+// 0.87.1: anche i nomi «Ceresio» e «Verbano», primi nomi del lago nei dati swissTLM3D («Ceresio | Lago di Lugano | …»):
+// senza, il Lago di Lugano dei dati swissTLM3D era trattato come un laghetto (chiuso d'inverno), senza settore CS/CN e senza zone.
+const ALIAS={"lago maggiore":"Verbano","lago di lugano":"Ceresio","ceresio":"Ceresio","verbano":"Verbano"};
 const nz=s=>norm(String(s)).replace(/[’']/g,"'");
 const wordIn=(txt,w)=>w.length>=4&&new RegExp("(^|[^a-z0-9])"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])").test(txt);
 function zoneFor(e){
@@ -1251,13 +1254,21 @@ function sgLabels(){
   SG.lab=L.layerGroup(sgSet().filter(vis).map(s=>{const c=sgCentro(s);return c&&
     L.tooltip({permanent:true,direction:"center",className:"sglab",interactive:false}).setLatLng([c[1],c[0]]).setContent(esc(s.codice))}).filter(Boolean)).addTo(map);
 }
-// Baricentro dell'anello esterno più grande; se cade fuori dal settore la sigla non si mette.
+// Baricentro dell'anello esterno più grande; se cade fuori dal settore, centro del tratto interno più largo (0.87.1).
 function sgCentro(s){
   if(s.cc!==undefined)return s.cc;
   let best=null,ba=0;
   for(const pl of s.p){const r=pl[0];let A=0,X=0,Y=0;for(let i=0,j=r.length-1;i<r.length;j=i++){const f=r[j][0]*r[i][1]-r[i][0]*r[j][1];A+=f;X+=(r[j][0]+r[i][0])*f;Y+=(r[j][1]+r[i][1])*f}
     if(Math.abs(A)>ba){ba=Math.abs(A);best=[X/(3*A),Y/(3*A)]}}
-  return s.cc=best&&sgIn(best[0],best[1],s)?best:null;
+  if(best&&sgIn(best[0],best[1],s))return s.cc=best;
+  // 0.87.1: settori a forma curva (Ceresio Sud, Tresa, alcuni laghi alpini) hanno il baricentro fuori:
+  // la sigla va al centro del tratto interno più largo su una riga orizzontale del settore.
+  for(const f of [.5,.4,.6,.3,.7,.2,.8]){const y=s.bb[1]+(s.bb[3]-s.bb[1])*f,xs=[];
+    for(const pl of s.p)for(const r of pl)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!=(b[1]>y))xs.push((b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])}
+    xs.sort((a,b)=>a-b);let w=0,c=null;
+    for(let i=0;i+1<xs.length;i+=2)if(xs[i+1]-xs[i]>w){w=xs[i+1]-xs[i];c=[(xs[i]+xs[i+1])/2,y]}
+    if(c&&sgIn(c[0],c[1],s))return s.cc=c}
+  return s.cc=null;
 }
 function sgImposta(v){
   SG.on=v;$("sgbtn").setAttribute("aria-pressed",String(SG.on));
@@ -1841,7 +1852,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.87.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.87.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
