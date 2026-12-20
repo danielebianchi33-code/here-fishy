@@ -1,8 +1,11 @@
 # Genera data/pesci-ti.json (pesci e lamprede del Ticino) da GBIF e lo pubblica nel repository.
-# Si avvia a mano: Actions → "Dati pesci" → Run workflow. Dura pochi minuti (pausa di 1 secondo tra le richieste).
+# Parte da sola il 1° di ogni mese; si può avviare anche a mano: Actions → "Dati pesci" → Run workflow. Dura pochi minuti (pausa di 1 secondo tra le richieste).
 name: Dati pesci
 on:
   workflow_dispatch:
+  # Una volta al mese (scelta di DaDo, 20.12.2026): il 1° alle 03:30 UTC, dopo gli insetti.
+  schedule:
+    - cron: "30 3 1 * *"
 permissions:
   contents: write
 jobs:
@@ -21,4 +24,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/pesci-ti.json
-          git diff --cached --quiet && echo "Nessuna modifica" || (git commit -m "Dati: pesci del Ticino da GBIF aggiornati" && git push)
+          git diff --cached --quiet && echo "Nessuna modifica" || (git commit -m "Dati: pesci del Ticino da GBIF aggiornati" && git pull --rebase && git push)

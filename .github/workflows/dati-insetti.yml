@@ -1,8 +1,11 @@
 # Genera data/insetti-ti.json (effimere, plecotteri e tricotteri del Ticino) e data/insetti-ch.json (adulti per mese in tutta la Svizzera, 0.86.0) da GBIF e li pubblica nel repository.
-# Si avvia a mano: Actions → "Dati insetti d'acqua" → Run workflow. Dura circa mezz'ora (pausa di 1 secondo tra le richieste).
+# Parte da sola il 1° di ogni mese; si può avviare anche a mano: Actions → "Dati insetti d'acqua" → Run workflow. Dura circa mezz'ora (pausa di 1 secondo tra le richieste).
 name: Dati insetti d'acqua
 on:
   workflow_dispatch:
+  # Una volta al mese (scelta di DaDo, 20.12.2026): il 1° alle 02:00 UTC.
+  schedule:
+    - cron: "0 2 1 * *"
 permissions:
   contents: write
 jobs:

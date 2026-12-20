@@ -6917,3 +6917,14 @@ test.describe("Periodo di volo in Svizzera e niente CC BY-NC (0.86.0)", () => {
     expect(male.slice(0, 5)).toEqual([]);
   });
 });
+
+test.describe("Aggiornamento mensile di insetti e pesci (scelta di DaDo, 20.12.2026)", () => {
+  test("le due automazioni GBIF partono il 1° del mese, una dopo l'altra, restano avviabili a mano e riprendono main prima di pubblicare", async () => {
+    const fs = require("fs"), p = require("path"), W = f => fs.readFileSync(p.join(__dirname, "..", ".github", "workflows", f), "utf8");
+    const ins = W("dati-insetti.yml"), pes = W("dati-pesci.yml");
+    for (const y of [ins, pes]) { expect(y).toMatch(/workflow_dispatch:/); expect(y).toMatch(/git pull --rebase && git push/); }
+    expect(ins).toMatch(/cron: "0 2 1 \* \*"/);
+    expect(pes).toMatch(/cron: "30 3 1 \* \*"/);
+    expect(ins).toMatch(/timeout-minutes: 90/);
+  });
+});
