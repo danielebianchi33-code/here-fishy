@@ -10,6 +10,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.87.0] - 2026-12-20
+
+### Modificato
+- Contorni dei settori verdi (richiesta di DaDo, 20.12.2026). Sulla carta i contorni tratteggiati e le etichette dei settori erano rossi e si confondevano con le zone di protezione. Ora sono verdi, nello stesso tono del settore scelto ma più marcati (`#2fa89c`); il rosso resta per le zone di protezione e il cerchio del raggio.
+- Test modificato: «Contorni dei settori ed evidenziazione (0.35.0)» cerca i contorni verdi invece di quelli rossi. Nuovo test: nessun contorno dei settori è rosso.
+
 ## [0.86.1] - 2026-12-20
 
 ### Corretto

@@ -85,7 +85,7 @@ svg text{font-family:Barlow,sans-serif;paint-order:stroke;stroke:#0a2e38;stroke-
 @media(prefers-reduced-motion:reduce){#sweep{animation:none;opacity:0}}
 .hint{font-size:14px;color:#a9cfcb;margin:0 6px 2px}
 .sgbtn{margin:8px 6px 0;min-height:44px}.sgbtn[hidden]{display:none}.sgbtn[aria-pressed=true]{background:#78d6ce;color:#0a2e38;border-color:#78d6ce}/* 0.61.1: sul fondo scuro della carta il testo resta chiaro anche in tema chiaro */.sonar .sgbtn:not([aria-pressed=true]){color:#fff;border-color:#78d6ce}.sonar .sgbtn:not([aria-pressed=true]):hover{background:rgba(120,214,206,.18)}/* 0.62.0: acceso (ora di base) verde sonar con testo scuro; prima .btn.alt lo copriva in tema chiaro */.sonar .sgbtn[aria-pressed=true],.sonar .sgbtn[aria-pressed=true]:hover{background:#78d6ce;color:#0a2e38;border-color:#78d6ce}
-.leaflet-tooltip.sglab{background:#fff;color:#0a2e38;border:1px solid #e83e28;font:700 13px Barlow,system-ui,sans-serif;padding:1px 5px;box-shadow:none}.leaflet-tooltip.sglab:before{display:none}
+.leaflet-tooltip.sglab{background:#fff;color:#0a2e38;border:1px solid #2fa89c;font:700 13px Barlow,system-ui,sans-serif;padding:1px 5px;box-shadow:none}.leaflet-tooltip.sglab:before{display:none}
 .sgpop{font:16px/1.35 Barlow,system-ui,sans-serif;color:#0a2e38}.sgpop p{margin:4px 0}.sgpop .btn{margin-top:6px;min-height:44px}
 /* 0.38.1 (richiesta di DaDo): il riquadro del settore è sempre bianco; il pulsante è pieno da fermo e chiaro quando lo premi, in tutti e due i temi. */
 .sgpop .btn.alt{background:#0a2e38;color:#fff;border-color:#0a2e38}.sgpop .btn.alt:hover,.sgpop .btn.alt:active{background:#fff;color:#0a2e38}
@@ -1212,7 +1212,9 @@ function sgPopup(s){
 // 0.35.0 (richiesta di DaDo): contorni più spessi che crescono con lo zoom, su un bordo bianco che li stacca dalla carta;
 // il settore toccato resta evidenziato con un colore tenue finché la sua scheda è aperta.
 const sgW=()=>Math.min(7,Math.max(3,map.getZoom()-7)); // 3 px fino a zoom 10, poi 1 px in più per livello, al massimo 7
-const sgSt=()=>({color:"#e83e28",weight:sgW(),opacity:1,dashArray:"10 6",fillColor:"#e83e28",fillOpacity:.06});
+// 0.87.0 (richiesta di DaDo, 20.12.2026): contorni verdi come il settore scelto ma più marcati, per non confonderli con il rosso delle zone di protezione.
+const SG_COL="#2fa89c";
+const sgSt=()=>({color:SG_COL,weight:sgW(),opacity:1,dashArray:"10 6",fillColor:SG_COL,fillOpacity:.06});
 function sgEvid(g){
   if(SG.sel&&SG.sel!==g)SG.sel.setStyle(sgSt());
   SG.sel=g;if(g)g.setStyle({fillColor:"#78d6ce",fillOpacity:.4});
@@ -1839,7 +1841,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.86.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.87.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}

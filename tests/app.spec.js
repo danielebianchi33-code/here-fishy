@@ -4213,7 +4213,7 @@ test.describe("Confini ufficiali dei settori di pesca (0.33.0)", () => {
 });
 
 test.describe("Contorni dei settori ed evidenziazione (0.35.0)", () => {
-  const rosso = 'path.leaflet-interactive[stroke="#e83e28"][stroke-dasharray]';
+  const rosso = 'path.leaflet-interactive[stroke="#2fa89c"][stroke-dasharray]'; // dalla 0.87.0 (richiesta di DaDo) i contorni sono verdi
   const spessore = async page => Number(await page.locator(rosso).first().getAttribute("stroke-width"));
   test("contorni più spessi del solito, su un bordo bianco, e più spessi ancora zoomando", async ({ page }) => {
     const { errors } = await open(page);
@@ -6995,5 +6995,18 @@ test.describe("Divieto dei laghi che cambia alle ore 12.00 (0.86.1)", () => {
     await open(page, { periodi: "reale" });
     await maggiore(page);
     await expect(trota(page)).toContainText("Trota (in divieto)");
+  });
+});
+
+test.describe("Contorni dei settori verdi (0.87.0)", () => {
+  // Richiesta di DaDo del 20.12.2026: i contorni rossi si confondevano con le zone di protezione.
+  test("i contorni e le etichette dei settori sono verdi, nessun settore è rosso come le zone di protezione", async ({ page }) => {
+    const { errors } = await open(page);
+    await settori(page, true);
+    await expect(page.locator('#map path[stroke-dasharray="10 6"][stroke="#2fa89c"]')).toHaveCount(139);
+    await expect(page.locator('#map path[stroke-dasharray="10 6"][stroke="#e83e28"]')).toHaveCount(0);
+    const lab = page.locator(".leaflet-tooltip.sglab").first();
+    if (await lab.count()) expect(await lab.evaluate(e => getComputedStyle(e).borderTopColor)).toBe("rgb(47, 168, 156)");
+    expect(errors).toEqual([]);
   });
 });
