@@ -81,6 +81,8 @@ const out = {
   fonte: "https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11581",
   avviso: "Riassunto per orientarsi: fanno stato il regolamento e le normative di pesca in vigore. Valgono anche le zone di protezione e le regole delle patenti (per es. T1).",
   ore12: "I periodi di divieto iniziano e terminano alle ore 12.00 dei giorni indicati.",
+  // Ora del cambio letta dalla stessa frase (allegati 1 e 2, art. 1 cpv. 3): l'app la usa nel primo e nell'ultimo giorno di divieto.
+  ora_cambio: +("I periodi di divieto iniziano e terminano alle ore 12.00 dei giorni indicati.".match(/alle ore (\d+)\.00/)[1]),
   art24: lettere,
   temolo,
   laghi: {

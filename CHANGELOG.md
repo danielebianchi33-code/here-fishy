@@ -10,6 +10,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.86.1] - 2026-12-20
+
+### Corretto
+- Divieti dei laghi alle ore 12.00 (segnalato da DaDo, 20.12.2026: alle 12.00 apriva la trota nei laghi ma l'app non mostrava le acque). Negli allegati del regolamento RL 923.110 per Verbano, Ceresio e Tresa «I periodi di divieto iniziano e terminano alle ore 12.00 dei giorni indicati»: l'app teneva il divieto per tutto il primo e l'ultimo giorno. Ora, per oggi, decide l'ora del telefono; per un altro giorno il primo e l'ultimo giorno contano come in divieto solo per mezza giornata, il lago resta in elenco e la tabella dei periodi dice «in divieto dalle ore 12.00» o «fino alle ore 12.00». L'ora è letta dal regolamento in `data/periodi-pesca.json` (`ora_cambio`).
+- Nuovi test per l'ultimo e il primo giorno di divieto, prima e dopo le 12.00, per un altro giorno scelto e senza l'ora nel file.
+
 ## [0.86.0] - 2026-12-19
 
 ### Modificato

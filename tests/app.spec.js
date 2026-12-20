@@ -6928,3 +6928,72 @@ test.describe("Aggiornamento mensile di insetti e pesci (scelta di DaDo, 20.12.2
     expect(ins).toMatch(/timeout-minutes: 90/);
   });
 });
+
+test.describe("Divieto dei laghi che cambia alle ore 12.00 (0.86.1)", () => {
+  // Allegati 1 e 2 del regolamento RL 923.110: «I periodi di divieto iniziano e terminano alle ore 12.00 dei giorni indicati.»
+  // Segnalato da DaDo il 20.12.2026: alle 12.00 apre la trota nei laghi, ma l'app teneva il divieto tutto il giorno.
+  const names = sel => sel.locator(".lnk").evaluateAll(b => b.map(x => x.firstChild.textContent));
+  const at = async (page, quando) => { await page.clock.setFixedTime(new Date(quando)); return open(page, { periodi: "reale" }); };
+  const trota = page => page.locator("#plist tr", { hasText: /^Trota/ }).first();
+  const maggiore = async page => { await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click(); await apriDet(page); };
+
+  test("il file dei periodi ha l'ora del cambio letta dal regolamento", async () => {
+    const P = require("../data/periodi-pesca.json");
+    expect(P.ora_cambio).toBe(12);
+    expect(P.ore12).toContain("alle ore 12.00");
+  });
+
+  test("ultimo giorno di divieto: prima delle 12.00 la trota è in divieto, dopo è aperta e il lago resta con la trota lacustre", async ({ page }) => {
+    const { errors } = await at(page, "2026-12-20T11:30:00");
+    await page.locator("#specie").selectOption("Trota lacustre");
+    await expect(page.locator("#wst")).toContainText("Filtro");
+    expect(await names(page.locator("#tl"))).not.toContain("Lago Maggiore");
+    await at(page, "2026-12-20T12:05:00");
+    await page.locator("#specie").selectOption("Trota lacustre");
+    await expect(page.locator("#wst")).toContainText("Filtro");
+    expect(await names(page.locator("#tl"))).toContain("Lago Maggiore");
+    await page.locator("#specie").selectOption("");
+    await expect((await rg(page, "#tl", "Lago Maggiore")).locator(".ps")).toHaveText("Aperto tutto l'anno. Specie in divieto oggi: Salmerino, Coregone lavarello, Coregone bondella; alcune specie sono sempre protette.");
+    await chiudi(page);
+    await maggiore(page);
+    await expect(trota(page)).not.toHaveClass("on");
+    await expect(trota(page)).not.toContainText("in divieto");
+    expect(errors).toEqual([]);
+  });
+
+  test("primo giorno di divieto: prima delle 12.00 aperta, dopo in divieto", async ({ page }) => {
+    await at(page, "2026-09-26T11:00:00");
+    await maggiore(page);
+    await expect(trota(page)).not.toContainText("in divieto");
+    await at(page, "2026-09-26T13:00:00");
+    await maggiore(page);
+    await expect(trota(page)).toContainText("Trota (in divieto)");
+  });
+
+  test("un altro giorno scelto: primo e ultimo giorno sono in divieto solo per mezza giornata e il lago non si toglie", async ({ page }) => {
+    await at(page, "2026-12-18T09:00:00");
+    await page.locator("#giorno").fill("2026-12-20");
+    await page.locator("#specie").selectOption("Trota lacustre");
+    await expect(page.locator("#wst")).toContainText("Filtro");
+    expect(await names(page.locator("#tl"))).toContain("Lago Maggiore");
+    await maggiore(page);
+    await expect(trota(page)).toContainText("Trota (in divieto fino alle ore 12.00)");
+    await page.locator("#giorno").fill("2026-09-26");
+    await page.locator("#specie").selectOption("");
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(trota(page)).toContainText("Trota (in divieto dalle ore 12.00)");
+    await page.locator("#giorno").fill("2026-12-19");
+    await page.locator("#specie").selectOption("");
+    await page.locator("#tl .lnk", { hasText: "Lago Maggiore" }).click();
+    await expect(trota(page)).toContainText("Trota (in divieto)");
+  });
+
+  test("senza l'ora nel file il divieto vale tutto il giorno, come prima", async ({ page }) => {
+    const P = JSON.parse(JSON.stringify(require("../data/periodi-pesca.json"))); delete P.ora_cambio;
+    await page.route("**/data/periodi-pesca.json", r => r.fulfill({ json: P }));
+    await page.clock.setFixedTime(new Date("2026-12-20T15:00:00"));
+    await open(page, { periodi: "reale" });
+    await maggiore(page);
+    await expect(trota(page)).toContainText("Trota (in divieto)");
+  });
+});

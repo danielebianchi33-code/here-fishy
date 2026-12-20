@@ -798,11 +798,22 @@ function rd(r,y){
   const l=new Date(y,r.m,0);return new Date(y,r.m-1,l.getDate()-l.getDay());
 }
 function inP(p,D){const y=D.getFullYear(),a=rd(p.inizio,y),b=rd(p.fine,y);return a<=b?D>=a&&D<=b:D>=a||D<=b}
+/* Divieto per specie degli allegati 1–3 (Verbano, Ceresio, Tresa): inizia e finisce alle ore 12.00 (ora_cambio di data/periodi-pesca.json).
+   Oggi: decide l'ora attuale. Un altro giorno: il primo e l'ultimo giorno sono in divieto solo per mezza giornata, quindi non «di sicuro»
+   (per scelta di DaDo si toglie solo ciò che è chiuso di sicuro). Ritorna 1 = in divieto, 0 = no, "dalle" o "fino" = mezza giornata. */
+function inDiv(p,D){
+  if(!inP(p,D))return 0;const h=PP.d&&typeof PP.d.ora_cambio==="number"?PP.d.ora_cambio:null;if(h===null)return 1;
+  const y=D.getFullYear(),sg=x=>x.getMonth()===D.getMonth()&&x.getDate()===D.getDate(),ini=sg(rd(p.inizio,y)),fin=sg(rd(p.fine,y));
+  if(!ini&&!fin)return 1;const n=new Date(),oggi=n.getFullYear()===y&&n.getMonth()===D.getMonth()&&n.getDate()===D.getDate();
+  if(oggi){const dopo=n.getHours()>=h;return ini?(dopo?1:0):(dopo?0:1)}
+  return ini?"dalle":"fino";
+}
+const divTxt=v=>v==="dalle"?` (in divieto dalle ore ${PP.d.ora_cambio}.00)`:v==="fino"?` (in divieto fino alle ore ${PP.d.ora_cambio}.00)`:v?" (in divieto)":"";
 // Stato di un'acqua nel giorno scelto: aperta | dubbio | temolo | chiusa (tolta dall'elenco solo se chiusa di sicuro).
 function regola(e){
   const P=PP.d;if(!P)return null;
   const D=selDate(),A=P.art24,n=nz(e.n),lago=e.k.startsWith("lago:");
-  const spec=(c,nome)=>{const sp=c.specie.filter(s=>s.inizio&&inP(s,D)).map(s=>s.specie);
+  const spec=(c,nome)=>{const sp=c.specie.filter(s=>s.inizio&&inDiv(s,D)===1).map(s=>s.specie);
     return {s:"aperta",c,nome,t:`Aperto tutto l'anno. Specie in divieto ${dLbl()}: ${sp.length?sp.join(", "):"nessuna"}; alcune specie sono sempre protette.`}};
   if(lago){const al=ALIAS[n];if(al&&P.laghi[al])return spec(P.laghi[al],al);
     const q=+e.pr.hoehenlage_muem,b=inP(A.b,D),c=inP(A.c,D);
@@ -865,7 +876,7 @@ function specieIn(e){
   if(r&&r.c){
     const v=r.c.specie.filter(x=>spIn(spSel,x.specie)),lib=v.filter(x=>!x.protetta);
     if(!lib.length)return {ok:false};
-    const aperte=lib.filter(x=>!(x.inizio&&inP(x,D)));
+    const aperte=lib.filter(x=>!(x.inizio&&inDiv(x,D)===1)); // 12.00: mezza giornata aperta conta come aperta
     if(!aperte.length)return {ok:false};
     return {ok:true,righe:lib,t:aperte.map(x=>`${x.specie}: misura minima ${x.lunghezza_minima||"nessuna"}`).join(" · ")};
   }
@@ -989,7 +1000,7 @@ function tecIn(e,r=e.r){
     case "traina":{
       if(!lago)return no(["canna","cane"]);
       if(!al)return si("Da verificare: fuori da Verbano e Ceresio il regolamento cita solo il «cane» nei laghi alpini, dal 1° luglio.",["cane"],true);
-      const tr=PP.d&&PP.d.laghi[al]&&PP.d.laghi[al].specie.some(x=>nz(x.specie)==="trota"&&x.inizio&&inP(x,selDate()));
+      const tr=PP.d&&PP.d.laghi[al]&&PP.d.laghi[al].specie.some(x=>nz(x.specie)==="trota"&&x.inizio&&inDiv(x,selDate())===1);
       return si("Serve la patente D1 o T1."+(tr?` Molagna e cavedanera vietate: trota in divieto ${dLbl()}.`:""),["canna","traina","traina_trota"]);
     }
     case "notte":return al?si("Dalla riva con la canna, a ogni ora.",["notte_laghi"]):tresa?si("Di notte solo dal ponte della dogana di Ponte Tresa fino allo sbarramento.",["notte_tresa"],true):no(["orari"]);
@@ -1003,7 +1014,7 @@ function showRegola(e){
   const box=$("plist"),r=regola(e);
   if(!r){box.innerHTML=`<p class="note">Periodi di pesca non disponibili.</p>`;return}
   let h=`<p><b>${esc(e.n)}</b>, ${esc(dLbl())}: ${esc(r.s==="chiusa"?"pesca chiusa.":r.t)}</p>`;
-  if(r.c)h+=(r.c.testo?`<p>${esc(r.c.fonte)}: ${esc(r.c.testo)}</p>`:"")+`<table class="pt"><thead><tr><th>Specie</th><th>Periodo di divieto</th><th>Misura minima</th></tr></thead><tbody>`+r.c.specie.map(s=>{const on=s.inizio&&inP(s,selDate());return `<tr${on?' class="on"':""}><td>${esc(s.specie)}${on?" (in divieto)":""}</td><td>${esc(s.protetta?"specie protetta":s.periodo)}</td><td>${esc(s.lunghezza_minima||"")}</td></tr>`}).join("")+`</tbody></table><p class="note">${esc(r.c.fonte)}. ${esc(PP.d.ore12)}</p>`;
+  if(r.c)h+=(r.c.testo?`<p>${esc(r.c.fonte)}: ${esc(r.c.testo)}</p>`:"")+`<table class="pt"><thead><tr><th>Specie</th><th>Periodo di divieto</th><th>Misura minima</th></tr></thead><tbody>`+r.c.specie.map(s=>{const on=s.inizio?inDiv(s,selDate()):0;return `<tr${on?' class="on"':""}><td>${esc(s.specie)}${divTxt(on)}</td><td>${esc(s.protetta?"specie protetta":s.periodo)}</td><td>${esc(s.lunghezza_minima||"")}</td></tr>`}).join("")+`</tbody></table><p class="note">${esc(r.c.fonte)}. ${esc(PP.d.ore12)}</p>`;
   if(r.L)h+=r.L.map(L=>`<div class="zi"><b>Art. 24 cpv. 1 lett. ${esc(L.lettera)}</b><p>${esc(L.testo)}.</p></div>`).join("");
   if(r.T)h+=`<div class="zi"><b>Art. 24 cpv. 2</b><p>${esc(r.T.testo)}</p></div>`;
   const sp=specieIn(e);
@@ -1828,7 +1839,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.86.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.86.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
