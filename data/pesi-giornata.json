@@ -1,11 +1,12 @@
 {
   "formato": 1,
-  "nota": "Valori di DaDo per la valutazione della giornata (0.40.0). null = valore non ancora dato: l'app non mostra percentuali. 'percentuale' dà quanto vale ogni giudizio (v = verde, nessun limite; g = giallo, attenzione; r = rosso, sconsigliato), da 0 a 100. 'peso' dice quanto conta il parametro nel totale (numero maggiore di 0). Il grigio (nessun giudizio) non ha percentuale e non entra nel totale.",
+  "nota": "Valori di DaDo per la valutazione della giornata (0.40.0). null = valore non ancora dato: l'app non mostra percentuali. 'percentuale' dà quanto vale ogni giudizio (v = verde, nessun limite; g = giallo, attenzione; r = rosso, sconsigliato), da 0 a 100. 'peso' dice quanto conta il parametro nel totale (numero maggiore di 0). Il grigio (nessun giudizio) non ha percentuale e non entra nel totale. Pesi: tutti 1 (DaDo, 20.12.2026: «per il momento usa lo stesso peso»).",
   "fonte": null,
   "parametri": {
-    "h": { "nome": "Livello e temperatura", "peso": null, "percentuale": { "v": null, "g": null, "r": null } },
-    "l": { "nome": "Temperatura del lago", "peso": null, "percentuale": { "v": null, "g": null, "r": null } },
-    "p": { "nome": "Periodi di pesca", "peso": null, "percentuale": { "v": null, "g": null, "r": null } },
-    "z": { "nome": "Zone di protezione", "peso": null, "percentuale": { "v": null, "g": null, "r": null } }
+    "h": { "nome": "Livello e temperatura", "peso": 1, "percentuale": { "v": null, "g": null, "r": null } },
+    "l": { "nome": "Temperatura del lago", "peso": 1, "percentuale": { "v": null, "g": null, "r": null } },
+    "p": { "nome": "Periodi di pesca", "peso": 1, "percentuale": { "v": null, "g": null, "r": null } },
+    "z": { "nome": "Zone di protezione", "peso": 1, "percentuale": { "v": null, "g": null, "r": null } },
+    "q": { "nome": "Periodo IBCH", "peso": 1, "percentuale": { "v": null, "g": null, "r": null } }
   }
 }

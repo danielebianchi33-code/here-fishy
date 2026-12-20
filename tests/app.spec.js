@@ -1909,9 +1909,9 @@ test.describe("Popup dei parametri della giornata (0.40.0)", () => {
     await expect(page.locator("#gpop")).toBeHidden();
     await page.locator("#gbtn").click();
     await expect(page.locator("#gpop")).toBeVisible();
-    await expect(page.locator("#gpl li")).toHaveCount(4);
-    await expect(page.locator("#gpl li b")).toHaveText(["Livello e temperatura", "Temperatura del lago", "Periodi di pesca", "Zone di protezione"]);
-    await expect(page.locator("#gpl li svg.ricon")).toHaveCount(4);
+    await expect(page.locator("#gpl li")).toHaveCount(5); // 0.88.0: + Periodo IBCH
+    await expect(page.locator("#gpl li b")).toHaveText(["Livello e temperatura", "Temperatura del lago", "Periodi di pesca", "Zone di protezione", "Periodo IBCH"]);
+    await expect(page.locator("#gpl li svg.ricon")).toHaveCount(5);
     // ogni riga ha lo stesso colore e la stessa parola del riquadro corrispondente
     for (const k of ["h", "l", "p", "z"]) {
       const i = ["h", "l", "p", "z"].indexOf(k);
@@ -1937,7 +1937,7 @@ test.describe("Popup dei parametri della giornata (0.40.0)", () => {
     await scegli(page, "Moesa");
     await page.evaluate(() => giornata({ h: { c: "v", t: "nessun limite" }, p: { c: "r", t: "chiusa" }, z: { c: "g", t: "tratto vietato nel raggio" } }));
     await page.locator("#gbtn").click();
-    await expect(page.locator("#gpl li")).toHaveClass(["gp-v", "gp-n", "gp-r", "gp-g"]);
+    await expect(page.locator("#gpl li")).toHaveClass(["gp-v", "gp-n", "gp-r", "gp-g", "gp-n"]); // 0.88.0: + Periodo IBCH
     await expect(page.locator("#gpl li").nth(1).locator("span")).toHaveText("nessun giudizio");
     await expect(page.locator("#gpl li").nth(2).locator("span")).toHaveText("chiusa");
   });
@@ -1977,7 +1977,8 @@ test.describe("Percentuali dinamiche della giornata (0.40.0)", () => {
 
   test("il file del progetto ha tutti i valori vuoti: nessuna percentuale", async ({ page }) => {
     const f = require("../data/pesi-giornata.json");
-    for (const k of ["h", "l", "p", "z"]) { expect(f.parametri[k].peso).toBeNull(); expect(Object.values(f.parametri[k].percentuale)).toEqual([null, null, null]); }
+    // 0.88.0 (DaDo, 20.12.2026: «per il momento usa lo stesso peso»): pesi tutti 1, percentuali ancora vuote
+    for (const k of ["h", "l", "p", "z", "q"]) { expect(f.parametri[k].peso).toBe(1); expect(Object.values(f.parametri[k].percentuale)).toEqual([null, null, null]); }
     await open(page);
     await scegli(page, "Moesa");
     await page.locator("#gbtn").click();
@@ -2018,7 +2019,7 @@ test.describe("Percentuali dinamiche della giornata (0.40.0)", () => {
     await pesi(page, 500);
     await scegli(page, "Moesa");
     await page.locator("#gbtn").click();
-    await expect(page.locator("#gpl li")).toHaveCount(4);
+    await expect(page.locator("#gpl li")).toHaveCount(5); // 0.88.0: + Periodo IBCH
     await expect(page.locator("#gpop")).not.toContainText("%");
     expect(errors).toEqual([]);
   });
@@ -3215,7 +3216,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await b.click();
     await expect(b).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#fcorpo")).toBeVisible();
-    await expect(page.locator("#fcorpo .fon")).toHaveCount(23); // 0.83.0: + deflussi discontinui; 0.41.0: + patente di pesca; 0.47.0: + rilascio del pesce; 0.63.0: + tragitti; 0.65.0: + pesci
+    await expect(page.locator("#fcorpo .fon")).toHaveCount(24); // 0.88.0: + periodo IBCH; 0.83.0: + deflussi discontinui; 0.41.0: + patente di pesca; 0.47.0: + rilascio del pesce; 0.63.0: + tragitti; 0.65.0: + pesci
     await b.focus(); await page.keyboard.press("Enter");
     await expect(page.locator("#fcorpo")).toBeHidden();
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -3226,7 +3227,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const hrefs = await page.locator("#fcorpo .fon a").evaluateAll(a => a.map(x => x.getAttribute("href")));
-    expect(hrefs.length).toBe(22); // 0.83.0: + guida UFAM sui deflussi discontinui; 0.41.0: + legge sulla pesca; 0.47.0: + opuscolo UFAM e Keep Fish Wet sul rilascio; 0.63.0: + OpenStreetMap; 0.65.0: + studio del Ceresio
+    expect(hrefs.length).toBe(23); // 0.88.0: + modulo UFAM IBCH; 0.83.0: + guida UFAM sui deflussi discontinui; 0.41.0: + legge sulla pesca; 0.47.0: + opuscolo UFAM e Keep Fish Wet sul rilascio; 0.63.0: + OpenStreetMap; 0.65.0: + studio del Ceresio
     const noti = [
       require("../data/periodi-pesca.json").fonte, require("../data/specie-pesca.json").fonte, require("../data/settori-pesca.json").fonte,
       require("../data/decreto-zone-protezione.json").fonte, require("../data/temperature-specie.json").fonti.bafu.url, require("../data/temperature-specie.json").fonti.st.url,
@@ -3238,6 +3239,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
       require("../data/rilascio-pesce.json").fonti.ufam.url, require("../data/rilascio-pesce.json").fonti.kfw.url, // rilascio del pesce (0.47.0)
       "https://www.openstreetmap.org/copyright", // tragitti verso gli sportelli (0.63.0): campo url di data/tragitti-ti.json
       require("../data/pesci-laghi.json").fonti_nomi.ceresio.url, // pesci (0.65.0)
+      require("../data/ibch-periodi.json").url, // periodo IBCH (0.88.0)
       require("../data/deflussi-discontinui.json").url, // deflussi discontinui (0.83.0)
     ];
     for (const h of hrefs) expect(noti, h).toContain(h);
@@ -4706,7 +4708,7 @@ test.describe("Riquadri chiusi: diario, fonti, insetti (0.53.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const f = page.locator("#fcorpo details.fon");
-    await expect(f).toHaveCount(23); // 0.83.0: + deflussi discontinui; 0.63.0: + tragitti verso gli sportelli; 0.65.0: + pesci
+    await expect(f).toHaveCount(24); // 0.88.0: + periodo IBCH; 0.83.0: + deflussi discontinui; 0.63.0: + tragitti verso gli sportelli; 0.65.0: + pesci
     for (const x of await f.all()) expect(await x.getAttribute("open")).toBeNull();
     const p = f.filter({ hasText: "Periodi di pesca" });
     await expect(p.locator("p").first()).toBeHidden();
@@ -4872,7 +4874,7 @@ test.describe("Riquadri dei risultati comprimibili (0.56.0)", () => {
 });
 
 test.describe("Dettaglio della valutazione (0.57.0)", () => {
-  const SEI = ["#hbox", "#lbox", "#mbox", "#pbox", "#zbox", "#pesbox", "#ibox"]; // 0.65.0: + pesci, prima degli insetti
+  const SEI = ["#hbox", "#lbox", "#mbox", "#pbox", "#zbox", "#qbox", "#pesbox", "#ibox"]; // 0.65.0: + pesci, prima degli insetti; 0.88.0: + periodo IBCH dopo le zone
   test("i sei riquadri dei dati stanno dentro «Dettaglio della valutazione», chiuso (0.68.0); si apre e si richiude, anche da tastiera", async ({ page }) => {
     const { errors } = await open(page);
     await page.locator("#tr .lnk", { hasText: "Moesa" }).click(); // dalla 0.58.0 il dettaglio sta nella valutazione, che compare scelta un'acqua
@@ -6722,7 +6724,9 @@ test.describe("Criteri della valutazione modificabili (0.84.0)", () => {
     expect(VA.temperatura).toEqual({ ok: "v", freddo: "v", att: "g", no: "r" });
     expect(VA.periodi).toEqual({ aperta: "v", dubbio: "g", temolo: "g", chiusa: "r" });
     expect(VA.zone).toEqual({ nessuna: "v", presente: "g" });
-    for (const [k, m] of Object.entries(VA)) if (m && typeof m === "object") for (const c of Object.values(m)) expect(["v", "g", "r"], k).toContain(c);
+    expect(VA.ibch).toEqual({ periodo: "v", margine: "g", fuori: "n", fuori_mosca: "r" }); // 0.88.0 (scelte di DaDo del 20.12.2026)
+    // 0.88.0: «n» (grigio, nessun giudizio) è ammesso, per ora solo per l'IBCH fuori dal periodo
+    for (const [k, m] of Object.entries(VA)) if (m && typeof m === "object") for (const c of Object.values(m)) expect(k === "ibch" ? ["v", "g", "r", "n"] : ["v", "g", "r"], k).toContain(c);
   });
 
   test("cambiando il file cambia il giudizio: grado 2 rosso, torbidità verde", async ({ page }) => {
@@ -7090,5 +7094,100 @@ test.describe("Periodi di raccolta IBCH dal modulo UFAM", () => {
     expect(t.replace(/\s+/g, " ")).toContain(D.citazione.replace(/\s+/g, " "));
     expect(D.sha256_pdf).toMatch(/^[0-9a-f]{64}$/);
     expect(t).toContain("Ein Vorschlag der Verteilung solcher Zeitfenster in Abhängigkeit der Meereshöhe");
+  });
+});
+
+test.describe("Periodo IBCH nella valutazione della giornata (0.88.0)", () => {
+  // Richiesta di DaDo del 20.12.2026 (in prova con degli scienziati): verde nel periodo di raccolta IBCH per la quota del fiume,
+  // giallo nei 15 giorni di margine, grigio fuori (rosso fuori con la mosca). Solo fiumi. Pesi della giornata tutti a 1.
+  const fs = require("fs"), path = require("path"), crypto = require("crypto");
+  const dati = f => path.join(__dirname, "..", "data", f);
+  async function fiume(page, giorno, nome, tecnica) {
+    await page.clock.setFixedTime(new Date("2026-12-20T10:00:00"));
+    const r = await open(page, { periodi: "reale", tlm: fs.readFileSync(dati("acque-ti.json"), "utf8") });
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click();
+    await page.locator("#lat").fill("46.19"); await page.locator("#lon").fill("9.02");
+    await page.locator("#setc").click();
+    await page.locator("#giorno").fill(giorno);
+    if (tecnica) { await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption(tecnica); }
+    await expect(page.locator("#wst")).toContainText(/fiumi entro/);
+    const l = page.locator("#tr .lnk", { hasText: new RegExp("^" + nome) }).first();
+    await expect(l).toBeVisible(); await l.click();
+    await expect(page.locator("#msg")).toContainText(nome);
+    return r;
+  }
+  test("nel margine di 15 giorni il parametro è giallo, con quota, fascia e periodo nel riquadro", async ({ page }) => {
+    const { errors } = await fiume(page, "2027-04-10", "Ticino");
+    await expect(page.locator("#qval")).toHaveClass("rval rv-g");
+    await expect(page.locator("#qval")).toHaveText("nel margine di 15 giorni");
+    await expect(page.locator("#qlist")).toContainText("Ticino: punto più vicino alla partenza a 218 m s.l.m. (fascia 200–600 m)");
+    await expect(page.locator("#qlist")).toContainText("Periodo di raccolta: dal 1° marzo al 31 marzo. Margine: dal 16 febbraio al 15 aprile.");
+    await expect(page.locator("#qlist")).toContainText("Il 10 aprile 2027: nel margine di 15 giorni.");
+    await expect(page.locator("#qlist")).toContainText("un'ipotesi da verificare");
+    expect(errors).toEqual([]);
+  });
+  test("nel periodo di raccolta il parametro è verde (fiume in quota, maggio)", async ({ page }) => {
+    const { errors } = await fiume(page, "2027-05-05", "Vedeggio");
+    await expect(page.locator("#qlist")).toContainText("(fascia 1001–1400 m)");
+    await expect(page.locator("#qval")).toHaveClass("rval rv-v");
+    await expect(page.locator("#qval")).toHaveText("nel periodo di raccolta");
+    expect(errors).toEqual([]);
+  });
+  test("fuori dal periodo è grigio e non conta; con la mosca diventa rosso", async ({ page }) => {
+    const { errors } = await fiume(page, "2027-07-15", "Ticino");
+    await expect(page.locator("#qval")).toHaveClass("rval rv-n");
+    await expect(page.locator("#qval")).toHaveText("fuori dal periodo");
+    await page.locator("#gbtn").click();
+    await expect(page.locator("#gpl li", { hasText: "Periodo IBCH" })).toHaveClass("gp-n");
+    expect(errors).toEqual([]);
+  });
+  test("fuori dal periodo con la tecnica «mosca» il parametro è rosso e la giornata è sconsigliata", async ({ page }) => {
+    const { errors } = await fiume(page, "2027-07-15", "Ticino", "mosca");
+    await expect(page.locator("#qval")).toHaveClass("rval rv-r");
+    await expect(page.locator("#gtit")).toHaveText("Sconsigliato");
+    await expect(page.locator("#gmot")).toContainText("Periodo IBCH: fuori dal periodo");
+    expect(errors).toEqual([]);
+  });
+  test("per un lago il parametro è grigio e il riquadro dice che vale solo per i corsi d'acqua", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-20T10:00:00"));
+    const { errors } = await open(page, { periodi: "reale", tlm: fs.readFileSync(dati("acque-ti.json"), "utf8") });
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click();
+    await page.locator("#lat").fill("46.00"); await page.locator("#lon").fill("8.95");
+    await page.locator("#setc").click();
+    await page.locator("#tl .lnk", { hasText: "Ceresio" }).click();
+    await expect(page.locator("#qval")).toHaveClass("rval rv-n");
+    await expect(page.locator("#qlist")).toContainText("il periodo IBCH vale solo per i corsi d'acqua");
+    expect(errors).toEqual([]);
+  });
+  test("senza quote adatte ai dati delle acque il parametro resta senza giudizio, senza errori", async ({ page }) => {
+    const { errors } = await open(page);
+    await page.locator("#tr .lnk", { hasText: "Moesa" }).click();
+    await expect(page.locator("#qval")).toHaveClass("rval rv-n");
+    await expect(page.locator("#qval")).toHaveText("nessun dato");
+    expect(errors).toEqual([]);
+  });
+  test("file delle quote allineato ai dati delle acque, colori e pesi modificabili nei file di dati", () => {
+    const raw = fs.readFileSync(dati("acque-ti.json")), A = JSON.parse(raw).acque, Q = JSON.parse(fs.readFileSync(dati("quote-acque.json"), "utf8"));
+    expect(Q.formato).toBe(1);
+    expect(Q.acque_sha256).toBe(crypto.createHash("sha256").update(raw).digest("hex"));
+    expect(Q.z.length).toBe(A.length);
+    A.forEach((a, i) => {
+      if (a.t === "lago" || !Array.isArray(a.l)) { expect(Q.z[i]).toBeNull(); return; }
+      expect(Q.z[i].map(l => l.length)).toEqual(a.l.map(l => l.length));
+    });
+    const tutte = Q.z.flat(3).filter(v => v !== null);
+    expect(tutte.every(v => Number.isInteger(v) && v > 150 && v < 3500)).toBe(true);
+    expect(JSON.parse(fs.readFileSync(dati("valutazione.json"), "utf8")).ibch).toEqual({ periodo: "v", margine: "g", fuori: "n", fuori_mosca: "r" });
+    const P = JSON.parse(fs.readFileSync(dati("pesi-giornata.json"), "utf8")).parametri;
+    expect(Object.keys(P)).toEqual(["h", "l", "p", "z", "q"]);
+    expect(Object.values(P).map(x => x.peso)).toEqual([1, 1, 1, 1, 1]);
+  });
+  test("«Come funziona» spiega il periodo IBCH con le fasce e la fonte", async ({ page }) => {
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await page.goto("/come-funziona.html");
+    const f = page.locator("#fatt");
+    await expect(f).toContainText("Periodo IBCH (in prova)");
+    await expect(f).toContainText("200–600 m: 03-01 / 03-31 (margine 02-16 / 04-15, mese-giorno)");
+    await expect(f.locator("a", { hasText: "Makrozoobenthos" })).toHaveAttribute("href", require("../data/ibch-periodi.json").url);
   });
 });

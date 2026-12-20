@@ -10,5 +10,7 @@
  "temperatura_nota": "Vale per la stazione UFAM del fiume e per il modello del lago: ok = nell'intervallo adatto, freddo = più fredda dell'intervallo ottimale, att = sopra la soglia di stress o più calda dell'ottimale, no = sopra il limite.",
  "periodi": { "aperta": "v", "dubbio": "g", "temolo": "g", "chiusa": "r" },
  "zone": { "nessuna": "v", "presente": "g" },
- "zone_nota": "presente = tratto vietato nel raggio (o acqua nominata nel decreto, se mancano i tratti)."
+ "zone_nota": "presente = tratto vietato nel raggio (o acqua nominata nel decreto, se mancano i tratti).",
+ "ibch": { "periodo": "v", "margine": "g", "fuori": "n", "fuori_mosca": "r" },
+ "ibch_nota": "Periodo di raccolta IBCH per la quota del fiume (data/ibch-periodi.json, 0.88.0, scelte di DaDo del 20.12.2026): periodo = giorno nel periodo della Tabella 3 UFAM, margine = nei 15 giorni prima o dopo, fuori = altri giorni (n = grigio, nessun giudizio), fuori_mosca = fuori dal periodo con la tecnica «mosca». Solo fiumi."
 }

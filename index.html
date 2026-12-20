@@ -397,6 +397,13 @@ a.lnkb{display:inline-flex;align-items:center}
             <div id="zlist"><p class="note">Tocca un fiume o un lago dell'elenco per leggere i punti del decreto che lo nominano.</p></div>
             </div>
           </div>
+          <!-- 0.88.0 (richiesta di DaDo, 20.12.2026): periodo di raccolta dei macroinvertebrati per l'indice IBCH secondo la quota del fiume -->
+          <div class="box rbox" id="qbox">
+            <h2><button type="button" class="rtog" id="qtog" aria-expanded="false" aria-controls="qbody"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20 9 7l4 6 3-4 6 11Z"/></svg><span class="rtit">Periodo IBCH</span><span class="rval" id="qval"></span></button></h2>
+            <div class="rbody" id="qbody" hidden>
+            <div id="qlist"><p class="note">Tocca un fiume dell'elenco per vedere se il giorno scelto cade nel periodo di raccolta IBCH per la sua quota.</p></div>
+            </div>
+          </div>
           <!-- 0.65.0 (scelta di DaDo, 17.12.2026): banca dati dei pesci, pescabili o no, per ogni acqua -->
           <div class="box rbox" id="pesbox">
             <h2><button type="button" class="rtog" id="pestog" aria-expanded="false" aria-controls="pesbody"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3Z"/></svg><span class="rtit">Pesci</span><span class="rval" id="pesval"></span></button></h2>
@@ -487,6 +494,7 @@ a.lnkb{display:inline-flex;align-items:center}
         <details class="fon"><summary><h3>Torbidità, pericolo di piena e previsioni dei fiumi</h3></summary><p>Usati nel giudizio dell'acqua, anche la portata massima e minima delle ultime 24 ore. Aggiornati ogni ora.</p><p class="note">UFAM, hydrodaten.admin.ch. Testi dei gradi di pericolo dalla pagina ufficiale dei 5 gradi di pericolo.</p><a href="https://www.hydrodaten.admin.ch/it/die-5-gefahrenstufen-fuer-hochwasser" target="_blank" rel="noopener">I 5 gradi di pericolo</a></details>
         <details class="fon"><summary><h3>Soglia di torbidità (20 NTU)</h3></summary><p>Da quando la torbidità diventa un'attenzione nel giudizio.</p><p class="note">Oregon Department of Environmental Quality, Turbidity Technical Review (2014).</p><a href="https://www.oregon.gov/deq/FilterDocs/TurbidityTechRev.pdf" target="_blank" rel="noopener">Documento (PDF)</a></details>
         <details class="fon"><summary><h3>Soglia dei deflussi discontinui (1,5 volte)</h3></summary><p>Da quando una portata che sale e scende molto nelle 24 ore diventa un'attenzione nel giudizio.</p><p class="note">UFAM, «Risanamento deflussi discontinui – Pianificazione strategica» (2012), art. 41e OPAc.</p><a href="https://www.bafu.admin.ch/dam/it/sd-web/omO8VHKTwjHq/sanierung_schwallsunkstrategischeplanung.pdf" target="_blank" rel="noopener">Guida (PDF)</a></details>
+        <details class="fon"><summary><h3>Periodo IBCH e quota dei fiumi</h3></summary><p>Periodo in cui si raccolgono i macroinvertebrati per l'indice IBCH, secondo la quota del fiume. Parametro in prova nella valutazione.</p><p class="note">UFAM, «Methoden zur Untersuchung und Beurteilung der Fliessgewässer: Makrozoobenthos – Stufe F» (2019), Tabella 3. Quota: modello del terreno swissALTIRegio, © swisstopo.</p><a href="https://www.bafu.admin.ch/dam/de/sd-web/wfVZpHqAJ-0M/methoden-zur-untersuchung-und-beurteilung-der-fliessgewaesser.pdf" target="_blank" rel="noopener">Modulo UFAM (PDF, in tedesco)</a></details>
         <details class="fon"><summary><h3>Meteo e previsioni</h3></summary><p>Misure ogni 10 minuti delle stazioni automatiche e previsioni locali fino a 7 giorni.</p><p class="note">MeteoSvizzera, dati aperti (CC BY 4.0). Aggiornate ogni 3 ore.</p><a href="https://www.meteosvizzera.admin.ch/" target="_blank" rel="noopener">MeteoSvizzera</a></details>
         <details class="fon"><summary><h3>Temperatura dei laghi</h3></summary><p>Temperature del Lago Maggiore e del Lago di Lugano a diverse profondità. Sono valori di un modello, non misure.</p><p class="note">Alplakes, Eawag (CC BY 4.0), modello Simstrat. Aggiornate ogni 6 ore.</p><a href="https://www.alplakes.eawag.ch/" target="_blank" rel="noopener">Alplakes</a></details>
         <details class="fon"><summary><h3>Periodi di pesca</h3></summary><p>Quando le acque sono aperte o chiuse nel giorno scelto.</p><p class="note">Regolamento di applicazione della legge cantonale sulla pesca (RL 923.110), Cantone Ticino.</p><a href="https://m3.ti.ch/CAN/RLeggi/public/index.php/raccolta-leggi/pdfatto/atto/11581" target="_blank" rel="noopener">Regolamento (PDF)</a></details>
@@ -670,6 +678,8 @@ async function loadWaters(){
     if(TB.d===undefined)TB.d=await getTB();
     if(DD.d===undefined)DD.d=await getDD(); // 0.83.0
     if(VA.d===undefined)VA.d=await getVA(); // 0.84.0
+    if(IB.d===undefined)IB.d=await getIB(); // 0.88.0
+    if(QA.d===undefined)QA.d=WD.tlm?await getQA(WD.tlm):null;
     if(AP.d===undefined)AP.d=await getAP(); // 0.81.0: valori dell'allarme già pronti quando si sceglie un fiume
     if(MS.d===undefined){MS.d=await getMeteoSt();if(!MS.d)$("msrc").textContent="L'elenco delle stazioni meteo non è disponibile in questo momento."}
     if(!WD.lakes){WD.lakes=(await getLayer("ch.bafu.vec25-seen","i laghi")).filter(lakeInTI);if(WD.tlm)WD.lakes=WD.lakes.concat(tlmFeat("lago",new Set(WD.lakes.flatMap(f=>{const n=norm(String(f.properties&&f.properties.name||"")).trim();return ALIAS[n]?[n,...Object.keys(ALIAS).filter(k=>ALIAS[k]===ALIAS[n])]:[n]}))))}
@@ -1140,7 +1150,7 @@ async function showHydro(e){
 }
 const psTxt=r=>!r||r.s==="chiusa"?"":`<span class="ps${r.s==="aperta"?"":" dub"}">${esc(r.t)}</span>`;
 $("giorno").value=todayISO();
-$("giorno").addEventListener("change",()=>{const v=$("giorno").value;dSel=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;if(!dSel)$("giorno").value=todayISO();showWaters();$("plist").innerHTML=`<p class="note">Tocca un fiume o un lago dell'elenco per leggere i periodi di pesca e i divieti per specie.</p>`});
+$("giorno").addEventListener("change",()=>{const v=$("giorno").value;dSel=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;if(!dSel)$("giorno").value=todayISO();showWaters();$("plist").innerHTML=`<p class="note">Tocca un fiume o un lago dell'elenco per leggere i periodi di pesca e i divieti per specie.</p>`;$("qlist").innerHTML=`<p class="note">Tocca un fiume dell'elenco per vedere se il giorno scelto cade nel periodo di raccolta IBCH per la sua quota.</p>`});
 $("oggi").addEventListener("click",()=>{dSel=null;$("giorno").value=todayISO();showWaters()});
 
 /* ---------- Settori della patente: legenda della cartina ufficiale della pesca (data/settori-pesca.json) ---------- */
@@ -1293,8 +1303,9 @@ $("sgtutti").addEventListener("click",()=>{SG.tutti=!SG.tutti;if(map)map.closePo
 // Nomi swissTLM3D plurilingui ("Ticino | Le Tessin | Tessin"): si mostra il primo, il nome locale.
 const nome1=n=>String(n).split(" | ")[0].trim();
 function tlmFeat(tipo,skip){
-  return WD.tlm.acque.filter(a=>a&&a.t===tipo&&a.n&&!(skip&&skip.has(norm(nome1(a.n))))).flatMap(a=>{
-    const pr={name:nome1(a.n),_gid:a.g||a.n,_tlm:1},out=[];
+  // 0.88.0: _i = posizione in acque-ti.json, per leggere la quota dei punti in data/quote-acque.json.
+  return WD.tlm.acque.map((a,i)=>[a,i]).filter(([a])=>a&&a.t===tipo&&a.n&&!(skip&&skip.has(norm(nome1(a.n))))).flatMap(([a,i])=>{
+    const pr={name:nome1(a.n),_gid:a.g||a.n,_tlm:1,_i:i},out=[];
     if(Array.isArray(a.p)&&a.p.length)out.push({type:"Feature",properties:pr,geometry:{type:"MultiPolygon",coordinates:a.p}});
     if(Array.isArray(a.l)&&a.l.length)out.push({type:"Feature",properties:pr,geometry:{type:"MultiLineString",coordinates:a.l}});
     return out});
@@ -1487,6 +1498,7 @@ function agGiudizi(e){
   if(!DZ.d)R.z={c:"n"};
   else if(ZG.d){const G=zoneGeo(e).filter(x=>x.r&&attivo(DZ.d.punti.find(p=>p.id===x.z.id).periodo)!==false);R.z={c:vaC("zone",G.length?"presente":"nessuna")||"n"}}
   else R.z={c:vaC("zone",zoneFor(e).length?"presente":"nessuna")||"n"};
+  R.q={c:ibColore(ibStato(e))}; // 0.88.0
   return R;
 }
 function agBuona(e){
@@ -1773,6 +1785,55 @@ async function getVA(){
 const vaC=(k,x)=>{const m=VA.d&&VA.d[k],c=m&&Object.prototype.hasOwnProperty.call(m,x)?m[x]:null;return c in VA_LV?c:null};
 const vaL=(k,x)=>{const c=vaC(k,x);return c?VA_LV[c]:null};
 const plv=x=>vaC("temperatura",x)||"n";
+/* 0.88.0 (richiesta di DaDo, 20.12.2026, in prova con degli scienziati): periodo di raccolta dei macroinvertebrati per
+   l'indice IBCH secondo la quota (data/ibch-periodi.json, modulo UFAM 2019, Tabella 3, con 15 giorni di margine).
+   Quota dei fiumi dal modello del terreno swissALTIRegio (data/quote-acque.json, scripts/build-quote.js): punto del fiume
+   più vicino alla partenza. Solo fiumi. Colori in data/valutazione.json (campo ibch); che le settimane dopo il periodo
+   siano quelle delle schiuse è un'ipotesi da verificare: il documento UFAM non lo dice. */
+const IB={d:undefined},QA={d:undefined};
+async function getIB(){
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/ibch-periodi.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    const md=x=>typeof x==="string"&&/^\d\d-\d\d$/.test(x),ok=f=>f&&typeof f.da_m==="number"&&(f.a_m===null||typeof f.a_m==="number")&&Array.isArray(f.periodo)&&Array.isArray(f.margine)&&[...f.periodo,...f.margine].every(md);
+    return j&&j.formato===1&&Array.isArray(j.fasce)&&j.fasce.length&&j.fasce.every(ok)?j:null}catch(e){return null}
+}
+async function getQA(T){
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+    let j;try{const r=await fetch("data/quote-acque.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    return j&&j.formato===1&&Array.isArray(j.z)&&j.z.length===T.acque.length?j:null}catch(e){return null}
+}
+// Quota (m) del punto del fiume più vicino alla partenza; null per i laghi o senza dati.
+function quotaFiume(e){
+  if(!QA.d||e.k.startsWith("lago:"))return null;
+  const cl=Math.cos(rad(st.lat));let best=Infinity,q=null;
+  for(const f of e.fs){const i=f.properties&&f.properties._i,Z=typeof i==="number"?QA.d.z[i]:null;if(!Array.isArray(Z)||!f.geometry||f.geometry.type!=="MultiLineString")continue;
+    f.geometry.coordinates.forEach((l,j)=>l.forEach(([x,y],k)=>{const z=Z[j]&&Z[j][k];if(typeof z!=="number")return;const d=((x-st.lon)*cl)**2+(y-st.lat)**2;if(d<best){best=d;q=z}}))}
+  return q;
+}
+// Stato del giorno scelto per la quota: periodo, margine, fuori; null se manca un dato o la quota è sotto la tabella.
+function ibStato(e){
+  if(!IB.d)return null;const q=quotaFiume(e);if(q==null)return null;
+  const f=IB.d.fasce.find(f=>q>=f.da_m&&(f.a_m===null||q<=f.a_m));if(!f)return {q,f:null,s:null};
+  const d=selDate(),md=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),dentro=([a,b])=>md>=a&&md<=b;
+  return {q,f,s:dentro(f.periodo)?"periodo":dentro(f.margine)?"margine":"fuori"};
+}
+// Colore del parametro: fuori dal periodo con la tecnica «mosca» vale la chiave fuori_mosca (scelta di DaDo).
+const ibColore=x=>x&&x.s?vaC("ibch",x.s==="fuori"&&tqSel==="mosca"?"fuori_mosca":x.s)||"n":"n";
+const ibTxt=x=>!x?"nessun dato":!x.s?"quota fuori tabella":{periodo:"nel periodo di raccolta",margine:"nel margine di 15 giorni",fuori:"fuori dal periodo"}[x.s];
+const MESI_IT=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const mdTxt=x=>{const [m,d]=x.split("-").map(Number);return `${d===1?"1°":d} ${MESI_IT[m-1]}`};
+function showIBCH(e){
+  const box=$("qlist"),x=ibStato(e);
+  if(e.k.startsWith("lago:")){box.innerHTML=`<p><b>${esc(e.n)}</b>: il periodo IBCH vale solo per i corsi d'acqua.</p>`;return}
+  if(!IB.d||!QA.d){box.innerHTML=`<p class="note">Periodi IBCH o quote dei fiumi non disponibili in questo momento.</p>`;return}
+  if(!x){box.innerHTML=`<p><b>${esc(e.n)}</b>: quota non disponibile per quest'acqua.</p>`;return}
+  if(!x.f){box.innerHTML=`<p><b>${esc(e.n)}</b>: punto più vicino alla partenza a ${fmt(x.q)} m s.l.m. La tabella UFAM parte da ${fmt(IB.d.fasce[0].da_m)} m: nessun periodo.</p>`;return}
+  const fa=x.f.a_m===null?`oltre ${fmt(x.f.da_m-1)} m`:`${fmt(x.f.da_m)}–${fmt(x.f.a_m)} m`;
+  box.innerHTML=`<p><b>${esc(e.n)}</b>: punto più vicino alla partenza a ${fmt(x.q)} m s.l.m. (fascia ${fa}).</p>`+
+    `<p>Periodo di raccolta: dal ${mdTxt(x.f.periodo[0])} al ${mdTxt(x.f.periodo[1])}. Margine: dal ${mdTxt(x.f.margine[0])} al ${mdTxt(x.f.margine[1])}.</p>`+
+    `<p><b>${esc(dLbl().charAt(0).toUpperCase()+dLbl().slice(1))}: ${esc(ibTxt(x))}.</b></p>`+
+    `<p class="note">Parametro in prova: è il periodo in cui l'UFAM raccoglie i macroinvertebrati per l'indice IBCH. Che le settimane seguenti siano quelle delle schiuse è un'ipotesi da verificare. Il margine serve per primavere molto calde o fredde; dove contano lo scioglimento di neve o ghiacciai la raccolta si sposta in autunno o in inverno.</p>`;
+}
 // Livelli (0, 1, 2) di pericolo di piena, torbidità, deflussi e temperatura della stazione, come nel giudizio dell'acqua.
 function hLiv(g,n,d,tc){const L=[],p=(k,x)=>{const v=vaL(k,x);if(v!=null)L.push(v)};
   if(g)p("pericolo_piena",String(g));if(n!=null)p("torbidita",n>=TB.d.soglia_ntu?"sopra":"sotto");const q=ddAtt(d);if(q!=null)L.push(q);if(tc)p("temperatura",tc.liv);return L}
@@ -1852,7 +1913,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.87.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.88.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -2021,6 +2082,7 @@ const ICO={h:'<path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2Z"/>',
   p:'<path d="M4 6h16v14H4Z"/><path d="M4 10h16M8 3v5M16 3v5" fill="none"/>',
   z:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5Z"/>',
   pes:'<path d="M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3Z"/>',
+  q:'<path d="M2 20 9 7l4 6 3-4 6 11Z"/>',
   ins:'<path d="M12 10C9 4 3.5 4.5 4.5 8.5 5.5 12 10 12 12 10ZM12 10c3-6 8.5-5.5 7.5-1.5-1 3.5-5.5 3.5-7.5 1.5Z"/><path d="M11 9h2v10h-2Z"/><path d="M11.5 19l-2.5 3.5M12.5 19l2.5 3.5" fill="none"/>'};
 // 0.79.0 (richiesta di DaDo): nella riga «Pesci» l'icona è il pesce scelto nel filtro, come nella valutazione della giornata (grigio: nessun giudizio).
 const pesIc=c=>{const k=nz(spSel),q=PIC[k]&&k?k:"";return `<svg class="ricon rpes" viewBox="-4 0 68 40" aria-hidden="true" fill="${RV[c]}" data-p="${esc(q)}">${PIC[q]}</svg>`};
@@ -2045,11 +2107,12 @@ function rVal(e){
   if(!DZ.d)put("z","n","nessun dato");
   else if(ZG.d){const G=zoneGeo(e).filter(g=>g.r&&attivo(DZ.d.punti.find(p=>p.id===g.z.id).periodo)!==false);put("z",vaC("zone",G.length?"presente":"nessuna")||"n",G.length?"tratto vietato nel raggio":"nessuna zona nel raggio")}
   else{const z=zoneFor(e);put("z",vaC("zone",z.length?"presente":"nessuna")||"n",z.length?"nominata nel decreto":"non nominata")}
+  {const x=ibStato(e);put("q",ibColore(x),ibTxt(x))} // 0.88.0
   giornata(R);
 }
 /* 0.39.0 (scelta di DaDo, 16.12.2026): valutazione della giornata con un pesce colorato. Finché DaDo non dà i suoi
    parametri non c'è una percentuale: vale il giudizio più sfavorevole tra quelli con fonte (meteo e insetti esclusi). */
-const G_NOMI={h:"Livello e temperatura",l:"Temperatura del lago",p:"Periodi di pesca",z:"Zone di protezione"};
+const G_NOMI={h:"Livello e temperatura",l:"Temperatura del lago",p:"Periodi di pesca",z:"Zone di protezione",q:"Periodo IBCH"};
 /* 0.40.0 (richiesta di DaDo): percentuali dinamiche. I valori li darà DaDo in data/pesi-giornata.json: percentuale per ogni
    giudizio (verde, giallo, rosso) e peso di ogni parametro. Finché un valore è null l'app non mostra quella percentuale;
    il totale (media pesata) compare solo se tutti i parametri con un giudizio hanno percentuale e peso. */
@@ -2204,7 +2267,7 @@ const pickW=ev=>{const rb=ev.target.closest(".rbtn");if(rb){const e=wGroups[rb.d
   if(map&&useMap){map.fitBounds(L.geoJSON(e.fs).getBounds(),{padding:[30,30],maxZoom:14})}
   HL.k=e.k;hlDraw();
   const se=e.k.startsWith("lago:")?settore(e):"";
-  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showPesci(e);showInsetti(e);rVal(e);showAllarme(e);
+  msg(`${e.n}: ${dTxt(e)}${e.d<0.05?"":" verso "+dir(e.b)}.`+(se?` Settore ${se}.`:""));showHydro(e);showLago(e);showMeteo(e);showRegola(e);showZone(e);showIBCH(e);showPesci(e);showInsetti(e);rVal(e);showAllarme(e);
   // 0.30.0 (richiesta di DaDo): scelta un'acqua, i suoi dati vengono subito dopo la carta e l'elenco delle acque scende sotto.
   document.body.dataset.scelta="1";$("gbox").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};
 $("tl").addEventListener("click",pickW);$("tr").addEventListener("click",pickW);
