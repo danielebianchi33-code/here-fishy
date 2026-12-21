@@ -1,0 +1,43 @@
+# Controllo annuale delle regole di pesca (richiesta di DaDo, 21.12.2026).
+# Ogni 15 dicembre riscarica i documenti ufficiali del Cantone (regolamento, Normative, cartina, decreto sulle zone, legge)
+# e confronta lo SHA-256 con quello salvato. Se un documento è cambiato prepara i nuovi dati in data/regole/<data>/ con la data
+# di entrata in vigore letta dal testo e apre una proposta di modifica (pull request) da approvare: l'app usa le nuove regole
+# solo da quella data. Si può avviare anche a mano: Actions → "Controllo regole di pesca" → Run workflow.
+name: Controllo regole di pesca
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 15 12 *" # 15 dicembre, 06:00 in Ticino
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Installa pdftotext
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: Scarica e confronta i documenti ufficiali
+        id: c
+        run: node scripts/controlla-regole.js
+      - name: Proposta di modifica con le nuove regole
+        if: steps.c.outputs.cambiate == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          B="regole-$(date -u +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$B"
+          git add data/regole data/regole-in-vigore.json
+          git commit -m "Regole di pesca: nuovi documenti ufficiali del $(date -u +%F) da approvare"
+          git push -u origin "$B"
+          T="Nuove regole di pesca da approvare ($(date -u +%F))"
+          gh api "repos/${{ github.repository }}/pulls" -f title="$T" -f head="$B" -f base=main -F body=@regole-rapporto.md \
+            || gh api "repos/${{ github.repository }}/issues" -f title="$T" -f body="$(cat regole-rapporto.md; printf '\n\nI dati sono nel ramo %s.\n' "$B")"

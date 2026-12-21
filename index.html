@@ -698,12 +698,22 @@ async function getTLM(){
     return j&&Array.isArray(j.acque)?j:null;
   }catch(e){return null}
 }
+/* ---------- Regole in vigore (0.89.0, richiesta di DaDo, 21.12.2026): le regole nuove preparate da scripts/controlla-regole.js
+   stanno in data/regole/<cartella>/ e valgono solo dal giorno «dal» (data del telefono); dal null = data da confermare, non si usano.
+   Senza il file o con un valore non valido si usano i file di data/. ---------- */
+const REGV=(async()=>{try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);try{const r=await fetch("data/regole-in-vigore.json",{signal:ac.signal});return r.ok?await r.json():null}finally{clearTimeout(to)}}catch(e){return null}})();
+async function regUrl(f){
+  const m=await REGV,oggi=todayISO();let b=null;
+  for(const v of (m&&Array.isArray(m.versioni)?m.versioni:[]))
+    if(v&&typeof v.dal==="string"&&/^\d{4}-\d\d-\d\d$/.test(v.dal)&&v.dal<=oggi&&typeof v.cartella==="string"&&/^data\/regole\/[\w-]+\/$/.test(v.cartella)&&Array.isArray(v.file)&&v.file.includes(f)&&(!b||v.dal>b.dal))b=v;
+  return b?b.cartella+f:"data/"+f;
+}
 /* ---------- Zone di protezione: testo del decreto (data/decreto-zone-protezione.json, ricavato dal PDF ufficiale) ---------- */
 const DZ={d:undefined,c:{}};
 async function getDecreto(){
   try{
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
-    let j;try{const r=await fetch("data/decreto-zone-protezione.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    let j;try{const r=await fetch(await regUrl("decreto-zone-protezione.json"),{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
     return j&&Array.isArray(j.punti)?j:null;
   }catch(e){return null}
 }
@@ -797,7 +807,7 @@ let dSel=null; // giorno scelto "AAAA-MM-GG"; null = oggi
 async function getPeriodi(){
   try{
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
-    let j;try{const r=await fetch("data/periodi-pesca.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    let j;try{const r=await fetch(await regUrl("periodi-pesca.json"),{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
     return j&&j.art24&&j.laghi?j:null;
   }catch(e){return null}
 }
@@ -856,7 +866,7 @@ const pfRiep=()=>{if(document.body.dataset.fase==="risultati")$("riept").textCon
 async function getSpecie(){
   try{
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
-    let j;try{const r=await fetch("data/specie-pesca.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    let j;try{const r=await fetch(await regUrl("specie-pesca.json"),{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
     return j&&Array.isArray(j.art22)?j:null;
   }catch(e){return null}
 }
@@ -1158,7 +1168,7 @@ const SP={d:undefined,c:{}};
 async function getSettori(){
   try{
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
-    let j;try{const r=await fetch("data/settori-pesca.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    let j;try{const r=await fetch(await regUrl("settori-pesca.json"),{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
     return j&&j.laghi_alpini&&j.laghi?j:null;
   }catch(e){return null}
 }
@@ -1913,7 +1923,7 @@ function showWaters(){
 }
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.88.1",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.89.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}
@@ -2565,7 +2575,7 @@ const RG={d:undefined};
 async function getRG(){
   try{
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
-    let j;try{const r=await fetch("data/settori-regole.json",{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+    let j;try{const r=await fetch(await regUrl("settori-regole.json"),{signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
     return j&&j.principali&&Array.isArray(j.link)?j:null;
   }catch(e){return null}
 }

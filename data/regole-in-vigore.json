@@ -1,0 +1,5 @@
+{
+ "formato": 1,
+ "nota": "Regole nuove preparate da scripts/controlla-regole.js (richiesta di DaDo, 21.12.2026). L'app usa i file di una cartella solo dal giorno «dal» in poi; dal = null: data non trovata nel testo, i file non si usano finché DaDo non la conferma.",
+ "versioni": []
+}

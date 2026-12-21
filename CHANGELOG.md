@@ -10,6 +10,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.89.0] - 2026-12-21
+
+### Aggiunto
+- Controllo annuale delle regole di pesca (richiesta di DaDo, 21.12.2026). L'automazione «Controllo regole di pesca» (`scripts/controlla-regole.js`, `.github/workflows/controllo-regole.yml`) parte ogni 15 dicembre alle 06:00 e si può avviare a mano. Riscarica regolamento RL 923.110, Normative di pesca, cartina, decreto sulle zone di protezione e legge RL 923.100, e confronta lo SHA-256 con quello salvato.
+- Se un documento è cambiato, estrae il testo come la prima volta e rigenera i dati con gli stessi script in una copia temporanea. Salva testo, fonte e dati in `data/regole/<data>/` e li registra in `data/regole-in-vigore.json`. Poi apre una proposta di modifica su GitHub con il resoconto: cosa è cambiato, la data di entrata in vigore, gli script che non hanno letto il nuovo testo e le citazioni dell'app che non si trovano più.
+- La data di entrata in vigore si legge dal testo: la nota «in vigore dal» più recente per regolamento e legge, «entra in vigore il» per il decreto. Se non c'è (per esempio nelle Normative) resta vuota e i nuovi file non si usano finché DaDo non la conferma.
+- L'app usa i file di una cartella nuova solo dal giorno di entrata in vigore, secondo la data del telefono (`regUrl`). Vale per periodi, specie, regole del popup, settori della cartina e zone del decreto. Senza il registro restano i file di sempre.
+- I titoli brevi delle regole, le tecniche e la guida alla patente sono scritti a mano: se cambiano i testi, il resoconto lo segnala e vanno aggiornati a mano.
+- Nuovi test: lettura della data, fonti dei documenti, registro delle versioni con le citazioni, scelta dei file prima, dal e dopo la data.
+
 ## [0.88.1] - 2026-12-20
 
 ### Corretto

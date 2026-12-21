@@ -7208,3 +7208,98 @@ test.describe("Periodo IBCH nella valutazione della giornata (0.88.0)", () => {
     await expect(f.locator("a", { hasText: "Makrozoobenthos" })).toHaveAttribute("href", require("../data/ibch-periodi.json").url);
   });
 });
+
+test.describe("Regole nuove dalla data di entrata in vigore (0.89.0)", () => {
+  const fs = require("fs"), path = require("path");
+  const { dataVigore, DOCS } = require("../scripts/controlla-regole.js");
+  const doc = id => DOCS.find(d => d.id === id);
+  const leggi = f => fs.readFileSync(path.join(__dirname, "..", "data", f), "utf8");
+
+  test("la data di entrata in vigore si legge dal testo, mai supposta", () => {
+    expect(dataVigore(doc("regolamento"), "1 Art. modificato dal R 9.10.2024; in vigore dal 1.1.2025 - BU\n2 Cpv. modificato; in vigore dal 1.1.2027 - BU\n3 in vigore dal 11.3.2022")).toBe("2027-01-01");
+    expect(dataVigore(doc("decreto"), "Il presente decreto esecutivo entra in\nvigore il 1° gennaio 2031.")).toBe("2031-01-01");
+    expect(dataVigore(doc("normative"), "Normative di pesca 2027, in vigore dal 1.1.2027")).toBeNull(); // le Normative non hanno una regola di lettura: data da confermare
+    expect(dataVigore(doc("regolamento"), "nessuna nota")).toBeNull();
+    // Sui documenti in uso: regolamento stato 3 ottobre 2025, decreto 2025–2030, legge stato 1° dicembre 2024.
+    expect(dataVigore(doc("regolamento"), leggi("regolamento-pesca-923.110.txt"))).toBe("2025-10-03");
+    expect(dataVigore(doc("decreto"), leggi("decreto-zone-protezione-2025-2030.txt"))).toBe("2025-01-01");
+    expect(dataVigore(doc("legge"), leggi("legge-pesca-923.100.txt"))).toBe("2024-12-01");
+  });
+
+  test("ogni documento controllato ha la sua fonte con lo SHA-256 e il testo in uso", () => {
+    expect(DOCS.map(d => d.id)).toEqual(["regolamento", "normative", "cartina", "decreto", "legge"]);
+    for (const d of DOCS) {
+      const f = leggi(d.fonte), i = f.indexOf(d.url);
+      expect(i, d.id).toBeGreaterThanOrEqual(0);
+      expect(f.slice(i), d.id).toMatch(/[0-9a-f]{64}/);
+      expect(fs.existsSync(path.join(__dirname, "..", "data", d.testo)), d.testo).toBe(true);
+      for (const s of d.build) expect(fs.existsSync(path.join(__dirname, "..", "scripts", s)), s).toBe(true);
+    }
+  });
+
+  test("il registro delle regole nuove è valido e le citazioni di ogni versione sono nel suo testo", () => {
+    const M = JSON.parse(leggi("regole-in-vigore.json"));
+    expect(M.formato).toBe(1);
+    expect(Array.isArray(M.versioni)).toBe(true);
+    const N = s => s.replace(/[’‘]/g, "'").replace(/[-­]\s*\n\s*/g, "").replace(/\s+/g, " ");
+    for (const v of M.versioni) {
+      expect(v.cartella).toMatch(/^data\/regole\/[\w-]+\/$/);
+      if (v.dal !== null) expect(v.dal).toMatch(/^\d{4}-\d\d-\d\d$/);
+      const dir = path.join(__dirname, "..", v.cartella);
+      for (const f of v.file) expect(fs.existsSync(path.join(dir, f)), v.cartella + f).toBe(true);
+      if (fs.existsSync(path.join(dir, "normative-pesca-ti.txt")) && v.file.includes("settori-regole.json")) {
+        const src = N(fs.readFileSync(path.join(dir, "normative-pesca-ti.txt"), "utf8")).replace(/ \d (?=[A-Z])/g, " ");
+        const R = JSON.parse(fs.readFileSync(path.join(dir, "settori-regole.json"), "utf8"));
+        for (const r of [...Object.values(R.principali).flat(), ...R.speciali_settori, ...R.speciali_acque, ...R.speciali_laghi]) expect(src, r.titolo).toContain(N(r.testo));
+      }
+    }
+  });
+
+  const prova = async (page, versioni) => {
+    const chiesti = [];
+    await page.clock.setFixedTime(new Date("2027-01-01T08:00:00"));
+    await page.route("**/data/regole-in-vigore.json", r => r.fulfill({ json: { formato: 1, versioni } }));
+    await page.route("**/data/regole/**", r => { const u = new URL(r.request().url()).pathname; chiesti.push(u.slice(u.indexOf("/data/") + 1)); return r.fulfill({ body: leggi(u.split("/").pop()), contentType: "application/json" }); });
+    page.on("request", q => { const u = new URL(q.url()).pathname; if (/\/data\/(periodi-pesca|specie-pesca|settori-pesca|settori-regole|decreto-zone-protezione)\.json$/.test(u)) chiesti.push(u.slice(u.indexOf("/data/") + 1)); });
+    const { errors } = await open(page, { periodi: "reale", specie: "reale", decreto: "reale", settori: "reale" });
+    await expect(page.locator("#wst")).toContainText("entro");
+    await page.waitForTimeout(300);
+    expect(errors).toEqual([]);
+    return chiesti;
+  };
+
+  test("dal giorno di entrata in vigore l'app legge i file della nuova cartella", async ({ page }) => {
+    const c = await prova(page, [{ dal: "2027-01-01", cartella: "data/regole/2027-01-01/", file: ["periodi-pesca.json", "specie-pesca.json", "decreto-zone-protezione.json"] }]);
+    expect(c).toContain("data/regole/2027-01-01/periodi-pesca.json");
+    expect(c).toContain("data/regole/2027-01-01/specie-pesca.json");
+    expect(c).toContain("data/regole/2027-01-01/decreto-zone-protezione.json");
+    expect(c).not.toContain("data/periodi-pesca.json");
+    expect(c).toContain("data/settori-pesca.json"); // file non nella versione: resta quello in uso
+  });
+
+  test("prima della data, senza data o con una cartella non valida restano le regole in uso", async ({ page }) => {
+    const c = await prova(page, [
+      { dal: "2027-01-02", cartella: "data/regole/2027-01-02/", file: ["periodi-pesca.json"] },
+      { dal: null, cartella: "data/regole/senza-data/", file: ["specie-pesca.json"] },
+      { dal: "2026-01-01", cartella: "../altro/", file: ["decreto-zone-protezione.json"] },
+    ]);
+    expect(c.filter(u => u.startsWith("data/regole/"))).toEqual([]);
+    expect(c).toEqual(expect.arrayContaining(["data/periodi-pesca.json", "data/specie-pesca.json", "data/decreto-zone-protezione.json"]));
+  });
+
+  test("con più versioni in vigore vale la più recente", async ({ page }) => {
+    const c = await prova(page, [
+      { dal: "2026-01-01", cartella: "data/regole/2026-01-01/", file: ["periodi-pesca.json"] },
+      { dal: "2026-12-15", cartella: "data/regole/2026-12-15/", file: ["periodi-pesca.json"] },
+    ]);
+    expect(c).toContain("data/regole/2026-12-15/periodi-pesca.json");
+    expect(c).not.toContain("data/regole/2026-01-01/periodi-pesca.json");
+  });
+
+  test("senza il registro l'app usa i file di sempre", async ({ page }) => {
+    await page.route("**/data/regole-in-vigore.json", r => r.fulfill({ status: 404, body: "" }));
+    const { errors } = await open(page, { periodi: "reale" });
+    await expect(page.locator("#wst")).toContainText("entro");
+    expect(errors).toEqual([]);
+  });
+});
