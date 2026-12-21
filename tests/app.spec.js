@@ -2489,6 +2489,13 @@ test.describe("Profilo del pescatore (0.37.0)", () => {
     expect((await page.evaluate(() => JSON.parse(localStorage.getItem("herefishy-diario-v1"))))[0].schiusa).toEqual({ vista: false });
   });
 
+  test("con le moschette come tecnica preferita il diario chiede delle schiuse (0.91.0)", async ({ page }) => {
+    await at(page);
+    await crea(page, "", "moschette", "lago");
+    await page.locator("#dnew").click();
+    await expect(page.locator("#dsch")).toBeVisible();
+  });
+
   test("senza consenso il profilo è spento; «Rifiuta» cancella il profilo salvato; l'avviso lo nomina", async ({ page }) => {
     await at(page, { consenso: "no" });
     await expect(page.locator("#pfmod")).toBeDisabled();
@@ -3591,6 +3598,17 @@ test.describe("Insetti d'acqua da GBIF (0.26.0)", () => {
     await expect(b.locator('a[href="https://www.gbif.org"]')).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale
     await expect(b.locator('a[href="https://www.gbif.org/dataset/ds1"]')).toHaveCount(0); // 0.75.0 (richiesta di DaDo): le fonti non sono più nella pagina principale (le raccolte sono in «Come funziona»)
     await expect(b).not.toContainText("(CC BY 4.0)"); // 0.75.0: licenze delle raccolte in «Come funziona»
+    expect(errors).toEqual([]);
+  });
+
+  test("con le moschette il riquadro e l'etichetta dei fiumi ci sono come con la mosca (0.91.0)", async ({ page }) => {
+    const { errors } = await open(page, { insetti: INS });
+    await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("moschette");
+    await tocca(page, "#tr", "Verzasca");
+    await expect(page.locator("#ibox")).toBeVisible();
+    await expect(page.locator("#ilist")).toContainText("Verzasca: 2 specie trovate nei dintorni.");
+    await page.locator("#tecnica").selectOption("spinning");
+    await expect(page.locator("#ibox")).toBeHidden();
     expect(errors).toEqual([]);
   });
 
