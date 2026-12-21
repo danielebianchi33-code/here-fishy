@@ -36,8 +36,8 @@ per(P.laghi_alpini, "Pesciolino vivo solo con ostacoli sommersi").tecniche = ["p
 per(P.laghi_alpini, "Cane dal 1° luglio").tecniche = ["traina"];
 per(P.verbano_ceresio, "Traina: massimo 25 esche per barca").tecniche = ["traina"];
 per(P.tresa, "Pesca notturna solo a Ponte Tresa").tecniche = ["notte"];
-per(R.speciali_acque, "Fondo con moschette o camole vietato dal 15 marzo al 31 maggio").tecniche = ["fondo", "mosca"];
-per(R.speciali_acque, "Da giugno, al massimo tre fili laterali").tecniche = ["fondo", "mosca"];
+per(R.speciali_acque, "Fondo con moschette o camole vietato dal 15 marzo al 31 maggio").tecniche = ["fondo", "mosca", "moschette"];
+per(R.speciali_acque, "Da giugno, al massimo tre fili laterali").tecniche = ["fondo", "mosca", "moschette"];
 // 0.46.0 (scelta di DaDo): regole che riguardano solo il temolo. «Solo pesca di superficie con tre moschette» resta per tutti: vieta ogni altra pesca.
 per(R.speciali_acque, "Temolo: solo patente D3, ottobre e novembre").specie = ["temolo"];
 per(R.speciali_acque, "Temolo: al massimo 2 al giorno e 10 a stagione").specie = ["temolo"];

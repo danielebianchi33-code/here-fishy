@@ -2741,7 +2741,7 @@ test.describe("Tecnica di pesca (0.20.0)", () => {
     const N = s => s.replace(/’/g, "'").replace(/[-­]\s*\n\s*/g, "").replace(/\s+/g, " ");
     const src = N(fs.readFileSync(path.join(__dirname, "..", "data", "normative-pesca-ti.txt"), "utf8")).replace(/ \d (?=[A-Z])/g, " ");
     for (const [k, c] of Object.entries(T.citazioni)) { expect(src, k).toContain(N(c.testo)); expect(c.art, k).toMatch(/RALCSP/); }
-    expect(T.tecniche.map(t => t.id)).toEqual(["galleggiante", "fondo", "spinning", "pesciolino", "mosca", "traina", "notte"]);
+    expect(T.tecniche.map(t => t.id)).toEqual(["galleggiante", "fondo", "spinning", "pesciolino", "mosca", "moschette", "traina", "notte"]); // 0.90.0: moschette (richiesta di DaDo)
     for (const t of T.tecniche) for (const k of t.cit) expect(T.citazioni[k], t.id + " " + k).toBeTruthy();
     expect(T.fonte).toBe(require("../data/specie-pesca.json").fonte);
   });
@@ -6724,9 +6724,9 @@ test.describe("Criteri della valutazione modificabili (0.84.0)", () => {
     expect(VA.temperatura).toEqual({ ok: "v", freddo: "v", att: "g", no: "r" });
     expect(VA.periodi).toEqual({ aperta: "v", dubbio: "g", temolo: "g", chiusa: "r" });
     expect(VA.zone).toEqual({ nessuna: "v", presente: "g" });
-    expect(VA.ibch).toEqual({ periodo: "v", margine: "g", fuori: "n", fuori_mosca: "r" }); // 0.88.0 (scelte di DaDo del 20.12.2026)
+    expect(VA.ibch).toEqual({ periodo: "v", margine: "g", fuori: "n", fuori_mosca: "r", fuori_mosca_tecniche: ["mosca", "moschette"] }); // 0.88.0 (scelte di DaDo del 20.12.2026); 0.90.0 moschette
     // 0.88.0: «n» (grigio, nessun giudizio) è ammesso, per ora solo per l'IBCH fuori dal periodo
-    for (const [k, m] of Object.entries(VA)) if (m && typeof m === "object") for (const c of Object.values(m)) expect(k === "ibch" ? ["v", "g", "r", "n"] : ["v", "g", "r"], k).toContain(c);
+    for (const [k, m] of Object.entries(VA)) if (m && typeof m === "object") for (const c of Object.values(m)) if (!Array.isArray(c)) expect(k === "ibch" ? ["v", "g", "r", "n"] : ["v", "g", "r"], k).toContain(c);
   });
 
   test("cambiando il file cambia il giudizio: grado 2 rosso, torbidità verde", async ({ page }) => {
@@ -7194,7 +7194,7 @@ test.describe("Periodo IBCH nella valutazione della giornata (0.88.0)", () => {
     });
     const tutte = Q.z.flat(3).filter(v => v !== null);
     expect(tutte.every(v => Number.isInteger(v) && v > 150 && v < 3500)).toBe(true);
-    expect(JSON.parse(fs.readFileSync(dati("valutazione.json"), "utf8")).ibch).toEqual({ periodo: "v", margine: "g", fuori: "n", fuori_mosca: "r" });
+    expect(JSON.parse(fs.readFileSync(dati("valutazione.json"), "utf8")).ibch).toEqual({ periodo: "v", margine: "g", fuori: "n", fuori_mosca: "r", fuori_mosca_tecniche: ["mosca", "moschette"] });
     const P = JSON.parse(fs.readFileSync(dati("pesi-giornata.json"), "utf8")).parametri;
     expect(Object.keys(P)).toEqual(["h", "l", "p", "z", "q"]);
     expect(Object.values(P).map(x => x.peso)).toEqual([1, 1, 1, 1, 1]);
@@ -7301,5 +7301,70 @@ test.describe("Regole nuove dalla data di entrata in vigore (0.89.0)", () => {
     const { errors } = await open(page, { periodi: "reale" });
     await expect(page.locator("#wst")).toContainText("entro");
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Moschette per i coregoni (0.90.0)", () => {
+  // Richiesta di DaDo del 21.12.2026: nuova tecnica «moschette»; il periodo IBCH vale come per la mosca.
+  const fs = require("fs"), path = require("path");
+  const dati = f => path.join(__dirname, "..", "data", f);
+  const T = require("../data/tecniche-pesca.json");
+  async function fiume(page, giorno, nome, tecnica, opts = {}) {
+    await page.clock.setFixedTime(new Date("2026-12-20T10:00:00"));
+    const r = await open(page, { periodi: "reale", tlm: fs.readFileSync(dati("acque-ti.json"), "utf8"), ...opts });
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click();
+    await page.locator("#lat").fill("46.19"); await page.locator("#lon").fill("9.02");
+    await page.locator("#setc").click();
+    await page.locator("#giorno").fill(giorno);
+    if (tecnica) { await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption(tecnica); }
+    await expect(page.locator("#wst")).toContainText(/fiumi entro/);
+    if (nome) { const l = page.locator("#tr .lnk", { hasText: new RegExp("^" + nome) }).first(); await expect(l).toBeVisible(); await l.click(); await expect(page.locator("#msg")).toContainText(nome); }
+    return r;
+  }
+  test("la tecnica è nel menu dopo la mosca, con le citazioni ufficiali dell'art. 2 e 3", async ({ page }) => {
+    const m = T.tecniche.find(t => t.id === "moschette");
+    expect(m.nome).toBe("Moschette (coregoni)");
+    expect(m.cit).toEqual(["canna", "fondo", "temolo"]);
+    expect(T.citazioni.fondo.testo).toContain("con moschette");
+    expect(T.citazioni.temolo.testo).toContain("tre moschette");
+    const { errors } = await open(page);
+    await expect(page.locator("#tecnica")).toBeEnabled();
+    const o = await page.locator("#tecnica option").allTextContents();
+    expect(o.indexOf("Moschette (coregoni)")).toBe(o.indexOf("Pesca a mosca (secca, ninfe, streamer)") + 1);
+    expect(errors).toEqual([]);
+  });
+  test("dal 15 marzo al 31 maggio nel tratto basso resta con «Da verificare»; nei tratti del temolo al massimo tre moschette", async ({ page }) => {
+    const at = async iso => { await page.clock.setFixedTime(new Date(iso + "T10:00:00")); return open(page, { periodi: "reale" }); };
+    const { errors } = await at("2026-04-20");
+    await expect(page.locator("#tecnica")).toBeEnabled(); await page.locator("#tecnica").selectOption("moschette");
+    await expect(page.locator("#wst")).toContainText('Tecnica "Moschette (coregoni)": 0 acque tolte');
+    await expect((await rg(page, "#tr", "Ticino")).locator(".rdo .tq.dub")).toHaveText("Da verificare: dal 15 marzo al 31 maggio, nel tratto basso, è vietata la pesca di fondo con moschette o camole."); await chiudi(page);
+    await page.locator("#giorno").fill("2026-10-07");
+    await expect((await rg(page, "#tr", "Ticino")).locator(".rdo .tq")).toHaveText("Solo pesca di superficie, al massimo tre moschette."); await chiudi(page);
+    expect(errors).toEqual([]);
+  });
+  test("le regole sulle moschette dell'art. 3 si vedono con questa tecnica", async () => {
+    const R = require("../data/settori-regole.json");
+    for (const t of ["Fondo con moschette o camole vietato dal 15 marzo al 31 maggio", "Da giugno, al massimo tre fili laterali"])
+      expect(R.speciali_acque.find(r => r.titolo === t).tecniche).toContain("moschette");
+  });
+  test("fuori dal periodo IBCH con le moschette il parametro è rosso, come con la mosca", async ({ page }) => {
+    const { errors } = await fiume(page, "2027-07-15", "Ticino", "moschette");
+    await expect(page.locator("#qval")).toHaveClass("rval rv-r");
+    await expect(page.locator("#gtit")).toHaveText("Sconsigliato");
+    expect(errors).toEqual([]);
+  });
+  test("le tecniche del rosso fuori periodo si cambiano nel file dei criteri", async ({ page }) => {
+    const VA = JSON.parse(fs.readFileSync(dati("valutazione.json"), "utf8"));
+    VA.ibch.fuori_mosca_tecniche = ["mosca"];
+    await page.route("**/data/valutazione.json", r => r.fulfill({ json: VA }));
+    const { errors } = await fiume(page, "2027-07-15", "Ticino", "moschette");
+    await expect(page.locator("#qval")).toHaveClass("rval rv-n");
+    expect(errors).toEqual([]);
+  });
+  test("nel profilo la tecnica ha la sua sagoma del pescatore", async ({ page }) => {
+    const s = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"), PFIC = JSON.parse(s.match(/const PFIC=(\{.*?\});\n/)[1]);
+    expect(PFIC.moschette).toBeTruthy();
+    expect(PFIC.moschette).not.toBe(PFIC.mosca);
   });
 });

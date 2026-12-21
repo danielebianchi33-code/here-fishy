@@ -10,6 +10,15 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.90.0] - 2026-12-21
+
+### Aggiunto
+- Nuova tecnica «Moschette (coregoni)» nel menu, dopo la pesca a mosca (richiesta di DaDo, 21.12.2026). È collegata alle citazioni ufficiali sulle moschette: art. 3 RALCSP (pesca di fondo con moschette vietata dal 15 marzo al 31 maggio nel tratto basso di Ticino, Brenno, Moesa e Maggia, poi al massimo tre fili laterali) e art. 2 cpv. 2 (nei tratti del temolo solo pesca di superficie, al massimo tre moschette). Come per la mosca, nessuna acqua viene tolta: nei casi dubbi resta «Da verificare». Le due regole dell'art. 3 si vedono anche con questa tecnica.
+- Periodo IBCH: fuori dal periodo il parametro è rosso anche con le moschette, come con la mosca. Le tecniche che rendono rosso il fuori periodo sono nel nuovo campo `fuori_mosca_tecniche` di `data/valutazione.json`.
+- Sagoma del pescatore nel profilo per le moschette: canna, lenza in acqua con tre moschette laterali e piombo (proposta da approvare).
+- Nome e descrizione della tecnica sono scritti per l'app e da far rivedere a DaDo.
+- Test cambiati: l'elenco delle tecniche include «moschette» e i criteri IBCH hanno il nuovo campo. Nuovi test sulla tecnica, sulle regole, sul periodo IBCH e sulla sagoma.
+
 ## [0.89.0] - 2026-12-21
 
 ### Aggiunto
