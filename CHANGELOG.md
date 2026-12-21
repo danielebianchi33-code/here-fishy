@@ -21,8 +21,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 ### Aggiunto
 - Nuova tecnica «Moschette (coregoni)» nel menu, dopo la pesca a mosca (richiesta di DaDo, 21.12.2026). È collegata alle citazioni ufficiali sulle moschette: art. 3 RALCSP (pesca di fondo con moschette vietata dal 15 marzo al 31 maggio nel tratto basso di Ticino, Brenno, Moesa e Maggia, poi al massimo tre fili laterali) e art. 2 cpv. 2 (nei tratti del temolo solo pesca di superficie, al massimo tre moschette). Come per la mosca, nessuna acqua viene tolta: nei casi dubbi resta «Da verificare». Le due regole dell'art. 3 si vedono anche con questa tecnica.
 - Periodo IBCH: fuori dal periodo il parametro è rosso anche con le moschette, come con la mosca. Le tecniche che rendono rosso il fuori periodo sono nel nuovo campo `fuori_mosca_tecniche` di `data/valutazione.json`.
-- Sagoma del pescatore nel profilo per le moschette: canna, lenza in acqua con tre moschette laterali e piombo (proposta da approvare).
-- Nome e descrizione della tecnica sono scritti per l'app e da far rivedere a DaDo.
+- Sagoma del pescatore nel profilo per le moschette: canna, lenza in acqua con tre moschette laterali e piombo (approvata da DaDo il 21.12.2026).
+- Nome e descrizione della tecnica sono scritti per l'app e approvati da DaDo il 21.12.2026.
 - Test cambiati: l'elenco delle tecniche include «moschette» e i criteri IBCH hanno il nuovo campo. Nuovi test sulla tecnica, sulle regole, sul periodo IBCH e sulla sagoma.
 
 ## [0.89.0] - 2026-12-21
