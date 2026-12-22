@@ -109,6 +109,9 @@ h3 span{color:var(--soft);font-weight:600}
 .lnk:hover .nm{text-decoration-color:var(--acc)}
 .sub{display:block;font-size:14px;color:var(--soft);font-weight:400}
 #wst.err{color:var(--red)}
+/* 0.93.0: avviso rosso dei divieti (testo scuro su fondo rosato; titolo rosso scuro, chiaro in tema scuro, contrasto AA) */
+.divv{border:2px solid var(--red);border-left-width:8px;background:rgba(232,62,40,.10);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:1rem;line-height:1.45}.divv[hidden]{display:none}.divv .dvt{margin:0 0 4px;font-weight:700;color:#a3220f}.divv ul{margin:4px 0;padding-left:1.2em}
+@media (prefers-color-scheme: dark){.divv{background:rgba(232,62,40,.18)}.divv .dvt{color:#ff9a8a}}
 #wretry{margin-top:8px}
 #wretry[hidden]{display:none}
 .more{margin:6px 0}
@@ -330,8 +333,11 @@ a.lnkb{display:inline-flex;align-items:center}
       <p class="note" id="wst" aria-live="polite">Carico i dati su laghi e fiumi…</p>
       <p class="note" id="wbrev" aria-hidden="true" hidden></p>
       <button class="btn" id="wretry" type="button" hidden>Riprova</button>
+      <!-- 0.93.0 (richiesta di DaDo, 22.12.2026): avviso rosso dei divieti per il pesce scelto, sopra laghi e fiumi -->
+      <div id="dvl" class="divv" hidden></div>
       <h3><button type="button" class="rtog wtog" id="tltog" aria-expanded="false" aria-controls="tlbody"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="6"/><path d="M8 12c1-.8 2-.8 3 0s2 .8 3 0"/></svg><span class="rtit">Laghi <span id="nl"></span></span></button></h3>
       <div id="tlbody" hidden><table><thead><tr><th>Lago</th><th class="n">Distanza</th><th class="n">Settore</th></tr></thead><tbody id="tl"></tbody></table></div>
+      <div id="dvf" class="divv" hidden></div>
       <h3><button type="button" class="rtog wtog" id="trtog" aria-expanded="false" aria-controls="trbody"><svg class="tic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c-2 3 3 5 1 9s-3 6 1 9M15 3c-2 3 3 5 1 9s-3 6 1 9"/></svg><span class="rtit">Fiumi <span id="nr"></span></span></button></h3>
       <div id="trbody" hidden><table><thead><tr><th>Fiume</th><th class="n">Distanza</th><th class="n">Settore</th></tr></thead><tbody id="tr"></tbody></table></div>
       <p class="note" id="rset"></p>
@@ -1949,14 +1955,36 @@ function showWaters(){
     wLayer=L.geoJSON(fs,{interactive:false,style:f=>/Polygon/.test(f.geometry.type)?{color:"#1f6fd1",weight:1.5,fillColor:"#4aa3ff",fillOpacity:.35}:{color:"#1f6fd1",weight:3,opacity:.9}}).addTo(map);
     pin.setZIndexOffset(1000);
   }
+  divAvvisi(L0,R0,L1,R1); // 0.93.0
   hlDraw();
   // Settori sulla carta: si ridisegnano solo se cambia il filtro del pesce o il raggio.
   {SG.acq=pf?sgDaAcque([...L1,...R1]):null;const k=SG.on&&pf?pf.sp+"|"+st.lat+"|"+st.lon+"|"+st.r+"|"+[...SG.acq].sort().join(","):"";if(k!==SG.pk){SG.pk=k;sgDraw()}}
   if(MS.sel&&document.body.dataset.scelta){showZone(MS.sel);rVal(MS.sel)}
 }
+/* 0.93.0 (richiesta di DaDo, 22.12.2026): con un pesce scelto, avviso rosso sopra laghi e fiumi se ci sono divieti nel giorno scelto:
+   pesce cercato in divieto nelle tabelle delle specie (allegati del regolamento), con gli altri pesci in divieto nello stesso lago;
+   acque chiuse dai periodi del regolamento; zone di protezione (pesca vietata) nel raggio sulle acque dell'elenco. Solo dati già usati dall'app. */
+const dvSp=x=>{const d=inDiv(x,selDate());return `${x.specie.toLowerCase()} (${x.periodo}${d==="dalle"?", dalle ore 12.00":d==="fino"?", fino alle ore 12.00":""})`};
+const dvNomi=A=>{const n=[...new Set(A.map(e=>e.n))];return n.slice(0,5).join(", ")+(n.length>5?` e altre ${n.length-5}`:"")};
+function divAvvisi(L0,R0,L1,R1){
+  const D=selDate(),G=dLbl(),out=(id,righe)=>{const b=$(id);b.hidden=!righe.length;b.innerHTML=righe.length?`<p class="dvt">Divieti ${esc(G)} (pesce cercato: ${esc(spSel.toLowerCase())})</p><ul>${righe.map(r=>`<li>${r}</li>`).join("")}</ul>`:""};
+  if(!spSel||!PP.d){out("dvl",[]);out("dvf",[]);return}
+  const fai=(T0,T1,tipo)=>{const R=[],visti=new Set();
+    for(const e of T0){const r=e.r;if(!r||!r.c||visti.has(r.nome))continue;visti.add(r.nome);
+      const div=r.c.specie.filter(x=>x.inizio&&inDiv(x,D)),mio=div.filter(x=>spIn(spSel,x.specie)),altri=div.filter(x=>!spIn(spSel,x.specie));
+      if(mio.length)R.push(`<b>${esc(e.n)}</b>: ${esc(mio.map(dvSp).join(", "))} in divieto.`+(tipo==="lago"&&altri.length?` In divieto anche: ${esc(altri.map(dvSp).join(", "))}.`:""));
+      else if(tipo==="lago"&&div.length)R.push(`<b>${esc(e.n)}</b>: ${esc(spSel.toLowerCase())} non in divieto. In divieto: ${esc(div.map(dvSp).join(", "))}.`)}
+    const ch=T0.filter(e=>e.r&&e.r.s==="chiusa");
+    if(ch.length){const per=[...new Set(ch.flatMap(e=>(e.r.L||[]).map(l=>l&&l.periodo).filter(Boolean)))];
+      R.push(`${tipo==="lago"?(ch.length==1?"Lago chiuso":"Laghi chiusi"):(ch.length==1?"Fiume chiuso":"Fiumi chiusi")} ${esc(G)}: ${esc(dvNomi(ch))}${per.length?`. Pesca aperta: ${esc(per.join("; "))}`:""}.`)}
+    if(ZG.d&&DZ.d){const z=T1.map(e=>({e,n:zoneGeo(e).filter(g=>{const p=DZ.d.punti.find(p=>p.id===g.z.id);return g.r&&p&&attivo(p.periodo)!==false}).length})).filter(x=>x.n);
+      if(z.length)R.push(`Zone di protezione con pesca vietata nel raggio: ${esc(z.slice(0,5).map(x=>`${x.e.n} (${x.n})`).join(", ")+(z.length>5?` e altre ${z.length-5} acque`:""))}. Il tratto è in rosso sulla carta quando scegli l'acqua.`)}
+    return R};
+  out("dvl",fai(L0,L1,"lago"));out("dvf",fai(R0,R1,"fiume"));
+}
 /* ---------- Diario delle uscite (scelta di DaDo, 12.12.2026: versione completa). Tutto resta nel telefono (localStorage);
    esce solo con "Esporta il diario". Per le uscite di oggi si salvano anche i dati mostrati dall'app per quell'acqua. ---------- */
-const APP_VER="0.92.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
+const APP_VER="0.93.0",DKEY="herefishy-diario-v1",DI={sel:null,del:null,uo:false};
 $("fver").textContent=APP_VER;$("fanno").textContent=new Date().getFullYear();
 function dLeggi(){try{const j=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(j)?j:[]}catch(e){return null}}
 function dScrivi(a){if(consenso()!=="si")return false;try{localStorage.setItem(DKEY,JSON.stringify(a));return true}catch(e){return false}}

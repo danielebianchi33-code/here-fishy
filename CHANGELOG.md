@@ -11,6 +11,19 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.93.0] - 2026-12-22
+
+### Aggiunto
+- Avviso rosso dei divieti (richiesta di DaDo, 22.12.2026): con un pesce scelto, sopra «Laghi» e sopra «Fiumi» nelle acque nel raggio compare un riquadro rosso se nel giorno scelto ci sono divieti. Dice:
+  - il pesce cercato in divieto nelle tabelle delle specie del regolamento (Verbano, Ceresio, Tresa), con il periodo e l'ora 12.00 del primo o dell'ultimo giorno;
+  - nei laghi anche gli altri pesci in divieto nello stesso lago quel giorno, anche se non sono il pesce cercato;
+  - le acque chiuse quel giorno dai periodi del regolamento, con il periodo di apertura;
+  - le zone di protezione con pesca vietata nel raggio sulle acque dell'elenco.
+- Solo dati già usati dall'app; nessuna nuova fonte. Senza pesce scelto l'avviso non c'è.
+
+### Test
+- Nuovi test sull'avviso (dicembre e giugno, pesce in divieto e no, senza pesce, 360 px chiaro e scuro, 1200 px). Nessun test esistente cambiato.
+
 ## [0.92.0] - 2026-12-22
 
 ### Aggiunto

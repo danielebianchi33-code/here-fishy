@@ -7558,3 +7558,71 @@ test.describe("Titoli del pesce della giornata per cinque colori (0.92.0)", () =
     }
   });
 });
+
+test.describe("Avviso rosso dei divieti per il pesce cercato (0.93.0)", () => {
+  // Richiesta di DaDo del 22.12.2026: cercando un pesce, se nel giorno scelto ci sono divieti (zone di protezione o chiusura
+  // del pesce) compare sopra laghi e fiumi un avviso rosso; nei laghi anche gli altri pesci in divieto nello stesso periodo.
+  const fs = require("fs"), path = require("path");
+  async function locarno(page, giorno, pesce) {
+    await page.clock.setFixedTime(new Date("2026-12-10T10:00:00"));
+    const r = await open(page, { periodi: "reale", tlm: fs.readFileSync(path.join(__dirname, "..", "data", "acque-ti.json"), "utf8") });
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click();
+    await page.locator("#lat").fill("46.17"); await page.locator("#lon").fill("8.79");
+    await page.locator("#setc").click();
+    await expect(page.locator("#wst")).toContainText(/fiumi entro/);
+    if (giorno) await page.locator("#giorno").fill(giorno);
+    await expect(page.locator("#specie")).toBeEnabled();
+    if (pesce) await page.locator("#specie").selectOption(pesce);
+    return r;
+  }
+
+  test("trota in dicembre: il lago dice il divieto della trota e gli altri pesci in divieto; i fiumi chiusi con il periodo di apertura", async ({ page }) => {
+    const { errors } = await locarno(page, null, "Trota");
+    const l = page.locator("#dvl"), f = page.locator("#dvf");
+    await expect(l).toBeVisible();
+    await expect(l.locator(".dvt")).toHaveText("Divieti oggi (pesce cercato: trota)");
+    await expect(l).toContainText("Lago Maggiore: trota (dal 26 settembre al 20 dicembre) in divieto. In divieto anche: salmerino (dal 15 novembre al 24 gennaio), coregone lavarello (dal 1° novembre al 31 gennaio), coregone bondella (dal 1° novembre al 31 gennaio).");
+    await expect(l).toContainText("Laghi chiusi oggi:");
+    await expect(f).toBeVisible();
+    await expect(f).toContainText("Tresa: trota (dal 30 settembre al 15 marzo) in divieto.");
+    await expect(f).toContainText(/Fiumi chiusi oggi: .*Pesca aperta: dal 15 marzo all’ultima domenica di settembre/);
+    // l'avviso sta sopra i titoli di laghi e fiumi, fuori dagli elenchi che si aprono e chiudono
+    expect((await l.boundingBox()).y).toBeLessThan((await page.locator("#tltog").boundingBox()).y);
+    expect((await f.boundingBox()).y).toBeLessThan((await page.locator("#trtog").boundingBox()).y);
+    expect(errors).toEqual([]);
+  });
+
+  test("nei laghi anche un pesce non in divieto mostra gli altri pesci in divieto", async ({ page }) => {
+    await locarno(page, null, "Luccio");
+    await expect(page.locator("#dvl")).toContainText("Lago Maggiore: luccio non in divieto. In divieto: trota (dal 26 settembre al 20 dicembre), salmerino (dal 15 novembre al 24 gennaio)");
+  });
+
+  test("in estate: zone di protezione nel raggio, e l'ultimo giorno di un divieto dei laghi fino alle ore 12.00", async ({ page }) => {
+    await locarno(page, "2027-06-15", "Trota");
+    await expect(page.locator("#dvl")).toContainText("agone (dal 15 maggio al 15 giugno, fino alle ore 12.00)");
+    await expect(page.locator("#dvl")).toContainText("Zone di protezione con pesca vietata nel raggio: Lago Maggiore (1)");
+    await expect(page.locator("#dvf")).toContainText(/Zone di protezione con pesca vietata nel raggio: .*Ticino \(3\)/);
+    await expect(page.locator("#dvf")).not.toContainText("Fiumi chiusi");
+  });
+
+  test("senza un pesce scelto non c'è nessun avviso; tornando a «Tutti i pesci» sparisce", async ({ page }) => {
+    await locarno(page, null, null);
+    await expect(page.locator("#dvl")).toBeHidden(); await expect(page.locator("#dvf")).toBeHidden();
+    await page.locator("#specie").selectOption("Trota");
+    await expect(page.locator("#dvl")).toBeVisible();
+    await page.locator("#specie").selectOption("");
+    await expect(page.locator("#dvl")).toBeHidden(); await expect(page.locator("#dvf")).toBeHidden();
+  });
+
+  for (const [w, sch] of [[360, "light"], [360, "dark"], [1200, "light"]]) {
+    test(`a ${w}px in tema ${sch === "dark" ? "scuro" : "chiaro"}: niente scorrimento orizzontale, testo di almeno 16 px, bordo rosso`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 }); await page.emulateMedia({ colorScheme: sch });
+      await locarno(page, null, "Trota");
+      const l = page.locator("#dvl");
+      await expect(l).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      expect(parseFloat(await l.locator("li").first().evaluate(n => getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(16);
+      await expect(l).toHaveCSS("border-left-color", "rgb(232, 62, 40)");
+    });
+  }
+});
