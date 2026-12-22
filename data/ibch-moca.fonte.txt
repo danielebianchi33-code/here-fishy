@@ -1,0 +1,5 @@
+Monitoraggio qualità biologica dei corsi d'acqua in Ticino – Macrozoobenthos, Rapporto finale 2016-2018, Tabella 1 (campagna MOCA 2016-2018)
+Documento: MZB_MOCA_Campagna_2016-2018.pdf (1 pagina), ricevuto da DaDo il 22.12.2026
+SHA-256 del PDF: b1adbad40817bd7592c0c801933ebcdba300fa5047e57751b572ee62e21eb062
+Estratto con: pdftotext -layout → data/ibch-moca-2016-2018.txt
+Citazione (indicata da DaDo, 22.12.2026): campagna finanziata dall'Ufficio della protezione delle acque e dell'approvvigionamento idrico

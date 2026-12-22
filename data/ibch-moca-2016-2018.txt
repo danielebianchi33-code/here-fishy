@@ -1,0 +1,62 @@
+Monitoraggio qualità biologica dei corsi d’acqua in Ticino – Macrozoobenthos                                     Rapporto finale 2016-2018
+
+
+
+
+Tabella 1 – Quadro riassuntivo delle stazioni indagate nel corso della campagna MOCA 2016 - 2018, con i
+relativi valori di gruppo indicatore (GI), varietà tassonomica (∑t), numero di classi di varietà (VT), valore
+IBCH e giudizio di qualità biologica.
+
+
+                                                                                                                              STATO BIOLOGICO
+  STAZIONE       CORPO IDRICO                 LUOGO                DATA      Coord X Coord Y   Alt    GI   ∑t   VT   IBCH
+                                                                                                                            (CLASSE DI QUALITÀ)
+
+MOCA 1         Faloppia          Novazzano                     23.03.2016    721170   77125    245    5    16   5     9           medio
+MOCA 2         Roncaglia         Novazzano                     23.03.2016    721163   77189    245    7    27   8     14          buono
+MOCA 3         Breggia           Chiasso (IDA monte)           30.03.2016    724079   77879    225    5    21   7     11          medio
+MOCA 4         Breggia           Chiasso (IDA valle)           31.03.2016    724536   77977    218    3    15   5     7          mediocre
+MOCA 5         Breggia           Morbio Inferiore              29.03.2016    722254   78600    253    7    25   8     14          buono
+MOCA 6         Laveggio          Stabio                        22.03.2016    717590   78681    335    8    27   8     15          buono
+MOCA 7         Laveggio          Mendrisio                     23.03.2016    719665   82544    290    5    22   7     11          medio
+MOCA 8         Laveggio          Riva S. Vitale                23.03.2016    719150   83875    279    5    21   7     11          medio
+MOCA 9         Mara              Maroggia                      31.03.2016    718730   88068    272    7    22   7     13          buono
+MOCA 10        Scairolo          Casoro                        29.03.2016    713819   89930    271    3    11   4     6          mediocre
+MOCA 11        Scairolo          Barbengo                      29.03.2016    714614   90498    275    4    16   5     8          mediocre
+MOCA 12        Tresa             Croglio                       23.03.2017    708835   93185    263    4    26   8     11          medio
+MOCA 12 provv. Tresa             Ponte Tresa                   29.03.2016    709409   92234    268    4    17   6     9           medio
+MOCA 13        Tresa             Cremenaga                     23.03.2017    705300   94290    242    7    20   6     12          medio
+MOCA 13 provv. Tresa             Cremenaga                     29.03.2016    705387   94240    242    4    15   5     8          mediocre
+MOCA 14        Magliasina        Magliaso                      13.03.2016    711685   93220    298    9    32   9     17        molto buono
+MOCA 15        Vecchio Vedggio   Vedeggio                      21.03.2016    713390   95066    269    5    19   6     10          medio
+MOCA 16        Vedeggio          Agno (IDA valle)              21.03.2016    713880   95055    275    6    19   6     11          medio
+MOCA 17        Vedeggio          Bioggio (IDA monte)           25.03.2016    714414   96663    286    7    28   8     14          buono
+MOCA 18        Vedeggio          Mezzovico                     15.03.2016    715101   105868   414    9    27   8     16          buono
+MOCA 20        Cassarate         Pregassona                    29.03.2016    718004   97378    286    4    9    3     6          mediocre
+MOCA 21        Cassarate         Canobbio                      29.03.2016    718742   100295   332    7    18   6     12          medio
+MOCA 22        Morobbia          Giubiasco                     09.03.2018    722046   114164   264    9    19   6     14          buono
+MOCA 23        Ticino            Riazzino                      05.03.2018    713631   113500   197    9    23   7     15          buono
+MOCA 24        Moesa             Arbedo-Castione               18.03.2017    723919   119986   236    9    19   6     14          buono
+MOCA 25        Ticino            Claro                         12.03.2017    721419   123335   214    9    21   7     15          buono
+MOCA 26        Ticino            Pollegio (Mte Nuova Biaschina) 18.03.2017   714715   135995   300    9    21   7     15          buono
+MOCA 27        Ticino            Pollegio (Vle Nuova Biaschina) 18.03.2017   715962   135372   294    9    16   5     13          buono
+MOCA 28        Brenno            Biasca                        17.03.2017    717102   135453   298    9    18   6     14          buono
+MOCA 29        Brenno            Acquarossa                    11.03.2017    715417   145993   528    9    22   7     15          buono
+MOCA 30        Brenno Greina     Olivone Greina                13.04.2017    715030   154272   883    7    17   6     12          medio
+MOCA 31        Brenno Lucomagno Olivone Lucomagno              13.04.2017    715030   153770   870    9    19   6     14          buono
+MOCA 32        Ticino            Faido                         21.04.2017    704119   148320   704    9    19   6     14          buono
+MOCA 33        Ticino            Airolo                        21.04.2017    688687   157374   1140   9    20   6     14          buono
+MOCA 34        Maggia            Losone                        24.03.2018    703102   113779   210    9    26   8     16          buono
+MOCA 35        Maggia            Tegna                         24.03.2018    701725   115324   220    9    29   9     17        molto buono
+MOCA 36        Melezza           Intragna                      14.03.2018    697899   114996   271    7    18   6     12          medio
+MOCA 37        Isorno            Cavigliano                    14.03.2018    697799   115090   271    7    13   5     11          medio
+MOCA 38        Maggia            Cevio                         23.03.2018    690098   129424   403    9    22   7     15          buono
+MOCA 39        Rovana            Cevio                         23.03.2018    689320   129695   425    9    19   6     14          buono
+MOCA 40        Bavona            Bignasco                      05.03.2018    690035   132803   439    9    22   7     15          buono
+MOCA_42        Verzasca          Lavertezzo                    05.03.2018    707126   124380   559    9    17   6     14          buono
+
+
+
+
+                                                                                                                                              7
+
