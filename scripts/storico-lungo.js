@@ -6,13 +6,15 @@
 //                           I valori restano come li dà l'UFAM: [timestamp, valore], senza reinterpretare l'ora.
 //   meteo/<id>_d_*.csv.gz   file giornalieri ufficiali di MeteoSvizzera (historical + recent), così come pubblicati (CC BY 4.0, "Fonte: MeteoSvizzera"),
 //                           più i file di descrizione dei parametri e dell'inventario.
+//   meteo/<id>_h_*.csv.gz   con la fonte "orario" (richiesta di DaDo, 22.12.2026): file orari ufficiali di MeteoSvizzera (historical per decennio
+//                           + recent), così come pubblicati, per l'andamento della pressione (prestah0, pp0qffh0, pp0qnhh0) e degli altri parametri.
 //   laghi/<lago>.json.gz    Alplakes, Eawag (CC BY 4.0): media, minimo e massimo del giorno (ora svizzera) a 1, 5, 10, 20, 30 e 50 m,
 //                           dal modello Simstrat (valori di modello, non misure).
 //   insetti/adulti-ti.json.gz  adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse
 //                           licenze ammesse di build-insetti.js), per la prova sullo sfarfallamento (scelta di DaDo, 15.12.2026).
 //                           Con la quota del punto (campo q, metri) dal servizio altimetrico swisstopo (api3.geo.admin.ch, © swisstopo).
 //   indice.json             fonti, licenze, data dello scarico e conteggi.
-// Uso: node scripts/storico-lungo.js [ufam] [meteo] [laghi] [insetti]   (senza argomenti: le prime tre). Pausa tra le richieste, User-Agent del progetto.
+// Uso: node scripts/storico-lungo.js [ufam] [meteo] [laghi] [insetti] [orario]   (senza argomenti: le prime tre). Pausa tra le richieste, User-Agent del progetto.
 const fs = require("fs"), path = require("path"), zlib = require("zlib");
 const OUT = path.join(process.env.OUT_DIR || path.join(__dirname, ".."), "storico-lungo");
 const UA = "HereFishy/1.0 (+https://github.com/danielebianchi33-code/here-fishy)";
@@ -64,7 +66,7 @@ async function ufam() {
 }
 
 /* ---------- MeteoSvizzera ---------- */
-const STAC = "https://data.geo.admin.ch/api/stac/v1/collections/ch.meteoschweiz.ogd-smn";
+const STAC = process.env.METEO_STAC || "https://data.geo.admin.ch/api/stac/v1/collections/ch.meteoschweiz.ogd-smn";
 async function meteo() {
   const st = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "meteo-stazioni-ti.json"), "utf8")).stazioni.map(s => s.id);
   const out = [];
@@ -81,6 +83,24 @@ async function meteo() {
       const dal = (righe[1] || "").split(";")[1] || null, al = (righe[righe.length - 1] || "").split(";")[1] || null;
       console.log(`Meteo ${k}: ${righe.length - 1} giorni (${dal} – ${al}) ${size} byte`);
       out.push({ file: k, giorni: righe.length - 1, dal, al, byte: size });
+    }
+  }
+  return out;
+}
+
+/* ---------- MeteoSvizzera, file orari (richiesta di DaDo, 22.12.2026) ---------- */
+async function orario() {
+  const st = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "meteo-stazioni-ti.json"), "utf8")).stazioni.map(s => s.id);
+  const out = [];
+  for (const id of st) {
+    const item = await (await fetchOk(`${STAC}/items/${id.toLowerCase()}`)).json(); await sleep(PAUSA);
+    const files = Object.entries(item.assets || {}).filter(([k]) => /_h_(historical_\d{4}-\d{4}|recent)\.csv$/.test(k));
+    for (const [k, a] of files) {
+      const t = Buffer.from(await (await fetchOk(a.href)).arrayBuffer()); await sleep(PAUSA);
+      const righe = t.toString("latin1").split("\n").filter(Boolean), size = gz(path.join(OUT, "meteo", k + ".gz"), t);
+      const dal = (righe[1] || "").split(";")[1] || null, al = (righe[righe.length - 1] || "").split(";")[1] || null;
+      console.log(`Meteo orario ${k}: ${righe.length - 1} ore (${dal} – ${al}) ${size} byte`);
+      out.push({ file: k, ore: righe.length - 1, dal, al, byte: size });
     }
   }
   return out;
@@ -181,9 +201,10 @@ async function main() {
     ufam: { fonte: "Ufficio federale dell'ambiente (UFAM), servizio dati", url: API, licenza: "Open use. Must provide the source." },
     meteo: { fonte: "Fonte: MeteoSvizzera", url: "https://data.geo.admin.ch/browser/index.html#/collections/ch.meteoschweiz.ogd-smn", licenza: "CC BY 4.0" },
     laghi: { fonte: "Data: Alplakes, Eawag (CC BY 4.0)", url: ALP, licenza: "CC BY 4.0", nota: "Valori del modello Simstrat, non misure." },
+    orario: { fonte: "Fonte: MeteoSvizzera", url: "https://data.geo.admin.ch/browser/index.html#/collections/ch.meteoschweiz.ogd-smn", licenza: "CC BY 4.0", nota: "File orari così come pubblicati." },
     insetti: { fonte: "GBIF.org", url: GBIF, licenza: "CC0 o CC BY 4.0 secondo il dataset (elenco nel file)" }
   };
-  const fn = { ufam, meteo, laghi, insetti };
+  const fn = { ufam, meteo, laghi, insetti, orario };
   for (const k of quali) {
     if (!fn[k]) throw new Error("fonte sconosciuta: " + k);
     const t0 = Date.now(); idx[k] = { scaricato: new Date().toISOString(), contenuto: await fn[k]() }; idx[k].minuti = Math.round((Date.now() - t0) / 6e4);

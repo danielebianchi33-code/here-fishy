@@ -7386,3 +7386,39 @@ test.describe("Moschette per i coregoni (0.90.0)", () => {
     expect(PFIC.moschette).not.toBe(PFIC.mosca);
   });
 });
+
+test.describe("Archivio storico lungo: file orari MeteoSvizzera per la pressione (22.12.2026)", () => {
+  test("la fonte «orario» salva i file orari historical e recent così come pubblicati, non gli altri", async () => {
+    const fs = require("fs"), p = require("path"), os = require("os"), http = require("http"), zlib = require("zlib"), { execFile } = require("child_process");
+    const CSV = "station_abbr;reference_timestamp;prestah0;pp0qffh0;pp0qnhh0\nLUG;01.01.2020 00:00;957.8;993.8;992.9\nLUG;01.01.2020 01:00;957.6;993.5;992.7\n";
+    const chieste = [];
+    const srv = http.createServer((q, r) => {
+      chieste.push(q.url);
+      const m = q.url.match(/^\/items\/([a-z]+)$/);
+      if (m) { const b = `http://localhost:${srv.address().port}/f/${m[1]}`; const a = {}; for (const k of [`ogd-smn_${m[1]}_h_historical_2020-2029.csv`, `ogd-smn_${m[1]}_h_recent.csv`, `ogd-smn_${m[1]}_h_now.csv`, `ogd-smn_${m[1]}_d_recent.csv`, `ogd-smn_${m[1]}_t_now.csv`]) a[k] = { href: `${b}/${k}` }; r.writeHead(200, { "Content-Type": "application/json" }); return r.end(JSON.stringify({ assets: a })); }
+      if (q.url.startsWith("/f/")) { r.writeHead(200); return r.end(CSV); }
+      r.writeHead(404); r.end();
+    });
+    await new Promise(ok => srv.listen(0, ok));
+    const dir = fs.mkdtempSync(p.join(os.tmpdir(), "storico-"));
+    try {
+      await new Promise((ok, ko) => execFile(process.execPath, [p.join(__dirname, "..", "scripts", "storico-lungo.js"), "orario"], { env: { ...process.env, OUT_DIR: dir, PAUSA_MS: "0", METEO_STAC: `http://localhost:${srv.address().port}` } }, (e, so, se) => e ? ko(new Error(se || e.message)) : ok()));
+    } finally { srv.close(); }
+    const st = require("../data/meteo-stazioni-ti.json").stazioni.map(s => s.id.toLowerCase());
+    const files = fs.readdirSync(p.join(dir, "storico-lungo", "meteo")).sort();
+    expect(files).toEqual(st.flatMap(id => [`ogd-smn_${id}_h_historical_2020-2029.csv.gz`, `ogd-smn_${id}_h_recent.csv.gz`]).sort());
+    expect(zlib.gunzipSync(fs.readFileSync(p.join(dir, "storico-lungo", "meteo", files[0]))).toString("latin1")).toBe(CSV);
+    expect(chieste.some(u => /_h_now|_d_|_t_now/.test(u))).toBe(false);
+    const idx = JSON.parse(fs.readFileSync(p.join(dir, "storico-lungo", "indice.json"), "utf8"));
+    expect(idx.fonti.orario).toMatchObject({ fonte: "Fonte: MeteoSvizzera", licenza: "CC BY 4.0" });
+    expect(idx.orario.contenuto.length).toBe(st.length * 2);
+    expect(idx.orario.contenuto[0]).toMatchObject({ ore: 2, dal: "01.01.2020 00:00", al: "01.01.2020 01:00" });
+    expect(idx.meteo).toBeUndefined();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  test("l'automazione dell'archivio storico lungo elenca la fonte «orario»", async () => {
+    const s = require("fs").readFileSync(require("path").join(__dirname, "..", ".github", "workflows", "storico-lungo.yml"), "utf8");
+    expect(s).toMatch(/Fonti da scaricare \(.*\borario\b.*\)/);
+  });
+});
