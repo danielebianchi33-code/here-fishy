@@ -1840,7 +1840,7 @@ test.describe("Valutazione della giornata (0.39.0)", () => {
     const atteso = val.length ? val.reduce((a, b) => ord[b] > ord[a] ? b : a, "v") : "n";
     const col = { v: "rgb(46, 158, 91)", g: "rgb(242, 194, 48)", r: "rgb(232, 62, 40)", n: "rgb(138, 154, 160)" }[atteso];
     expect(await page.locator("#gfish").evaluate(n => getComputedStyle(n).fill)).toBe(col);
-    await expect(page.locator("#gtit")).toHaveText({ v: "Nessun limite trovato", g: "Attenzione", r: "Sconsigliato", n: "Nessun giudizio disponibile" }[atteso]);
+    await expect(page.locator("#gtit")).toHaveText({ v: "Favorevole", g: "Neutro", r: "Molto sfavorevole", n: "Nessun giudizio disponibile" }[atteso]);
     if (atteso !== "v" && atteso !== "n") for (const [k, c] of Object.entries(R)) if (c === atteso)
       await expect(page.locator("#gmot")).toContainText({ h: "Livello e temperatura", l: "Temperatura del lago", p: "Periodi di pesca", z: "Zone di protezione" }[k]);
     expect(errors).toEqual([]);
@@ -1851,11 +1851,11 @@ test.describe("Valutazione della giornata (0.39.0)", () => {
     await scegli(page, "Moesa");
     // si forza lo stato chiuso dei periodi come lo scriverebbe rVal, e si ricalcola la giornata
     await page.evaluate(() => giornata({ h: { c: "v", t: "nessun limite" }, p: { c: "r", t: "chiusa" }, z: { c: "g", t: "tratto vietato nel raggio" }, l: { c: "n", t: "nessun giudizio" } }));
-    await expect(page.locator("#gtit")).toHaveText("Sconsigliato");
+    await expect(page.locator("#gtit")).toHaveText("Molto sfavorevole");
     await expect(page.locator("#gmot li")).toHaveText(["Periodi di pesca: chiusa"]);
     expect(await page.locator("#gfish").evaluate(n => getComputedStyle(n).fill)).toBe("rgb(232, 62, 40)");
     await page.evaluate(() => giornata({ h: { c: "v", t: "nessun limite" }, p: { c: "v", t: "aperta" }, z: { c: "v", t: "nessuna zona nel raggio" } }));
-    await expect(page.locator("#gtit")).toHaveText("Nessun limite trovato");
+    await expect(page.locator("#gtit")).toHaveText("Favorevole");
     await expect(page.locator("#gmot li")).toHaveCount(3);
     await page.evaluate(() => giornata({ h: { c: "n", t: "nessun giudizio" }, m: { c: "n", t: "x" } }));
     await expect(page.locator("#gtit")).toHaveText("Nessun giudizio disponibile");
@@ -3223,7 +3223,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await b.click();
     await expect(b).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("#fcorpo")).toBeVisible();
-    await expect(page.locator("#fcorpo .fon")).toHaveCount(24); // 0.88.0: + periodo IBCH; 0.83.0: + deflussi discontinui; 0.41.0: + patente di pesca; 0.47.0: + rilascio del pesce; 0.63.0: + tragitti; 0.65.0: + pesci
+    await expect(page.locator("#fcorpo .fon")).toHaveCount(25); // 0.92.0: + qualità biologica (MOCA); 0.88.0: + periodo IBCH; 0.83.0: + deflussi discontinui; 0.41.0: + patente di pesca; 0.47.0: + rilascio del pesce; 0.63.0: + tragitti; 0.65.0: + pesci
     await b.focus(); await page.keyboard.press("Enter");
     await expect(page.locator("#fcorpo")).toBeHidden();
     expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -3234,7 +3234,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const hrefs = await page.locator("#fcorpo .fon a").evaluateAll(a => a.map(x => x.getAttribute("href")));
-    expect(hrefs.length).toBe(23); // 0.88.0: + modulo UFAM IBCH; 0.83.0: + guida UFAM sui deflussi discontinui; 0.41.0: + legge sulla pesca; 0.47.0: + opuscolo UFAM e Keep Fish Wet sul rilascio; 0.63.0: + OpenStreetMap; 0.65.0: + studio del Ceresio
+    expect(hrefs.length).toBe(24); // 0.92.0: + Ufficio della protezione delle acque; 0.88.0: + modulo UFAM IBCH; 0.83.0: + guida UFAM sui deflussi discontinui; 0.41.0: + legge sulla pesca; 0.47.0: + opuscolo UFAM e Keep Fish Wet sul rilascio; 0.63.0: + OpenStreetMap; 0.65.0: + studio del Ceresio
     const noti = [
       require("../data/periodi-pesca.json").fonte, require("../data/specie-pesca.json").fonte, require("../data/settori-pesca.json").fonte,
       require("../data/decreto-zone-protezione.json").fonte, require("../data/temperature-specie.json").fonti.bafu.url, require("../data/temperature-specie.json").fonti.st.url,
@@ -3248,6 +3248,7 @@ test.describe("Da dove arrivano i dati (0.22.0)", () => {
       require("../data/pesci-laghi.json").fonti_nomi.ceresio.url, // pesci (0.65.0)
       require("../data/ibch-periodi.json").url, // periodo IBCH (0.88.0)
       require("../data/deflussi-discontinui.json").url, // deflussi discontinui (0.83.0)
+      require("../data/ibch-moca.json").url, // qualità biologica IBCH, campagna MOCA (0.92.0)
     ];
     for (const h of hrefs) expect(noti, h).toContain(h);
     for (const t of await page.locator("#fcorpo .fon h3").allTextContents()) expect(t.trim().length).toBeGreaterThan(3);
@@ -4726,7 +4727,7 @@ test.describe("Riquadri chiusi: diario, fonti, insetti (0.53.0)", () => {
     await open(page);
     await page.locator("#fbtn").click();
     const f = page.locator("#fcorpo details.fon");
-    await expect(f).toHaveCount(24); // 0.88.0: + periodo IBCH; 0.83.0: + deflussi discontinui; 0.63.0: + tragitti verso gli sportelli; 0.65.0: + pesci
+    await expect(f).toHaveCount(25); // 0.92.0: + qualità biologica (MOCA); 0.88.0: + periodo IBCH; 0.83.0: + deflussi discontinui; 0.63.0: + tragitti verso gli sportelli; 0.65.0: + pesci
     for (const x of await f.all()) expect(await x.getAttribute("open")).toBeNull();
     const p = f.filter({ hasText: "Periodi di pesca" });
     await expect(p.locator("p").first()).toBeHidden();
@@ -6744,7 +6745,8 @@ test.describe("Criteri della valutazione modificabili (0.84.0)", () => {
     expect(VA.zone).toEqual({ nessuna: "v", presente: "g" });
     expect(VA.ibch).toEqual({ periodo: "v", margine: "g", fuori: "n", fuori_mosca: "r", fuori_mosca_tecniche: ["mosca", "moschette"] }); // 0.88.0 (scelte di DaDo del 20.12.2026); 0.90.0 moschette
     // 0.88.0: «n» (grigio, nessun giudizio) è ammesso, per ora solo per l'IBCH fuori dal periodo
-    for (const [k, m] of Object.entries(VA)) if (m && typeof m === "object") for (const c of Object.values(m)) if (!Array.isArray(c)) expect(k === "ibch" ? ["v", "g", "r", "n"] : ["v", "g", "r"], k).toContain(c);
+    // 0.92.0: la qualità biologica (ibch_moca) ha anche vs (verde scuro) e a (arancione); interni è l'elenco dei parametri nascosti
+    for (const [k, m] of Object.entries(VA)) if (m && typeof m === "object" && k !== "interni") for (const c of Object.values(m)) if (!Array.isArray(c)) expect(k === "ibch" ? ["v", "g", "r", "n"] : k === "ibch_moca" || k === "colori_giornata" ? ["vs", "v", "g", "a", "r"] : ["v", "g", "r"], k).toContain(c);
   });
 
   test("cambiando il file cambia il giudizio: grado 2 rosso, torbidità verde", async ({ page }) => {
@@ -7179,7 +7181,7 @@ test.describe("Periodo IBCH nella valutazione della giornata (0.88.0)", () => {
   test("fuori dal periodo con la tecnica «mosca» il parametro è rosso e la giornata è sconsigliata", async ({ page }) => {
     const { errors } = await fiume(page, "2027-07-15", "Ticino", "mosca");
     await expect(page.locator("#qval")).toHaveClass("rval rv-r");
-    await expect(page.locator("#gtit")).toHaveText("Sconsigliato");
+    await expect(page.locator("#gtit")).toHaveText("Molto sfavorevole");
     await expect(page.locator("#gmot")).toContainText("Periodo IBCH: fuori dal periodo");
     expect(errors).toEqual([]);
   });
@@ -7214,8 +7216,8 @@ test.describe("Periodo IBCH nella valutazione della giornata (0.88.0)", () => {
     expect(tutte.every(v => Number.isInteger(v) && v > 150 && v < 3500)).toBe(true);
     expect(JSON.parse(fs.readFileSync(dati("valutazione.json"), "utf8")).ibch).toEqual({ periodo: "v", margine: "g", fuori: "n", fuori_mosca: "r", fuori_mosca_tecniche: ["mosca", "moschette"] });
     const P = JSON.parse(fs.readFileSync(dati("pesi-giornata.json"), "utf8")).parametri;
-    expect(Object.keys(P)).toEqual(["h", "l", "p", "z", "q"]);
-    expect(Object.values(P).map(x => x.peso)).toEqual([1, 1, 1, 1, 1]);
+    expect(Object.keys(P)).toEqual(["h", "l", "p", "z", "q", "b"]); // 0.92.0: + qualità biologica (IBCH), parametro interno
+    expect(Object.values(P).map(x => x.peso)).toEqual([1, 1, 1, 1, 1, 1]);
   });
   test("«Come funziona» spiega il periodo IBCH con le fasce e la fonte", async ({ page }) => {
     await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
@@ -7369,7 +7371,7 @@ test.describe("Moschette per i coregoni (0.90.0)", () => {
   test("fuori dal periodo IBCH con le moschette il parametro è rosso, come con la mosca", async ({ page }) => {
     const { errors } = await fiume(page, "2027-07-15", "Ticino", "moschette");
     await expect(page.locator("#qval")).toHaveClass("rval rv-r");
-    await expect(page.locator("#gtit")).toHaveText("Sconsigliato");
+    await expect(page.locator("#gtit")).toHaveText("Molto sfavorevole");
     expect(errors).toEqual([]);
   });
   test("le tecniche del rosso fuori periodo si cambiano nel file dei criteri", async ({ page }) => {
@@ -7420,5 +7422,139 @@ test.describe("Archivio storico lungo: file orari MeteoSvizzera per la pressione
   test("l'automazione dell'archivio storico lungo elenca la fonte «orario»", async () => {
     const s = require("fs").readFileSync(require("path").join(__dirname, "..", ".github", "workflows", "storico-lungo.yml"), "utf8");
     expect(s).toMatch(/Fonti da scaricare \(.*\borario\b.*\)/);
+  });
+});
+
+test.describe("Qualità biologica IBCH della campagna MOCA, parametro interno (0.92.0)", () => {
+  // Scelte di DaDo del 22.12.2026: parametro interno (conta nella giornata, non si vede); colori per classe molto buono = verde
+  // scuro, buono = verde, medio = giallo, mediocre = arancione, cattivo = rosso; vale per il fiume della stazione con ±200 m di
+  // dislivello; con l'arancione come colore peggiore il pesce della giornata diventa arancione.
+  const fs = require("fs"), path = require("path"), crypto = require("crypto");
+  const dati = f => path.join(__dirname, "..", "data", f);
+  const VA = JSON.parse(fs.readFileSync(dati("valutazione.json"), "utf8"));
+  async function ticino(page, va, crit) {
+    await page.clock.setFixedTime(new Date("2026-12-20T10:00:00"));
+    if (va) await page.route("**/data/valutazione.json", r => r.fulfill({ json: va }));
+    if (crit) await page.route("**/data/ibch-moca-criteri.json", r => r.fulfill({ json: crit }));
+    const r = await open(page, { periodi: "reale", tlm: fs.readFileSync(dati("acque-ti.json"), "utf8") });
+    await page.locator("summary", { hasText: "Inserisci coordinate" }).click();
+    await page.locator("#lat").fill("46.19"); await page.locator("#lon").fill("9.02");
+    await page.locator("#setc").click();
+    await page.locator("#giorno").fill("2027-03-20"); // Ticino aperto e nel periodo IBCH: gli altri parametri non peggiorano la giornata
+    await expect(page.locator("#wst")).toContainText(/fiumi entro/);
+    const l = page.locator("#tr .lnk", { hasText: /^Ticino/ }).first();
+    await expect(l).toBeVisible(); await l.click();
+    await expect(page.locator("#msg")).toContainText("Ticino");
+    await expect(page.locator("#gbox")).toBeVisible();
+    return r;
+  }
+
+  test("i dati vengono dalla tabella: 42 stazioni, testo con la sua impronta, file rigenerato uguale", () => {
+    const { build } = require("../scripts/build-ibch-moca.js");
+    const J = JSON.parse(fs.readFileSync(dati("ibch-moca.json"), "utf8")), txt = fs.readFileSync(dati("ibch-moca-2016-2018.txt"), "utf8");
+    expect(build()).toEqual(J);
+    expect(J.stazioni.length).toBe(42);
+    expect(J.testo_sha256).toBe(crypto.createHash("sha256").update(txt).digest("hex"));
+    expect(J.acque_sha256).toBe(crypto.createHash("sha256").update(fs.readFileSync(dati("acque-ti.json"))).digest("hex"));
+    expect(fs.readFileSync(dati("ibch-moca.fonte.txt"), "utf8")).toContain("b1adbad40817bd7592c0c801933ebcdba300fa5047e57751b572ee62e21eb062");
+    expect(J.citazione).toBe("Campagna finanziata dall'Ufficio della protezione delle acque e dell'approvvigionamento idrico");
+    expect(J.url).toBe("https://www4.ti.ch/dt/da/spaas/upaai/ufficio");
+    // ogni riga della tabella è nel file, con classe e valore IBCH come scritti
+    for (const s of J.stazioni) { const r = txt.split("\n").find(x => x.startsWith(s.stazione + " ")); expect(r, s.stazione).toBeTruthy(); expect(r).toMatch(new RegExp(`\\s${s.ibch}\\s+${s.classe}\\s*$`)); }
+    const n = {}; J.stazioni.forEach(s => n[s.classe] = (n[s.classe] || 0) + 1);
+    expect(n).toEqual({ "molto buono": 2, buono: 22, medio: 13, mediocre: 5 });
+    // stazioni legate al fiume con il nome della tabella; senza un corso d'acqua con quel nome nessun legame
+    const S = Object.fromEntries(J.stazioni.map(s => [s.stazione, s]));
+    expect(S["MOCA 25"].acqua).toMatch(/^Ticino/);
+    expect(S["MOCA 31"].acqua).toBe("Brenno del Lucomagno");
+    expect(S["MOCA_42"].acqua).toBe("Verzasca");
+    expect(S["MOCA 2"].gid).toBeNull(); // Roncaglia: non c'è nei dati swissTLM3D, non va alla Faloppia vicina
+    expect(J.stazioni.filter(s => s.gid).length).toBe(39);
+  });
+
+  test("criteri e colori sono nei file di dati (scelte di DaDo)", () => {
+    const C = JSON.parse(fs.readFileSync(dati("ibch-moca-criteri.json"), "utf8"));
+    expect(C.dislivello_m).toBe(200);
+    expect(VA.ibch_moca).toEqual({ "molto buono": "vs", buono: "v", medio: "g", mediocre: "a", cattivo: "r" });
+    expect(VA.interni).toEqual(["b"]);
+    expect(VA.colori_giornata).toEqual({ vs: "vs", a: "a" });
+    const P = JSON.parse(fs.readFileSync(dati("pesi-giornata.json"), "utf8")).parametri.b;
+    expect(P.peso).toBe(1);
+    expect(P.percentuale).toEqual({ vs: null, v: null, g: null, a: null, r: null });
+  });
+
+  // Il parametro non si vede: si controlla dal pesce della giornata, dando alla classe «buono» un colore diverso dal verde.
+  const ARANCIO = "rgb(240, 127, 26)", VERDE = "rgb(46, 158, 91)", VSCURO = "rgb(27, 107, 58)";
+  // Gli altri parametri tutti verdi, così il colore della giornata dipende solo dalla qualità biologica.
+  const V = o => Object.fromEntries(Object.keys(o).map(k => [k, "v"]));
+  const BASE = { ...VA, pericolo_piena: V(VA.pericolo_piena), torbidita: V(VA.torbidita), deflussi: V(VA.deflussi), temperatura: V(VA.temperatura), periodi: V(VA.periodi), zone: V(VA.zone), ibch: { ...VA.ibch, margine: "v", fuori_mosca: "v" } };
+  const buono = (c, extra) => ({ ...BASE, ibch_moca: { ...VA.ibch_moca, buono: c }, ...extra });
+
+  test("Ticino a 218 m: con i colori di DaDo (buono = verde) la giornata resta «Favorevole» e il parametro non compare da nessuna parte", async ({ page }) => {
+    const { errors } = await ticino(page, BASE);
+    await expect(page.locator("#gtit")).toHaveText("Favorevole");
+    await expect(page.locator("#gfish")).toHaveCSS("fill", VERDE);
+    await page.locator("#gbtn").click();
+    await expect(page.locator("#gpl li")).toHaveCount(5);
+    await expect(page.locator("#gpop")).not.toContainText("biologica");
+    await expect(page.locator("#gmot")).not.toContainText("biologica");
+    await expect(page.locator("#bval")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("vale la stazione del Ticino a Claro (214 m, buono): se buono fosse arancione, pesce arancione senza motivo a schermo", async ({ page }) => {
+    const { errors } = await ticino(page, buono("a"));
+    await expect(page.locator("#gfish")).toHaveCSS("fill", ARANCIO);
+    await expect(page.locator("#gmot li")).toHaveCount(0);
+    await page.locator("#gbtn").click();
+    await expect(page.locator("#gpl li")).toHaveCount(5);
+    expect(errors).toEqual([]);
+  });
+
+  test("con colori_giornata l'arancione può contare come rosso", async ({ page }) => {
+    await ticino(page, buono("a", { colori_giornata: { vs: "vs", a: "r" } }));
+    await expect(page.locator("#gtit")).toHaveText("Molto sfavorevole");
+  });
+
+  test("verde scuro conta meno del verde; se è il colore peggiore il pesce è verde scuro", async ({ page }) => {
+    await ticino(page, buono("vs"));
+    await expect(page.locator("#gfish")).toHaveCSS("fill", VERDE); // gli altri parametri sono verdi: vale il verde
+    const SOLO = { ...buono("vs"), pericolo_piena: {}, torbidita: {}, deflussi: {}, temperatura: {}, periodi: {}, zone: {}, ibch: {} }; // altri senza giudizio
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await ticino(page, SOLO);
+    await expect(page.locator("#gfish")).toHaveCSS("fill", VSCURO);
+  });
+
+  test("oltre il dislivello scelto la stazione non vale: nessun giudizio, la giornata resta verde", async ({ page }) => {
+    await ticino(page, buono("a"), { formato: 1, dislivello_m: 2 }); // Claro è 4 m più in basso, Riazzino 21 m
+    await expect(page.locator("#gfish")).toHaveCSS("fill", VERDE);
+  });
+
+  test("senza il file della tabella il parametro non dà giudizio e la pagina funziona", async ({ page }) => {
+    await page.route("**/data/ibch-moca.json", r => r.fulfill({ status: 404, body: "" }));
+    const { errors } = await ticino(page, buono("a"));
+    await expect(page.locator("#gfish")).toHaveCSS("fill", VERDE);
+    expect(errors).toEqual([]);
+  });
+
+  test("la fonte è in «Da dove arrivano i dati» con la citazione e il link dell'ufficio", async ({ page }) => {
+    await open(page);
+    const f = page.locator("details.fon", { hasText: "Qualità biologica dei corsi d'acqua" });
+    await expect(f).toHaveCount(1);
+    await expect(f).toContainText("Campagna finanziata dall'Ufficio della protezione delle acque e dell'approvvigionamento idrico.", { useInnerText: false });
+    await expect(f.locator("a")).toHaveAttribute("href", "https://www4.ti.ch/dt/da/spaas/upaai/ufficio");
+  });
+});
+
+test.describe("Titoli del pesce della giornata per cinque colori (0.92.0)", () => {
+  const scegli = async (page, n) => { await page.locator("#tr .lnk", { hasText: n }).click(); await expect(page.locator("#msg")).toContainText(n); };
+  // Titoli dati da DaDo il 22.12.2026: verde scuro molto favorevole, verde favorevole, giallo neutro, arancione sfavorevole, rosso molto sfavorevole.
+  test("ogni colore ha il suo titolo", async ({ page }) => {
+    await open(page);
+    await scegli(page, "Moesa");
+    for (const [c, t] of [["vs", "Molto favorevole"], ["v", "Favorevole"], ["g", "Neutro"], ["a", "Sfavorevole"], ["r", "Molto sfavorevole"]]) {
+      await page.evaluate(c => giornata({ h: { c, t: "x" }, l: { c: "n", t: "x" }, p: { c: "n", t: "x" }, z: { c: "n", t: "x" }, q: { c: "n", t: "x" } }), c);
+      await expect(page.locator("#gtit")).toHaveText(t);
+    }
   });
 });

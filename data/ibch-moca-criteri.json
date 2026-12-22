@@ -1,0 +1,6 @@
+{
+ "formato": 1,
+ "nota": "Scelte di DaDo (22.12.2026) per la qualità biologica IBCH della campagna MOCA 2016-2018 (data/ibch-moca.json), parametro interno della valutazione della giornata. Una stazione vale per il corso d'acqua su cui si trova (tolleranza_fiume_m: distanza massima dal tracciato swissTLM3D, scelta tecnica per legare le coordinate della tabella al fiume) e solo se la quota del punto del fiume più vicino alla partenza differisce al massimo di dislivello_m dalla quota della stazione. Con più stazioni valide vale la più vicina in quota.",
+ "dislivello_m": 200,
+ "tolleranza_fiume_m": 1000
+}

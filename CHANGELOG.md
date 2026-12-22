@@ -11,6 +11,19 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Archivio storico lungo (scelta di DaDo): `scripts/storico-lungo.js` e l'automazione manuale «Archivio storico lungo» salvano nel ramo `storico-lungo` i valori giornalieri dal primo anno disponibile: UFAM (livello, portata, temperatura dell'acqua: media, minimo, massimo), MeteoSvizzera (file giornalieri ufficiali delle 13 stazioni), Alplakes (temperatura dei laghi a 1–50 m dal 1981). L'app non cambia: nessuna nuova versione.
 - Prova sullo sfarfallamento (scelta di DaDo, 15.12.2026): la fonte `insetti` dell'archivio storico lungo salva gli adulti di effimere, plecotteri e tricotteri ritrovati nel Ticino con la data completa (GBIF, stesse licenze ammesse dell'app). L'app non cambia.
 
+## [0.92.0] - 2026-12-22
+
+### Aggiunto
+- Qualità biologica dei corsi d'acqua (IBCH) dalla tabella della campagna MOCA 2016-2018 (Monitoraggio qualità biologica dei corsi d'acqua in Ticino – Macrozoobenthos, Tabella 1), ricevuta da DaDo il 22.12.2026. Citazione indicata da DaDo: «Campagna finanziata dall'Ufficio della protezione delle acque e dell'approvvigionamento idrico», con il link alla pagina dell'ufficio, in «Da dove arrivano i dati».
+- `scripts/build-ibch-moca.js` legge il testo estratto (`data/ibch-moca-2016-2018.txt`, SHA-256 del PDF in `data/ibch-moca.fonte.txt`), converte le coordinate LV03 con le formule approssimate di swisstopo e lega ogni stazione al corso d'acqua swissTLM3D con il nome della tabella entro 1000 m: 39 stazioni su 42. Non legate: Roncaglia e Vecchio Vedeggio (non ci sono nei dati swissTLM3D) e il Ticino ad Airolo (a quasi 4 km dal Ticino dei dati).
+- Parametro interno della valutazione della giornata (scelta di DaDo): conta nel giudizio ma non compare nel dettaglio. Vale la stazione dello stesso fiume con al massimo 200 m di dislivello dal punto più vicino alla partenza (`data/ibch-moca-criteri.json`). Colori per classe in `data/valutazione.json` (`ibch_moca`): molto buono verde scuro, buono verde, medio giallo, mediocre arancione, cattivo rosso; parametri interni in `interni`.
+- Pesce della giornata con cinque colori e nuovi titoli (DaDo, 22.12.2026): verde scuro «Molto favorevole», verde «Favorevole», giallo «Neutro», arancione «Sfavorevole», rosso «Molto sfavorevole». Il verde scuro conta meno del verde: il pesce è verde scuro solo se è il colore peggiore. Come conta ogni colore in `colori_giornata` di `data/valutazione.json`.
+- `data/pesi-giornata.json`: nuovo parametro `b` con peso 1 e percentuali vuote anche per verde scuro e arancione.
+
+### Test
+- Nuovi test sui dati della tabella, sui criteri, sul parametro interno, sul dislivello, sui colori e sui titoli.
+- Test cambiati: titoli del pesce della giornata (nuove parole), numero delle fonti (+1), elenco dei parametri dei pesi (+ `b`) e colori ammessi in `data/valutazione.json` (verde scuro e arancione per `ibch_moca` e `colori_giornata`).
+
 ## [0.91.0] - 2026-12-21
 
 ### Aggiunto
